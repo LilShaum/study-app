@@ -1,3 +1,6 @@
+/**
+ * The sheet for setting a lecture's exam date and daily study time.
+ */
 import { useState, type FormEvent } from 'react';
 import { sortedSections } from '@/lib/lecture/sortedSections';
 import type { Course } from '@/schema/course';

@@ -1,3 +1,6 @@
+/**
+ * The settings control for turning study reminders on and choosing which kinds to get.
+ */
 import { scrollToAnchor } from '@/lib/ui/scrollToAnchor';
 import { useState } from 'react';
 import { BLOCK_LINE, pushBlock, saveReminderPlan, turnOffReminders, turnOnReminders } from '@/lib/data/push';

@@ -1,3 +1,6 @@
+/**
+ * Builds a lecture's glossary from its definitions, indexed by letter, and filters it by search.
+ */
 import type { Course, DefinitionItem } from '@/schema/course';
 import { normaliseTerm } from '../grading/termMatch';
 import { sortedSections } from './sortedSections';

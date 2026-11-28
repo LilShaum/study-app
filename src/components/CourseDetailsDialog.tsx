@@ -1,3 +1,6 @@
+/**
+ * The sheet for editing a lecture's title, code, subject, description and tags.
+ */
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { Course } from '@/schema/course';
 import { useCoursesStore } from '@/store/courses';

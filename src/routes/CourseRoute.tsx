@@ -1,3 +1,6 @@
+/**
+ * The lecture page: its tree, sections, and the ways to study it.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { PracticeKinds } from '@/components/PracticeKinds';

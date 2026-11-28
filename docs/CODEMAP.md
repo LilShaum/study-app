@@ -29,16 +29,16 @@ One component per screen (the hash route it serves is in src/router.tsx).
 
 - `AccountRoute.tsx`: Wide enough for a whole year of weeks at a readable size.
 - `ClassRoute.tsx`: How far into a lecture the student is: never opened, partway, every item answered once.
-- `CourseRoute.tsx`: _no header yet_
+- `CourseRoute.tsx`: The lecture page: its tree, sections, and the ways to study it.
 - `DiagramsRoute.tsx`: Lectures whose row of sections has already shown it moves, this visit.
-- `GlossaryRoute.tsx`: _no header yet_
-- `HelpRoute.tsx`: _no header yet_
+- `GlossaryRoute.tsx`: The glossary page: every term in a lecture, indexed by letter and searchable.
+- `HelpRoute.tsx`: The Help page: what the app does, including the parts that are not obvious.
 - `LibraryRoute.tsx`: The classes open on the library, on this device.
 - `PracticeRoute.tsx`: A group of ticks longer than this folds on a phone.
 - `ProgressRoute.tsx`: The latest mix-ups shown; the rest are counted.
 - `SectionRoute.tsx`: "/study/:id/section/:sectionId" — one section on its own.
 - `SessionRoute.tsx`: The route that starts a study session for a lecture in a given mode and shows it.
-- `SetAsideRoute.tsx`: _no header yet_
+- `SetAsideRoute.tsx`: The page listing cards a student set aside, by reason, each with a way to put it back.
 - `SettingsRoute.tsx`: "#/settings": everything a student sets once and rarely changes, in one place, out of the pages (docs/proposals/settings.md; the owner, 2026-11-25: "we need a settings area for all this kind of shit to live … light mode needs to go there, changing their username goes their, notifications, help, changing your email associated with your account, changing your password, everything like that").
 - `SharedRoute.tsx`: What a share link opens: the course, and a button to add it.
 - `TestRoute.tsx`: "/study/:id/test" (one lecture, `?section=` for one section) and "/class/:code/test" (`?exam=` for what one exam covers, else the whole class): a practice test.
@@ -48,31 +48,31 @@ One component per screen (the hash route it serves is in src/router.tsx).
 Dialogs, panels and pieces shared by several screens.
 
 - `AddToCourseDialog.tsx`: What More practice can make: questions, not reading.
-- `Backup.tsx`: _no header yet_
+- `Backup.tsx`: The buttons that save everything to a backup file and restore from one.
 - `ClassEvenOutDialog.tsx`: Even out the answers (lib/prompts/evenOptions.ts) for every lecture of a class in one prompt and one reply.
-- `ClassExamDialog.tsx`: _no header yet_
-- `CourseDetailsDialog.tsx`: _no header yet_
+- `ClassExamDialog.tsx`: The sheet for adding or changing a class exam and which lectures it covers.
+- `CourseDetailsDialog.tsx`: The sheet for editing a lecture's title, code, subject, description and tags.
 - `CourseHealthPanel.tsx`: Lists what the app's own check found wrong or weak in a lecture, grouped by what it asks of the student.
-- `CourseTree.tsx`: _no header yet_
-- `ExamDialog.tsx`: _no header yet_
+- `CourseTree.tsx`: The drawing of a lecture as a tree, with a limb per section and its progress.
+- `ExamDialog.tsx`: The sheet for setting a lecture's exam date and daily study time.
 - `Icon.tsx`: ICONS — one hand, the same hand as the drawings.
 - `iconPaths.ts`: The icon set, as inline SVG markup in a 0 0 24 24 viewBox.
 - `KeepSafe.tsx`: Shows one quiet line on the library about backing up the student's work.
 - `LazyTree.tsx`: A lecture's tree, drawn when its row comes near the screen.
 - `LectureTree.tsx`: The line of words: the plain statement that agrees with the drawing.
 - `MakeKindsField.tsx`: Which kinds of item to make (lib/prompts/makeKinds), as boxes always in view.
-- `NewCourseDialog.tsx`: _no header yet_
+- `NewCourseDialog.tsx`: The sheet that hands a student the generator prompt and opens the lecture file it produces.
 - `Onboarding.tsx`: Times offered for the daily reminder; any other is set on the student's page.
 - `PracticeKinds.tsx`: One kind of card at a time, one tap from the lecture or section page: every multiple-choice question, every flashcard, every written answer, every term, every problem, or a practice test.
 - `PromptStep.tsx`: One step of a prompt screen (New lecture, Add to a lecture): its number and the task in the heading, then the controls.
-- `RemindersField.tsx`: _no header yet_
-- `SectionDetail.tsx`: _no header yet_
-- `ShareApp.tsx`: _no header yet_
-- `Sheet.tsx`: _no header yet_
-- `SpecimenLabel.tsx`: _no header yet_
-- `Sprig.tsx`: _no header yet_
+- `RemindersField.tsx`: The settings control for turning study reminders on and choosing which kinds to get.
+- `SectionDetail.tsx`: A section's page content: its items, progress and the ways to study just that section.
+- `ShareApp.tsx`: A panel with a QR code of the app's address, so a student can share it.
+- `Sheet.tsx`: The bottom sheet every dialog is built on, which becomes a centred panel on wide screens.
+- `SpecimenLabel.tsx`: A small ruled label of fixed fields, like the label on a herbarium specimen.
+- `Sprig.tsx`: The app mark, a stem with six leaves, drawn in ink at any size.
 - `StudiesField.tsx`: Whether the AI teaches each study on the slides in depth (its question, method, result and what it shows, filled in where the slides only cite it) or only as evidence for its point (lib/prompts/generatorSpec).
-- `StudyHeatmap.tsx`: _no header yet_
+- `StudyHeatmap.tsx`: The grid of a student's days of study, each day a leaf sized by the time spent.
 - `TeacherNotesField.tsx`: "What your teacher said": optional notes sent with the prompt (lib/prompts/teacherNotes).
 - `ThemeEffect.tsx`: Applies the persisted light/dark choice to <html> as `data-theme`, which theme.css keys off.
 - `ThumbBar.tsx`: The main thing to do on a screen, held at the bottom of a phone where the thumb is, however far the page has scrolled (docs/proposals/design-update.md, "The thumb bar").
@@ -85,24 +85,24 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 
 - `AddItemButton.tsx`: A button on a section that lets the student add a blank item of a chosen type and edit it.
 - `DefinitionCard.tsx`: Shows a definition card to read, with its source note and related terms.
-- `DifficultyBadge.tsx`: _no header yet_
-- `EditItemForm.tsx`: _no header yet_
-- `ExampleCard.tsx`: _no header yet_
+- `DifficultyBadge.tsx`: An item's difficulty as a coloured word.
+- `EditItemForm.tsx`: The form for editing any item in place, with fields for each item type.
+- `ExampleCard.tsx`: The card that shows a worked example.
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
 - `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/sessions/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
-- `ItemRenderer.tsx`: _no header yet_
+- `ItemRenderer.tsx`: Picks the right card for an item by its type.
 - `McqCard.tsx`: Shows a multiple choice question, shuffles the options, and marks the pick with its reasons.
 - `MultiCard.tsx`: Shows a select-all-that-apply question, lets the student tick statements, and marks them.
 - `PreviewCard.tsx`: Shows a flashcard open, question and answer together, to read before it is asked in Learn.
-- `ProblemCard.tsx`: _no header yet_
+- `ProblemCard.tsx`: The card for a problem: the student enters an answer, it is checked, and the steps are shown.
 - `RecallCard.tsx`: Shows a term's meaning and asks the student to type the word, graded against accepted forms.
 - `RelatedTerms.tsx`: A term's neighbours, to tell it apart from: the generator's `related_terms`, the terms the lecture sets beside it.
 - `RichText.tsx`: A fenced block: ``` (a language name and a line break after it, or not), the code, ```.
 - `SlidesCard.tsx`: Opens each Learn section with where it sits in the slides and what it builds to.
-- `SourceNote.tsx`: _no header yet_
+- `SourceNote.tsx`: Shows the passage from the student's own notes that an item was made from.
 
 ## src/components/session/
 
@@ -110,12 +110,16 @@ The study screen: the card session, browsing, the rail and glossary.
 
 - `AdaptiveBar.tsx`: The adaptive quiz's line above the card (docs/proposals/zen.md): the note once everything that was due at the start is done.
 - `BrowseItem.tsx`: The form without its own box: inside a sheet the sheet is the page.
-- `BrowseSession.tsx`: _no header yet_
-- `CardSession.tsx`: _no header yet_
+- `BrowseSession.tsx`: Browse mode: every item of a lecture in order, with section navigation, editable in place.
+- `cardHelpers.ts`: What the card session works out about a card: when it comes back, its explanation, a short name for it.
+- `cardModes.ts`: The card session's modes: their names, what an empty one says, and the keys that work on each card.
+- `CardSession.tsx`: The cards that ask: while one is unanswered the glossary stays shut.
 - `MixedLectures.tsx`: The end of a class's mixed Practice, lecture by lecture: each one's tree with what the sitting grew on it, and how its cards went.
 - `SectionJump.tsx`: Modes whose item list is still grouped by section.
+- `SessionEnd.tsx`: The end of a card session: the lecture's tree with what the sitting grew, the score, what is still to get right, and what to do next.
 - `SessionGlossary.tsx`: Every piece of text on a card: its question, options, answer and explanation, however its type names them.
-- `SessionRail.tsx`: _no header yet_
+- `SessionRail.tsx`: The strip that shows where a sitting is, by part, and how far along the student is.
+- `StepLine.tsx`: The line above a Learn card: which step of the section it is in (read, recall, apply), and the switch to questions first.
 
 ## src/store/
 
@@ -127,14 +131,14 @@ Zustand stores: lectures, progress, the study log, settings. Everything saved on
 - `migrateLegacy.ts`: Copies the old vanilla app's localStorage data into the current stores, once.
 - `onboarding.ts`: Remembers whether the student has seen the welcome screen, and lets it be shown again.
 - `plan.ts`: How long the student means to study each course a day.
-- `profile.ts`: _no header yet_
+- `profile.ts`: The store for the name a student gives themself, kept on this device.
 - `progress.ts`: Records, per item, how often the student got it right or wrong and the memory state behind it.
 - `reminders.ts`: What the student wants to be reminded of (docs/proposals/notifications.md).
 - `resume.ts`: Stores a bookmark per course so Continue returns to where each study mode left off.
 - `session.ts`: The adaptive quiz plans its next window when this few cards are left.
 - `studyLog.ts`: What studying actually looks like on this device: how long cards take, and how answers go after a gap.
 - `syncMeta.ts`: When each course was last changed or deleted on this device, for sync.
-- `theme.ts`: _no header yet_
+- `theme.ts`: The store for light or dark mode, or following the operating system.
 - `toast.ts`: Holds the queue of toast messages and exposes toast() for showing one from anywhere.
 
 ## src/schema/
@@ -144,7 +148,7 @@ The .study.json format (Zod) and its parser.
 - `course.ts`: .study.json SCHEMA — must match the vanilla app's format exactly.
 - `formatZodError.ts`: Turns a ZodError into a few lines a student can act on — and, more to the point, paste back into the chat that produced the bad JSON.
 - `fragment.ts`: COURSE FRAGMENT — the shape accepted when ADDING to an existing course, as opposed to importing a whole new one.
-- `parseCourse.ts`: _no header yet_
+- `parseCourse.ts`: Reads and validates the contents of a lecture file, with plain errors when it is wrong.
 
 ## src/lib/scheduling/
 
@@ -152,8 +156,8 @@ When things come back: the memory model, Today and its minutes, exams, reminders
 
 - `dailyShare.ts`: One daily time, shared between courses.
 - `exam.ts`: When the exam date starts to steer Review, and for which items.
-- `forecast.ts`: _no header yet_
-- `libraryToday.ts`: _no header yet_
+- `forecast.ts`: Counts how many studied cards come due now, today, tomorrow and later.
+- `libraryToday.ts`: Works out what Today holds across all lectures: minutes, reviews, new material and exam days.
 - `memory.ts`: How well an item is remembered right now, and how that changes with each answer.
 - `nextToLearn.ts`: The section Learn should teach next: the first, in course order, holding anything scorable that has never been answered.
 - `personalScale.ts`: How much slower (above 1) or faster (below 1) this student forgets than the memory model assumes, fitted from their own review answers.
@@ -161,13 +165,13 @@ When things come back: the memory model, Today and its minutes, exams, reminders
 - `today.ts`: How today's sitting divides its minutes between Review and Learn.
 - `todaySitting.ts`: Works out how many minutes a Today sitting gets for a lecture, from the plan and what is studied already.
 - `todaySuggestions.ts`: Today on the library, as suggestions (the owner, 2026-11-22: "there will never be a day when I need to review everything I have … it should be replaced with some sort of suggestion with what to study today"; docs/proposals/ecosystem.md).
-- `usualTime.ts`: _no header yet_
+- `usualTime.ts`: Finds when a student usually starts studying, to suggest a time for the daily reminder.
 
 ## src/lib/sessions/
 
 What a sitting asks and in what order: Learn steps, Practice, the practice test, mixed lectures.
 
-- `buildSessionItems.ts`: _no header yet_
+- `buildSessionItems.ts`: Builds the list of cards for a sitting in each study mode: Learn, Practice, Review, Today and the rest.
 - `learnSteps.ts`: Learn, in steps.
 - `mixLectures.ts`: One lecture's practice list, as its own session would ask it.
 - `mixUps.ts`: Mix-ups: a wrong answer that names another term the lecture teaches.
@@ -177,7 +181,7 @@ What a sitting asks and in what order: Learn steps, Practice, the practice test,
 - `practiceChoice.ts`: A Practice sitting, as the student builds it (docs/proposals/practice.md): which kinds of card, which of them by how well they are known, in what order, from which sections of which lectures.
 - `practiceTest.ts`: Builds a practice test: understanding questions asked exam-style, marked only at the end.
 - `sessionAudit.ts`: A sitting read the way a student meets it, measured.
-- `sessionSections.ts`: _no header yet_
+- `sessionSections.ts`: Finds the runs of consecutive same-section items in a built session list.
 
 ## src/lib/progress/
 
@@ -245,7 +249,7 @@ Reading a lecture file: glossary, studies, figures, ids, sections, export, diagr
 - `exportCourse.ts`: Downloads a course as a `.study.json` file.
 - `figurePurpose.ts`: What a figure is for, said plainly.
 - `generateId.ts`: Short, reasonably-unique id for a client-created item (prefix_ab12cd34).
-- `glossary.ts`: _no header yet_
+- `glossary.ts`: Builds a lecture's glossary from its definitions, indexed by letter, and filters it by search.
 - `notesFromAI.ts`: The AI's notes to the student (metadata.notes_for_student), blanks dropped.
 - `prepareSvg.ts`: Prepares a course's inline `svg` for rendering: makes it theme-legible and strips anything executable.
 - `roman.ts`: The entry's number in the contents list.
@@ -261,7 +265,7 @@ The tree and the sprig: how a lecture is drawn and how a section reads in its te
 - `growTree.ts`: GROW TREE — a course, drawn.
 - `opticalStroke.ts`: The stroke weight a mark should carry at the size it is drawn.
 - `sprigMark.ts`: The sprig, as path data in a 0 0 512 512 viewBox.
-- `treeKeys.ts`: _no header yet_
+- `treeKeys.ts`: Places a section's number beside each branch tip on the tree so the numbers do not collide.
 - `treeWords.ts`: How a section stands, in the tree's own terms.
 - `usePaperFill.ts`: The page's paper, as an SVG paint: what a leaf is filled with, so every leaf is cut from the same page it sits on (the owner, 2026-11-26: "all the leaves are just filled in with the same colour and texture of the background plus the vein").
 
@@ -305,7 +309,7 @@ The study simulator (see .claude/skills/simulate and sim/FINDINGS.md).
 - `calibrate.sim.ts`: @ts-expect-error — a plain .mjs script, checked here rather than typed.
 - `class-practice.sim.ts`: Simulation of a class's Practice before a test: five synthetic lectures studied one after another.
 - `course.ts`: Synthetic courses for the simulator.
-- `engine.ts`: _no header yet_
+- `engine.ts`: The study simulator: runs a month of simulated study through the app and scores it against a model of forgetting.
 - `lecture.sim.ts`: Simulation of days of study on a real lecture through the app's own Learn, Review and Today code.
 - `random.ts`: A small seeded generator, so every run with the same seed is the same run.
 - `report.ts`: Summarises simulator runs per scenario and renders them as a markdown table against a baseline.

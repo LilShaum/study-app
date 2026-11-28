@@ -1,3 +1,6 @@
+/**
+ * Finds the runs of consecutive same-section items in a built session list.
+ */
 import type { SessionItem } from './buildSessionItems';
 
 export interface SessionSection {

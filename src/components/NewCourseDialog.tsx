@@ -1,3 +1,6 @@
+/**
+ * The sheet that hands a student the generator prompt and opens the lecture file it produces.
+ */
 import { closeClass, normalizeCourseCode } from '@/lib/lecture/courseCode';
 import { classOf } from '@/lib/progress/classExams';
 import { useMemo, useState, type ChangeEvent } from 'react';

@@ -1,3 +1,6 @@
+/**
+ * The page listing cards a student set aside, by reason, each with a way to put it back.
+ */
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import type { StudyItem } from '@/schema/course';

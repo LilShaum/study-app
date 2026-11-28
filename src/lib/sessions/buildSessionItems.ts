@@ -1,3 +1,6 @@
+/**
+ * Builds the list of cards for a sitting in each study mode: Learn, Practice, Review, Today and the rest.
+ */
 import type { Course, StudyItem } from '@/schema/course';
 import { isWrittenExample, writtenFromExample } from '../grading/answerPoints';
 import type { ItemResult } from '@/store/progress';

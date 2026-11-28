@@ -1,3 +1,6 @@
+/**
+ * A section's page content: its items, progress and the ways to study just that section.
+ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PracticeKinds } from '@/components/PracticeKinds';

@@ -1,3 +1,6 @@
+/**
+ * The card for a problem: the student enters an answer, it is checked, and the steps are shown.
+ */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { ProblemItem } from '@/schema/course';
 import { answerKind, checkAnswer, shownAnswer, unitOf, type ProblemVerdict } from '@/lib/grading/problemAnswer';

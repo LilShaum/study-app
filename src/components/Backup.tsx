@@ -1,3 +1,6 @@
+/**
+ * The buttons that save everything to a backup file and restore from one.
+ */
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { backUpNow, holdingsHere, holdingsOf, keepForUndo, nothingHere, readBackup, restoreAndTell, restoreUndoable, type Backup } from '@/lib/data/backup';

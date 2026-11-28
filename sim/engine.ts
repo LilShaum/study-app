@@ -1,3 +1,6 @@
+/**
+ * The study simulator: runs a month of simulated study through the app and scores it against a model of forgetting.
+ */
 import type { Course } from '@/schema/course';
 import { recallId, type SessionItem } from '@/lib/sessions/buildSessionItems';
 import { examRule } from '@/lib/scheduling/exam';

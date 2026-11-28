@@ -1,3 +1,6 @@
+/**
+ * A panel with a QR code of the app's address, so a student can share it.
+ */
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { BASE_PATH } from '@/lib/data/basePath';

@@ -1,3 +1,6 @@
+/**
+ * Places a section's number beside each branch tip on the tree so the numbers do not collide.
+ */
 import type { Tree } from './growTree';
 
 interface Point {

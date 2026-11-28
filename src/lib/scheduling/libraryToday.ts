@@ -1,3 +1,6 @@
+/**
+ * Works out what Today holds across all lectures: minutes, reviews, new material and exam days.
+ */
 import type { Course } from '@/schema/course';
 import { lectureExam } from '@/lib/progress/classExams';
 import type { ItemResult } from '@/store/progress';

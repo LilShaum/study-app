@@ -1,3 +1,6 @@
+/**
+ * Finds when a student usually starts studying, to suggest a time for the daily reminder.
+ */
 import type { CourseLog } from '@/store/studyLog';
 
 const DAY = 86_400_000;

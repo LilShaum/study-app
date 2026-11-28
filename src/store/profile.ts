@@ -1,3 +1,6 @@
+/**
+ * The store for the name a student gives themself, kept on this device.
+ */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { safeJSONStorage } from '@/lib/data/safeStorage';

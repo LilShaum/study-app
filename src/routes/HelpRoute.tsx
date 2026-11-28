@@ -1,3 +1,6 @@
+/**
+ * The Help page: what the app does, including the parts that are not obvious.
+ */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { scoredEntries } from '@/lib/progress/scored';

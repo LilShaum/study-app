@@ -1,3 +1,6 @@
+/**
+ * The sheet for adding or changing a class exam and which lectures it covers.
+ */
 import { useState, type FormEvent } from 'react';
 import { sortedSections } from '@/lib/lecture/sortedSections';
 import { newExamId, writeClassExams, type ClassExamView, type Coverage } from '@/lib/progress/classExams';

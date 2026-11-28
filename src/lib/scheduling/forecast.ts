@@ -1,3 +1,6 @@
+/**
+ * Counts how many studied cards come due now, today, tomorrow and later.
+ */
 import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import type { ExamRule } from './exam';

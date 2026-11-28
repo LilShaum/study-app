@@ -1,3 +1,6 @@
+/**
+ * The glossary page: every term in a lecture, indexed by letter and searchable.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';

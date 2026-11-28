@@ -1,3 +1,6 @@
+/**
+ * Picks the right card for an item by its type.
+ */
 import type { AnyItem } from '@/lib/sessions/buildSessionItems';
 import type { Grade } from '@/lib/scheduling/memory';
 import { McqCard } from './McqCard';

@@ -1,3 +1,6 @@
+/**
+ * Shows the passage from the student's own notes that an item was made from.
+ */
 const OUTSIDE = /^\s*outside the (slides|notes|source)\b/i;
 
 /**

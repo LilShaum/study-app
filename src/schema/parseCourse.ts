@@ -1,3 +1,6 @@
+/**
+ * Reads and validates the contents of a lecture file, with plain errors when it is wrong.
+ */
 import { ClassExamSchema, CourseSchema, InventorySchema, SCHEMA_VERSION, SourcePagesSchema, type Course } from './course';
 import { formatZodError } from './formatZodError';
 import { cutMessage, readReply } from '@/lib/prompts/readReply';

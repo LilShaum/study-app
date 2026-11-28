@@ -1,3 +1,6 @@
+/**
+ * The drawing of a lecture as a tree, with a limb per section and its progress.
+ */
 import { Fragment, memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Course } from '@/schema/course';
