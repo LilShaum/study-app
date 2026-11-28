@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { scoredEntries } from '@/lib/scored';
+import { scoredEntries } from '@/lib/progress/scored';
 import { useCoursesStore } from '@/store/courses';
 import { agedProgress, studiedProgress, useProgressStore } from '@/store/progress';
 import { useFallenStore } from '@/store/fallen';
@@ -11,10 +11,10 @@ import { BackupButton, RestoreButton } from '@/components/Backup';
 import { ShareApp } from '@/components/ShareApp';
 import { WhatsNew } from '@/components/WhatsNew';
 import { useOnboardingStore } from '@/store/onboarding';
-import { storageUsage } from '@/lib/safeStorage';
-import { scrollToAnchor } from '@/lib/scrollToAnchor';
-import { VERSION } from '@/lib/appUpdate';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { storageUsage } from '@/lib/data/safeStorage';
+import { scrollToAnchor } from '@/lib/ui/scrollToAnchor';
+import { VERSION } from '@/lib/data/appUpdate';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
 interface HelpSection {
   id: string;

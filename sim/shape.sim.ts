@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import type { Course, StudyItem } from '@/schema/course';
-import { sortedSections } from '@/lib/sortedSections';
-import { acceptedForms, normalise } from '@/lib/typedAnswer';
-import { coversTokens, termTokens } from '@/lib/termMatch';
+import { sortedSections } from '@/lib/lecture/sortedSections';
+import { acceptedForms, normalise } from '@/lib/grading/typedAnswer';
+import { coversTokens, termTokens } from '@/lib/grading/termMatch';
 
 /**
  * SIM_COURSE=path/to/course.study.json npm run sim:shape

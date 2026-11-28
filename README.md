@@ -34,8 +34,9 @@ src/
                 session/ (the study screen)
   store/        Zustand stores: lectures, progress, study log, settings
   schema/       Zod schema and parser for the .study.json format
-  lib/          logic with no screen: scheduling, Learn, prompts, checks,
-                the tree, sync
+  lib/          logic with no screen, one folder per job: scheduling,
+                sessions, progress, grading, prompts, checks, lecture,
+                tree, data, ui
   styles/       design tokens (theme.css) and global rules
   sw.ts         service worker (vite-plugin-pwa, injectManifest)
 sim/            the study simulator
@@ -56,9 +57,9 @@ and `node scripts/contrast-report.mjs` prints the table while tuning.
 
 Every course grows its own tree, seeded from the course itself: a limb per
 section, foliage for what has been studied, so a section you have never
-opened is a bare branch. `src/lib/growTree.ts` states the construction rules
+opened is a bare branch. `src/lib/tree/growTree.ts` states the construction rules
 it holds to. `scripts/make-icons.mjs` draws the app icon from the same hand
-and writes `src/lib/sprigMark.ts`, so the header mark and the home-screen
+and writes `src/lib/tree/sprigMark.ts`, so the header mark and the home-screen
 icon cannot drift apart.
 
 ## The `.study.json` format
@@ -95,7 +96,7 @@ reconstruction is lossy — anything the first pass skipped left no excerpt — 
 the prompt asks the model to prefer your original notes if you paste it into
 the chat that generated the course, and fall back to the excerpts otherwise.
 
-`src/lib/courseGaps.ts` works out where a course is weak — terms that are
+`src/lib/prompts/courseGaps.ts` works out where a course is weak — terms that are
 defined but never named by any MCQ or flashcard, sections with nothing
 scorable, a low gradable ratio — and the practice prompt names those as
 priorities, so a second round targets the gaps rather than producing more of
@@ -103,7 +104,7 @@ the same.
 
 The prompt embeds `prompts/generator.md` via a `?raw` import, so the spec the app hands
 out can't drift from the format it parses — edit `prompts/generator.md` and both change.
-`src/lib/mergeFragment.ts` holds the merge logic: `planMerge` computes,
+`src/lib/prompts/mergeFragment.ts` holds the merge logic: `planMerge` computes,
 `applyMerge` applies, both pure. Both modes merge through it.
 
 ## Study modes
@@ -117,7 +118,7 @@ orderings, which is the more useful idea:
   worked examples first, then flashcards, then MCQs — and finishes one section
   before starting the next. It drops nothing, so the course page's Learn tile
   always shows the full item count, and a banner names the stage you are in
-  (`LEARN_STAGES` in `src/lib/buildSessionItems.ts` is the single definition
+  (`LEARN_STAGES` in `src/lib/sessions/buildSessionItems.ts` is the single definition
   of that sequence; the banner reads it).
 - **Weakest First** ranks the gradable items by your own accuracy. It is not
   Review Missed with a different name: Review Missed is the binary filter
@@ -171,7 +172,7 @@ load and simply show no coverage figure.
 
 ## Closing the loop on what the check finds
 
-`src/lib/buildFixPrompt.ts` turns the health check's own output into a repair
+`src/lib/prompts/buildFixPrompt.ts` turns the health check's own output into a repair
 job for the chat that generated the course: the declared terms that never got
 a definition, the terms defined but never tested, and every question with a
 fault a model can repair (broken answer key, misaligned rationale, missing

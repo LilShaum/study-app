@@ -49,7 +49,7 @@ Dialogs, panels and pieces shared by several screens.
 
 - `AddToCourseDialog.tsx`: What More practice can make: questions, not reading.
 - `Backup.tsx`: _no header yet_
-- `ClassEvenOutDialog.tsx`: Even out the answers (lib/evenOptions.ts) for every lecture of a class in one prompt and one reply.
+- `ClassEvenOutDialog.tsx`: Even out the answers (lib/prompts/evenOptions.ts) for every lecture of a class in one prompt and one reply.
 - `ClassExamDialog.tsx`: _no header yet_
 - `CourseDetailsDialog.tsx`: _no header yet_
 - `CourseHealthPanel.tsx`: Lists what the app's own check found wrong or weak in a lecture, grouped by what it asks of the student.
@@ -60,7 +60,7 @@ Dialogs, panels and pieces shared by several screens.
 - `KeepSafe.tsx`: Shows one quiet line on the library about backing up the student's work.
 - `LazyTree.tsx`: A lecture's tree, drawn when its row comes near the screen.
 - `LectureTree.tsx`: The line of words: the plain statement that agrees with the drawing.
-- `MakeKindsField.tsx`: Which kinds of item to make (lib/makeKinds), as boxes always in view.
+- `MakeKindsField.tsx`: Which kinds of item to make (lib/prompts/makeKinds), as boxes always in view.
 - `NewCourseDialog.tsx`: _no header yet_
 - `Onboarding.tsx`: Times offered for the daily reminder; any other is set on the student's page.
 - `PracticeKinds.tsx`: One kind of card at a time, one tap from the lecture or section page: every multiple-choice question, every flashcard, every written answer, every term, every problem, or a practice test.
@@ -71,9 +71,9 @@ Dialogs, panels and pieces shared by several screens.
 - `Sheet.tsx`: _no header yet_
 - `SpecimenLabel.tsx`: _no header yet_
 - `Sprig.tsx`: _no header yet_
-- `StudiesField.tsx`: Whether the AI teaches each study on the slides in depth (its question, method, result and what it shows, filled in where the slides only cite it) or only as evidence for its point (lib/generatorSpec).
+- `StudiesField.tsx`: Whether the AI teaches each study on the slides in depth (its question, method, result and what it shows, filled in where the slides only cite it) or only as evidence for its point (lib/prompts/generatorSpec).
 - `StudyHeatmap.tsx`: _no header yet_
-- `TeacherNotesField.tsx`: "What your teacher said": optional notes sent with the prompt (lib/teacherNotes).
+- `TeacherNotesField.tsx`: "What your teacher said": optional notes sent with the prompt (lib/prompts/teacherNotes).
 - `ThemeEffect.tsx`: Applies the persisted light/dark choice to <html> as `data-theme`, which theme.css keys off.
 - `ThumbBar.tsx`: The main thing to do on a screen, held at the bottom of a phone where the thumb is, however far the page has scrolled (docs/proposals/design-update.md, "The thumb bar").
 - `Toaster.tsx`: A slip laid on the page, so the left edge carries the verdict as a printed rule rather than the whole box being tinted.
@@ -89,10 +89,10 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `EditItemForm.tsx`: _no header yet_
 - `ExampleCard.tsx`: _no header yet_
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
-- `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/memory inWords.
+- `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
-- `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
+- `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/sessions/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
 - `ItemRenderer.tsx`: _no header yet_
 - `McqCard.tsx`: Shows a multiple choice question, shuffles the options, and marks the pick with its reasons.
 - `MultiCard.tsx`: Shows a select-all-that-apply question, lets the student tick statements, and marks them.
@@ -146,112 +146,157 @@ The .study.json format (Zod) and its parser.
 - `fragment.ts`: COURSE FRAGMENT — the shape accepted when ADDING to an existing course, as opposed to importing a whole new one.
 - `parseCourse.ts`: _no header yet_
 
-## src/lib/
+## src/lib/scheduling/
 
-Logic with no screen: scheduling, Learn steps, prompts handed to the AI, content checks, the tree, sync.
+When things come back: the memory model, Today and its minutes, exams, reminders, the next section to learn.
+
+- `dailyShare.ts`: One daily time, shared between courses.
+- `exam.ts`: When the exam date starts to steer Review, and for which items.
+- `forecast.ts`: _no header yet_
+- `libraryToday.ts`: _no header yet_
+- `memory.ts`: How well an item is remembered right now, and how that changes with each answer.
+- `nextToLearn.ts`: The section Learn should teach next: the first, in course order, holding anything scorable that has never been answered.
+- `personalScale.ts`: How much slower (above 1) or faster (below 1) this student forgets than the memory model assumes, fitted from their own review answers.
+- `reminderPlan.ts`: The next week of reminders, worked out on the device, which has the memory model and the lectures; the server only sends them at their time (docs/proposals/notifications.md).
+- `today.ts`: How today's sitting divides its minutes between Review and Learn.
+- `todaySitting.ts`: Works out how many minutes a Today sitting gets for a lecture, from the plan and what is studied already.
+- `todaySuggestions.ts`: Today on the library, as suggestions (the owner, 2026-11-22: "there will never be a day when I need to review everything I have … it should be replaced with some sort of suggestion with what to study today"; docs/proposals/ecosystem.md).
+- `usualTime.ts`: _no header yet_
+
+## src/lib/sessions/
+
+What a sitting asks and in what order: Learn steps, Practice, the practice test, mixed lectures.
+
+- `buildSessionItems.ts`: _no header yet_
+- `learnSteps.ts`: Learn, in steps.
+- `mixLectures.ts`: One lecture's practice list, as its own session would ask it.
+- `mixUps.ts`: Mix-ups: a wrong answer that names another term the lecture teaches.
+- `optionOrder.ts`: Multiple-choice options in a new order each time a question is shown.
+- `partCount.ts`: Says where a Learn or Today card is within its part of the sitting, for the session's header.
+- `practice.ts`: The Practice page's choices, shared by a lecture's Practice, a class's Practice and the end of a practice session (which offers the class's next lecture with cards for the same choice).
+- `practiceChoice.ts`: A Practice sitting, as the student builds it (docs/proposals/practice.md): which kinds of card, which of them by how well they are known, in what order, from which sections of which lectures.
+- `practiceTest.ts`: Builds a practice test: understanding questions asked exam-style, marked only at the end.
+- `sessionAudit.ts`: A sitting read the way a student meets it, measured.
+- `sessionSections.ts`: _no header yet_
+
+## src/lib/progress/
+
+How far along a student is: per section and per lecture, the heatmap, classes and their exams.
+
+- `classExams.ts`: A class's exams: a midterm or two and a final, each covering some lectures and some of their sections.
+- `computeCourseStats.ts`: Turns a lecture's items and the student's progress into the totals and accuracy rows the stats screen shows.
+- `dayLeaf.ts`: A day of study drawn as a leaf (look L3 of docs/proposals/heatmap.md §6): the more time that day, the larger and deeper the leaf; a day without is a small bud.
+- `heatmap.ts`: A day counts as studied from one minute.
+- `linkedTerms.ts`: One term taught in two lectures, scored once.
+- `scored.ts`: The id a definition's typed-recall question is scored under.
+- `sectionMemory.ts`: How much of a section counts as learned, 0..1.
+- `sectionStats.ts`: Computes per-section progress (studied, got, missed, accuracy) from the stored item results.
+
+## src/lib/grading/
+
+Marking an answer: typed terms, written answers point by point, problems, select-all, option reasons.
 
 - `answerPoints.ts`: A flashcard asked as an exam question: written out, then checked point by point against the model answer, as an exam marks it.
+- `mcqRationale.ts`: The per-option "why is this wrong" notes, normalised to one entry per option, in option order, with an empty string in the correct answer's slot.
+- `multiKey.ts`: A select-all-that-apply question's key, read once for every place that marks one (the card, the practice test, the lecture check), so they cannot disagree about which statements are true (docs/proposals/multi-select.md).
+- `problemAnswer.ts`: Checking a worked problem's answer (schema: ProblemItem).
+- `termMatch.ts`: Matching a technical term against text, tolerantly enough to be useful and strictly enough to be trusted.
+- `typedAnswer.ts`: Grading a typed answer against a term.
+
+## src/lib/prompts/
+
+Everything handed to the AI and read back: the generator spec, the prompt builders, reading and merging replies.
+
+- `buildAddPrompt.ts`: The canonical generator spec, imported straight from prompts/generator.md so the prompt this app hands out can never drift from the format the app actually parses.
+- `buildExplainPrompt.ts`: Enough of a section's questions to show what its explanations prepare for.
+- `buildFixPrompt.ts`: Builds the prompt that asks an AI to repair the faults the app's health check found.
+- `buildNewCoursePrompt.ts`: From prompts/generator.md, so the prompt the app hands out is the spec the app parses, with its studies passages chosen (lib/prompts/generatorSpec).
+- `buildPractisePrompt.ts`: Builds the prompt that asks an AI to make more practice on material the lecture already covers.
+- `courseGaps.ts`: Finds where a lecture is weak, such as terms never tested and thin sections, to aim a follow-up prompt.
+- `evenOptions.ts`: Builds the small repair prompt that rewrites wrong options so the right answer is no longer the longest.
+- `generatorSpec.ts`: The canonical generator spec, imported straight from prompts/generator.md.
+- `handBack.ts`: How the prompts ask the AI to return JSON: as a file the student uploads to the app, not text to paste (the paste boxes are gone).
+- `idPrefix.ts`: A prefix no item id in the course starts with ("add1_", "add2_", …), for a prompt to give the model: one rule it can follow, where a list of taken ids would be too long to show whole.
+- `makeKinds.ts`: The kinds of item a student can ask a lecture to have, chosen when it is generated (the owner, 2026-10-29: "check boxes for the user to check off whether they want certain types of items made or not, that way if they just want flash cards for example they will just get flash cards").
+- `mergeFragment.ts`: Plans and applies the merge of an AI-written fragment into an existing lecture.
+- `moreContext.ts`: "Explain more than my slides do", ticked on New lecture (the owner, 2026-11-24: "provide more explanation and context to notes … an option that is clear on what it does"; not the default, which would put "more possibly unneeded strain on the generating ai").
+- `previousLecture.ts`: How much of the previous lecture's end the prompt lists: its last sections, a bounded list.
+- `readReply.ts`: The JSON in a chat reply, however the reply arrived.
+- `teacherNotes.ts`: The student's notes on what their teacher said matters, handed to every prompt for a lecture (new, add material, more practice, fix).
+
+## src/lib/checks/
+
+The lecture check: what is wrong or weak in a lecture, the rubric, slide coverage.
+
+- `contentChecks.ts`: Two questions about the cards themselves, shared by the session order (lib/sessions/learnSteps), the course check (lib/checks/courseHealth) and the session audit (lib/sessions/sessionAudit), so the three never disagree.
+- `courseHealth.ts`: Runs the checks on a lecture that need no source material and returns findings by severity.
+- `questionQuality.ts`: Checks on what the questions ASK, as opposed to whether the file is well formed.
+- `rubric.ts`: The measured half of the course-generation rubric (docs/rubric.md): what a script can count on a generated lecture, the same way every time, so runs on different classes and prompt versions can be compared.
+- `sectionDensity.ts`: How many items each section has for the slides it comes from.
+- `sourceCoverage.ts`: Every slide of the student's material accounted for (docs/proposals/trust.md).
+
+## src/lib/lecture/
+
+Reading a lecture file: glossary, studies, figures, ids, sections, export, diagram cleaning.
+
+- `courseCode.ts`: A class's code as the student would write it: letters, a space, then the number ("BIOL365" and "biol-365" both read "BIOL 365"; the owner, 2026-11-22).
+- `createBlankItem.ts`: A minimal, valid starting point for a new item of the given type, used by "+ Add item".
+- `examLabel.ts`: 1,2,3,5,7,8 → "1–3, 5, 7–8".
+- `exportCourse.ts`: Downloads a course as a `.study.json` file.
+- `figurePurpose.ts`: What a figure is for, said plainly.
+- `generateId.ts`: Short, reasonably-unique id for a client-created item (prefix_ab12cd34).
+- `glossary.ts`: _no header yet_
+- `notesFromAI.ts`: The AI's notes to the student (metadata.notes_for_student), blanks dropped.
+- `prepareSvg.ts`: Prepares a course's inline `svg` for rendering: makes it theme-legible and strips anything executable.
+- `roman.ts`: The entry's number in the contents list.
+- `slugify.ts`: Derives a course's storage id, exactly matching the vanilla app's Store.save() algorithm — required so ids stay stable across the legacy → Zustand migration.
+- `sortedSections.ts`: Sections in their intended order.
+- `studies.ts`: The cards about empirical studies, grouped by study.
+- `useGlossary.ts`: Every definition of a lecture, for its terms to be looked up by name.
+
+## src/lib/tree/
+
+The tree and the sprig: how a lecture is drawn and how a section reads in its terms.
+
+- `growTree.ts`: GROW TREE — a course, drawn.
+- `opticalStroke.ts`: The stroke weight a mark should carry at the size it is drawn.
+- `sprigMark.ts`: The sprig, as path data in a 0 0 512 512 viewBox.
+- `treeKeys.ts`: _no header yet_
+- `treeWords.ts`: How a section stands, in the tree's own terms.
+- `usePaperFill.ts`: The page's paper, as an SVG paint: what a leaf is filled with, so every leaf is cut from the same page it sits on (the owner, 2026-11-26: "all the leaves are just filled in with the same colour and texture of the background plus the vein").
+
+## src/lib/data/
+
+Keeping and moving data: storage, backup, sync and share links, push, the app version, What is new.
+
 - `appUpdate.ts`: The commit this copy of the app was built from, short, for Help ("dev" locally).
 - `autoSync.ts`: Leaving the app more often than this does not sync again.
 - `backup.ts`: Everything this device has saved, as one file, and the way back in.
 - `basePath.ts`: The path this app is served from.
-- `buildAddPrompt.ts`: The canonical generator spec, imported straight from prompts/generator.md so the prompt this app hands out can never drift from the format the app actually parses.
-- `buildExplainPrompt.ts`: Enough of a section's questions to show what its explanations prepare for.
-- `buildFixPrompt.ts`: Builds the prompt that asks an AI to repair the faults the app's health check found.
-- `buildNewCoursePrompt.ts`: From prompts/generator.md, so the prompt the app hands out is the spec the app parses, with its studies passages chosen (lib/generatorSpec).
-- `buildPractisePrompt.ts`: Builds the prompt that asks an AI to make more practice on material the lecture already covers.
-- `buildSessionItems.ts`: _no header yet_
-- `classExams.ts`: A class's exams: a midterm or two and a final, each covering some lectures and some of their sections.
 - `cloud.ts`: Share links and sync through the Supabase backend: shares a lecture, fetches a shared one, merges devices.
-- `computeCourseStats.ts`: Turns a lecture's items and the student's progress into the totals and accuracy rows the stats screen shows.
-- `contentChecks.ts`: Two questions about the cards themselves, shared by the session order (lib/learnSteps), the course check (lib/courseHealth) and the session audit (lib/sessionAudit), so the three never disagree.
-- `courseCode.ts`: A class's code as the student would write it: letters, a space, then the number ("BIOL365" and "biol-365" both read "BIOL 365"; the owner, 2026-11-22).
-- `courseGaps.ts`: Finds where a lecture is weak, such as terms never tested and thin sections, to aim a follow-up prompt.
-- `courseHealth.ts`: Runs the checks on a lecture that need no source material and returns findings by severity.
-- `createBlankItem.ts`: A minimal, valid starting point for a new item of the given type, used by "+ Add item".
-- `dailyShare.ts`: One daily time, shared between courses.
-- `dayLeaf.ts`: A day of study drawn as a leaf (look L3 of docs/proposals/heatmap.md §6): the more time that day, the larger and deeper the leaf; a day without is a small bud.
-- `evenOptions.ts`: Builds the small repair prompt that rewrites wrong options so the right answer is no longer the longest.
-- `exam.ts`: When the exam date starts to steer Review, and for which items.
-- `examLabel.ts`: 1,2,3,5,7,8 → "1–3, 5, 7–8".
-- `exportCourse.ts`: Downloads a course as a `.study.json` file.
-- `figurePurpose.ts`: What a figure is for, said plainly.
-- `forecast.ts`: _no header yet_
-- `generateId.ts`: Short, reasonably-unique id for a client-created item (prefix_ab12cd34).
-- `generatorSpec.ts`: The canonical generator spec, imported straight from prompts/generator.md.
-- `glossary.ts`: _no header yet_
-- `growTree.ts`: GROW TREE — a course, drawn.
-- `handBack.ts`: How the prompts ask the AI to return JSON: as a file the student uploads to the app, not text to paste (the paste boxes are gone).
-- `heatmap.ts`: A day counts as studied from one minute.
-- `idPrefix.ts`: A prefix no item id in the course starts with ("add1_", "add2_", …), for a prompt to give the model: one rule it can follow, where a list of taken ids would be too long to show whole.
 - `keepSafe.ts`: Whether the library should say something about keeping the student's work safe, and what.
-- `learnSteps.ts`: Learn, in steps.
-- `libraryToday.ts`: _no header yet_
-- `linkedTerms.ts`: One term taught in two lectures, scored once.
-- `makeKinds.ts`: The kinds of item a student can ask a lecture to have, chosen when it is generated (the owner, 2026-10-29: "check boxes for the user to check off whether they want certain types of items made or not, that way if they just want flash cards for example they will just get flash cards").
-- `mcqRationale.ts`: The per-option "why is this wrong" notes, normalised to one entry per option, in option order, with an empty string in the correct answer's slot.
-- `memory.ts`: How well an item is remembered right now, and how that changes with each answer.
-- `mergeFragment.ts`: Plans and applies the merge of an AI-written fragment into an existing lecture.
-- `mixLectures.ts`: One lecture's practice list, as its own session would ask it.
-- `mixUps.ts`: Mix-ups: a wrong answer that names another term the lecture teaches.
-- `moreContext.ts`: "Explain more than my slides do", ticked on New lecture (the owner, 2026-11-24: "provide more explanation and context to notes … an option that is clear on what it does"; not the default, which would put "more possibly unneeded strain on the generating ai").
-- `motion.ts`: Whether the reader has asked for less movement.
-- `multiKey.ts`: A select-all-that-apply question's key, read once for every place that marks one (the card, the practice test, the lecture check), so they cannot disagree about which statements are true (docs/proposals/multi-select.md).
-- `nextToLearn.ts`: The section Learn should teach next: the first, in course order, holding anything scorable that has never been answered.
-- `notesFromAI.ts`: The AI's notes to the student (metadata.notes_for_student), blanks dropped.
-- `opticalStroke.ts`: The stroke weight a mark should carry at the size it is drawn.
-- `optionOrder.ts`: Multiple-choice options in a new order each time a question is shown.
 - `packedStorage.ts`: Lectures kept compressed, one storage key each.
-- `partCount.ts`: Says where a Learn or Today card is within its part of the sitting, for the session's header.
-- `personalScale.ts`: How much slower (above 1) or faster (below 1) this student forgets than the memory model assumes, fitted from their own review answers.
-- `plural.ts`: "1 card", "3 cards"; pass `pluralWord` where adding "s" is wrong.
-- `practice.ts`: The Practice page's choices, shared by a lecture's Practice, a class's Practice and the end of a practice session (which offers the class's next lecture with cards for the same choice).
-- `practiceChoice.ts`: A Practice sitting, as the student builds it (docs/proposals/practice.md): which kinds of card, which of them by how well they are known, in what order, from which sections of which lectures.
-- `practiceTest.ts`: Builds a practice test: understanding questions asked exam-style, marked only at the end.
-- `prepareSvg.ts`: Prepares a course's inline `svg` for rendering: makes it theme-legible and strips anything executable.
-- `previousLecture.ts`: How much of the previous lecture's end the prompt lists: its last sections, a bounded list.
-- `problemAnswer.ts`: Checking a worked problem's answer (schema: ProblemItem).
 - `push.ts`: Reminders by web push (docs/proposals/notifications.md).
-- `qrPath.ts`: One SVG path for a QR code: every dark module, offset by the quiet zone.
-- `questionQuality.ts`: Checks on what the questions ASK, as opposed to whether the file is well formed.
-- `readReply.ts`: The JSON in a chat reply, however the reply arrived.
-- `reminderPlan.ts`: The next week of reminders, worked out on the device, which has the memory model and the lectures; the server only sends them at their time (docs/proposals/notifications.md).
-- `roman.ts`: The entry's number in the contents list.
-- `rubric.ts`: The measured half of the course-generation rubric (docs/rubric.md): what a script can count on a generated lecture, the same way every time, so runs on different classes and prompt versions can be compared.
 - `safeStorage.ts`: localStorage wrapper that never throws.
-- `scored.ts`: The id a definition's typed-recall question is scored under.
-- `scrollToAnchor.ts`: Jump to an element on the current page, without touching the URL.
-- `sectionDensity.ts`: How many items each section has for the slides it comes from.
-- `sectionMemory.ts`: How much of a section counts as learned, 0..1.
-- `sectionStats.ts`: Computes per-section progress (studied, got, missed, accuracy) from the stored item results.
-- `sessionAudit.ts`: A sitting read the way a student meets it, measured.
-- `sessionSections.ts`: _no header yet_
-- `shuffle.ts`: Fisher–Yates shuffle.
-- `slugify.ts`: Derives a course's storage id, exactly matching the vanilla app's Store.save() algorithm — required so ids stay stable across the legacy → Zustand migration.
-- `sortedSections.ts`: Sections in their intended order.
-- `sourceCoverage.ts`: Every slide of the student's material accounted for (docs/proposals/trust.md).
-- `sprigMark.ts`: The sprig, as path data in a 0 0 512 512 viewBox.
-- `statusBarFallback.ts`: Room for the iPhone status bar when iOS will not say how much.
-- `studies.ts`: The cards about empirical studies, grouped by study.
 - `syncMerge.ts`: Two devices' saved state, merged.
-- `teacherNotes.ts`: The student's notes on what their teacher said matters, handed to every prompt for a lecture (new, add material, more practice, fix).
-- `termMatch.ts`: Matching a technical term against text, tolerantly enough to be useful and strictly enough to be trusted.
-- `today.ts`: How today's sitting divides its minutes between Review and Learn.
-- `todaySitting.ts`: Works out how many minutes a Today sitting gets for a lecture, from the plan and what is studied already.
-- `todaySuggestions.ts`: Today on the library, as suggestions (the owner, 2026-11-22: "there will never be a day when I need to review everything I have … it should be replaced with some sort of suggestion with what to study today"; docs/proposals/ecosystem.md).
-- `treeKeys.ts`: _no header yet_
-- `treeWords.ts`: How a section stands, in the tree's own terms.
-- `typedAnswer.ts`: Grading a typed answer against a term.
+- `whatsNew.ts`: What's new, as Help shows it: only what a student would notice.
+
+## src/lib/ui/
+
+Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motion, plurals, shuffling.
+
+- `motion.ts`: Whether the reader has asked for less movement.
+- `plural.ts`: "1 card", "3 cards"; pass `pluralWord` where adding "s" is wrong.
+- `qrPath.ts`: One SVG path for a QR code: every dark module, offset by the quiet zone.
+- `scrollToAnchor.ts`: Jump to an element on the current page, without touching the URL.
+- `shuffle.ts`: Fisher–Yates shuffle.
+- `statusBarFallback.ts`: Room for the iPhone status bar when iOS will not say how much.
 - `useDialog.ts`: What every modal owes the person using it: Escape closes it, the page behind does not scroll while it is up, and focus goes back to whatever opened it when it closes.
-- `useGlossary.ts`: Every definition of a lecture, for its terms to be looked up by name.
 - `useKeyboardShortcuts.ts`: Binds a window-level keydown handler while `enabled`.
 - `useListKeys.ts`: The keyboard through a page's list, on a computer (docs/proposals/ design-update.md, "The keyboard for everything"): J and K move to the next and previous row, Enter opens the one with focus (it is a link or a button), and / goes to the page's search box.
 - `useMediaQuery.ts`: Whether a media query matches, kept current as the window changes.
-- `usePaperFill.ts`: The page's paper, as an SVG paint: what a leaf is filled with, so every leaf is cut from the same page it sits on (the owner, 2026-11-26: "all the leaves are just filled in with the same colour and texture of the background plus the vein").
 - `useReportStage.ts`: Where a card that is answered in steps is: the question, the answer showing, or "I don't know".
 - `useSwipe.ts`: How far a finger must carry a card sideways, in pixels, to mean it.
-- `usualTime.ts`: _no header yet_
-- `whatsNew.ts`: What's new, as Help shows it: only what a student would notice.
 
 ## sim/
 
@@ -280,7 +325,7 @@ Command-line tools: screenshots, icons, course audit, this map.
 - `compare-shots.mjs`: How much did a change visibly change?
 - `contrast-report.mjs`: Prints the contrast ratio of every token pair that matters, for every tree/mode combination, so a palette can be tuned against numbers instead of guessed at and eyeballed.
 - `make-icons-set.mjs`: Draws the icon set and writes src/components/iconPaths.ts.
-- `make-icons.mjs`: Draws the app icon and writes public/icons/* and the header mark's path data (src/lib/sprigMark.ts).
+- `make-icons.mjs`: Draws the app icon and writes public/icons/* and the header mark's path data (src/lib/tree/sprigMark.ts).
 - `preview.mjs`: Builds a preview of the current branch that the owner can try on their own phone before anything is merged, as a private claude.ai artifact.
 - `screenshots.mjs`: Screenshots every route, in the states a real person meets.
 - `ui-dashes.mjs`: Lists em dashes in text a student sees: string literals and JSX text under src/, not comments.

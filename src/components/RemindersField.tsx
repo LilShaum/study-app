@@ -1,10 +1,10 @@
-import { scrollToAnchor } from '@/lib/scrollToAnchor';
+import { scrollToAnchor } from '@/lib/ui/scrollToAnchor';
 import { useState } from 'react';
-import { BLOCK_LINE, pushBlock, saveReminderPlan, turnOffReminders, turnOnReminders } from '@/lib/push';
-import { cloudError } from '@/lib/cloud';
+import { BLOCK_LINE, pushBlock, saveReminderPlan, turnOffReminders, turnOnReminders } from '@/lib/data/push';
+import { cloudError } from '@/lib/data/cloud';
 import { useRemindersStore, type ReminderSettings } from '@/store/reminders';
 import { useStudyLogStore } from '@/store/studyLog';
-import { timeLabel, usualStartTime } from '@/lib/usualTime';
+import { timeLabel, usualStartTime } from '@/lib/scheduling/usualTime';
 
 const KINDS: { key: 'daily' | 'secondLook' | 'exam'; label: string }[] = [
   { key: 'daily', label: 'Each day, when there is something to study' },

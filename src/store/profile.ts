@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/safeStorage';
+import { safeJSONStorage } from '@/lib/data/safeStorage';
 
 interface ProfileState {
   /** What the student calls themself; empty until they say. Names their page and its link. */

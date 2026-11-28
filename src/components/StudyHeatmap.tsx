@@ -1,6 +1,6 @@
 import { useMemo, type Dispatch, type SetStateAction } from 'react';
-import { monthLabels, type HeatCell } from '@/lib/heatmap';
-import { dayLeaf } from '@/lib/dayLeaf';
+import { monthLabels, type HeatCell } from '@/lib/progress/heatmap';
+import { dayLeaf } from '@/lib/progress/dayLeaf';
 
 const SIZE = 11;
 const PITCH = 13;

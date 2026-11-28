@@ -1,12 +1,12 @@
-import { partCount } from '@/lib/partCount';
+import { partCount } from '@/lib/sessions/partCount';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
+import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Course } from '@/schema/course';
-import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/buildSessionItems';
-import { explanationFor, phaseOfItem, type LearnPhase } from '@/lib/learnSteps';
+import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
+import { explanationFor, phaseOfItem, type LearnPhase } from '@/lib/sessions/learnSteps';
 import { useSessionStore, restartCardTimer, fileItemOf, isSetAside, lectureOf, cardKey, AGAIN_MAX } from '@/store/session';
-import { onlyStudies } from '@/lib/studies';
+import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
 import { resumesOnOpen, useResumeStore } from '@/store/resume';
 import { CourseTree } from '@/components/CourseTree';
@@ -17,29 +17,29 @@ import type { ComesBack } from '@/components/items/FlashcardCard';
 import { SectionJump } from './SectionJump';
 import { SessionGlossary } from './SessionGlossary';
 import { AdaptiveBar } from './AdaptiveBar';
-import { glossaryOf } from '@/lib/glossary';
+import { glossaryOf } from '@/lib/lecture/glossary';
 import { SessionRail } from './SessionRail';
-import type { CardStage } from '@/lib/useReportStage';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
-import { useSwipe } from '@/lib/useSwipe';
+import type { CardStage } from '@/lib/ui/useReportStage';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
+import { useSwipe } from '@/lib/ui/useSwipe';
 import { ThumbBar } from '@/components/ThumbBar';
 import { Sheet } from '@/components/Sheet';
 import { MixedLectures } from './MixedLectures';
-import { CATCH_UP_HOURS, inWords, missedThisSitting, nextDueAt, whenLabel, type Grade } from '@/lib/memory';
-import { examRule } from '@/lib/exam';
+import { CATCH_UP_HOURS, inWords, missedThisSitting, nextDueAt, whenLabel, type Grade } from '@/lib/scheduling/memory';
+import { examRule } from '@/lib/scheduling/exam';
 import { useCoursesStore } from '@/store/courses';
 import { useLearnStore } from '@/store/learn';
 import { measuredPace, useStudyLogStore } from '@/store/studyLog';
-import { todayAcrossCourses, type CourseToday } from '@/lib/libraryToday';
-import { plannedMinutes, studiedToday, todaySitting } from '@/lib/todaySitting';
-import { CATCH_UP_MINUTES, PART_GAP_HOURS } from '@/lib/today';
-import { sectionsToLearn } from '@/lib/nextToLearn';
-import { lectureName, lecturesOf } from '@/lib/classExams';
-import { choiceCount, choiceLink, choiceOf, countBasis, practiceCount, practiceLink } from '@/lib/practice';
-import { encodeChoice } from '@/lib/practiceChoice';
-import { answerPoints } from '@/lib/answerPoints';
-import { answerKind } from '@/lib/problemAnswer';
-import { termPicked } from '@/lib/mixUps';
+import { todayAcrossCourses, type CourseToday } from '@/lib/scheduling/libraryToday';
+import { plannedMinutes, studiedToday, todaySitting } from '@/lib/scheduling/todaySitting';
+import { CATCH_UP_MINUTES, PART_GAP_HOURS } from '@/lib/scheduling/today';
+import { sectionsToLearn } from '@/lib/scheduling/nextToLearn';
+import { lectureName, lecturesOf } from '@/lib/progress/classExams';
+import { choiceCount, choiceLink, choiceOf, countBasis, practiceCount, practiceLink } from '@/lib/sessions/practice';
+import { encodeChoice } from '@/lib/sessions/practiceChoice';
+import { answerPoints } from '@/lib/grading/answerPoints';
+import { answerKind } from '@/lib/grading/problemAnswer';
+import { termPicked } from '@/lib/sessions/mixUps';
 
 type CardMode = Exclude<StudyMode, 'browse'>;
 
@@ -144,7 +144,7 @@ function comesBackFor(item: SessionItem, lectureId: string, lecture: Course | un
   return { got: when(true), hard: when(true, 'hard'), missed: requeues ? 'again this sitting' : when(false) };
 }
 
-/** A question's explanation, from its section of its own lecture (lib/learnSteps explanationFor). */
+/** A question's explanation, from its section of its own lecture (lib/sessions/learnSteps explanationFor). */
 function ideaFor(item: SessionItem, lecture: Course | undefined): { title: string; text: string } | null {
   if ((item.type !== 'mcq' && item.type !== 'multi') || !lecture) return null;
   const section = lecture.sections.find((s) => s.id === item._sectionId);
@@ -190,14 +190,14 @@ const KEY_HINTS: Record<CardMode, KeyHint[]> = {
   ],
 };
 
-/** A short- or long-answer card (lib/answerPoints) has its own keys, whatever the mode. */
+/** A short- or long-answer card (lib/grading/answerPoints) has its own keys, whatever the mode. */
 const WRITTEN_HINTS: KeyHint[] = [
   { keys: ['Space'], label: 'show the answer' },
   { keys: ['1', '–', '9'], label: 'tick a point' },
   { keys: ['Enter'], label: 'done' },
   ...NAV_HINTS,
 ];
-/** A problem checked against its steps (lib/problemAnswer, 'self'). */
+/** A problem checked against its steps (lib/grading/problemAnswer, 'self'). */
 const STEPS_HINTS: KeyHint[] = [
   { keys: ['Space'], label: 'show the solution' },
   { keys: ['1', '–', '9'], label: 'tick a step' },
@@ -376,7 +376,7 @@ interface Pause {
   asked: number;
   /** What the step's last answer to it was wrong, named for the student. */
   shaky: string[];
-  /** When those are worth one more look: the catch-up (lib/memory.ts). */
+  /** When those are worth one more look: the catch-up (lib/scheduling/memory.ts). */
   backAt: number;
 }
 
@@ -519,7 +519,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // one (a swipe can be an accident). A flipped flashcard takes its own
   // swipes, as its verdict.
   // The page slides off with the finger and the next comes in from the far
-  // edge, one motion (lib/useSwipe).
+  // edge, one motion (lib/ui/useSwipe).
   const cardSwipe = useSwipe({
     enabled: !wideLayout && !pause && !!current && !questionUp,
     onLeft: () => handleNext(),
@@ -653,7 +653,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     const { items: done, results } = useSessionStore.getState();
     const prog = useProgressStore.getState().getProgress(courseId);
     const now = Date.now();
-    // Close to the exam the day comes in parts (lib/today.ts): say when the
+    // Close to the exam the day comes in parts (lib/scheduling/today.ts): say when the
     // next one is, and the misses come back in it.
     if (mode === 'today') {
       const left = todaySitting(courseId, course, prog, now);
@@ -669,7 +669,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     for (const i of results.keys()) if (done[i]) answered.set(cardKey(done[i]), done[i]);
     const recordOf = (item: SessionItem) => useProgressStore.getState().getProgress(lectureOf(item, courseId))[item.id];
     // Misses first: one more look a few hours on is the cheapest gain there is
-    // (lib/memory.ts, catchUpDue), but only if the student knows to come back.
+    // (lib/scheduling/memory.ts, catchUpDue), but only if the student knows to come back.
     // Put right by a retry still counts: the later look is what lasts.
     const missed = [...answered.values()].filter((item) => missedThisSitting(recordOf(item)));
     if (missed.length) {
@@ -1177,7 +1177,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
             </p>
           )}
           {/* What did not settle, by name, and when it comes back: the
-              catch-up a few hours on (lib/memory.ts, catchUpDue). */}
+              catch-up a few hours on (lib/scheduling/memory.ts, catchUpDue). */}
           {pause.shaky.length > 0 && (
             <p className="mx-auto mt-3 max-w-prose text-small text-text-2">
               <span className="text-error">Not yet: </span>
@@ -1236,7 +1236,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
               onAnswered={(got, picked, sure) => {
                 record(got, undefined, sure);
                 // A wrong pick that is another term of the lecture is a mix-up,
-                // kept so Review asks that term beside this question (lib/mixUps).
+                // kept so Review asks that term beside this question (lib/sessions/mixUps).
                 if (got || picked == null || it.type !== 'mcq') return;
                 const lectureId = lectureOf(it, courseId);
                 const lectureCourse = useCoursesStore.getState().courses[lectureId];

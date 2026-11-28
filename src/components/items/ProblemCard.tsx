@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { ProblemItem } from '@/schema/course';
-import { answerKind, checkAnswer, shownAnswer, unitOf, type ProblemVerdict } from '@/lib/problemAnswer';
-import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
-import { useReportStage, type CardStage } from '@/lib/useReportStage';
+import { answerKind, checkAnswer, shownAnswer, unitOf, type ProblemVerdict } from '@/lib/grading/problemAnswer';
+import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
+import { useReportStage, type CardStage } from '@/lib/ui/useReportStage';
 import { DifficultyBadge } from './DifficultyBadge';
 import { SourceNote } from './SourceNote';
 import { CodeBlock, RichText } from './RichText';
@@ -47,7 +47,7 @@ export function SolutionSteps({ steps, upTo = steps.length }: { steps: string[];
  * A problem to work out (schema: ProblemItem), the way an exam sets one.
  *
  * The student works it, on paper or here, then types the answer: a number
- * or a short exact answer is checked (lib/problemAnswer), anything else is
+ * or a short exact answer is checked (lib/grading/problemAnswer), anything else is
  * checked against the worked steps, ticked like a written answer's points.
  * Stuck, the steps come one at a time: a worked solution that fades in on
  * request, so the student does as much of it as they can (docs/evidence.md,

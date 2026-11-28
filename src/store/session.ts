@@ -1,21 +1,21 @@
 import { create } from 'zustand';
 import type { Course } from '@/schema/course';
-import { buildSessionItems, recallId, type CardKind, type SessionItem, type StudyMode } from '@/lib/buildSessionItems';
-import { sectionsFor, type PracticeChoice } from '@/lib/practiceChoice';
+import { buildSessionItems, recallId, type CardKind, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
+import { sectionsFor, type PracticeChoice } from '@/lib/sessions/practiceChoice';
 import { isMissed, useProgressStore, type ItemResult } from './progress';
-import { answerPoints } from '@/lib/answerPoints';
-import { examRule } from '@/lib/exam';
+import { answerPoints } from '@/lib/grading/answerPoints';
+import { examRule } from '@/lib/scheduling/exam';
 import { usePlanStore } from './plan';
 import { useLearnStore } from './learn';
-import { todaySitting } from '@/lib/todaySitting';
+import { todaySitting } from '@/lib/scheduling/todaySitting';
 import { measuredPace, useStudyLogStore, type AnswerEvent } from './studyLog';
-import { getPersonalScale, retrievability, type Grade } from '@/lib/memory';
-import { applyPersonalScale } from '@/lib/personalScale';
-import { twinsOf } from '@/lib/linkedTerms';
+import { getPersonalScale, retrievability, type Grade } from '@/lib/scheduling/memory';
+import { applyPersonalScale } from '@/lib/scheduling/personalScale';
+import { twinsOf } from '@/lib/progress/linkedTerms';
 import { useCoursesStore } from './courses';
-import { onlyStudies } from '@/lib/studies';
-import { mixLectures } from '@/lib/mixLectures';
-import { ADAPTIVE_WINDOW } from '@/lib/buildSessionItems';
+import { onlyStudies } from '@/lib/lecture/studies';
+import { mixLectures } from '@/lib/sessions/mixLectures';
+import { ADAPTIVE_WINDOW } from '@/lib/sessions/buildSessionItems';
 
 /** The adaptive quiz plans its next window when this few cards are left. */
 const ADAPTIVE_TOP_UP = 3;
@@ -28,7 +28,7 @@ let shownAt = Date.now();
 
 /**
  * The lecture a card belongs to: its own in a class's mixed Practice
- * (lib/mixLectures), else the session's.
+ * (lib/sessions/mixLectures), else the session's.
  */
 export function lectureOf(item: SessionItem, sessionCourseId: string): string {
   return item._courseId ?? sessionCourseId;
@@ -96,11 +96,11 @@ interface SessionState {
   setPendingKind: (kind: CardKind | null) => void;
   /**
    * The Practice page's studies choice: 'all', one study's key
-   * (lib/studies.ts), or null for every card. Set and kept like pendingKind.
+   * (lib/lecture/studies.ts), or null for every card. Set and kept like pendingKind.
    */
   pendingStudy: string | null;
   setPendingStudy: (study: string | null) => void;
-  /** A Practice sitting as the student built it (lib/practiceChoice). Set and kept like pendingKind. */
+  /** A Practice sitting as the student built it (lib/sessions/practiceChoice). Set and kept like pendingKind. */
   pendingPractice: PracticeChoice | null;
   setPendingPractice: (choice: PracticeChoice | null) => void;
   /**
@@ -114,7 +114,7 @@ interface SessionState {
   init: (courseId: string, course: Course, mode: StudyMode, sectionId?: string, resumeItemId?: string, fullDay?: boolean) => void;
   /**
    * A class's Practice with the lectures mixed in one sitting
-   * (lib/mixLectures): each lecture's list as its own session of `mode`
+   * (lib/sessions/mixLectures): each lecture's list as its own session of `mode`
    * builds it (with the pending kind and studies), spread through the
    * sitting. Each card carries its lecture, and its answer is recorded there.
    * `courseId` is the lecture the session was opened from; `resume` a
@@ -259,7 +259,7 @@ const isGradable = (item: SessionItem) =>
 /** Ephemeral, in-memory only — an active study session is not persisted. */
 /**
  * A term never answered in this lecture but answered in another one where it
- * means the same (lib/linkedTerms) starts from that record, so what the
+ * means the same (lib/progress/linkedTerms) starts from that record, so what the
  * student studied before answers were mirrored counts too. Only fills gaps:
  * a record this lecture already has is its own.
  */
@@ -546,7 +546,7 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     while (end + 1 < items.length && items[end + 1]._block === item._block) end++;
     let at = Math.min(index + 1 + AGAIN_AFTER, end + 1);
     // Before the step's question to write, which is asked last as the
-    // thorough test (lib/learnSteps): a retry after it read as the order
+    // thorough test (lib/sessions/learnSteps): a retry after it read as the order
     // going wrong (the owner, 2026-10-26). Unless that is straight after itself.
     const writing = items.findIndex((i, n) => n > index + 1 && n < at && ((i.type === 'flashcard' && !!answerPoints(i)) || i.type === 'problem'));
     if (writing > 0) at = writing;
@@ -754,7 +754,7 @@ export function recordAnswers(answers: { courseId: string; item: { id: string; t
       item: item.id,
     });
     add(results, courseId, { itemId: item.id, got, ...(grade ? { grade } : {}) });
-    // The same term in the student's other lectures (lib/linkedTerms).
+    // The same term in the student's other lectures (lib/progress/linkedTerms).
     for (const twin of twinsOf(courses, courseId, item.id)) add(results, twin.courseId, { itemId: twin.id, got, ...(grade ? { grade } : {}) });
   }
   for (const [courseId, list] of events) useStudyLogStore.getState().logAnswers(courseId, list);

@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { sortedSections } from '@/lib/sortedSections';
-import { newExamId, writeClassExams, type ClassExamView, type Coverage } from '@/lib/classExams';
+import { sortedSections } from '@/lib/lecture/sortedSections';
+import { newExamId, writeClassExams, type ClassExamView, type Coverage } from '@/lib/progress/classExams';
 import type { Course } from '@/schema/course';
 import { useCoursesStore } from '@/store/courses';
-import { persisted } from '@/lib/safeStorage';
+import { persisted } from '@/lib/data/safeStorage';
 import { toast } from '@/store/toast';
-import { roman } from '@/lib/roman';
+import { roman } from '@/lib/lecture/roman';
 import { Sheet } from './Sheet';
 
 interface ClassExamDialogProps {
@@ -24,7 +24,7 @@ interface ClassExamDialogProps {
  * across the class's lectures. A whole lecture, or open one and tick its
  * sections.
  *
- * Saving writes each lecture the exams that cover it (lib/classExams), so
+ * Saving writes each lecture the exams that cover it (lib/progress/classExams), so
  * Today, Review and the library plan from it with no change: each lecture
  * follows the nearest exam that covers it.
  */

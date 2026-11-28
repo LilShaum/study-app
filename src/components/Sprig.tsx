@@ -1,5 +1,5 @@
-import { SPRIG_LEAF_STROKE_WIDTH, SPRIG_LEAVES, SPRIG_STEM, SPRIG_VIEWBOX } from '@/lib/sprigMark';
-import { opticalStroke } from '@/lib/opticalStroke';
+import { SPRIG_LEAF_STROKE_WIDTH, SPRIG_LEAVES, SPRIG_STEM, SPRIG_VIEWBOX } from '@/lib/tree/sprigMark';
+import { opticalStroke } from '@/lib/tree/opticalStroke';
 
 interface SprigProps {
   /**

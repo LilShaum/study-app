@@ -1,7 +1,7 @@
-import { MAKE_KINDS, type MakeKind } from '@/lib/makeKinds';
+import { MAKE_KINDS, type MakeKind } from '@/lib/prompts/makeKinds';
 
 /**
- * Which kinds of item to make (lib/makeKinds), as boxes always in view.
+ * Which kinds of item to make (lib/prompts/makeKinds), as boxes always in view.
  *
  * Given `onAi`, two named ways sit over the boxes, set as the app sets every
  * one-of choice: "The AI chooses" (every kind is open to it, and it picks the

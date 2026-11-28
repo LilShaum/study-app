@@ -84,7 +84,7 @@ desktop widths.
 **A. The library's Today.** (1) Keep one row per lecture: each says what
 it holds, but the student chooses every day. (2) One Start for the day
 across every lecture, the lectures listed under it with their share:
-Today already plans across lectures (lib/libraryToday), and it is the
+Today already plans across lectures (lib/scheduling/libraryToday), and it is the
 Duolingo ease the owner asked for. (3) Both: one Start on top, rows below
 for a lecture alone. **(3)**: one tap for the usual day, and nothing lost
 for the day a student wants one lecture.
@@ -161,7 +161,7 @@ pick changed once it was on a screen:
 - **The tree.** "Tap a branch" stays a number per branch: aiming at a limb
   is right about 65% of the time even full size (components/CourseTree).
   Numbers on the crown were lost among the leaves, so they ride a ring
-  outside it with hairlines that never cross (lib/treeKeys). Every tree
+  outside it with hairlines that never cross (lib/tree/treeKeys). Every tree
   had a blank quarter above its crown; the lecture page now starts the
   sheet at the crown, so the larger tree costs no more of the first screen.
   The three versions are live behind a switch ("Tree 1 2 3"), none picked:
@@ -173,7 +173,7 @@ The owner said yes to A, B, C and D, and chose the tree's first version as
 the default: "make it version 1 by default but if u do something the
 numbers pop up cleanly … when u press ur finger on a branch or swipe across
 them … and move with the branches". So version 1 shipped alone, the switch
-and version 3 went, and version 2's numbering (lib/treeKeys) is kept for
+and version 3 went, and version 2's numbering (lib/tree/treeKeys) is kept for
 that reveal, which is planned and shown to the owner before it ships.
 
 ## 6. What would change this plan

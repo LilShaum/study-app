@@ -12,7 +12,7 @@ import { rng, type Rand } from './random';
  * What the app's logic reads from content, and so what the stand-in has to
  * get right:
  *  - which questions name which terms (Learn puts a question in the step
- *    whose terms it uses — lib/learnSteps.ts);
+ *    whose terms it uses — lib/sessions/learnSteps.ts);
  *  - abbreviations, which are matched too ("Michaelis constant (Km)" is also
  *    "Km");
  *  - a section's subject term, which turns up in a large share of its
@@ -106,7 +106,7 @@ const NOUNS = ['kinase', 'receptor', 'channel', 'hormone', 'factor', 'pathway', 
 const FILLER = ['which', 'statement', 'best', 'describes', 'role', 'when', 'what', 'happens', 'during', 'effect', 'on', 'cell', 'the', 'is', 'a', 'of', 'in'];
 // A worked example's own wording (2026-10-26). From FILLER, an example's
 // eighteen words held nearly every word a card can have, so every card read
-// as practising every example (lib/learnSteps PRACTISES) and Learn moved it.
+// as practising every example (lib/sessions/learnSteps PRACTISES) and Learn moved it.
 // A card now shares words with an example only through the terms both name.
 const EXAMPLE_FILLER = ['then', 'gives', 'step', 'next', 'rises', 'falls', 'so', 'so', 'and', 'to', 'by', 'it'];
 

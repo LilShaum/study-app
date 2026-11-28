@@ -1,9 +1,9 @@
-import type { AnyItem } from '@/lib/buildSessionItems';
-import type { Grade } from '@/lib/memory';
+import type { AnyItem } from '@/lib/sessions/buildSessionItems';
+import type { Grade } from '@/lib/scheduling/memory';
 import { McqCard } from './McqCard';
 import { MultiCard } from './MultiCard';
 import { FlashcardCard, type ComesBack } from './FlashcardCard';
-import type { CardStage } from '@/lib/useReportStage';
+import type { CardStage } from '@/lib/ui/useReportStage';
 import { DefinitionCard } from './DefinitionCard';
 import { ExampleCard } from './ExampleCard';
 import { ExplainCard } from './ExplainCard';
@@ -24,7 +24,7 @@ interface ItemRendererProps {
   onMissed?: () => void;
   /** A flip card: when it comes back after each grade. */
   comesBack?: ComesBack;
-  /** A question: the explanation it rests on (lib/learnSteps explanationFor). */
+  /** A question: the explanation it rests on (lib/sessions/learnSteps explanationFor). */
   idea?: { title: string; text: string } | null;
   /** The student overruling a typed answer's verdict. */
   onOverride?: (correct: boolean) => void;

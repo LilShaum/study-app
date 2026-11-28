@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
-import { treeCounts, treeWordParts, type TreeCounts } from '@/lib/treeWords';
+import { treeCounts, treeWordParts, type TreeCounts } from '@/lib/tree/treeWords';
 import { CourseTree } from './CourseTree';
 
 /** The line of words: the plain statement that agrees with the drawing. */

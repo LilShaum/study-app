@@ -3,12 +3,12 @@
  * Used in Learn and Browse; the typed recall of the term is a separate card (RecallCard).
  */
 import type { DefinitionItem } from '@/schema/course';
-import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
+import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
 import { SourceNote } from './SourceNote';
 import { RelatedTerms } from './RelatedTerms';
-import { useGlossary } from '@/lib/useGlossary';
+import { useGlossary } from '@/lib/lecture/useGlossary';
 import { RichText } from './RichText';
 
 interface DefinitionCardProps {

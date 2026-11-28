@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Course } from '@/schema/course';
-import { sortedSections } from '@/lib/sortedSections';
+import { sortedSections } from '@/lib/lecture/sortedSections';
 import { BrowseItem } from './BrowseItem';
 import { AddItemButton } from '@/components/items/AddItemButton';
 import { RichText } from '@/components/items/RichText';

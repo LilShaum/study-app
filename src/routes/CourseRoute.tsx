@@ -3,41 +3,41 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { PracticeKinds } from '@/components/PracticeKinds';
 import { useCoursesStore } from '@/store/courses';
 import type { Course } from '@/schema/course';
-import { exportCourse } from '@/lib/exportCourse';
-import { cloudError, hasSavedSignIn, shareCourse } from '@/lib/cloud';
-import { sortedSections } from '@/lib/sortedSections';
-import { sectionStats } from '@/lib/sectionStats';
-import { scoredEntries } from '@/lib/scored';
+import { exportCourse } from '@/lib/lecture/exportCourse';
+import { cloudError, hasSavedSignIn, shareCourse } from '@/lib/data/cloud';
+import { sortedSections } from '@/lib/lecture/sortedSections';
+import { sectionStats } from '@/lib/progress/sectionStats';
+import { scoredEntries } from '@/lib/progress/scored';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { bookmarkResolves, useResumeStore } from '@/store/resume';
 import { toast } from '@/store/toast';
 import { Icon } from '@/components/Icon';
 import { LectureTree } from '@/components/LectureTree';
 import { ThumbBar } from '@/components/ThumbBar';
-import { useListKeys } from '@/lib/useListKeys';
+import { useListKeys } from '@/lib/ui/useListKeys';
 import { Sheet } from '@/components/Sheet';
 import { SectionDetail } from '@/components/SectionDetail';
 import { SpecimenLabel } from '@/components/SpecimenLabel';
 import { AddToCourseDialog, type AddMode } from '@/components/AddToCourseDialog';
-import { kindsOf } from '@/lib/makeKinds';
+import { kindsOf } from '@/lib/prompts/makeKinds';
 import { CourseHealthPanel } from '@/components/CourseHealthPanel';
-import { analyseCourseHealth, findingGroup } from '@/lib/courseHealth';
+import { analyseCourseHealth, findingGroup } from '@/lib/checks/courseHealth';
 import { CourseDetailsDialog } from '@/components/CourseDetailsDialog';
-import { CATCH_UP_HOURS, isDueFor, missedThisSitting } from '@/lib/memory';
-import { nextSectionToLearn } from '@/lib/nextToLearn';
-import { examRule } from '@/lib/exam';
-import { buildSessionItems } from '@/lib/buildSessionItems';
-import { DEFAULT_MINUTES, PARTS } from '@/lib/today';
-import { plannedMinutes, studiedToday, todaySitting } from '@/lib/todaySitting';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { CATCH_UP_HOURS, isDueFor, missedThisSitting } from '@/lib/scheduling/memory';
+import { nextSectionToLearn } from '@/lib/scheduling/nextToLearn';
+import { examRule } from '@/lib/scheduling/exam';
+import { buildSessionItems } from '@/lib/sessions/buildSessionItems';
+import { DEFAULT_MINUTES, PARTS } from '@/lib/scheduling/today';
+import { plannedMinutes, studiedToday, todaySitting } from '@/lib/scheduling/todaySitting';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 import { usePlanStore } from '@/store/plan';
 import { measuredPace, useStudyLogStore } from '@/store/studyLog';
 import { ExamDialog } from '@/components/ExamDialog';
-import { notesFromAI } from '@/lib/notesFromAI';
-import { runsOf, sourceCoverage } from '@/lib/sourceCoverage';
-import { examLabel, ranges } from '@/lib/examLabel';
-import { classOf, lectureExam } from '@/lib/classExams';
-import { plural } from '@/lib/plural';
+import { notesFromAI } from '@/lib/lecture/notesFromAI';
+import { runsOf, sourceCoverage } from '@/lib/checks/sourceCoverage';
+import { examLabel, ranges } from '@/lib/lecture/examLabel';
+import { classOf, lectureExam } from '@/lib/progress/classExams';
+import { plural } from '@/lib/ui/plural';
 
 interface Counts {
   total: number;
@@ -45,7 +45,7 @@ interface Counts {
   explain: number;
   graphic: number;
   gradable: number;
-  /** Studied items due for review now (see lib/memory.ts). */
+  /** Studied items due for review now (see lib/scheduling/memory.ts). */
   due: number;
   /** Scorable items answered at least once. */
   studied: number;
@@ -254,7 +254,7 @@ export function CourseRoute() {
   const today = useMemo(() => {
     if (!course || !id) return null;
     // What is left of the day's time once some is studied, or the short
-    // catch-up after it (lib/todaySitting). `logs` and `minutes` are what it
+    // catch-up after it (lib/scheduling/todaySitting). `logs` and `minutes` are what it
     // reads, so they are what make this recompute.
     void logs;
     void minutes;
@@ -324,7 +324,7 @@ export function CourseRoute() {
           .join(', ') + '.';
   // The exam this lecture is planned for now: its own, or the next class exam on it.
   const exam = lectureExam(course, now);
-  // The last days before it, the day comes in parts (lib/today.ts, partMinutes).
+  // The last days before it, the day comes in parts (lib/scheduling/today.ts, partMinutes).
   const partLine =
     today?.part != null && !today.catchUp && !today.empty
       ? `Close to the exam, ${PARTS === 3 ? 'three' : PARTS} sittings of about ${Math.round(today.part)} minutes a few hours apart do more than one long one.`
@@ -396,7 +396,7 @@ export function CourseRoute() {
                 course.sections.length
               } section${course.sections.length === 1 ? '' : 's'}`,
             },
-            // Every slide accounted for (lib/sourceCoverage): the one count
+            // Every slide accounted for (lib/checks/sourceCoverage): the one count
             // that says whether the lecture skipped part of the deck.
             { label: 'Slides', value: slidesLine(course) },
             {

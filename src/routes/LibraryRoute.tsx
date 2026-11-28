@@ -5,27 +5,27 @@ import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { useResumeStore } from '@/store/resume';
-import { useListKeys } from '@/lib/useListKeys';
-import { beginWriteCheck, writesLanded } from '@/lib/safeStorage';
+import { useListKeys } from '@/lib/ui/useListKeys';
+import { beginWriteCheck, writesLanded } from '@/lib/data/safeStorage';
 import { toast } from '@/store/toast';
 import { Icon } from '@/components/Icon';
 import { Sprig } from '@/components/Sprig';
 import { LazyTree } from '@/components/LazyTree';
-import { scoredEntries } from '@/lib/scored';
-import { isDueFor } from '@/lib/memory';
-import { sectionStats } from '@/lib/sectionStats';
+import { scoredEntries } from '@/lib/progress/scored';
+import { isDueFor } from '@/lib/scheduling/memory';
+import { sectionStats } from '@/lib/progress/sectionStats';
 import { NewCourseDialog } from '@/components/NewCourseDialog';
-import { examRule } from '@/lib/exam';
-import { clearSavedTests } from '@/lib/practiceTest';
+import { examRule } from '@/lib/scheduling/exam';
+import { clearSavedTests } from '@/lib/sessions/practiceTest';
 import { KeepSafe } from '@/components/KeepSafe';
 import { RestoreButton } from '@/components/Backup';
 import { useStudyLogStore } from '@/store/studyLog';
 import { usePlanStore, DAILY_CHOICES } from '@/store/plan';
-import { todaySuggestions } from '@/lib/todaySuggestions';
-import { roman } from '@/lib/roman';
-import { toastNotesFromAI } from '@/lib/notesFromAI';
+import { todaySuggestions } from '@/lib/scheduling/todaySuggestions';
+import { roman } from '@/lib/lecture/roman';
+import { toastNotesFromAI } from '@/lib/lecture/notesFromAI';
 import { ThumbBar } from '@/components/ThumbBar';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
 /** The classes open on the library, on this device. */
 const OPEN_KEY = 'arborous:library-open';
@@ -64,7 +64,7 @@ export function LibraryRoute() {
   const bookmarks = useResumeStore((s) => s.byCourse);
   // J and K through the lectures, / to search (a computer's keyboard).
   useListKeys();
-  // Two to four suggestions, each into one way to study (lib/todaySuggestions).
+  // Two to four suggestions, each into one way to study (lib/scheduling/todaySuggestions).
   const suggestions = useMemo(
     () =>
       todaySuggestions(
@@ -578,7 +578,7 @@ function IndexLine({
 
 /**
  * One daily time for every course together, split by how soon each exam is
- * (lib/dailyShare.ts). Off until chosen: until then each course keeps its own.
+ * (lib/scheduling/dailyShare.ts). Off until chosen: until then each course keeps its own.
  */
 function DailyTime() {
   const total = usePlanStore((s) => s.total);

@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { Icon } from './Icon';
-import { useDialog } from '@/lib/useDialog';
+import { useDialog } from '@/lib/ui/useDialog';
 
 interface SheetProps {
   /** Read out for the dialog, and set as its heading unless `title` says otherwise. */

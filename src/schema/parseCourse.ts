@@ -1,6 +1,6 @@
 import { ClassExamSchema, CourseSchema, InventorySchema, SCHEMA_VERSION, SourcePagesSchema, type Course } from './course';
 import { formatZodError } from './formatZodError';
-import { cutMessage, readReply } from '@/lib/readReply';
+import { cutMessage, readReply } from '@/lib/prompts/readReply';
 
 export type ParseCourseResult =
   | { ok: true; course: Course; warning?: string }
@@ -47,7 +47,7 @@ export function parseCourse(raw: unknown): ParseCourseResult {
 
   // Return the caller's own object (not Zod's parsed copy) so that export
   // round-trips are byte-for-byte lossless, including any unknown fields.
-  // The one exception: the exam list (lib/classExams). It is someone else's
+  // The one exception: the exam list (lib/progress/classExams). It is someone else's
   // file, so only well-formed exams are kept, at most twenty, and a bad one
   // costs only itself, never the lecture or the other exams.
   let course = raw as Course;
@@ -60,7 +60,7 @@ export function parseCourse(raw: unknown): ParseCourseResult {
     else delete metadata.inventory;
     course = { ...course, metadata };
   }
-  // The slide accounting (lib/sourceCoverage) is read the same way: kept
+  // The slide accounting (lib/checks/sourceCoverage) is read the same way: kept
   // cleaned, or dropped whole, never the lecture.
   if (course.metadata.source_pages !== undefined) {
     const pages = SourcePagesSchema.safeParse(course.metadata.source_pages);
@@ -119,7 +119,7 @@ export async function parseCourseFile(file: File): Promise<ParseCourseResult> {
   }
 
   // A reply saved straight from a chat may be wrapped in text or cut off
-  // partway; lib/readReply keeps what it can.
+  // partway; lib/prompts/readReply keeps what it can.
   const read = readReply(text);
   if (!read.ok) return { ok: false, error: 'Could not parse the file. Make sure it is a valid JSON file.' };
   const parsed = parseCourse(read.json);

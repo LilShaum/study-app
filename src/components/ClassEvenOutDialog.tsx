@@ -1,20 +1,20 @@
 import { useMemo, useState } from 'react';
 import type { Course } from '@/schema/course';
-import { buildClassEvenOptionsPrompt, classToRework, longestShare, readClassEvenOptions, readEvenReply } from '@/lib/evenOptions';
-import { lecturesOf } from '@/lib/classExams';
+import { buildClassEvenOptionsPrompt, classToRework, longestShare, readClassEvenOptions, readEvenReply } from '@/lib/prompts/evenOptions';
+import { lecturesOf } from '@/lib/progress/classExams';
 import { parseFragment } from '@/schema/fragment';
-import { planMerge } from '@/lib/mergeFragment';
-import { sortedSections } from '@/lib/sortedSections';
-import { lectureName } from '@/lib/classExams';
-import { persisted } from '@/lib/safeStorage';
+import { planMerge } from '@/lib/prompts/mergeFragment';
+import { sortedSections } from '@/lib/lecture/sortedSections';
+import { lectureName } from '@/lib/progress/classExams';
+import { persisted } from '@/lib/data/safeStorage';
 import { useCoursesStore } from '@/store/courses';
 import { toast } from '@/store/toast';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
-import { plural } from '@/lib/plural';
+import { plural } from '@/lib/ui/plural';
 
 /**
- * Even out the answers (lib/evenOptions.ts) for every lecture of a class in
+ * Even out the answers (lib/prompts/evenOptions.ts) for every lecture of a class in
  * one prompt and one reply. Each question carries the passage from the notes
  * it came from, so the prompt works in any chat; the reply is checked per
  * lecture, previewed, and merged into each as corrections under the same ids.

@@ -18,17 +18,17 @@ All 57 tests in the diff's own test files pass. No app code imports from `sim/`.
 ## Medium
 
 ### M1. Sub-second card views become 0-second samples; a 0 pace makes `fitMinutes` serve the whole due list
-`src/store/studyLog.ts:48-49`, `src/lib/buildSessionItems.ts:38-48` — **test**.
+`src/store/studyLog.ts:48-49`, `src/lib/sessions/buildSessionItems.ts:38-48` — **test**.
 - `logCard` rejects `seconds <= 0` but then stores `Math.round(s)`, so 0.4 s is stored as 0. Fifteen skims (tapping Next through definitions or examples, or flipping through Prev/Next) gives `measuredPace` a median of 0 for that type; `fitMinutes` then never breaks (`spent + 0 > limit` is never true) and Today/Review serve every card of that type. Reproduced: 15 × 0.4 s → `{flashcard: 0}` → 500/500 served for a 1-minute sitting.
 - Fix: `if (seconds < 1) return;` (or `Math.max(1, Math.round(s))`) in `logCard`, and floor the median in `measuredPace` (e.g. `Math.max(3, median)`).
 
 ### M2. A Review sitting has no ceiling any more
-`src/lib/buildSessionItems.ts:38-48, 373` — **test**.
+`src/lib/sessions/buildSessionItems.ts:38-48, 373` — **test**.
 - The old fixed 50 existed because "a sitting that long is one nobody finishes". Now the size is minutes ÷ measured pace with no cap: 90 min at a measured 4 s/flashcard is 1350 cards in one sitting (reproduced); 30 min at the 12 s default is 150. Fast flashcard graders are common.
 - Fix: keep the minutes sizing but add a soft ceiling in the `review` case, e.g. `.slice(0, MAX_SITTING)` with 100–150, and rely on "Keep reviewing" for the rest.
 
 ### M3. `fitMinutes` drops a card that exactly fits when `minutes*60` rounds below the seconds sum
-`src/lib/buildSessionItems.ts:43`, `src/lib/today.ts:97-99` — **test**.
+`src/lib/sessions/buildSessionItems.ts:43`, `src/lib/scheduling/today.ts:97-99` — **test**.
 - `splitSitting` returns `reviewMinutes = dueSeconds/60`; `fitMinutes` compares against `minutes*60`. For 404 of the first 20 000 integer second-sums (123, 245, 246, 247, 490, …) `(x/60)*60 < x`, so the last due card is left out of Today even though it fits. Reproduced: 35+35+35+18 = 123 s → 3 of 4 served. Pre-existing in the old inline loop, now in the shared helper, so worth fixing here.
 - Fix: work in seconds (`fitSeconds(list, seconds, pace)`), or compare `spent + s > minutes*60 + 1e-6`.
 
@@ -39,17 +39,17 @@ All 57 tests in the diff's own test files pass. No app code imports from `sim/`.
 - Fix: add `cardShown: () => { shownAt = Date.now(); }` to the store; call it when the pause closes (`setPause(null)`), in `retryMissed`, and in `jumpToSection` (after logging the card being left if you want it counted).
 
 ### M5. A backup taken while storage is full is silently stale
-`src/lib/backup.ts:34-38` — **read**.
+`src/lib/data/backup.ts:34-38` — **read**.
 - `makeBackup` copies localStorage strings. When writes have been failing (quota), the in-memory stores are ahead of localStorage; the student who backs up *because* the app said storage is full gets a file missing everything since the first failed write, with no warning. This is the exact moment a student reaches for Back up.
 - Fix: build the backup from each persisted store's in-memory state (`{state: partialize(store.getState()), version: 0}` for courses/progress/resume/plan/theme/onboarding/fallen/study-log), or at minimum warn when a write has failed this session (expose `quotaWarned`).
 
 ### M6. Any store write after `restoreBackup` overwrites the restored key with the old in-memory state
-`src/lib/backup.ts:86-105`, `src/components/Backup.tsx:59-63` — **test** (mechanism), **read** (exposure).
+`src/lib/data/backup.ts:86-105`, `src/components/Backup.tsx:59-63` — **test** (mechanism), **read** (exposure).
 - Reproduced: restore a theme of `dark`, then `setMode('light')` → localStorage is `light`. In the restoring tab the window is tiny (restore → `reload()` in the same task, and neither Help nor the empty Library writes on render), so this is fine in practice. It is real with a second tab open (desktop Safari/Chrome, or an iPad split view): that tab's next write — answering a card, saving a theme — replaces the restored courses/progress with its old copy.
 - Fix: cheapest is a `storage` listener that reloads when an `arborous:` key changes underneath a tab; or say "close other Arborous tabs" in the confirm text.
 
 ### M7. Backups from a future app version are accepted and can be wiped on first write
-`src/lib/backup.ts:49-64` — **read**, forward-looking.
+`src/lib/data/backup.ts:49-64` — **read**, forward-looking.
 - `readBackup` ignores `version` and stamps 1. Today every store is persist version 0, so old↔new is fine. The day a store bumps `persist.version`, restoring a *newer* backup into an older install makes zustand skip hydration (no `migrate`), the store starts empty, and its next `set` writes the empty state over the restored key.
 - Fix: refuse `version > 1` with "made by a newer Arborous", and record the app version in the file.
 
@@ -59,10 +59,10 @@ All 57 tests in the diff's own test files pass. No app code imports from `sim/`.
 - **L2** `src/store/session.ts:243-262` `setResult` (the "I was right" override) revises progress but not the answer log; the log keeps the original verdict. Calibration data only.
 - **L3** `src/store/session.ts:212-217` `afterMiss` uses `<=`: a hit on an item at the 365-day ceiling (or in the same millisecond) is logged as following a miss. Calibration only.
 - **L4** `src/components/Backup.tsx:29-31` resets `e.target.value` before `await file.text()`. Works in current browsers; reorder to after the read costs nothing and removes the one way the picked File could be invalidated.
-- **L5** `src/lib/backup.ts:114-118` Chrome/Android's Web Share file allowlist excludes `application/json`, so `canShare` is false there and it falls to the download path (works). On an iOS home-screen app the download fallback (if `share` throws anything other than AbortError) opens a preview/blank page; the comment acknowledges it. Fine as long as `share` succeeds, which it should for a user-gesture call.
+- **L5** `src/lib/data/backup.ts:114-118` Chrome/Android's Web Share file allowlist excludes `application/json`, so `canShare` is false there and it falls to the download path (works). On an iOS home-screen app the download fallback (if `share` throws anything other than AbortError) opens a preview/blank page; the comment acknowledges it. Fine as long as `share` succeeds, which it should for a user-gesture call.
 - **L6** `src/store/studyLog.ts:59` `days[day] += s` adds up to 180 s for a card left open across a phone lock, on the day the student returns. Only the study log's "seconds by day" is affected.
 - **L7** `src/components/AddToCourseDialog.tsx:82-86` the follow-up `updateCourse` that writes `exam_sections` is outside `persisted()`; the merge just landed so it will almost always succeed, but a failure here is silent.
-- **L8** `src/lib/exam.ts:60-61` (pre-existing) an `exam_sections` list that filters to nothing (the only covered section was deleted) becomes scope=all. Now that lists are always explicit this is the one way to get the old "everything counts" behaviour by accident.
+- **L8** `src/lib/scheduling/exam.ts:60-61` (pre-existing) an `exam_sections` list that filters to nothing (the only covered section was deleted) becomes scope=all. Now that lists are always explicit this is the one way to get the old "everything counts" behaviour by accident.
 
 ## Checked and fine
 

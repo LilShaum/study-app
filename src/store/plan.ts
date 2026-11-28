@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/safeStorage';
-import { DEFAULT_MINUTES } from '@/lib/today';
+import { safeJSONStorage } from '@/lib/data/safeStorage';
+import { DEFAULT_MINUTES } from '@/lib/scheduling/today';
 
 /**
  * How long the student means to study each course a day.
@@ -17,7 +17,7 @@ interface PlanState {
   byCourse: Record<string, { minutes: number }>;
   /**
    * One daily time for every course together, split between them by how
-   * soon each exam is (lib/dailyShare.ts). Null: each course has its own.
+   * soon each exam is (lib/scheduling/dailyShare.ts). Null: each course has its own.
    */
   total: number | null;
   /** When `total` was last set, so sync keeps the latest choice across devices. */

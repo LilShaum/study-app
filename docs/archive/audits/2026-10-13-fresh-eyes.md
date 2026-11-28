@@ -27,9 +27,9 @@ sitting answered by a card fewer than five before (Endocrinology day 3: 11 of
 | Nutrition | 11, 2, 7, 9, 2, 2 | 0, 0, 0, 2, 0, 0 |
 | Psychology | 2, 2, 5, 3, 5, 3 | 0 everywhere |
 
-**Change.** `spaced()` in `lib/learnSteps.ts`: same cards, same time, each
+**Change.** `spaced()` in `lib/sessions/learnSteps.ts`: same cards, same time, each
 moved to the first place at least five cards from a card that answers it.
-Used by Review and Today's review part. Test: `lib/reviewOrder.test.ts`
+Used by Review and Today's review part. Test: `lib/sessions/reviewOrder.test.ts`
 (failed before, passes after). Simulator (5 seeds, equal seeds): level, every
 scenario within ±1 point (steady-30 60→61, busy-20 31→30, half-scope 85→85,
 harsh 19→20, late-start 69→69, crammer 79→78).
@@ -42,7 +42,7 @@ planned the full daily time again: on a 2-hour day, a 40-minute part then a
 132-minute sitting straight after (184 minutes, and no spacing).
 
 **Change.** Keep going while parts are planned is one more part
-(`lib/todaySitting.ts`). Test in `lib/reviewOrder.test.ts` (failed before).
+(`lib/scheduling/todaySitting.ts`). Test in `lib/sessions/reviewOrder.test.ts` (failed before).
 
 ### 3. A multi-day harness for real lectures (brief 5.4)
 
@@ -104,7 +104,7 @@ What happened to each open finding above:
    minutes, 28 on day 0 with Questions first (was 39 and 58).
 3. **Review fills whole sittings from day 3**: addressed through finding 4.
 4. **Calibration**: the app now fits the student's forgetting rate itself
-   (`lib/personalScale.ts`), cautiously, from their logged reviews. A slow
+   (`lib/scheduling/personalScale.ts`), cautiously, from their logged reviews. A slow
    forgetter gains 8 to 11 points in the simulator; the default student is
    within noise in exam score, "held" 3 to 5 lower in a few scenarios
    (sim/FINDINGS.md). The simulated student's card times are now the owner's

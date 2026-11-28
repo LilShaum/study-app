@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { BASE_PATH } from '@/lib/basePath';
+import { BASE_PATH } from '@/lib/data/basePath';
 import { useToastStore } from '@/store/toast';
 import { ShareApp } from './ShareApp';
 

@@ -14,7 +14,7 @@ done when it is tested and live (see §7). Load `working-method`,
 **Done 2026-10-29, problems to work out (live):** a `problem` item for
 classes built on methods (math, physics, chemistry, code): the question,
 code in a fixed-width block, the worked steps, and an answer the app checks
-when it is a number or a short exact text (`lib/problemAnswer`: any
+when it is a number or a short exact text (`lib/grading/problemAnswer`: any
 reasonable way of typing a number, 1% or rounding to the figures given),
 otherwise ticked step by step. Steps one at a time when stuck (help counts
 as not yet), the mistake behind a known wrong answer named, the method
@@ -38,7 +38,7 @@ mode (docs/ASKS.md).
 it uses and before the cards that share its words (learnSteps
 `exampleWords`), dropped by Skip the reading. The generator writes one per
 key idea whose questions need more than definitions; "Add explanations"
-(AddToCourseDialog mode `explain`, lib/buildExplainPrompt) gives an older
+(AddToCourseDialog mode `explain`, lib/prompts/buildExplainPrompt) gives an older
 lecture its own, shown on the lecture page while it has none. Not
 modelled by the simulator (FINDINGS 2026-10-26). **Next:** see how the
 owner's regenerated lectures use them, and the design-pass items in
@@ -47,7 +47,7 @@ docs/ASKS.md.
 **Done 2026-10-21, every way to study has one use (live):** a review of
 each mode against the owner's picture (now in CLAUDE.md, "How the owner
 wants it to work"). Written answers: a short- or long-answer flashcard is
-written, then ticked point by point (`lib/answerPoints`), in sessions and
+written, then ticked point by point (`lib/grading/answerPoints`), in sessions and
 in the Practice test, which marks them at the end. Practice's "Missed last
 time" is Mistakes: a miss stays until right on a later day (`isMistake`);
 re-asking it within the sitting was not built (sim/FINDINGS.md 2026-10-12:
@@ -73,7 +73,7 @@ and brief sections 5.2, 5.3, 5.5–5.7.
 in `docs/archive/audits/2026-10-13-fresh-eyes.md`. Learn carries on past a
 section's second look; sittings are planned with real card times and the
 re-asks of misses; the app fits each student's forgetting rate
-(`lib/personalScale.ts`); the simulator has a slow-forgetting student and
+(`lib/scheduling/personalScale.ts`); the simulator has a slow-forgetting student and
 real card times (absolute scores dropped; see FINDINGS); the owner's
 lecture wording was taken out of the repo.
 
@@ -85,9 +85,9 @@ read listed in `inventory.unclear_figures` (shown by the course check),
 and "attach the slides to the message, not only as project files" (project
 files often reach the AI as text only). Add material skips only facts
 already tested at the same depth. Practice test (`TestRoute.tsx`,
-`lib/practiceTest.ts`): medium and hard MCQs, answers at the end, per
+`lib/sessions/practiceTest.ts`): medium and hard MCQs, answers at the end, per
 lecture, per exam or a whole class. Course check on items per slide
-(`lib/sectionDensity.ts`), with More practice writing for sparse sections
+(`lib/checks/sectionDensity.ts`), with More practice writing for sparse sections
 first. **Open:** compare a regenerated lecture against the old one to
 confirm the prompt changes on real output.
 
@@ -97,7 +97,7 @@ confirm the prompt changes on real output.
   `?class=` makes each end offer the class's next lecture with cards for
   the same choice (`CardSession` nextPracticeFor). Choices remembered per
   lecture and class (`arborous:practice:*`).
-- **Studies** (`lib/studies.ts`): cards grouped by study, from the
+- **Studies** (`lib/lecture/studies.ts`): cards grouped by study, from the
   generator's new `study:` tag or a citation in the question or answer.
   A "From" choice in both Practices and the practice test (`?study=`).
   The owner asked for it for their study-heavy class; it costs other
@@ -113,7 +113,7 @@ confirm the prompt changes on real output.
 - Inside a class, lecture names drop the class code (`lectureName`).
 
 **Done 2026-10-18 (audit findings 1 and 2, `docs/archive/audits/2026-10-17-weak-points.md`):**
-- Lectures stored compressed, a key per lecture (`lib/packedStorage.ts`,
+- Lectures stored compressed, a key per lecture (`lib/data/packedStorage.ts`,
   fflate): the owner's 11 went from 1.78M to 0.26M characters: about 7×
   the room in Chromium (limit measured: 5,242,880 characters) and about 4×
   by WebKit's stricter count. Old plain storage converts on first load
@@ -124,7 +124,7 @@ confirm the prompt changes on real output.
   backup reminder when nothing is synced and there is something to lose.
 
 **Done 2026-10-18 (audit findings 3 to 6):**
-- **Even out the answers** (`lib/evenOptions.ts`, a tab in the Add/Fix
+- **Even out the answers** (`lib/prompts/evenOptions.ts`, a tab in the Add/Fix
   dialog, a button on the length finding): an 8k-character prompt instead of
   Fix's 67k, a reply of new wrong options only. Round-tripped on the owner's
   Neuroanatomy lecture: 14 questions, right answer longest 42% → 27%. The
@@ -150,7 +150,7 @@ confirm the prompt changes on real output.
   ideas, so the gain mixing is for (telling them apart) is not measured.
   Evidence in `docs/evidence.md` (Sana & Yan 2022 and others).
 - Built as a choice on the class Practice page, *Lectures: One at a time ·
-  Mixed together*, default one at a time. `lib/mixLectures.ts` spreads
+  Mixed together*, default one at a time. `lib/sessions/mixLectures.ts` spreads
   each lecture's own list through one sitting; `initMixed` in the session
   store; every card carries `_courseId`, and answers, card times, set-aside,
   mix-ups and the bookmark (`itemCourseId`) go to the card's lecture. The
@@ -174,9 +174,9 @@ confirm the prompt changes on real output.
   They now have a layer above it (`RootLayout`).
 - **Practice says what the sitting holds** when it differs from the count:
   cards to read along the way, and Due now fitted to the daily time
-  (`lib/practice.ts` sittingSize). The page said 637, the sitting 670.
+  (`lib/sessions/practice.ts` sittingSize). The page said 637, the sitting 670.
 - **The length check shares ties** (`longestCredit`, `givesAwayByLength`,
-  `toBringDown` in `lib/questionQuality.ts`): a tie for longest is a half
+  `toBringDown` in `lib/checks/questionQuality.ts`): a tie for longest is a half
   of a giveaway, not a whole. It had flagged Neuroanatomy (true 27%),
   Endocrinology (30%) and Studies (25%), and left Vision flagged with
   nothing left to repair. Ties are repaired too; a reply that leaves one is
@@ -231,12 +231,12 @@ spelled them out, the same fact reworded, and too little that asks for
 mastery. Plan, numbers and results in `docs/proposals/content-quality.md`.
 
 - **iPhone header**: the home-screen app reports no status-bar inset, so
-  `lib/statusBarFallback.ts` measures the case and pads the header itself.
+  `lib/ui/statusBarFallback.ts` measures the case and pads the header itself.
   **Not fixed, and dropped (owner, 2026-10-17): "stop wasting time on it".**
   Three attempts were guesses that passed in emulation and failed on the
   phone. Do not try again unless the owner asks; if they do, measure on
   their phone first (a readout of what iOS reports), never guess.
-- **`lib/contentChecks.ts`** decides a give-away (`givesAway`), one fact
+- **`lib/checks/contentChecks.ts`** decides a give-away (`givesAway`), one fact
   (`sameFact`) and a card answered by an earlier one (`answeredBy`), for
   the session order, the course check and the audit alike.
 - **Learn and Today**: no typed term that spells itself out (read, never
@@ -272,7 +272,7 @@ mastery. Plan, numbers and results in `docs/proposals/content-quality.md`.
   second look that opens the next sitting (`TERM_BUDGET`, `_second`); a
   review cap per term was tried and removed the same night (it held due
   cards past their point; FINDINGS); one
-  term in two lectures scored once (`lib/linkedTerms`, 21 shared between
+  term in two lectures scored once (`lib/progress/linkedTerms`, 21 shared between
   Cell Signaling and Endocrinology); MCQs that are a definition again stay
   multiple choice; no colophon on study screens (a card that fits no
   longer scrolls under the status band). The prompt's Quality bar is now
@@ -283,7 +283,7 @@ mastery. Plan, numbers and results in `docs/proposals/content-quality.md`.
 
 - **Overlapping decks**: New lecture has "Follows on from", which puts the
   previous lecture's last sections (ranges, terms, quotes) in the prompt
-  with rules for repeated slides (`lib/previousLecture.ts`). Linking
+  with rules for repeated slides (`lib/prompts/previousLecture.ts`). Linking
   questions across lectures by wording was measured on the owner's five
   lectures and rejected: few true repeats, several false ones. Dialogs no
   longer sit under the colophon (`.paper-grain > main`, z-index 2).
@@ -306,7 +306,7 @@ owner's go-ahead. New evidence entries in `docs/evidence.md`.
 - **Cram was built in the simulator and lost** (6–9 points under both
   students). What helped was spacing, so **Today splits the last three days
   before an exam into three sittings three hours apart** (`partMinutes` in
-  `lib/today.ts`, "10 min · 1 of 3" on the course page, the next sitting's
+  `lib/scheduling/today.ts`, "10 min · 1 of 3" on the course page, the next sitting's
   time on the finish screen): +2 to +5. New scenarios: late-start,
   crammer-harsh. sim/FINDINGS.md has the table.
 - **One Practice page** (`/study/:id/practice`, `PracticeRoute.tsx`)
@@ -360,7 +360,7 @@ minutes, which the line under Start now says (2026-10-19).
   the class), Add a lecture (New lecture with the class code set), Add an
   exam. The library heads each class's lectures with a link to it; a
   lecture page has "← Library · CODE".
-- **Several exams per class** (`lib/classExams.ts`,
+- **Several exams per class** (`lib/progress/classExams.ts`,
   `ClassExamDialog.tsx`). **Where they live, and why:** on the lectures.
   Each lecture's `metadata.exams` holds the class exams that cover it, with
   its own sections. A lecture already syncs (whole JSON, last edit wins),
@@ -388,7 +388,7 @@ an exam (reads as "all"). Both small; fix if they show up.
 didn't show (`stepSection` places a term-less item by its
 `source_excerpt`; leftovers go in a last step; simulator within noise,
 re-baselined). The glossary (`/study/:id/glossary`, `GlossaryRoute.tsx`,
-`lib/glossary.ts`). Two proposals for the owner, both waiting on answers:
+`lib/lecture/glossary.ts`). Two proposals for the owner, both waiting on answers:
 `docs/proposals/learn.md` (what Learn lacks, A–F) and
 `docs/proposals/classes.md` (class page, class exam, "course" vs
 "lecture", more than one exam). Diagrams are cleaned by DOMPurify (SVG
@@ -451,7 +451,7 @@ idea. These come before the list below.
 A. **Learn asks about things it hasn't taught.** (Placement fixed
    2026-10-11; `docs/proposals/learn.md` A–F built the same day.) "You learn 4 terms, then
    the recall asks about things the read part didn't show." The cause is in
-   `src/lib/learnSteps.ts`: an MCQ or flashcard that names none of the
+   `src/lib/sessions/learnSteps.ts`: an MCQ or flashcard that names none of the
    section's defined terms is spread across the steps by its position
    ("unplaced"), so step 1 can ask about material that step 1 never read.
    Fix: place such items by what they quote (an item whose
@@ -480,7 +480,7 @@ C. **Classes as a real thing.** (Built 2026-10-11, with several exams per
 
 Then, in order. Items 1–3 are small.
 
-1. **Security: diagrams from other people.** (Done 2026-10-11.) `src/lib/prepareSvg.ts` is a
+1. **Security: diagrams from other people.** (Done 2026-10-11.) `src/lib/lecture/prepareSvg.ts` is a
    hand-written denylist and can be got past (control characters before
    `javascript:` in a link, or `<animate>`/`<set>` swapping a link in).
    Share links make a course from someone else a real input. Replace with

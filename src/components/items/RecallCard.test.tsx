@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { DefinitionItem } from '@/schema/course';
-import type { RecallItem } from '@/lib/buildSessionItems';
+import type { RecallItem } from '@/lib/sessions/buildSessionItems';
 import { RecallCard } from './RecallCard';
 
 const target: DefinitionItem = { id: 'd', type: 'definition', term: 'Osmosis', definition: 'Water crossing a membrane toward more solute' };

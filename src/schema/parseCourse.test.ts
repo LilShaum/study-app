@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseCourse } from './parseCourse';
-import { multiReasons } from '@/lib/multiKey';
+import { multiReasons } from '@/lib/grading/multiKey';
 import { CourseSchema, type GraphicItem } from './course';
 
 const validCourse = {

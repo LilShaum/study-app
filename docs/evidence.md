@@ -164,7 +164,7 @@ Learning. [10.1038/s41539-021-00110-x](https://doi.org/10.1038/s41539-021-00110-
 lectures mixed in one sitting, for lectures whose ideas are alike (two
 disorders, two pathways, two methods taught in different lectures), with
 the cards from different lectures side by side rather than in runs
-(`lib/mixLectures.ts`). Saying on the page why: students judge mixing
+(`lib/sessions/mixLectures.ts`). Saying on the page why: students judge mixing
 worse than it is.
 
 **What it does not license.** Making it the default for every class. For

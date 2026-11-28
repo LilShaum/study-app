@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { SessionItem } from '@/lib/buildSessionItems';
+import type { SessionItem } from '@/lib/sessions/buildSessionItems';
 import { SectionJump } from './SectionJump';
-import { sessionSections } from '@/lib/sessionSections';
+import { sessionSections } from '@/lib/sessions/sessionSections';
 
 const item = (id: string, sectionId: string, title: string): SessionItem =>
   ({

@@ -5,11 +5,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import type { Course } from '@/schema/course';
-import type { CardKind, SessionItem, StudyMode } from '@/lib/buildSessionItems';
-import { recallId, scoredEntries } from '@/lib/scored';
-import { examTime, setPersonalScale } from '@/lib/memory';
-import { nextSectionToLearn } from '@/lib/nextToLearn';
-import { sessionFor, type Cards, type Kind } from '@/lib/practice';
+import type { CardKind, SessionItem, StudyMode } from '@/lib/sessions/buildSessionItems';
+import { recallId, scoredEntries } from '@/lib/progress/scored';
+import { examTime, setPersonalScale } from '@/lib/scheduling/memory';
+import { nextSectionToLearn } from '@/lib/scheduling/nextToLearn';
+import { sessionFor, type Cards, type Kind } from '@/lib/sessions/practice';
 import { useProgressStore } from '@/store/progress';
 import { usePlanStore } from '@/store/plan';
 import { useStudyLogStore } from '@/store/studyLog';
@@ -21,7 +21,7 @@ import { chanceRight, FIRST_TIME, MEMORY, SECONDS, type MemoryModel } from './st
 
 /**
  * A class's Practice before a test: the lectures one after another (the
- * default), or mixed in one sitting (lib/mixLectures, store/session initMixed).
+ * default), or mixed in one sitting (lib/sessions/mixLectures, store/session initMixed).
  *
  *   npx vitest run --config vitest.sim.config.ts sim/class-practice.sim.ts
  *   SIM_SEEDS=10  more seeds (default 5)
@@ -264,7 +264,7 @@ function practise(start: World, memory: MemoryModel, seed: number, arm: Arm, car
         sit(cap, used);
       }
     } else {
-      // The app's own mixed sitting (store/session initMixed, lib/mixLectures).
+      // The app's own mixed sitting (store/session initMixed, lib/sessions/mixLectures).
       store().initMixed(ORDER[0], ORDER.map((id) => [id, BY_ID.get(id)!] as [string, Course]), mode);
       sit(cap, used);
     }

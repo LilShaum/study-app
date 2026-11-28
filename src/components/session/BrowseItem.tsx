@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/Sheet';
 import { ItemRenderer } from '@/components/items/ItemRenderer';
 import { EditItemForm } from '@/components/items/EditItemForm';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
 /** The form without its own box: inside a sheet the sheet is the page. */
 const BARE = 'p-5 [&>form]:rounded-none [&>form]:border-0 [&>form]:bg-transparent [&>form]:p-0';

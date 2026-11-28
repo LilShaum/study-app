@@ -135,7 +135,7 @@ export const SCENARIOS: Scenario[] = [
     memory: 'harsh',
     examDate: false,
   },
-  // Added 2026-09-26 with the scoped exam rule (lib/exam.ts): the student
+  // Added 2026-09-26 with the scoped exam rule (lib/scheduling/exam.ts): the student
   // also tells the app which sections the exam covers.
   {
     ...base,

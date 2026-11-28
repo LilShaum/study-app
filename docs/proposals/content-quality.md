@@ -67,7 +67,7 @@ practice, which keep every score.
 ## Results
 
 Measured on the biochemistry test lecture (`scripts/__fixtures__`), a whole
-Learn and a 60-minute Today with no history. `src/lib/sessionAudit.test.ts`
+Learn and a 60-minute Today with no history. `src/lib/sessions/sessionAudit.test.ts`
 holds the "after" column on every change.
 
 | | Learn before | Learn after | Today before | Today after |
@@ -80,7 +80,7 @@ holds the "after" column on every change.
 
 Steps 2 to 4 and 6 shipped together (2026-10-13):
 
-- `lib/contentChecks.ts` is the one place that decides a give-away
+- `lib/checks/contentChecks.ts` is the one place that decides a give-away
   (`givesAway`), the same fact (`sameFact`) and a card answered by an
   earlier one (`answeredBy`). Calibrated on every pair the test lecture
   flagged: a plot's slope and intercept, two inhibitors side by side, and a

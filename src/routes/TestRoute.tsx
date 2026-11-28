@@ -3,27 +3,27 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
 import { recordAnswers } from '@/store/session';
 import { isMissed, useProgressStore } from '@/store/progress';
-import { classExams, lecturesOf } from '@/lib/classExams';
-import { answeredRight, DONT_KNOW, drawTest, isMulti, isMultiAnswer, isProblem, isWritten, lecturesIn, scoreTest, testPool, TEST_LENGTHS, type CheckedProblem, type TestAnswer, type TestQuestion, type TestScope } from '@/lib/practiceTest';
-import { multiKey, multiReasons, pickedList, statementsRight, negativeMulti } from '@/lib/multiKey';
-import { answerKind, checkAnswer, shownAnswer, unitOf } from '@/lib/problemAnswer';
-import { answerPoints } from '@/lib/answerPoints';
-import { optionOrder } from '@/lib/optionOrder';
-import { termPicked } from '@/lib/mixUps';
-import { onlyStudies, studiesIn } from '@/lib/studies';
+import { classExams, lecturesOf } from '@/lib/progress/classExams';
+import { answeredRight, DONT_KNOW, drawTest, isMulti, isMultiAnswer, isProblem, isWritten, lecturesIn, scoreTest, testPool, TEST_LENGTHS, type CheckedProblem, type TestAnswer, type TestQuestion, type TestScope } from '@/lib/sessions/practiceTest';
+import { multiKey, multiReasons, pickedList, statementsRight, negativeMulti } from '@/lib/grading/multiKey';
+import { answerKind, checkAnswer, shownAnswer, unitOf } from '@/lib/grading/problemAnswer';
+import { answerPoints } from '@/lib/grading/answerPoints';
+import { optionOrder } from '@/lib/sessions/optionOrder';
+import { termPicked } from '@/lib/sessions/mixUps';
+import { onlyStudies, studiesIn } from '@/lib/lecture/studies';
 import type { Course, MultiItem } from '@/schema/course';
-import { normalisedRationale } from '@/lib/mcqRationale';
-import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
+import { normalisedRationale } from '@/lib/grading/mcqRationale';
+import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import { SourceNote } from '@/components/items/SourceNote';
 import { IdeaNote } from '@/components/items/IdeaNote';
-import { explanationFor } from '@/lib/learnSteps';
-import type { SessionItem } from '@/lib/buildSessionItems';
+import { explanationFor } from '@/lib/sessions/learnSteps';
+import type { SessionItem } from '@/lib/sessions/buildSessionItems';
 import { CodeBlock, RichText } from '@/components/items/RichText';
 import { SolutionSteps } from '@/components/items/ProblemCard';
 import { MultiStatements } from '@/components/items/MultiCard';
 import { Sheet } from '@/components/Sheet';
 import { ThumbBar } from '@/components/ThumbBar';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
 /**
  * "/study/:id/test" (one lecture, `?section=` for one section) and
@@ -44,7 +44,7 @@ export function TestRoute() {
   const courses = useCoursesStore((s) => s.courses);
   const sectionId = search.get('section');
   const examId = search.get('exam');
-  // "?study=all|<key>": only the questions on studies (lib/studies.ts).
+  // "?study=all|<key>": only the questions on studies (lib/lecture/studies.ts).
   const study = search.get('study') || null;
   // Judged as of opening the page; rendering must not read the clock.
   const [now] = useState(Date.now);
@@ -122,7 +122,7 @@ interface SavedTest {
   checked?: boolean[];
   /** Answers at the end, as an exam gives them, rather than as each is answered. */
   atEnd?: boolean;
-  /** Orders this test's options (lib/optionOrder), so a reload shows them as before. */
+  /** Orders this test's options (lib/sessions/optionOrder), so a reload shows them as before. */
   seed?: string;
   /** A timed test's end, as a time: leaving does not stop the clock, as an exam's does not. */
   endsAt?: number | null;
@@ -214,7 +214,7 @@ function TestRun({ storageKey, pool, header, back }: { storageKey: string; pool:
   const [at, setAt] = useState(saved?.at ?? 0);
   const [done, setDone] = useState(saved?.done ?? false);
   const recorded = useRef(saved?.recorded ?? false);
-  // What a new test asks first (lib/practiceTest drawTest): what was got
+  // What a new test asks first (lib/sessions/practiceTest drawTest): what was got
   // wrong last time, a miss or "I don't know", in a test or anywhere; then
   // what has not been on a test; then what was on one longest ago. A miss
   // that went to the back as "tested" never came round again (the owner,
@@ -318,7 +318,7 @@ function TestRun({ storageKey, pool, header, back }: { storageKey: string; pool:
         if (answered[i]) byLecture.set(q.courseId, [...(byLecture.get(q.courseId) ?? []), q.item.id]);
       });
       for (const [courseId, ids] of byLecture) progress.noteTested(courseId, ids, testedNow);
-      // A wrong pick that is another term of the lecture (lib/mixUps), under
+      // A wrong pick that is another term of the lecture (lib/sessions/mixUps), under
       // the same rule: not over newer study of that card.
       const { courses } = useCoursesStore.getState();
       test.forEach((q, i) => {
@@ -1046,7 +1046,7 @@ function MultiAsk({
 }: {
   item: MultiItem;
   chosen: TestAnswer;
-  /** Entry k is the file index of the statement shown k-th (lib/optionOrder). */
+  /** Entry k is the file index of the statement shown k-th (lib/sessions/optionOrder). */
   order: number[];
   shown: boolean;
   onPick: (a: TestAnswer, andCheck?: boolean) => void;
@@ -1419,7 +1419,7 @@ function Results({
   onNew: () => void;
 }) {
   const courses = useCoursesStore((st) => st.courses);
-  /** The explanation each missed question rests on, from its section (lib/learnSteps explanationFor). */
+  /** The explanation each missed question rests on, from its section (lib/sessions/learnSteps explanationFor). */
   const ideaOf = (q: TestQuestion) => {
     const section = courses[q.courseId]?.sections.find((sec) => sec.items.some((it) => it.id === q.item.id));
     const ex = section ? explanationFor(q.item as SessionItem, section.items as SessionItem[]) : null;

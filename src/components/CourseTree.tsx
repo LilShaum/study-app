@@ -2,15 +2,15 @@ import { Fragment, memo, useCallback, useEffect, useId, useMemo, useRef, useStat
 import { useNavigate } from 'react-router-dom';
 import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
-import { sortedSections } from '@/lib/sortedSections';
-import { sectionStats } from '@/lib/sectionStats';
-import { growTree, type Limb, type Tree } from '@/lib/growTree';
-import { sectionMemory } from '@/lib/sectionMemory';
-import { placeTreeKeys, plateTop } from '@/lib/treeKeys';
+import { sortedSections } from '@/lib/lecture/sortedSections';
+import { sectionStats } from '@/lib/progress/sectionStats';
+import { growTree, type Limb, type Tree } from '@/lib/tree/growTree';
+import { sectionMemory } from '@/lib/progress/sectionMemory';
+import { placeTreeKeys, plateTop } from '@/lib/tree/treeKeys';
 import { useFallenStore } from '@/store/fallen';
-import { examRule } from '@/lib/exam';
-import { prefersReducedMotion } from '@/lib/motion';
-import { usePaperFill } from '@/lib/usePaperFill';
+import { examRule } from '@/lib/scheduling/exam';
+import { prefersReducedMotion } from '@/lib/ui/motion';
+import { usePaperFill } from '@/lib/tree/usePaperFill';
 
 interface CourseTreeProps {
   courseId: string;
@@ -39,7 +39,7 @@ interface CourseTreeProps {
   /** Draw this section's limbs at full strength and dim everything else. */
   highlight?: string | null;
   /**
-   * Start the sheet at the crown (lib/treeKeys plateTop): most trees leave a
+   * Start the sheet at the crown (lib/tree/treeKeys plateTop): most trees leave a
    * blank stretch above it that a large drawing should not spend.
    */
   crop?: boolean;
@@ -207,7 +207,7 @@ function paintLimb(limb: Limb, held: boolean, animate: boolean, pointable: boole
     strokeWidth: held ? limb.weight * 1.5 : limb.weight,
     // Every leaf, on the branch or on the ground, is the same: outline, vein,
     // and filled with the paper itself, colour and grain (the owner,
-    // 2026-11-26; styles/index.css .lf, lib/usePaperFill).
+    // 2026-11-26; styles/index.css .lf, lib/tree/usePaperFill).
     className: limb.solid ? 'lf' : limb.ink ? 'ink' : 'wd',
     // The trunk is a filled outline in the line colour (see growTree).
     fill: limb.ink ? 'currentColor' : undefined,
@@ -225,7 +225,7 @@ function paintLimb(limb: Limb, held: boolean, animate: boolean, pointable: boole
 type Motion = { className: string; style: Record<string, string> };
 
 /**
- * One limb's paths: the limb, and after a leaf its vein (lib/growTree,
+ * One limb's paths: the limb, and after a leaf its vein (lib/tree/growTree,
  * `Limb.vein`). Straight after its own leaf, so that leaf's paper fill
  * cannot hide it while the next leaf over can, as it hides the rest of the
  * leaf. At half the leaf's weight, never a target, and budding with its
@@ -349,7 +349,7 @@ export function CourseTree({
         studied: memory.studied,
         due: memory.due,
         heldPct,
-        // As lib/treeWords reads it, so a number and the words agree.
+        // As lib/tree/treeWords reads it, so a number and the words agree.
         state: memory.studied === 0 ? ('bare' as const) : heldPct < 100 ? ('fading' as const) : ('held' as const),
       };
     });
@@ -671,7 +671,7 @@ export function CourseTree({
           if (i % step) return { d: l.d, vein: l.vein, wither: true, style: { animationDelay: letGo } };
           const at = startOf(l.d);
           // Into the thin band along the ground where the fallen leaves lie
-          // (lib/growTree), not below it.
+          // (lib/tree/growTree), not below it.
           const ground = tree.height - 13 + (h % 3);
           return {
             d: l.d,

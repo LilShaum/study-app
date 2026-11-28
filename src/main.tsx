@@ -5,15 +5,15 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { runLegacyMigration } from '@/store/migrateLegacy';
-import { announceRestore, watchForRestore } from '@/lib/backup';
+import { announceRestore, watchForRestore } from '@/lib/data/backup';
 import '@/store/syncMeta';
-import { startAutoSync } from '@/lib/autoSync';
-import { setStorageFailureHandler } from '@/lib/safeStorage';
+import { startAutoSync } from '@/lib/data/autoSync';
+import { setStorageFailureHandler } from '@/lib/data/safeStorage';
 import { toast } from '@/store/toast';
 import { router } from './router';
-import { applyPersonalScale } from '@/lib/personalScale';
-import { watchStatusBar } from '@/lib/statusBarFallback';
-import { watchForUpdates } from '@/lib/appUpdate';
+import { applyPersonalScale } from '@/lib/scheduling/personalScale';
+import { watchStatusBar } from '@/lib/ui/statusBarFallback';
+import { watchForUpdates } from '@/lib/data/appUpdate';
 import '@/styles/index.css';
 
 // Let the storage layer surface write failures (quota, blocked site data)
@@ -25,14 +25,14 @@ setStorageFailureHandler((message) => toast(message, { type: 'error', duration: 
 // data from the vanilla app's localStorage keys into the new ones if needed.
 runLegacyMigration();
 // Due counts and the course page read recall with the student's own
-// forgetting rate (lib/personalScale), so it is set before anything renders.
+// forgetting rate (lib/scheduling/personalScale), so it is set before anything renders.
 applyPersonalScale();
 watchForRestore();
 // After a restore in this tab: says so, with Undo.
 announceRestore();
 startAutoSync();
 watchStatusBar();
-// A new deploy reaches an app left open for days (lib/appUpdate).
+// A new deploy reaches an app left open for days (lib/data/appUpdate).
 watchForUpdates();
 
 createRoot(document.getElementById('root')!).render(

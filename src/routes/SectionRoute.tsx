@@ -1,7 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
-import { findSection } from '@/lib/sectionStats';
+import { findSection } from '@/lib/progress/sectionStats';
 import { SectionDetail } from '@/components/SectionDetail';
 
 /**
