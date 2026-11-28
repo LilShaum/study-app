@@ -1,3 +1,6 @@
+/**
+ * The study screen for every mode but Browse: one card at a time, its keys, the glossary beside it, pauses between Learn steps.
+ */
 import { partCount } from '@/lib/sessions/partCount';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';

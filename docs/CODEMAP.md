@@ -113,7 +113,7 @@ The study screen: the card session, browsing, the rail and glossary.
 - `BrowseSession.tsx`: Browse mode: every item of a lecture in order, with section navigation, editable in place.
 - `cardHelpers.ts`: What the card session works out about a card: when it comes back, its explanation, a short name for it.
 - `cardModes.ts`: The card session's modes: their names, what an empty one says, and the keys that work on each card.
-- `CardSession.tsx`: The cards that ask: while one is unanswered the glossary stays shut.
+- `CardSession.tsx`: The study screen for every mode but Browse: one card at a time, its keys, the glossary beside it, pauses between Learn steps.
 - `MixedLectures.tsx`: The end of a class's mixed Practice, lecture by lecture: each one's tree with what the sitting grew on it, and how its cards went.
 - `SectionJump.tsx`: Modes whose item list is still grouped by section.
 - `SessionEnd.tsx`: The end of a card session: the lecture's tree with what the sitting grew, the score, what is still to get right, and what to do next.

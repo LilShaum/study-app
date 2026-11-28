@@ -1,4 +1,4 @@
--- The backend for share links and sync (src/lib/cloud.ts). Run once in the
+-- The backend for share links and sync (src/lib/data/cloud.ts). Run once in the
 -- Supabase SQL editor. Auth: email + password, "Confirm email" off.
 
 -- Shared courses: anyone with the link can open one; only signed-in users can share.
