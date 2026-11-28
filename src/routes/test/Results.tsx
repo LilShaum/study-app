@@ -17,7 +17,7 @@ import { SolutionSteps } from '@/components/items/ProblemCard';
 import { MultiStatements } from '@/components/items/MultiCard';
 import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
-export const SECTIONS_SHOWN = 5;
+const SECTIONS_SHOWN = 5;
 
 export function Results({
   header,

@@ -348,7 +348,7 @@ export function Taking({
  * test's order, kept by the file's index; nothing marked until the end, as
  * every question there. How many are true is never said.
  */
-export function MultiAsk({
+function MultiAsk({
   item,
   chosen,
   order,
@@ -393,7 +393,7 @@ export function MultiAsk({
  * test (the owner, 2026-11-03): answered ones in ink, the rest faint, a
  * question marked to come back to with a "?", as pencilled beside it.
  */
-export function QuestionGrid({
+function QuestionGrid({
   test,
   answers,
   flagged,
@@ -440,7 +440,7 @@ export function QuestionGrid({
 }
 
 /** The same list down the margin of a wide page: numbered, answered ones marked, here underscored. */
-export function QuestionList({
+function QuestionList({
   test,
   answers,
   flagged,
@@ -532,7 +532,7 @@ export function HandIn({
  * answer typed (its unit beside it), marked as it is given or at the end.
  * No steps as hints here: it is a test.
  */
-export function ProblemAsk({
+function ProblemAsk({
   item,
   chosen,
   shown,
