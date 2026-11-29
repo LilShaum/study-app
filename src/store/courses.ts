@@ -63,12 +63,21 @@ export const useCoursesStore = create<CoursesState>()(
         // Re-importing the SAME course (same title) should still overwrite —
         // that's how you update a regenerated course. A different title on the
         // same slug gets a suffixed id instead of destroying the first one.
+        // A class's lectures share one code, so later ones sit at baseId_2,
+        // baseId_3…: a re-import looks through all of them for its title, or
+        // it would add a copy instead of replacing the lecture (2026-11-29).
         let id = baseId;
         const collision = existing[baseId];
         if (collision && collision.metadata.title !== course.metadata.title) {
-          let n = 2;
-          while (existing[`${baseId}_${n}`]) n++;
-          id = `${baseId}_${n}`;
+          const same = Object.keys(existing).find(
+            (k) => new RegExp(`^${baseId}_\\d+$`).test(k) && existing[k].metadata.title === course.metadata.title,
+          );
+          if (same) id = same;
+          else {
+            let n = 2;
+            while (existing[`${baseId}_${n}`]) n++;
+            id = `${baseId}_${n}`;
+          }
         }
 
         set((state) => ({ courses: { ...state.courses, [id]: course } }));
