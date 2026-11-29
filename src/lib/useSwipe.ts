@@ -142,7 +142,8 @@ export function useSwipe({
           const t = e.target as Element;
           // An answered card's options are disabled buttons over most of it:
           // those carry no tap to protect, so a swipe may start on them.
-          if (t.closest('input, textarea, select, button:not(:disabled), a, [contenteditable="true"]')) return;
+          // A control dragged sideways (a curve's cut) moves itself, never the page.
+          if (t.closest('input, textarea, select, button:not(:disabled), a, [contenteditable="true"], [data-drag]')) return;
           if (inSidewaysScroll(t, e.currentTarget)) return;
           start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
           sideways.current = false;

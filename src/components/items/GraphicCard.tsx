@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import type { GraphicItem } from '@/schema/course';
 import { prepareSvg } from '@/lib/prepareSvg';
+import { normalizeDiagram } from '@/schema/diagram';
 import { purposeLabel } from '@/lib/figurePurpose';
-import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
 import { RichText } from './RichText';
+import { DrawnDiagram } from './DrawnDiagram';
 import { SourceNote } from './SourceNote';
 
 /**
@@ -22,6 +23,48 @@ export function FigureElsewhere({ where }: { where?: string }) {
   );
 }
 
+/**
+ * What to take from a figure. When the app drew it, the whole `why` sits by
+ * the drawing. When it could not, a student without the slides needs the
+ * point first and the description of a picture they cannot see second
+ * (the fresh-eyes test, 2026-11-27: "a locked door with a description of
+ * the room"), so the first sentence leads and the rest folds under where
+ * the picture is.
+ */
+export function FigureWhy({ why, where, drawn, className }: { why?: string; where?: string; drawn: boolean; className: string }) {
+  if (!why) return drawn ? null : <FigureElsewhere where={where} />;
+  if (drawn) {
+    return (
+      <p className={className}>
+        <RichText text={why} />
+      </p>
+    );
+  }
+  const [lead, ...rest] = why.split(/(?<=[.!?])\s+(?=[A-Z'"(])/);
+  return (
+    <>
+      <p className={className}>
+        <RichText text={lead} />
+      </p>
+      {rest.length > 0 ? (
+        <details className="group mt-2">
+          <summary className="tap-safe inline-flex cursor-pointer list-none items-center py-1 text-small text-accent hover:text-accent-hover [&::-webkit-details-marker]:hidden">
+            {where ? `What the picture on ${where} shows` : 'What the picture in your notes shows'}
+            <span aria-hidden className="ml-1 inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span>
+          </summary>
+          <p className="mt-1 border-l-2 border-border-strong pl-3 text-small text-text-2">
+            <RichText text={rest.join(' ')} />
+          </p>
+        </details>
+      ) : (
+        <div className="mt-2">
+          <FigureElsewhere where={where} />
+        </div>
+      )}
+    </>
+  );
+}
+
 export function GraphicCard({
   item,
   frame = 'card',
@@ -36,6 +79,7 @@ export function GraphicCard({
 }) {
   // Sanitized + theme-adapted; see prepareSvg for why raw markup isn't used.
   const svg = useMemo(() => prepareSvg(item.svg), [item.svg]);
+  const diagram = useMemo(() => normalizeDiagram(item.diagram), [item.diagram]);
   const purpose = purposeLabel(item.purpose);
 
   return (
@@ -44,30 +88,25 @@ export function GraphicCard({
         Diagram
         {sectionTitle?.trim() && <span className="font-normal normal-case tracking-normal">· {sectionTitle.trim()}</span>}
         {purpose && <span className="font-normal normal-case tracking-normal">· {purpose}</span>}
-        <DifficultyBadge difficulty={item.difficulty} />
       </div>
       <div className="font-display text-heading font-semibold text-text">{item.title}</div>
 
       {/* What to look for, then the figure: the teacher pointing at the
           screen. So it sits with the title, above the drawing. */}
-      {item.why && (
-        <p className="prose-set mt-2 text-body text-text">
-          <RichText text={item.why} />
-        </p>
-      )}
+      <FigureWhy why={item.why} where={item.where} drawn={!!(diagram || svg)} className="prose-set mt-2 text-body text-text" />
 
-      {svg ? (
+      {diagram ? (
+        <div className="mt-4">
+          <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} />
+        </div>
+      ) : svg ? (
         <div
           role="img"
           aria-label={item.alt_text || item.title}
-          className="mt-3 flex items-center justify-center text-text [&_svg]:max-h-80 [&_svg]:max-w-full"
+          className="figure-svg mt-3 flex items-center justify-center text-text [&_svg]:max-h-80 [&_svg]:max-w-full"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
-      ) : (
-        <div className="mt-3">
-          <FigureElsewhere where={item.where} />
-        </div>
-      )}
+      ) : null}
 
       {item.caption && <div className="mt-2 text-sm text-text-2">{item.caption}</div>}
       <SourceNote excerpt={item.source_excerpt} page={item.source_page} open={notesOpen} />

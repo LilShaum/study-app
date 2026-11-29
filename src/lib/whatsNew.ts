@@ -19,6 +19,16 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-11-29',
+    items: [
+      'Diagrams has its own row on a lecture page, beside Learn and Practice.',
+      'Tables in diagrams sit side by side, and trees and branching pathways fit a phone without crossing lines.',
+      'On a normal or T curve, drag the cut and watch the shaded probability change.',
+      'A figure the app can\'t draw now gives its point first, with what the picture shows folded under it.',
+      'Diagrams in lectures made from now are drawn by the app: step through a pathway, tap a part, and see each "what if".',
+    ],
+  },
+  {
     date: '2026-11-27',
     items: [
       'A lecture leads with Today: what it holds, a 10, 15 or 30 minute choice that sizes the sitting, and one Start.',
