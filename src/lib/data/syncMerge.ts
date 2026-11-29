@@ -29,6 +29,19 @@ export interface Snapshot {
   perCourse: Record<string, Record<string, unknown>>;
   /** One daily time for every lecture (store/plan `total`) and when it was set. Absent in copies saved before it synced. */
   planTotal?: { minutes: number | null; at: number };
+  /**
+   * How the library is arranged (store/library): the lecture order, the
+   * class order and what is put away, with when it last changed. The newer
+   * side wins whole. Absent in copies saved before it synced.
+   */
+  layout?: Layout;
+}
+
+export interface Layout {
+  order: string[];
+  classOrder: string[];
+  putAway: string[];
+  at: number;
 }
 
 export const EMPTY_SNAPSHOT: Snapshot = { courses: {}, editedAt: {}, deletedAt: {}, progress: {}, perCourse: {} };
@@ -140,5 +153,23 @@ export function mergeSnapshots(local: Snapshot, remote: Snapshot): Snapshot {
   const total = [local.planTotal, remote.planTotal].filter((t): t is NonNullable<Snapshot['planTotal']> => !!t);
   // Ties go to this device, as for lectures.
   if (total.length) out.planTotal = total.reduce((a, b) => (b.at > a.at ? b : a));
+
+  // Another device's copy is data from outside: only a well-formed layout counts.
+  const isLayout = (l: unknown): l is Layout => {
+    const o = l as Layout | undefined;
+    const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+    return !!o && strings(o.order) && strings(o.classOrder) && strings(o.putAway) && typeof o.at === 'number';
+  };
+  const layouts = [local.layout, remote.layout].filter(isLayout);
+  if (layouts.length) {
+    const layout = layouts.reduce((a, b) => (b.at > a.at ? b : a));
+    out.layout = layout;
+    // The lectures in the winning order; any it does not know (added since,
+    // on either side) keep their place after it.
+    const rank = new Map(layout.order.map((id, i) => [id, i]));
+    const ids = Object.keys(out.courses);
+    const sorted = ids.map((id, i) => ({ id, r: rank.get(id) ?? layout.order.length + i })).sort((a, b) => a.r - b.r);
+    out.courses = Object.fromEntries(sorted.map(({ id }) => [id, out.courses[id]]));
+  }
   return out;
 }

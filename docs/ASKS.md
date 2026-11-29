@@ -333,6 +333,14 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   doing to much tho"). Several multiple-choice questions on a page, an
   answer sheet beside them, marked at the end. A tick on the test's setup;
   fits the design update's computer layout.
+- **Customize the library and courses** (2026-11-29: "a lot more
+  customizing to the app and your lectures and courses. I should be able to
+  go into my course and edit the order of lectures and edit the order of
+  courses and various QOL things like this"). Owner chose "Arrange and
+  tidy" (reorder classes and lectures, rename, move between classes, put
+  away, undo). Built 2026-11-29 on claude/project-thread-uku1u9, in a PR.
+  Next if wanted: per-class settings (daily time per class, pausing a class
+  from Today, a full class name).
 - **Rearrange lectures, and fold each class's lectures on the library**
   (2026-11-16: "also i should be able to rearrange them and also collapse
   all the lectures of each course on the home page"). Folding live

@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Course } from '@/schema/course';
 import { parseCourse } from '@/schema/parseCourse';
 import { useCoursesStore } from '@/store/courses';
+import { useLibraryStore } from '@/store/library';
 import { useProgressStore } from '@/store/progress';
 import { usePlanStore } from '@/store/plan';
 import { useResumeStore } from '@/store/resume';
@@ -111,6 +112,12 @@ function localSnapshot(): Snapshot {
       minutes: usePlanStore.getState().total,
       at: usePlanStore.getState().totalSetAt ?? (usePlanStore.getState().total != null ? 1 : 0),
     },
+    layout: {
+      order: Object.keys(useCoursesStore.getState().courses),
+      classOrder: useLibraryStore.getState().classOrder,
+      putAway: useLibraryStore.getState().putAway,
+      at: useLibraryStore.getState().at,
+    },
   };
 }
 
@@ -123,6 +130,7 @@ function applySnapshot(s: Snapshot): void {
       (store as unknown as { setState: (p: object) => void }).setState({ byCourse: s.perCourse[key] ?? {} });
     }
     if (s.planTotal) usePlanStore.setState({ total: s.planTotal.minutes, totalSetAt: s.planTotal.at });
+    if (s.layout) useLibraryStore.setState({ classOrder: s.layout.classOrder, putAway: s.layout.putAway, at: s.layout.at });
   });
 }
 

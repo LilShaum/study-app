@@ -774,6 +774,30 @@ stored on the lectures, so they sync, back up and share with them. Each
 lecture follows the nearest upcoming exam that covers it, and the next one
 after that has passed.
 
+### Arranging the library
+
+**Goal.** The library and every class are in the student's order, with the
+names they want, so what Today starts with and how lectures are numbered
+match how the class was taught (the owner, 2026-11-29: "edit the order of
+lectures and edit the order of courses and various QOL things like this").
+
+**How it works.** Arrange on the library (and on a class page's Lectures)
+turns the list into rows with a grip to drag and Edit. The lecture order is
+the courses record's own order (store/courses `reorder`), so every list
+that walks it follows: library, class page, Today, practice, exams, numbers.
+The class order and what is put away live in store/library, synced as one
+piece with the lecture order (newest wins, lib/data/syncMerge `layout`).
+Edit renames a lecture or class (a class code another class has merges
+them), moves a lecture to another or a new class, puts a class or lecture
+away (out of Today, reminders and the list, under Put away at the foot of
+the library), or removes a lecture. When every lecture of a class has a
+distinct number in its name, "Put in order: 10, 13, …" sorts them in one
+tap. Every change has Undo in its toast. Ids never change, so progress,
+bookmarks and links stay with each lecture.
+
+**Check.** lib/library/arrange.test.ts; drag on a phone at 390px, then
+reload: the order holds and Today starts at the first lecture.
+
 ### Set aside
 
 **Goal.** Let the student take a card out of study without deleting it.
