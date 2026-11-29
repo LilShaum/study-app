@@ -21,6 +21,10 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-11-29',
     items: [
+      'Diagrams has its own row on a lecture page; its tables sit side by side, and trees and pathways fit a phone without crossing lines.',
+      'On a normal or T curve, drag the cut and watch the shaded probability change.',
+      'A figure the app can\'t draw now gives its point first, with what the picture shows folded under it.',
+      'Diagrams in lectures made from now are drawn by the app: step through a pathway, tap a part, and see each "what if".',
       'Learn puts a question between reading a term and naming it, in sections where it used to ask for the name straight away.',
     ],
   },

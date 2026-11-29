@@ -20,6 +20,35 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Diagrams, end to end** (2026-11-27: "another thing I think needs
+  attention in every level it is handles in this app is diagrams and how
+  they are made and their quality and when they are made and why they are
+  made and this leads into the interactive diagrams or sometimes when a
+  diagram on the given notes is important but too complex to meaningfully
+  reproduce … could the generating ai somehow include screenshots of it
+  from the provided notes in the generated file? again this is last resort
+  because it wouldnt match with the theme of the app so id prefer the
+  imrpoving diagrams in general and making interactive illustrative
+  diagrams instead"). Takes in the interactive diagrams ask below. Plan:
+  docs/proposals/diagrams.md (the AI describes, the app draws and makes it
+  interactive and askable; the student's own figure as the last resort).
+  Phase 1 approved 2026-11-27, being built. Fill-in-the-blank diagrams
+  (2026-11-27: "diagrams for example of an action potential and the user
+  has to fill in the blanks of the diagram") go in phase 2, planned first.
+  2026-11-29: "what about interactive diagrams? … none of the diagrams I see
+  on the stats course are interactive": interactive curves for stats
+  (drag z, see the area) offered on a card, recommended before the STAT 255
+  midterm on Dec 2; the owner wants part-done work that helps existing
+  courses live while they study.
+- **A first run without repeats, and a tree that keeps up** (2026-11-27:
+  "dont they seem to be kinda showing the same thing? … the order of the
+  onboarding should be reevaluated and also the contents of it, not only for
+  the redundant stuff but also if its maybe missing anything important"; and
+  three faults: lag after a tap grows leaves, a leafy branch skipped when
+  sweeping, leaves that vanish and reappear before falling). Also: "to click
+  a branch for it to start growing leaves, you have to click the number …
+  is this intentional?" Broken down in `docs/FEEDBACK.md`; plan in
+  `docs/proposals/first-run-flow.md`. Open until live.
 - **Quick fixes for studying the generated courses, while the owner studies
   for STAT 255** (2026-11-29: "anything thats part way done or whatever and
   would improve my studying with the already generated courses I want to be

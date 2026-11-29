@@ -84,8 +84,10 @@ Dialogs, panels and pieces shared by several screens.
 One card per item type (multiple choice, flashcard, definition, problem...), plus the editor.
 
 - `AddItemButton.tsx`: A button on a section that lets the student add a blank item of a chosen type and edit it.
+- `CurveView.tsx`: A normal or t curve with an area shaded under it, whose cutoffs the student moves (drag on the drawing, or the slider) and watches the area and its probability change: the picture behind every table question, so the table's numbers stop being numbers.
 - `DefinitionCard.tsx`: Shows a definition card to read, with its source note and related terms.
 - `DifficultyBadge.tsx`: An item's difficulty as a coloured word.
+- `DrawnDiagram.tsx`: A diagram the app draws from the generator's description (docs/proposals/diagrams.md): in the book's type, in both themes, at the width it is given.
 - `EditItemForm.tsx`: The form for editing any item in place, with fields for each item type.
 - `ExampleCard.tsx`: The card that shows a worked example.
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
@@ -103,6 +105,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `RichText.tsx`: A fenced block: ``` (a language name and a line break after it, or not), the code, ```.
 - `SlidesCard.tsx`: Opens each Learn section with where it sits in the slides and what it builds to.
 - `SourceNote.tsx`: Shows the passage from the student's own notes that an item was made from.
+- `TreeView.tsx`: A tree set down the page instead of across it, since a tree spreads sideways faster than a phone is wide (eight ends in three questions).
 
 ## src/components/session/
 
@@ -146,6 +149,7 @@ Zustand stores: lectures, progress, the study log, settings. Everything saved on
 The .study.json format (Zod) and its parser.
 
 - `course.ts`: .study.json SCHEMA — must match the vanilla app's format exactly.
+- `diagram.ts`: A diagram the generator describes and the app draws (docs/proposals/diagrams.md).
 - `formatZodError.ts`: Turns a ZodError into a few lines a student can act on — and, more to the point, paste back into the chat that produced the bad JSON.
 - `fragment.ts`: COURSE FRAGMENT — the shape accepted when ADDING to an existing course, as opposed to importing a whole new one.
 - `parseCourse.ts`: Reads and validates the contents of a lecture file, with plain errors when it is wrong.
@@ -245,6 +249,8 @@ Reading a lecture file: glossary, studies, figures, ids, sections, export, diagr
 
 - `courseCode.ts`: A class's code as the student would write it: letters, a space, then the number ("BIOL365" and "biol-365" both read "BIOL 365"; the owner, 2026-11-22).
 - `createBlankItem.ts`: A minimal, valid starting point for a new item of the given type, used by "+ Add item".
+- `diagram.ts`: The thinking behind a drawn diagram, kept out of the component so it can be tested: which rows a flow is laid out in, and what a "what if" breaks.
+- `distributions.ts`: The two curves a statistics lecture shades areas under, for the drawn curve diagram (src/components/items/CurveView.tsx).
 - `examLabel.ts`: 1,2,3,5,7,8 → "1–3, 5, 7–8".
 - `exportCourse.ts`: Downloads a course as a `.study.json` file.
 - `figurePurpose.ts`: What a figure is for, said plainly.
@@ -352,6 +358,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `design-audit.md`: The UI/UX and design-language audit
 - `design-update.md`: Design update: each format used for what it is good at
 - `diagrams-row.md`: Diagrams on a phone: the row of sections
+- `diagrams.md`: Diagrams, end to end: how, when and why they are made, and how they teach
 - `ecosystem.md`: The ways to study, as one system
 - `first-run-flow.md`: The first run: one lesson per page
 - `first-run-general.md`: The first run without a made-up lecture
