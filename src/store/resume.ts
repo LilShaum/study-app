@@ -42,6 +42,8 @@ export interface Bookmark {
   /** Position at the time of saving — display only ("item 47 of 151"). */
   index: number;
   total: number;
+  /** Right and missed so far, so a sitting picked up again ends with the whole count, not the part after it (shakedown, 2026-11-29). */
+  score?: { got: number; missed: number };
   updatedAt: number;
 }
 
@@ -100,8 +102,30 @@ export const useResumeStore = create<ResumeState>()(
  * Continue is pressed. The bookmark must be for the same section and filters
  * (CardSession checks those).
  */
-export function resumesOnOpen(mode: StudyMode, bookmark: Pick<Bookmark, 'updatedAt'>, now: number): boolean {
+const RELOAD_KEEPS_MS = 2 * 3_600_000;
+
+let reloadSeen = false;
+/**
+ * True once, for the first sitting opened after the page itself was
+ * reloaded: a sitting opened later in the same visit was opened on purpose.
+ */
+export function takeReload(): boolean {
+  if (reloadSeen) return false;
+  reloadSeen = true;
+  try {
+    const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return nav?.type === 'reload';
+  } catch {
+    return false;
+  }
+}
+
+export function resumesOnOpen(mode: StudyMode, bookmark: Pick<Bookmark, 'updatedAt'>, now: number, reloaded = false): boolean {
   if (mode === 'learn') return true;
+  // The page reloaded on the sitting itself (a phone dropping the app, a pull
+  // to refresh): that is the same sitting, not a fresh start. A Practice
+  // reload put the student back at 1 of 357 (shakedown, 2026-11-29).
+  if (reloaded && now - bookmark.updatedAt < RELOAD_KEEPS_MS) return true;
   if (mode === 'today') return new Date(bookmark.updatedAt).toDateString() === new Date(now).toDateString();
   return false;
 }

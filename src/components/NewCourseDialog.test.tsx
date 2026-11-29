@@ -44,9 +44,11 @@ describe('NewCourseDialog: the file is the way in', () => {
     );
     await upload(JSON.stringify({ ...JSON.parse(reply), metadata: { title: 'Made up', notes_for_student: ['Slide 4 was blank.', 'Two figures were unreadable.'] } }));
     fireEvent.click(screen.getByRole('button', { name: 'Add lecture' }));
-    const notes = useToastStore.getState().toasts.find((t) => t.message.startsWith('Notes from the AI'));
-    expect(notes?.message).toContain('• Slide 4 was blank.');
-    expect(notes?.message).toContain('• Two figures were unreadable.');
+    // One short line with a way to the notes, which the lecture page holds (shakedown, 2026-11-29).
+    const notes = useToastStore.getState().toasts.filter((t) => t.message.startsWith('The AI left'));
+    expect(notes).toHaveLength(1);
+    expect(notes[0].message).toBe('The AI left 2 notes on this lecture: what it left out and what to check.');
+    expect(notes[0].actionLabel).toBe('Read');
   });
 
   it('says nothing when the file has no notes', async () => {

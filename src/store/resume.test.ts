@@ -132,3 +132,21 @@ describe('resumesOnOpen', () => {
       expect(resumesOnOpen(mode, { updatedAt: now }, now)).toBe(false);
   });
 });
+
+describe('a reload on the sitting picks it up (shakedown, 2026-11-29)', () => {
+  it('resumes any mode after a reload within two hours, and not after', async () => {
+    const { resumesOnOpen } = await import('./resume');
+    const now = new Date(2026, 10, 29, 20).getTime();
+    for (const mode of ['practice', 'quiz', 'adaptive', 'flashcards'] as const) {
+      expect(resumesOnOpen(mode, { updatedAt: now - 10 * 60_000 }, now, true)).toBe(true);
+      expect(resumesOnOpen(mode, { updatedAt: now - 3 * 3_600_000 }, now, true)).toBe(false);
+      expect(resumesOnOpen(mode, { updatedAt: now - 10 * 60_000 }, now, false)).toBe(false);
+    }
+  });
+
+  it('counts the reload once, for the first sitting opened after it', async () => {
+    const { takeReload } = await import('./resume');
+    takeReload();
+    expect(takeReload()).toBe(false);
+  });
+});

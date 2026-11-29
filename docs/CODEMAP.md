@@ -189,6 +189,7 @@ What a sitting asks and in what order: Learn steps, Practice, the practice test,
 - `practiceChoice.ts`: A Practice sitting, as the student builds it (docs/proposals/practice.md): which kinds of card, which of them by how well they are known, in what order, from which sections of which lectures.
 - `practiceTest.ts`: Builds a practice test: understanding questions asked exam-style, marked only at the end.
 - `sessionAudit.ts`: A sitting read the way a student meets it, measured.
+- `sessionHome.ts`: Where a sitting's ways out (Back, Escape, the end's button) lead: back to the page it was started from.
 - `sessionSections.ts`: Finds the runs of consecutive same-section items in a built session list.
 
 ## src/lib/progress/

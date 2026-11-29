@@ -80,6 +80,10 @@ These hold for every feature.
   optional and merges.
 - Phone first (390 px), plain words, a way back from every page, Undo for
   anything destructive (`.claude/skills/arborous-design`).
+- Back goes where the student came from: a lecture in a class goes up to
+  the class, the class to the Library; a sitting goes back to the page it
+  was started from (`?from=class|library`, lib/sessions/sessionHome.ts),
+  else its lecture or class Practice (the owner, 2026-11-29).
 - The repo is public: no course content in it, ever.
 
 **Work**

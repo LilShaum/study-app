@@ -18,6 +18,9 @@ import { NewCourseDialog } from '@/components/NewCourseDialog';
 import { examRule } from '@/lib/scheduling/exam';
 import { KeepSafe } from '@/components/KeepSafe';
 import { RestoreButton } from '@/components/Backup';
+import { measuredPace, useStudyLogStore } from '@/store/studyLog';
+import { todayAcrossCourses } from '@/lib/scheduling/libraryToday';
+import { plannedMinutes, studiedToday } from '@/lib/scheduling/todaySitting';
 import { usePlanStore, DAILY_CHOICES } from '@/store/plan';
 import { todaySuggestions } from '@/lib/scheduling/todaySuggestions';
 import { roman } from '@/lib/lecture/roman';
@@ -81,6 +84,21 @@ export function LibraryRoute() {
   // J and K through the lectures, / to search (a computer's keyboard).
   useListKeys();
   // Two to four suggestions, each into one way to study (lib/scheduling/todaySuggestions).
+  // What each lecture's Today would review, the count its Review opens: the
+  // raw number due said "20 to review" and opened a sitting of 2 (shakedown,
+  // 2026-11-29). The same call the class page makes.
+  const total = usePlanStore((s) => s.total);
+  const logs = useStudyLogStore((s) => s.byCourse);
+  const pace = useMemo(() => measuredPace(logs), [logs]);
+  const reviewIn = useMemo(
+    () =>
+      new Map(
+        todayAcrossCourses(Object.fromEntries(ids.map((id) => [id, courses[id]])), allProgress, now, (id) => plannedMinutes(id, now), pace, (id) => studiedToday(id, now)).map((t) => [t.id, t.review]),
+      ),
+    // `total` is read through plannedMinutes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ids, courses, allProgress, now, total, pace],
+  );
   const suggestions = useMemo(
     () =>
       todaySuggestions(
@@ -89,14 +107,14 @@ export function LibraryRoute() {
           return {
             id,
             course: courses[id],
-            due: courseTotals(courses[id], progress, now).due,
+            due: reviewIn.get(id) ?? 0,
             started: Object.values(progress).some((r) => r.got + r.missed > 0),
             learnUnderWay: bookmarks[id]?.mode === 'learn',
           };
         }),
         now,
       ),
-    [ids, courses, allProgress, bookmarks, now],
+    [ids, courses, allProgress, bookmarks, now, reviewIn],
   );
 
   // The first run ends on New lecture: it sends the student here with ?new=1.
@@ -204,7 +222,7 @@ export function LibraryRoute() {
       // a student re-uploading a fixed file wants to know it didn't duplicate.
       const title = imported.course.metadata.title || 'Lecture';
       toast(had.has(imported.id) ? `"${title}" updated. Your progress on it is kept.` : `"${title}" uploaded.`, { type: 'success' });
-      toastNotesFromAI(imported.course);
+      toastNotesFromAI(imported.course, imported.id);
     } else {
       toast(STORAGE_FULL, { type: 'error', duration: 12000 });
     }

@@ -1,3 +1,4 @@
+import { fromQuery, type SessionFrom } from '@/lib/sessions/sessionHome';
 /**
  * The end of a card session: the lecture's tree with what the sitting grew, the score, what is still to get right, and what to do next.
  */
@@ -31,6 +32,8 @@ interface SessionEndProps {
   nextSection: { id: string; title: string } | null;
   nextCourse: CourseToday | null;
   classCode: string | undefined;
+  /** Where the sitting was started from, carried to the next lecture's Today. */
+  from?: SessionFrom;
   home: string;
   homeLabel: string;
   restart: (fullDay?: boolean) => void;
@@ -54,11 +57,14 @@ export function SessionEnd({
   nextSection,
   nextCourse,
   classCode,
+  from,
   home,
   homeLabel,
   restart,
   retryMissed,
 }: SessionEndProps) {
+  // The next lecture's Today stays in the class and keeps where Back leads.
+  const onward = [classCode ? `class=${encodeURIComponent(classCode)}` : '', fromQuery(from)].filter(Boolean).join('&');
   const attempted = score.got + score.missed;
   const pct = attempted > 0 ? Math.round((score.got / attempted) * 100) : 100;
   // Not score.missed: in Learn a miss comes back until it is right, and
@@ -204,7 +210,7 @@ export function SessionEnd({
       </div>
       {mode === 'today' && nextCourse && (
         <Link
-          to={`/session/${nextCourse.id}/today${classCode ? `?class=${encodeURIComponent(classCode)}` : ''}`}
+          to={`/session/${nextCourse.id}/today${onward ? `?${onward}` : ''}`}
           className="press tap-safe mt-3 max-w-full"
         >
           Next: Today in {classCode ? lectureName(nextCourse.title, classCode) : nextCourse.title}

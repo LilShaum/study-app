@@ -86,3 +86,13 @@ describe('SectionJump', () => {
     expect(container.querySelector('select')).toBeNull();
   });
 });
+
+describe('a new sitting replaces the list (shakedown, 2026-11-29)', () => {
+  it("never keeps the last sitting's sections when that one repeated a section", () => {
+    // A mixed quiz interleaves sections, so its runs repeat ids.
+    const mixed = [item('m1', 'x1', 'Set 17'), item('m2', 'x2', 'Set 19'), item('m3', 'x1', 'Set 17'), item('m4', 'x2', 'Set 19')];
+    const { rerender } = render(<SectionJump items={mixed} mode="flashcards" activeSectionId="x1" onJump={() => {}} />);
+    rerender(<SectionJump items={grouped} mode="flashcards" activeSectionId="s1" onJump={() => {}} />);
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Kinetics (2)', 'Inhibition (1)']);
+  });
+});
