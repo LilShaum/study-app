@@ -86,3 +86,15 @@ function betaFraction(x: number, a: number, b: number): number {
   }
   return h;
 }
+
+/** The z with P(Z ≤ z) = p, by bisection (exact enough for any table). */
+export function normalQuantile(p: number): number {
+  let lo = -8;
+  let hi = 8;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (normalCdf(mid) < p) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}

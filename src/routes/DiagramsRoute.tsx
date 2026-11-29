@@ -167,7 +167,7 @@ function PlateFigure({
         {/* Set as a paper sets it: "Figure 1." in its own case (the owner, 2026-11-25). */}
         <span className="whitespace-nowrap font-semibold normal-case tracking-normal text-text">
           Figure {plate.number}.
-          {purpose && <span className="normal-case tracking-normal"> · {purpose}</span>}
+          {purpose && <span className="ml-2 font-normal normal-case tracking-normal text-text-3">{purpose}</span>}
         </span>
         <Link
           to={`/study/${courseId}/section/${encodeURIComponent(plate.sectionId)}`}

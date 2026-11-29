@@ -21,3 +21,12 @@ describe('distributions', () => {
     expect(tCdf(1.96, 1000)).toBeCloseTo(normalCdf(1.96), 3);
   });
 });
+
+describe('normalQuantile', () => {
+  it('inverts the table', async () => {
+    const { normalQuantile } = await import('./distributions');
+    expect(normalQuantile(0.95)).toBeCloseTo(1.645, 3);
+    expect(normalQuantile(0.975)).toBeCloseTo(1.96, 3);
+    expect(normalQuantile(0.5)).toBeCloseTo(0, 6);
+  });
+});

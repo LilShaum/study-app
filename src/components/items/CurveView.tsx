@@ -1,6 +1,6 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import type { CurveDiagram } from '@/schema/diagram';
-import { normalCdf, normalPdf, tCdf, tPdf } from '@/lib/distributions';
+import { normalCdf, normalPdf, normalQuantile, tCdf, tPdf } from '@/lib/distributions';
 
 /**
  * A normal or t curve with an area shaded under it, whose cutoffs the student
@@ -20,7 +20,8 @@ const fmt = (v: number, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? (0).toFixed(d)
 const prob = (p: number) => (p < 0.0001 ? '< 0.0001' : p.toFixed(4));
 
 export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; title: string; still: boolean }) {
-  const { dist, mean, sd, df, variable, compare_z, choose_side } = diagram;
+  const { dist, mean, sd, variable, compare_z, choose_side } = diagram;
+  const [df, setDf] = useState(diagram.df);
   const [shade, setShade] = useState(diagram.shade);
   const [at, setAt] = useState<[number, number]>(diagram.at);
   // Switching sides keeps the same distance from the mean, so the cut stays where the student put it.
@@ -66,11 +67,19 @@ export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; ti
     shade === 'left' ? [[-span, a]] : shade === 'right' ? [[a, span]] : shade === 'between' ? [[a, b]] : [[-span, a], [b, span]];
   const p = shade === 'left' ? cdf(a) : shade === 'right' ? 1 - cdf(a) : shade === 'between' ? cdf(b) - cdf(a) : cdf(a) + 1 - cdf(b);
 
+  // Against Z: where the standard normal leaves the same tail area.
+  const zSame = compare_z && !two ? (shade === 'right' ? normalQuantile(1 - p) : normalQuantile(p)) : null;
   const V = variable;
   // z to two places, as the table gives it; t to three, as the T table does;
   // a raw x as written (5, not 5.00).
-  const show = (x: number) =>
-    V === 'Z' ? fmt(x) : V === 'T' ? fmt(x, 3) : String(Math.round(x * 100) / 100);
+  // z to two places as the table gives it, or three where the cut is one
+  // (1.645); t to three, as the T table does; a raw x as written (5, not
+  // 5.00). A true minus, not a hyphen.
+  const show = (x: number) => {
+    const r3 = Math.round(x * 1000) / 1000;
+    const text = V === 'T' ? fmt(x, 3) : V === 'Z' ? fmt(x, Math.abs(r3 * 100 - Math.round(r3 * 100)) > 1e-6 ? 3 : 2) : String(Math.round(x * 1000) / 1000);
+    return text.replace('-', '−');
+  };
   const statement =
     shade === 'left'
       ? `P(${V} < ${show(at[0])})`
@@ -82,8 +91,16 @@ export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; ti
             ? `P(|${V}| > ${show(at[1])})`
             : `P(${V} < ${show(at[0])} or ${V} > ${show(at[1])})`;
 
-  const move = (which: 0 | 1, z: number) => {
-    const x = Math.round(fromStd(z) * 100) / 100;
+  // The cuts a table question uses, so a drag lands on 1.645 exactly rather
+  // than on 1.64 or 1.65 either side of it.
+  const snaps = useMemo(
+    () => [...(dist === 'normal' ? [1.282, 1.645, 1.96, 2.326, 2.576] : []), ...diagram.at.map((x) => Math.abs((x - mean) / sd))],
+    [dist, diagram.at, mean, sd],
+  );
+  const move = (which: 0 | 1, zRaw: number) => {
+    const near = snaps.find((c) => Math.abs(Math.abs(zRaw) - c) < 0.012);
+    const z = near != null ? Math.sign(zRaw) * near : Math.round(zRaw * 100) / 100;
+    const x = Math.round(fromStd(z) * 1000) / 1000;
     setAt((cur) => {
       if (!two) return [x, x];
       if (symmetric) {
@@ -105,8 +122,20 @@ export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; ti
   return (
     <div data-diagram role="group" aria-label={title} className="w-full">
       <p className="font-display text-title font-semibold tabular-nums text-text" aria-live="polite">
-        {statement} = {prob(p)}
+        {statement} {p < 0.0001 ? '< 0.0001' : `= ${p.toFixed(4)}`}
       </p>
+      {two && (
+        <p className="mt-0.5 text-small tabular-nums text-text-2">
+          {shade === 'outside'
+            ? `${symmetric ? `each tail ${prob(p / 2)} · ` : ''}middle ${prob(1 - p)}`
+            : `${symmetric ? `each tail ${prob((1 - p) / 2)} · ` : ''}both tails ${prob(1 - p)}`}
+        </p>
+      )}
+      {compare_z && zSame != null && (
+        <p className="mt-0.5 text-small tabular-nums text-text-2">
+          The same area under Z ends at z = {fmt(zSame, 3).replace('-', '−')}
+        </p>
+      )}
       {!standard && (
         <p className="mt-0.5 text-small tabular-nums text-text-2">
           {two
@@ -144,6 +173,7 @@ export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; ti
         viewBox={`0 0 ${W} ${H}`}
         className={'mt-3 w-full select-none overflow-visible text-text ' + (still ? '' : 'cursor-ew-resize touch-none')}
         aria-hidden
+        data-drag
         onPointerDown={
           still
             ? undefined
@@ -159,8 +189,8 @@ export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; ti
         onPointerCancel={() => (dragging.current = null)}
       >
         <defs>
-          <pattern id={hatch} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="5" stroke="var(--color-accent)" strokeWidth="1.4" />
+          <pattern id={hatch} width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="4.5" stroke="var(--color-accent)" strokeWidth="1.8" />
           </pattern>
         </defs>
         {regions.map(([from, to], i) =>
@@ -177,11 +207,24 @@ export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; ti
             </text>
           </g>
         ))}
+        {zSame != null && (
+          <g className="text-text-2">
+            <line x1={sx(zSame)} x2={sx(zSame)} y1={sy(normalPdf(zSame)) - 6} y2={BASE} stroke="currentColor" strokeWidth={1} strokeDasharray="3 3" />
+            <text x={zSame >= 0 ? sx(zSame) - 4 : sx(zSame) + 4} y={BASE - 6} textAnchor={zSame >= 0 ? 'end' : 'start'} className="fill-text-2 font-display text-[11px] tabular-nums">
+              z {fmt(zSame, 3).replace('-', '−')}
+            </text>
+          </g>
+        )}
         {(two ? [a, b] : [a]).map((z, i) => (
           <g key={i} className="text-accent">
             <line x1={sx(z)} x2={sx(z)} y1={sy(pdf(z)) - 10} y2={BASE} stroke="currentColor" strokeWidth={1.75} />
             {!still && <path d={`M${sx(z) - 6},${BASE + 22} L${sx(z)},${BASE + 26} L${sx(z) + 6},${BASE + 22}`} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />}
-            <text x={sx(z)} y={sy(pdf(z)) - 14} textAnchor="middle" className="fill-accent font-display text-[11px] tabular-nums">
+            <text
+              x={z >= 0 ? sx(z) + 5 : sx(z) - 5}
+              y={sy(pdf(z)) - 4}
+              textAnchor={z >= 0 ? 'start' : 'end'}
+              className="fill-accent font-display text-[11px] tabular-nums"
+            >
               {show(two ? (i === 0 ? at[0] : at[1]) : at[0])}
             </text>
           </g>
@@ -195,18 +238,30 @@ export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; ti
             type="range"
             min={-span}
             max={span}
-            step={0.01}
+            step={0.005}
             value={two ? b : a}
             onChange={(e) => move(1, Number(e.target.value))}
             className="curve-range w-full"
           />
         </label>
       )}
-      {compare_z && !still && (
-        <p className="mt-1 text-micro text-text-3">
-          <span className="mr-1.5 inline-block w-5 border-t border-dashed border-text-2 align-middle" />
-          the standard normal, for comparison
-        </p>
+      {dist === 't' && !still && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-text-2">
+          <span className="inline-flex items-center gap-2">
+            <button type="button" className="press tap-safe px-2" aria-label="Fewer degrees of freedom" disabled={df <= 1} onClick={() => setDf((d) => Math.max(1, d > 30 ? d - 10 : d - 1))}>
+              −
+            </button>
+            <span className="tabular-nums">{df} degrees of freedom</span>
+            <button type="button" className="press tap-safe px-2" aria-label="More degrees of freedom" disabled={df >= 1000} onClick={() => setDf((d) => Math.min(1000, d >= 30 ? d + 10 : d + 1))}>
+              +
+            </button>
+          </span>
+          {compare_z && (
+            <span className="text-micro text-text-3">
+              <span className="mr-1.5 inline-block w-5 border-t border-dashed border-text-2 align-middle" />Z
+            </span>
+          )}
+        </div>
       )}
     </div>
   );
