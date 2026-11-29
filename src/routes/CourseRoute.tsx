@@ -194,6 +194,14 @@ export function CourseRoute() {
   // The picked section lives in the URL so Back un-picks it. Only the wide
   // layout reads it; on a phone a section is its own page.
   const [params, setParams] = useSearchParams();
+  // "?about=1": the import toast's Read opens the fold with the AI's notes.
+  const aboutRef = useRef<HTMLDetailsElement | null>(null);
+  const openAbout = params.get('about') === '1';
+  useEffect(() => {
+    if (!openAbout || !aboutRef.current) return;
+    aboutRef.current.open = true;
+    aboutRef.current.scrollIntoView?.({ block: 'start' });
+  }, [openAbout, course]);
   const pickedId = wide ? params.get('s') : null;
   const picked = course && pickedId ? course.sections.find((s) => s.id === pickedId) : undefined;
   // The row under the pointer lights its branch; otherwise the picked one.
@@ -365,7 +373,7 @@ export function CourseRoute() {
           list rather than with studying (docs/proposals/design-audit.md §3C).
           They are one tap away, and the label inside is unchanged: the fields
           a herbarium sheet carries, not a sentence of statistics. */}
-      <details className="group/about mt-3">
+      <details ref={aboutRef} className="group/about mt-3">
         <summary className="mark tap-safe inline-flex cursor-pointer list-none items-baseline text-text-3 hover:text-text">
           <span className="group-open/about:hidden">About this lecture ▸</span>
           <span className="hidden group-open/about:inline">About this lecture ▾</span>

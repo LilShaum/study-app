@@ -83,3 +83,15 @@ describe('Back goes where the student came from (the owner, 2026-11-29)', () => 
     expect(router.state.location.pathname).toBe('/study/a');
   });
 });
+
+describe('?about=1 opens the AI\'s notes (the import toast\'s Read)', () => {
+  it('opens About this lecture only when asked', () => {
+    const notes = { ...lecture('Sets 10-12', 'STAT 255'), metadata: { title: 'Sets 10-12', course_code: 'STAT 255', notes_for_student: ['Page 87 is read only.'] } } as unknown as Course;
+    useCoursesStore.setState({ courses: { a: notes } });
+    go('/study/a?about=1');
+    expect(screen.getByText('Page 87 is read only.').closest('details')!.open).toBe(true);
+    cleanup();
+    go('/study/a');
+    expect(screen.getByText('Page 87 is read only.').closest('details')!.open).toBe(false);
+  });
+});

@@ -130,6 +130,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   const init = useSessionStore((s) => s.init);
   const items = useSessionStore((s) => s.items);
   const index = useSessionStore((s) => s.index);
+  // Which sitting the store holds as this render saw it. On the first render
+  // of a new sitting it is still the last one (the new one starts in an
+  // effect), so nothing may be saved for this lecture until they match.
+  const storeCourseId = useSessionStore((s) => s.courseId);
+  const storeMode = useSessionStore((s) => s.mode);
   const answeredIndices = useSessionStore((s) => s.answeredIndices);
   const score = useSessionStore((s) => s.score);
   const current = useSessionStore((s) => s.current());
@@ -250,6 +255,9 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // that is just "you opened it" — so the bookmark starts once you've moved.
   useEffect(() => {
     if (finished || !current || index === 0) return;
+    // Opening a sitting right after another saved the last sitting's card as
+    // this lecture's bookmark, losing its Continue (shakedown, 2026-11-29).
+    if (storeCourseId !== courseId || storeMode !== mode) return;
     // A mixed sitting keeps its bookmark in the lecture it was opened in, as
     // any sitting does (so it never takes the place of another lecture's own
     // bookmark), and notes which lecture the card is from.
@@ -267,7 +275,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
       total,
       updatedAt: Date.now(),
     });
-  }, [courseId, mode, sectionId, index, current, total, finished, practiceClass, single, mixedClass]);
+  }, [courseId, mode, sectionId, index, current, total, finished, practiceClass, single, mixedClass, storeCourseId, storeMode]);
 
   /** `fullDay`: "Keep going" carries on past the day's plan, so Today is planned afresh at the full time. */
   const restart = (fullDay = false) => {

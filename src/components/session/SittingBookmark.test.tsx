@@ -1,0 +1,46 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { act } from 'react';
+import type { Course } from '@/schema/course';
+import { useCoursesStore } from '@/store/courses';
+import { useProgressStore } from '@/store/progress';
+import { useResumeStore } from '@/store/resume';
+import { useSessionStore } from '@/store/session';
+import { SessionRoute } from '@/routes/SessionRoute';
+
+// Made up: two lectures of five questions each.
+const mcq = (id: string) => ({ id, type: 'mcq', question: `${id}?`, options: [`${id} a`, `${id} b`, `${id} c`, `${id} d`], correct_index: 0, source_excerpt: 'x' });
+const lecture = (p: string) =>
+  ({ schema_version: '1.0', metadata: { title: p }, sections: [{ id: 's', title: 'S', items: [1, 2, 3, 4, 5].map((n) => mcq(`${p}${n}`)) }] }) as unknown as Course;
+
+afterEach(() => {
+  cleanup();
+  useCoursesStore.setState({ courses: {} });
+  useProgressStore.setState({ byCourse: {} });
+  useResumeStore.setState({ byCourse: {} });
+});
+
+describe("opening a sitting never overwrites another lecture's bookmark (shakedown, 2026-11-29)", () => {
+  it("keeps B's Continue when B is opened right after a sitting in A", () => {
+    useCoursesStore.setState({ courses: { a: lecture('a'), b: lecture('b') } });
+    const saved = { mode: 'quiz' as const, sectionId: null, kind: null, study: null, practice: null, classCode: null, single: false, itemId: 'b3', index: 2, total: 5, updatedAt: 1 };
+    useResumeStore.setState({ byCourse: { b: saved } });
+    const router = createMemoryRouter([{ path: '/session/:id/:mode', element: <SessionRoute /> }], { initialEntries: ['/session/a/quiz'] });
+    render(<RouterProvider router={router} />);
+    // Three cards into A.
+    act(() => {
+      useSessionStore.getState().next();
+      useSessionStore.getState().next();
+      useSessionStore.getState().next();
+    });
+    expect(useResumeStore.getState().byCourse.a?.itemId).toMatch(/^a/);
+    // Now B's Learn, without moving.
+    act(() => {
+      void router.navigate('/session/b/learn');
+    });
+    const b = useResumeStore.getState().byCourse.b;
+    expect(b?.itemId).toBe('b3');
+    expect(b?.mode).toBe('quiz');
+  });
+});

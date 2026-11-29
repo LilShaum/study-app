@@ -193,7 +193,7 @@ export function LibraryRoute() {
       // a student re-uploading a fixed file wants to know it didn't duplicate.
       const title = imported.course.metadata.title || 'Lecture';
       toast(had.has(imported.id) ? `"${title}" updated. Your progress on it is kept.` : `"${title}" uploaded.`, { type: 'success' });
-      toastNotesFromAI(imported.course);
+      toastNotesFromAI(imported.course, imported.id);
     } else {
       toast(STORAGE_FULL, { type: 'error', duration: 12000 });
     }
