@@ -19,7 +19,7 @@ const FragmentSectionSchema = z.looseObject({
   title: z.string().optional(),
   description: z.string().optional(),
   order: z.number().optional(),
-  source_range: z.string().max(60).optional().catch(undefined),
+  source_range: z.string().optional().catch(undefined),
   builds_to: narration(600),
   items: z.array(StudyItemSchema),
 });

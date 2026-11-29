@@ -19,6 +19,13 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-11-30',
+    items: [
+      'A lecture made from several files opens even when a section lists every file it came from.',
+      'Lectures made from now give each wrong "because" answer a reason as believable as the right one.',
+    ],
+  },
+  {
     date: '2026-11-29',
     items: [
       'Diagrams has its own row on a lecture page; its tables sit side by side, and trees and pathways fit a phone without crossing lines.',

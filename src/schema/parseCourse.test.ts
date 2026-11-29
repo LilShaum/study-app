@@ -37,6 +37,24 @@ describe('notes_for_student', () => {
   });
 });
 
+describe('source_range', () => {
+  const withRange = (source_range: string) => ({ ...validCourse, sections: [{ ...validCourse.sections[0], source_range }] });
+
+  it('keeps a range of up to 60 characters', () => {
+    const r = parseCourse(withRange('slides 12–18'));
+    expect(r.ok && r.course.sections[0].source_range).toBe('slides 12–18');
+  });
+
+  it('keeps an over-long range rather than refusing the lecture', () => {
+    // A lecture made from several files listed every file and page (STAT 255, 2026-11-29).
+    const long = 'Set 19 notes pages 1–4, Set 20 notes pages 1–6, Set 21 notes pages 1–3, Tables page 5';
+    const r = parseCourse(withRange(long));
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.course.sections[0].source_range).toBe(long);
+    expect(r.ok && r.course.sections[0].items).toHaveLength(1);
+  });
+});
+
 describe('parseCourse', () => {
   it('accepts a well-formed course', () => {
     const result = parseCourse(validCourse);
