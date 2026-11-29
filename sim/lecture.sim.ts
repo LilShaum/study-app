@@ -5,23 +5,23 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { CourseSchema, type Course } from '@/schema/course';
-import type { SessionItem } from '@/lib/buildSessionItems';
-import { recallId } from '@/lib/scored';
-import { scoredEntries } from '@/lib/scored';
-import { isDueFor } from '@/lib/memory';
-import { examRule } from '@/lib/exam';
-import { coversTokens, termTokens } from '@/lib/termMatch';
-import { formatWalk } from '@/lib/sessionAudit';
-import { answers, MIN_GAP, shownOf } from '@/lib/learnSteps';
+import type { SessionItem } from '@/lib/sessions/buildSessionItems';
+import { recallId } from '@/lib/progress/scored';
+import { scoredEntries } from '@/lib/progress/scored';
+import { isDueFor } from '@/lib/scheduling/memory';
+import { examRule } from '@/lib/scheduling/exam';
+import { coversTokens, termTokens } from '@/lib/grading/termMatch';
+import { formatWalk } from '@/lib/sessions/sessionAudit';
+import { answers, MIN_GAP, shownOf } from '@/lib/sessions/learnSteps';
 import { useProgressStore, type ItemResult } from '@/store/progress';
 import { usePlanStore } from '@/store/plan';
 import { useStudyLogStore } from '@/store/studyLog';
 import { useSessionStore } from '@/store/session';
 import { useLearnStore } from '@/store/learn';
 import { useCoursesStore } from '@/store/courses';
-import { sectionsToLearn } from '@/lib/nextToLearn';
-import { partMinutes } from '@/lib/today';
-import { daysToExam } from '@/lib/libraryToday';
+import { sectionsToLearn } from '@/lib/scheduling/nextToLearn';
+import { partMinutes } from '@/lib/scheduling/today';
+import { daysToExam } from '@/lib/scheduling/libraryToday';
 import { rng } from './random';
 import { chanceRight, FIRST_TIME, MCQ_GUESS, MEMORY } from './student';
 
@@ -35,7 +35,7 @@ import { chanceRight, FIRST_TIME, MCQ_GUESS, MEMORY } from './student';
  *   SIM_LECTURE=/path/a.study.json[,/path/b.study.json] npx vitest run --config vitest.sim.config.ts sim/lecture.sim.ts
  *
  * The first lecture is studied; any others are loaded beside it, as in the
- * library, so terms shared between lectures count once (lib/linkedTerms).
+ * library, so terms shared between lectures count once (lib/progress/linkedTerms).
  * Never commit a lecture: they are students' own material.
  *
  *   SIM_PLAN      steady (default), evening, keep-going, missed-days, quit-half,
@@ -154,7 +154,7 @@ const PLANS: Record<string, { days: number; minutes?: number; sits: Sit[]; why: 
   },
 };
 
-/** Every name a definition goes by, as token sets (as lib/learnSteps reads them). */
+/** Every name a definition goes by, as token sets (as lib/sessions/learnSteps reads them). */
 function namesOf(term: string, aka: string[] = []): Set<string>[] {
   const inner = [...term.matchAll(/\(([^)]+)\)/g)].map((m) => m[1]);
   return [term, term.replace(/\([^)]*\)/g, ' '), ...inner, ...aka].map(termTokens).filter((t) => t.size > 0 && [...t].join('').length >= 2);

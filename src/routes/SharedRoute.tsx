@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Course } from '@/schema/course';
-import { cloudError, fetchSharedCourse } from '@/lib/cloud';
-import { persisted } from '@/lib/safeStorage';
+import { cloudError, fetchSharedCourse } from '@/lib/data/cloud';
+import { persisted } from '@/lib/data/safeStorage';
 import { useCoursesStore } from '@/store/courses';
 import { toast } from '@/store/toast';
 

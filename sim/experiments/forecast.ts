@@ -3,14 +3,14 @@
  * Held back until calibrated; see sim/FINDINGS.md.
  */
 import type { Course } from '@/schema/course';
-import { lectureExam } from '@/lib/classExams';
+import { lectureExam } from '@/lib/progress/classExams';
 import type { ItemResult } from '@/store/progress';
-import { examRule } from '@/lib/exam';
-import { examTime, isDueFor, memoryBefore, nextStability, reviewUrgency, stabilityOf } from '@/lib/memory';
-import { sectionsToLearn } from '@/lib/nextToLearn';
-import { scoredEntries } from '@/lib/scored';
-import { sortedSections } from '@/lib/sortedSections';
-import { cardSeconds, splitSitting } from '@/lib/today';
+import { examRule } from '@/lib/scheduling/exam';
+import { examTime, isDueFor, memoryBefore, nextStability, reviewUrgency, stabilityOf } from '@/lib/scheduling/memory';
+import { sectionsToLearn } from '@/lib/scheduling/nextToLearn';
+import { scoredEntries } from '@/lib/progress/scored';
+import { sortedSections } from '@/lib/lecture/sortedSections';
+import { cardSeconds, splitSitting } from '@/lib/scheduling/today';
 
 /**
  * EXPERIMENT — not in the app. See sim/FINDINGS.md, 2026-09-26: the

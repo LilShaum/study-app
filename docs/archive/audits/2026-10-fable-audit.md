@@ -17,7 +17,7 @@ decision; **low** = an edge or a quality point.
 
 ## 1. Bugs in the app (fixed, each with a test that failed first)
 
-### 1.1 An exam review never ended — `lib/memory.ts` — **high**
+### 1.1 An exam review never ended — `lib/scheduling/memory.ts` — **high**
 
 **What.** With an exam date set, `isDueFor` makes an item due once the
 "exam review window" opens: the latest moment a review would still leave it
@@ -35,7 +35,7 @@ same cards forever, and the finish screen says "These come back later
 today". Today's sitting fills its Review share with cards that were just
 answered, which the memory model rightly gives almost no credit.
 
-**Evidence.** `src/lib/memory.test.ts`, "an exam review happens once":
+**Evidence.** `src/lib/scheduling/memory.test.ts`, "an exam review happens once":
 failed before the fix (`expected true to be false`), passes after. In the
 simulator the exam-date scenarios' peak due fell 10–20% (steady-30 318 →
 282; half-scope-told 241 → 189) with scores unchanged within noise.
@@ -45,7 +45,7 @@ answered since the window opened (`examReviewFrom`, shared by `isDueFor`
 and `nextDueAt`). After that, only fading below the everyday threshold
 brings it back.
 
-### 1.2 Today skipped ahead to a later section — `lib/buildSessionItems.ts` — **medium**
+### 1.2 Today skipped ahead to a later section — `lib/sessions/buildSessionItems.ts` — **medium**
 
 **What.** Today adds whole Learn steps until the minutes run out. When the
 current section's next step did not fit, the loop broke out of that section
@@ -54,14 +54,14 @@ sitting taught section 3 while section 2 was unfinished, out of course
 order and (with an exam scope) possibly off the exam. The course page's
 promise ("then new: section 2") and the sitting disagreed.
 
-**Evidence.** `src/lib/buildSessionItems.test.ts`, "stops rather than
+**Evidence.** `src/lib/sessions/buildSessionItems.test.ts`, "stops rather than
 jumping ahead to a later section": failed before (served `bf0` from
 section B), passes after.
 
 **Fix.** A step that does not fit ends the Learn part of the sitting.
 "Keep going" then plans afresh, where the first step always fits.
 
-### 1.3 A mixed-up partner in Today's review was not a review card — `lib/buildSessionItems.ts` — **low**
+### 1.3 A mixed-up partner in Today's review was not a review card — `lib/sessions/buildSessionItems.ts` — **low**
 
 **What.** When a due card's term has been confused with another, the other
 is brought in beside it. In Today, a partner that was not itself due came in
@@ -69,7 +69,7 @@ without `_block: 'review'`, so the course page under-counted "cards to
 review", the "Review done" pause fell before it rather than after, and the
 step line went blank on it.
 
-**Evidence.** `src/lib/buildSessionItems.test.ts`, "a mixed-up partner
+**Evidence.** `src/lib/sessions/buildSessionItems.test.ts`, "a mixed-up partner
 joins the review": failed before, passes after. Fix: every card in the
 review part of a Today sitting carries the review block.
 
@@ -123,7 +123,7 @@ recall id.
   lectures is in that case. Proposal: keep an explicit list whenever a date
   is set, and when material is added while a date is set, ask whether the
   exam covers it (one tap, default no in the last week, yes before).
-- **Time per card.** `lib/today.ts` fits a sitting to the minutes using the
+- **Time per card.** `lib/scheduling/today.ts` fits a sitting to the minutes using the
   same seconds-per-card figures the simulated student takes, so in the
   simulator Today's plan always fits exactly. Real students are slower or
   faster; the plan will run over or under. Not a bug; a calibration gap the
@@ -193,7 +193,7 @@ item at one day of stability, both simulated students have forgotten it
 within hours, and with one sitting a day the next chance is tomorrow.
 
 What a schedule could do about it was tried locally (constants in
-`lib/memory.ts` changed for the run only, five scenarios, 3 seeds; table in
+`lib/scheduling/memory.ts` changed for the run only, five scenarios, 3 seeds; table in
 FINDINGS):
 
 - **Review earlier** (due below 0.85 instead of 0.75, or growth 2 instead

@@ -19,7 +19,7 @@ true, where is it in my slides?).
 
 **What bears on it.** `prompts/generator.md` (obligations 1 and 2, the four
 passes, the inventory), `src/schema/course.ts` (`source_excerpt`,
-`source_range`, `inventory`, `notes_for_student`), `lib/courseHealth.ts` and
+`source_range`, `inventory`, `notes_for_student`), `lib/checks/courseHealth.ts` and
 `CourseHealthPanel` (the lecture check), `SourceNote.tsx` ("From your
 notes"), Set aside "wrong" and Fix, and `grade-2026-11-16.md` gap 4 ("the AI
 decides things the file never records").
@@ -149,7 +149,7 @@ on every item, `metadata.source_pages` (`count`, `unit`, `not_taught`),
 cleaned on import, dropped whole if malformed. Prompt: quote word for word
 and name the slide in obligation 1; the slide list in Pass 2; the slide walk
 in Pass 4; the output contract; More practice, Explain, Add and Fix ask for
-`source_page`. App: `lib/sourceCoverage.ts`; the lecture check's
+`source_page`. App: `lib/checks/sourceCoverage.ts`; the lecture check's
 `uncovered-slides`; Fix asks about those slides and takes back the ones
 that teach nothing; "From your notes, slide 12" on every card; "42 slides,
 all accounted for" in About this lecture. Help, EXPECTATIONS, What's new.

@@ -1,3 +1,6 @@
+/**
+ * An item's difficulty as a coloured word.
+ */
 import type { Difficulty } from '@/schema/course';
 
 const STYLES: Record<Difficulty, string> = {

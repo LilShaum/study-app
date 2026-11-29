@@ -3,7 +3,7 @@
  *
  *   node scripts/make-icons-set.mjs [--sheet out.html]
  *
- * CONSTRUCTION CONTRACT — the same one src/lib/growTree.ts holds to, because
+ * CONSTRUCTION CONTRACT — the same one src/lib/tree/growTree.ts holds to, because
  * an app whose illustration is drawn by one hand and whose icons are drawn by
  * another reads as an app with artwork pasted into it.
  *

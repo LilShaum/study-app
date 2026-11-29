@@ -6,8 +6,8 @@ import { useState } from 'react';
 import type { ItemType, StudyItem } from '@/schema/course';
 import { useCoursesStore } from '@/store/courses';
 import { toast } from '@/store/toast';
-import { createBlankItem } from '@/lib/createBlankItem';
-import { generateId } from '@/lib/generateId';
+import { createBlankItem } from '@/lib/lecture/createBlankItem';
+import { generateId } from '@/lib/lecture/generateId';
 import { Icon } from '@/components/Icon';
 import { EditItemForm } from './EditItemForm';
 

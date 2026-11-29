@@ -1,14 +1,17 @@
+/**
+ * The sheet for setting a lecture's exam date and daily study time.
+ */
 import { useState, type FormEvent } from 'react';
-import { sortedSections } from '@/lib/sortedSections';
+import { sortedSections } from '@/lib/lecture/sortedSections';
 import type { Course } from '@/schema/course';
 import { useCoursesStore } from '@/store/courses';
 import { usePlanStore } from '@/store/plan';
-import { persisted } from '@/lib/safeStorage';
+import { persisted } from '@/lib/data/safeStorage';
 import { toast } from '@/store/toast';
 import { Sheet } from './Sheet';
 import { Link } from 'react-router-dom';
-import { classExams, classOf, lecturesOf } from '@/lib/classExams';
-import { examLabel } from '@/lib/examLabel';
+import { classExams, classOf, lecturesOf } from '@/lib/progress/classExams';
+import { examLabel } from '@/lib/lecture/examLabel';
 
 const MINUTE_CHOICES = [15, 20, 30, 45, 60, 90];
 
@@ -31,7 +34,7 @@ interface ExamDialogProps {
  * The exam lives in the course file (a classmate you share it with sits the
  * same exam); the minutes live on this device (store/plan). A lecture in a
  * class shows the class's exams instead, which are set on the class page
- * (lib/classExams): several lectures, several exams.
+ * (lib/progress/classExams): several lectures, several exams.
  */
 export function ExamDialog({ courseId, course, onClose }: ExamDialogProps) {
   const updateCourse = useCoursesStore((s) => s.updateCourse);
@@ -74,7 +77,7 @@ export function ExamDialog({ courseId, course, onClose }: ExamDialogProps) {
     if (date) metadata.exam_date = date;
     else delete metadata.exam_date;
     // Always an explicit list: sections added later are asked about when
-    // they are added (lib/exam.ts, examAfterAdding), never assumed.
+    // they are added (lib/scheduling/exam.ts, examAfterAdding), never assumed.
     if (date && covered.size) metadata.exam_sections = sections.map((s) => s.id).filter((id) => covered.has(id));
     else delete metadata.exam_sections;
     setMinutes(courseId, minutes);

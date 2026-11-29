@@ -4,9 +4,9 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import type { MultiItem } from '@/schema/course';
-import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
-import { multiInOrder, orderForShowing } from '@/lib/optionOrder';
-import { multiKey, multiReasons, multiRight, negativeMulti, statementsRight } from '@/lib/multiKey';
+import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
+import { multiInOrder, orderForShowing } from '@/lib/sessions/optionOrder';
+import { multiKey, multiReasons, multiRight, negativeMulti, statementsRight } from '@/lib/grading/multiKey';
 import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
 import { SourceNote } from './SourceNote';
@@ -40,7 +40,7 @@ interface MultiCardProps {
  * reads as one.
  */
 export function MultiCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabled = false, frame = 'card', learning = false, idea }: MultiCardProps) {
-  // A new order at every showing, the key and reasons following (lib/optionOrder).
+  // A new order at every showing, the key and reasons following (lib/sessions/optionOrder).
   const [seed] = useState(() => Math.random().toString(36));
   const order = useMemo(
     () => orderForShowing(written.id, written.options ?? [], [...(multiKey(written) ?? [])], seed),
@@ -60,7 +60,7 @@ export function MultiCard({ item: written, onAnswered, onNext, onUnsure, keyboar
 
   /**
    * A key that marks nothing true, or names a statement that is not there
-   * (lib/multiKey): the lecture file's fault, so nothing is scored and the
+   * (lib/grading/multiKey): the lecture file's fault, so nothing is scored and the
    * card says so, as McqCard does for an answer index outside its options.
    */
   const keyBroken = !key;
@@ -227,13 +227,13 @@ export function MultiStatements({
   picked: ReadonlySet<number>;
   /** Each statement's verdict and reason shown. */
   marked: boolean;
-  /** One per statement (lib/multiKey multiReasons). */
+  /** One per statement (lib/grading/multiKey multiReasons). */
   reasons?: readonly string[];
   /** Nothing was ticked on purpose: the true ones are shown, not called missed. */
   dontKnow?: boolean;
   /** Absent once the list is fixed: marked, or a review. */
   onToggle?: (i: number) => void;
-  /** The question: one asked in the negative is marked as "to tick", not "true" (lib/multiKey). */
+  /** The question: one asked in the negative is marked as "to tick", not "true" (lib/grading/multiKey). */
   question?: string;
 }) {
   const negative = negativeMulti(question);

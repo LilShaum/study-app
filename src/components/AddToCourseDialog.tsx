@@ -1,33 +1,33 @@
 import { useMemo, useState } from 'react';
-import { withExamSections } from '@/lib/classExams';
+import { withExamSections } from '@/lib/progress/classExams';
 import type { Course } from '@/schema/course';
 import { parseFragment } from '@/schema/fragment';
-import { planMerge, type MergePlan } from '@/lib/mergeFragment';
-import { buildAddPrompt } from '@/lib/buildAddPrompt';
-import { buildPractisePrompt } from '@/lib/buildPractisePrompt';
-import { buildFixPrompt, planFixes } from '@/lib/buildFixPrompt';
-import { buildExplainPrompt } from '@/lib/buildExplainPrompt';
-import { hasStudies } from '@/lib/generatorSpec';
+import { planMerge, type MergePlan } from '@/lib/prompts/mergeFragment';
+import { buildAddPrompt } from '@/lib/prompts/buildAddPrompt';
+import { buildPractisePrompt } from '@/lib/prompts/buildPractisePrompt';
+import { buildFixPrompt, planFixes } from '@/lib/prompts/buildFixPrompt';
+import { buildExplainPrompt } from '@/lib/prompts/buildExplainPrompt';
+import { hasStudies } from '@/lib/prompts/generatorSpec';
 import { StudiesField } from './StudiesField';
 import { MakeKindsField } from './MakeKindsField';
 import { More, PromptBody, PromptStep } from './PromptStep';
 import { Sheet } from './Sheet';
-import { ALL_KINDS, kindsOf, type MakeKind } from '@/lib/makeKinds';
+import { ALL_KINDS, kindsOf, type MakeKind } from '@/lib/prompts/makeKinds';
 
 /** What More practice can make: questions, not reading. */
 const QUESTION_KINDS: readonly MakeKind[] = ['mcq', 'multi', 'flashcard', 'written', 'problem'];
-import { buildEvenOptionsPrompt, longestShare, optionsToRework, readEvenOptions, readEvenReply, withCorrections } from '@/lib/evenOptions';
-import { analyseCourseGaps } from '@/lib/courseGaps';
-import { sectionDensity } from '@/lib/sectionDensity';
-import { sortedSections } from '@/lib/sortedSections';
-import { examAfterAdding } from '@/lib/exam';
+import { buildEvenOptionsPrompt, longestShare, optionsToRework, readEvenOptions, readEvenReply, withCorrections } from '@/lib/prompts/evenOptions';
+import { analyseCourseGaps } from '@/lib/prompts/courseGaps';
+import { sectionDensity } from '@/lib/checks/sectionDensity';
+import { sortedSections } from '@/lib/lecture/sortedSections';
+import { examAfterAdding } from '@/lib/scheduling/exam';
 import { useCoursesStore } from '@/store/courses';
-import { persisted } from '@/lib/safeStorage';
+import { persisted } from '@/lib/data/safeStorage';
 import { toast } from '@/store/toast';
 import { Icon } from './Icon';
 import { TeacherNotesField } from './TeacherNotesField';
-import { cutMessage, readReply } from '@/lib/readReply';
-import { plural } from '@/lib/plural';
+import { cutMessage, readReply } from '@/lib/prompts/readReply';
+import { plural } from '@/lib/ui/plural';
 
 const STORAGE_FULL =
   "Browser storage is full, so this wasn't saved. It will disappear when you reload. Export a lecture you've finished and remove it, then try again.";
@@ -69,7 +69,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
   const [skipDuplicates, setSkipDuplicates] = useState(true);
   // As the lecture was made: in depth if it already teaches studies.
   const [studies, setStudies] = useState(() => hasStudies(course));
-  // What to make, as the lecture was made (lib/makeKinds); More practice
+  // What to make, as the lecture was made (lib/prompts/makeKinds); More practice
   // makes questions only.
   // The AI chooses, unless the lecture was made with only some kinds.
   const [aiChooses, setAiChooses] = useState(() => !course.metadata.make?.length);
@@ -101,7 +101,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
     // Even out the answers: new wrong options only, merged as corrections
     // under the same ids, with the right answer kept as it is.
     if (mode === 'options') {
-      // Read line by line if the reply was cut off (lib/evenOptions readEvenReply).
+      // Read line by line if the reply was cut off (lib/prompts/evenOptions readEvenReply).
       const lines = readEvenReply(pasted);
       if (!lines.ok) return { error: lines.error };
       const even = readEvenOptions(course, lines.json);

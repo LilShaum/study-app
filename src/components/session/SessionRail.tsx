@@ -1,6 +1,9 @@
+/**
+ * The strip that shows where a sitting is, by part, and how far along the student is.
+ */
 import type { ReactNode } from 'react';
 import type { Course } from '@/schema/course';
-import type { SessionItem } from '@/lib/buildSessionItems';
+import type { SessionItem } from '@/lib/sessions/buildSessionItems';
 
 interface Part {
   label: string;

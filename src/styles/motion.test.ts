@@ -46,7 +46,7 @@ describe('script-driven scrolling', () => {
   it('never hardcodes smooth behaviour', () => {
     // An explicit `behavior` option beats the scroll-behavior property, so a
     // hardcoded 'smooth' scrolls smoothly however the reader has set their
-    // system. Every such call goes through lib/motion.ts instead.
+    // system. Every such call goes through lib/ui/motion.ts instead.
     const offenders: string[] = [];
     const walk = (dir: string) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

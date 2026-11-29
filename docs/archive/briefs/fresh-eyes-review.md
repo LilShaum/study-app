@@ -38,12 +38,12 @@ mistakes; they are the patterns to look for.
    last known-good commit on the same seeds, not only against the last
    baseline.
 3. **Audits run on a student who had never studied.** The session audit
-   (`src/lib/sessionAudit.ts`) and every check of the order used empty
+   (`src/lib/sessions/sessionAudit.ts`) and every check of the order used empty
    progress. The repeat bug only shows after a section is half learned.
    Every order check needs studied states too: half a section, a day
    later, a week later, after misses, after a review sitting.
 4. **Detectors calibrated on one test lecture.** The heuristics in
-   `src/lib/contentChecks.ts` (give-away, same fact, answered-by, same
+   `src/lib/checks/contentChecks.ts` (give-away, same fact, answered-by, same
    name) were tuned on the biochemistry fixture, then on the owner's
    lectures. They are word-overlap rules and will have false positives and
    negatives on other subjects.
@@ -52,7 +52,7 @@ mistakes; they are the patterns to look for.
    as independent.
 6. **Earlier ideas re-proposed without checking.** "Always keep time for
    new material" and "interleave sections in Learn" had both been tested
-   and rejected before (`REVIEW_CAP` notes in `lib/today.ts`, task #31 in
+   and rejected before (`REVIEW_CAP` notes in `lib/scheduling/today.ts`, task #31 in
    HANDOFF). Search FINDINGS and HANDOFF before proposing.
 
 ---
@@ -161,7 +161,7 @@ because it was decided.
   localStorage keys to strings. `JSON.parse(data['arborous:courses']).state.courses`
   is the lectures by id; `arborous:progress` the answers;
   `arborous:study-log` the timed log the calibrator reads. Check the key
-  names in `src/lib/backup.ts` and the stores before relying on them.
+  names in `src/lib/data/backup.ts` and the stores before relying on them.
 - **The owner's lectures were made with older versions of the generator
   prompt.** Use them for everything the app does with a lecture (order,
   scheduling, linked terms, checks on real progress): those are the
@@ -192,16 +192,16 @@ meaning shown, student types the term), `flashcard` (self-graded),
 `mcq` (four options), `example` and `graphic` (read only). Sections carry an
 optional `source_range` ("slides 12–18").
 
-**Modes** (`src/lib/buildSessionItems.ts`, `StudyMode`):
+**Modes** (`src/lib/sessions/buildSessionItems.ts`, `StudyMode`):
 
 | Mode | What it serves |
 |---|---|
-| Today | Due reviews first, then new material in Learn's steps, sized to the day's minutes (`lib/today.ts` `splitSitting`) |
-| Learn | New material in steps (`lib/learnSteps.ts`), section by section |
+| Today | Due reviews first, then new material in Learn's steps, sized to the day's minutes (`lib/scheduling/today.ts` `splitSitting`) |
+| Learn | New material in steps (`lib/sessions/learnSteps.ts`), section by section |
 | Practice | One page (`PracticeRoute.tsx`) over review, weakest, missed, quiz, flashcards, definitions (terms), mixed |
 | Browse | The lecture as written, with Put back for set-aside cards |
 
-**Learn's steps** (`lib/learnSteps.ts` `stepSection`): a section is cut
+**Learn's steps** (`lib/sessions/learnSteps.ts` `stepSection`): a section is cut
 into steps of about `STEP_TERMS` = 4 terms, at most `STEP_CARDS` = 12
 cards. In a step: read the definitions (and examples, diagrams), type each
 term, then flashcards, then MCQs (`ORDER`). Questions join the step whose
@@ -225,7 +225,7 @@ own step. A typed term mixed up with another is paired with it
 when its answer is a defined term (`typedFrom`), unless its stem gives the
 answer away or restates the definition.
 
-**Memory** (`src/lib/memory.ts`): one stability per card, exponential
+**Memory** (`src/lib/scheduling/memory.ts`): one stability per card, exponential
 forgetting, due below `DUE_BELOW` = 0.75 recall, first right answer holds
 `FIRST_RIGHT_DAYS`, growth `GROWTH` scaled by how faded it was, a miss
 keeps `LAPSE_KEEPS`. A personal scale is fitted from the study log. With an
@@ -233,20 +233,20 @@ exam date, due is judged against exam morning (`isDueFor`,
 `reviewUrgency`). A miss in the latest sitting comes back in a catch-up
 after `CATCH_UP_HOURS` = 3 (`catchUpDue`).
 
-**Exam** (`lib/exam.ts`, `lib/classExams.ts`): scope by sections, several
+**Exam** (`lib/scheduling/exam.ts`, `lib/progress/classExams.ts`): scope by sections, several
 exams per class. In the last `CAP_WITHIN_DAYS` = 4 days, while exam
 material is unseen, review is capped at `REVIEW_CAP` = 40% of the sitting.
 The last three days split into three sittings a few hours apart
 (`partMinutes`).
 
-**Across lectures**: `lib/linkedTerms.ts` scores a term defined the same
+**Across lectures**: `lib/progress/linkedTerms.ts` scores a term defined the same
 way in two lectures once (answers mirrored, earlier records adopted at
 session start). New lecture can name the lecture it follows
-(`lib/previousLecture.ts`) so repeated slides are not carded twice.
+(`lib/prompts/previousLecture.ts`) so repeated slides are not carded twice.
 
-**Content checks** (`lib/courseHealth.ts`, shown on the lecture page,
-sent to the AI by Fix, `lib/buildFixPrompt.ts`; More practice is
-`lib/buildPractisePrompt.ts`): give-aways, same fact, MCQs that restate a
+**Content checks** (`lib/checks/courseHealth.ts`, shown on the lecture page,
+sent to the AI by Fix, `lib/prompts/buildFixPrompt.ts`; More practice is
+`lib/prompts/buildPractisePrompt.ts`): give-aways, same fact, MCQs that restate a
 definition, thin key terms, option-length tells, and older checks.
 
 **Simulator** (`sim/`): drives the real stores and session code over a
@@ -256,10 +256,10 @@ courses (`sim/course.ts`), scenarios (`sim/scenarios.ts`), several courses
 (`sim/several.sim.ts`), calibration from a study log
 (`sim/calibrate.sim.ts`, `scripts/calibrate-log.mjs`).
 
-**Audit tools**: `src/lib/sessionAudit.test.ts` holds order rules on the
+**Audit tools**: `src/lib/sessions/sessionAudit.test.ts` holds order rules on the
 fixtures and prints the whole walk of any lecture:
 `AUDIT_COURSE=/path/lecture.study.json npx vitest run
-src/lib/sessionAudit.test.ts --reporter=verbose`.
+src/lib/sessions/sessionAudit.test.ts --reporter=verbose`.
 
 ---
 
@@ -473,7 +473,7 @@ download). Never commit the source or the result. Then run the course check
 and the session audit on each: does the result follow the weight table, the MCQ
 difficulty mix, nuance not trivia, parts of one system taught together?
 Where it does not, is the rule unclear? Also check the detectors in
-`lib/contentChecks.ts` on a subject unlike biology (the psychology and
+`lib/checks/contentChecks.ts` on a subject unlike biology (the psychology and
 nutrition lectures; a made-up maths or history lecture).
 
 ---
@@ -483,7 +483,7 @@ nutrition lectures; a made-up maths or history lecture).
 - **#63** Calibrate the simulator from a real study log (in the owner's
   backup).
 - **#88** iPhone header under the status bar (a measured fallback in
-  `lib/statusBarFallback.ts`); unconfirmed on the owner's phone.
+  `lib/ui/statusBarFallback.ts`); unconfirmed on the owner's phone.
 - **G (#102)** `TERM_BUDGET` costs the half-scope scenario about 2 points
   of exam score and 4 of held; kept for the owner's experience. Decide
   with better data.

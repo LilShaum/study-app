@@ -103,7 +103,7 @@ look of a generic web app. Keep it.
   (ink underline), `press-ink` for the main action.
 - **Surface.** Paper grain; light and dark themes (`data-theme`), both of
   which must work — check diagrams and trees in dark.
-- **The tree** (`src/lib/growTree.ts`) is the course drawn as a tree: a limb
+- **The tree** (`src/lib/tree/growTree.ts`) is the course drawn as a tree: a limb
   per section, sized by the section; foliage is what is held now (from the
   memory model); faded knowledge lies as fallen leaves under its branch;
   selecting a section lets its fading leaves fall, and a finished session
@@ -193,7 +193,7 @@ that stood here is in `docs/archive/history.md`.
 ## 8. Technical map
 
 React 18 + TypeScript + Vite 6, Zustand (persisted to localStorage via
-`src/lib/safeStorage.ts`), Zod, Tailwind, Vitest; GitHub Pages; optional
+`src/lib/data/safeStorage.ts`), Zod, Tailwind, Vitest; GitHub Pages; optional
 Supabase.
 
 The table names the hubs; every file, in one line each, is in
@@ -202,16 +202,16 @@ The table names the hubs; every file, in one line each, is in
 | Where | What |
 |---|---|
 | `src/schema/course.ts` | The `.study.json` format (source of truth) |
-| `prompts/generator.md` | Generator prompt, imported `?raw` by the four prompt builders in `src/lib/build*Prompt.ts` |
-| `src/lib/readReply.ts` | Finds the JSON in a pasted reply; salvages a cut-off one |
-| `src/lib/memory.ts` | R = exp(−t/S), due below 0.75, a miss due again after 3 h |
-| `src/lib/buildSessionItems.ts` | Builds every session |
-| `src/lib/today.ts`, `todaySitting.ts`, `dailyShare.ts`, `libraryToday.ts`, `exam.ts` | Today, time left, catch-up, shared daily time, exam steering |
-| `src/lib/classExams.ts`, `src/routes/ClassRoute.tsx`, `src/components/ClassExamDialog.tsx` | Classes: a class's exams, kept on its lectures; the class page |
-| `src/lib/courseHealth.ts`, `questionQuality.ts` | The course check |
-| `src/lib/growTree.ts`, `src/components/CourseTree.tsx` | The tree |
-| `src/lib/cloud.ts`, `syncMerge.ts`, `autoSync.ts` | Sync and share links |
-| `src/lib/backup.ts` | Backup / restore |
+| `prompts/generator.md` | Generator prompt, imported `?raw` by the four prompt builders in `src/lib/prompts/build*Prompt.ts` |
+| `src/lib/prompts/readReply.ts` | Finds the JSON in a pasted reply; salvages a cut-off one |
+| `src/lib/scheduling/memory.ts` | R = exp(−t/S), due below 0.75, a miss due again after 3 h |
+| `src/lib/sessions/buildSessionItems.ts` | Builds every session |
+| `src/lib/scheduling/today.ts`, `todaySitting.ts`, `dailyShare.ts`, `libraryToday.ts`, `exam.ts` | Today, time left, catch-up, shared daily time, exam steering |
+| `src/lib/progress/classExams.ts`, `src/routes/ClassRoute.tsx`, `src/components/ClassExamDialog.tsx` | Classes: a class's exams, kept on its lectures; the class page |
+| `src/lib/checks/courseHealth.ts`, `questionQuality.ts` | The course check |
+| `src/lib/tree/growTree.ts`, `src/components/CourseTree.tsx` | The tree |
+| `src/lib/data/cloud.ts`, `syncMerge.ts`, `autoSync.ts` | Sync and share links |
+| `src/lib/data/backup.ts` | Backup / restore |
 | `src/store/*` | courses, progress, plan, resume, studyLog, fallen, session, theme… |
 | `scripts/audit-course.mjs`, `scripts/calibrate-log.mjs` | Score a generated course; fit the model to a real log |
 | `sim/` | Simulator (`run.sim.ts` suite, `several.sim.ts` multi-course) |
@@ -229,7 +229,7 @@ checks run on it, and merging into `main` is the owner's call. GitHub
 Actions tests and publishes in a couple of minutes after the merge. Confirm by grepping the live JS for a string from the change. The
 PWA may need two reloads to update.
 
-**Supabase:** URL and publishable key in `src/lib/cloud.ts`; email +
+**Supabase:** URL and publishable key in `src/lib/data/cloud.ts`; email +
 password, confirm-email off; free projects pause after about a week idle
 (restore from the dashboard, nothing is lost).
 

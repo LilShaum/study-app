@@ -97,7 +97,7 @@ const norm = (s) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-/* Token-subset matching with plurals folded, mirroring src/lib/termMatch.ts
+/* Token-subset matching with plurals folded, mirroring src/lib/grading/termMatch.ts
    so the CLI and the in-app panel never disagree about the same course.
    Whole-phrase matching was too strict ("isozyme" vs a definition titled
    "Isozymes", "concerted model" vs "Concerted (MWC) model"); bare substring

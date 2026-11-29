@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Course } from '@/schema/course';
-import { glossaryOf } from '@/lib/glossary';
+import { glossaryOf } from '@/lib/lecture/glossary';
 import { SessionGlossary } from './SessionGlossary';
 
 const course = {

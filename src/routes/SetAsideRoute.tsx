@@ -1,13 +1,16 @@
+/**
+ * The page listing cards a student set aside, by reason, each with a way to put it back.
+ */
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import type { StudyItem } from '@/schema/course';
 import { useCoursesStore } from '@/store/courses';
-import { sortedSections } from '@/lib/sortedSections';
+import { sortedSections } from '@/lib/lecture/sortedSections';
 import { itemPrompt } from '@/schema/fragment';
 import { AddToCourseDialog } from '@/components/AddToCourseDialog';
 import { ItemRenderer } from '@/components/items/ItemRenderer';
 import { toast } from '@/store/toast';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
 type Reason = 'not-needed' | 'wrong';
 

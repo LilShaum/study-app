@@ -45,7 +45,7 @@ These hold for every feature.
   answer (its reasons, the points to make) and the passage show, and it
   counts as a miss, never a mix-up. A guess that happens to be right would
   count as known; in the practice test it is a miss where Skip is a blank.
-- Multiple-choice options are shuffled at every showing (`lib/optionOrder`),
+- Multiple-choice options are shuffled at every showing (`lib/sessions/optionOrder`),
   the key and each option's "why not" with them, so where an answer sits
   tells nothing: one generated lecture had every right answer first. A
   question that comes back has its right answer in a new place
@@ -114,7 +114,7 @@ as a class page's New lecture already did (the owner, 2026-11-11: "it would
 now know no matter what"). Checking a new class code against the library's
 when the reply comes back (option C of docs/proposals/onboarding.md):
 with no class picked, a code a typo or a section letter away from one in
-the library ("PSYC351C", "PYSC 351" for "PSYC 351", `lib/courseCode`
+the library ("PSYC351C", "PYSC 351" for "PSYC 351", `lib/lecture/courseCode`
 closeClass) is asked about once in the preview, "Put it with PSYC 351"
 chosen, "Keep PSYC351C" beside it.
 
@@ -149,7 +149,7 @@ which the owner could not tell apart; a problem is any method to carry
 out, not only math: a calculation, code, a reaction, a proof),
 all ticked; untick one
 and the prompt says to make only the rest and where their content goes
-instead (`lib/makeKinds`, "if they just want flash cards … they will just
+instead (`lib/prompts/makeKinds`, "if they just want flash cards … they will just
 get flash cards"). The choice is kept on the lecture (`metadata.make`):
 Add material, Add questions and Fix keep to it, Add explanations is not
 offered without explanations, and the lecture check does not ask for a
@@ -161,7 +161,7 @@ it follows on from. The student attaches their slides to the same message.
 the AI): ticked, the prompt asks for an explanation for every key and
 supporting idea the slides state without the how or why, a figure note for
 every figure, and a gloss for each unexplained term, all labelled
-"Outside the slides" and none scored (lib/moreContext).
+"Outside the slides" and none scored (lib/prompts/moreContext).
 "My exams ask about the studies on the slides" is off unless ticked
 (the owner, 2026-10-26: in depth by default wasted their usage on a class
 that never asks): ticked, each study is taught in full (question, method,
@@ -252,7 +252,7 @@ material). The prompt lists each
 section by id with its slide range, the terms it defines, every question
 it asks, the explanations it already has and the passages its items
 quoted, and the generator's own `explain` rules word for word
-(lib/buildExplainPrompt). Pasted into the chat that wrote the lecture, it
+(lib/prompts/buildExplainPrompt). Pasted into the chat that wrote the lecture, it
 writes from the slides; elsewhere from the quoted passages. The reply is
 explanations, merged into their sections like any fragment, with what the
 lecture and each section build to where they do not say yet (never over
@@ -269,7 +269,7 @@ labelled. Questions and scores are untouched.
 **Goal.** Show the student what is wrong or missing in a lecture file,
 and get it corrected by the AI that wrote it.
 
-**How it works.** `lib/courseHealth.ts` checks structure (ids, answer
+**How it works.** `lib/checks/courseHealth.ts` checks structure (ids, answer
 keys), answer-shape give-aways, definitions that name their own term, the
 same fact asked twice, MCQs that restate a definition, wrong options with
 no reason (`rationale-missing`: Fix writes the reason, or replaces an
@@ -281,10 +281,10 @@ and how else…?", `two-questions`; "…, and why?" is one: Fix splits it,
 labels or questions, nothing explaining why or how: `written-list`) or crowd a section past two (`written-many`), which
 Fix turns into multiple choice, terms never defined, sections that only test recall, figures the AI could not read,
 and sections with far fewer or far more items for their slides than the
-rest of the lecture (`lib/sectionDensity.ts`). Fix turns the findings into
+rest of the lecture (`lib/checks/sectionDensity.ts`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
 
-Every slide accounted for (`lib/sourceCoverage.ts`, docs/proposals/trust.md):
+Every slide accounted for (`lib/checks/sourceCoverage.ts`, docs/proposals/trust.md):
 the file says how many slides there are (`metadata.source_pages`) and which
 teach nothing, with why; the sections' ranges, each item's `source_page`
 and each figure's `where` say what the rest became. A slide in none of them
@@ -312,7 +312,7 @@ it to undo the pattern. "Too often" is what a guess at the longest option
 would score, a tie shared between the options in it (`longestCredit`): a
 tie gives away a half, not a whole, and counting it whole flagged lectures
 where length gave little away. The finding also has its own small repair, **Even out the
-answers** (`lib/evenOptions.ts`): only new wrong options come back, placed
+answers** (`lib/prompts/evenOptions.ts`): only new wrong options come back, placed
 round the untouched right answer (one that leaves it longest, or tied for
 it, is refused), merged as corrections under the same
 ids. A class page does the same for all its lectures in one prompt and one
@@ -339,7 +339,7 @@ shared by how soon each exam is. A class page's Today starts in the lecture
 with the nearest exam and carries on through the others. The library's
 Today is two to four suggestions, not a sitting (the owner, 2026-11-22:
 "there will never be a day when I need to review everything I have";
-docs/proposals/ecosystem.md, `lib/todaySuggestions`): a practice test for
+docs/proposals/ecosystem.md, `lib/scheduling/todaySuggestions`): a practice test for
 a class whose exam is within three days, Review with how many questions
 are due, Carry on in Learn where it was left, Learn for the first lecture
 not started; the nearest exam first, at most two lines a class and four
@@ -349,7 +349,7 @@ It replaced one Start over every lecture and a row per lecture with a
 share of the daily time, which shrank as the library grew.
 
 In a Today or Learn sitting the header counts within the part you are
-in, "Review · 2 of 5" then "Section 1 · 3 of 9" (`lib/partCount`), which
+in, "Review · 2 of 5" then "Section 1 · 3 of 9" (`lib/sessions/partCount`), which
 is what the lecture page promised; the bar under it is the whole sitting.
 "1 / 57" across the sitting read as a broken promise (2026-11-27).
 
@@ -443,7 +443,7 @@ marked "?" when handed in is the unsure one, listed under Right, but
 marked ? with its why. Sureness is logged, never scheduled on: both rules
 tried cost more than they gave (sim/FINDINGS.md, 2026-11-03). A question rests on the explanation in its section
 most of its words are in, or failing that one quoting the same passage;
-with none, nothing shows (lib/learnSteps explanationFor; the owner,
+with none, nothing shows (lib/sessions/learnSteps explanationFor; the owner,
 2026-11-03: "use the new like explanation things … to help the user learn
 and understand better"). It is read
 in the step of the terms it uses, before that step's worked examples and
@@ -468,7 +468,7 @@ is not asked again within the sitting after a miss (Review brings it back a
 later day), and a section asks at most two cards to write in a sitting, the
 rest in the next. A question that asks for some of the points listed
 ("Name three…" with five given, "Any three of:") is full marks at that many
-(lib/answerPoints `need`), in sessions and the practice test. Every card asked as
+(lib/grading/answerPoints `need`), in sessions and the practice test. Every card asked as
 "Write the answer" (one point or several) comes after the multiple choice:
 in its section's last step, and last in any step it is in, the next
 sitting's second look included. A short or long answer of several points
@@ -556,7 +556,7 @@ Under a lecture's and a section's Practice row are one-tap links per kind
 (Multiple choice, Flashcards, Written answers, Terms, Problems: every card
 of that kind, in order) and the practice test. A sitting carries its
 choice in its link (`?p=`), so Continue and a reload keep it. Choices are
-remembered per lecture and per class (`lib/practiceChoice`, the
+remembered per lecture and per class (`lib/sessions/practiceChoice`, the
 `practice` session mode).
 Mistakes holds a card from its miss until it is got right on a later day
 (`isMistake`): a right answer minutes after the miss used to clear it, and
@@ -672,7 +672,7 @@ answer").
 question, then Got it · Hard · Missed it (G, H, M), Got it and Missed it
 where they always were. Hard is right but shaky: it grows the card's
 memory half as much as Got it, and a first Hard holds a day where a first
-Got it holds two (`lib/memory` Grade). Under each button, when the card
+Got it holds two (`lib/scheduling/memory` Grade). Under each button, when the card
 would come back ("in 14 hours", "in 4 days", worked out from the same
 rule that schedules it, an exam near included; in Learn a miss says
 "again this sitting"). No Easy: the simulator found it gave a student who
@@ -697,7 +697,7 @@ Write the answer in the box, or answer in your head, then Show the answer:
 what you wrote stays above the model answer, and you tick each of its
 points you made. Every point ticked counts as got it; fewer counts as a
 miss and comes back sooner. A card with one point asks Got it or Missed it.
-Numbers tick points, Enter is Done (lib/answerPoints, FlashcardCard).
+Numbers tick points, Enter is Done (lib/grading/answerPoints, FlashcardCard).
 
 **Working means.** A point is never split mid-sentence; a number inside a
 point ("2) hours") does not start a new one; an ordinary flashcard stays a
@@ -722,7 +722,7 @@ paper or in their head, then:
   "1.2 × 10⁻³", "3/4", "2π", "x = 4", a unit after it or not. Right within
   1% (a problem can set its own tolerance) or as the answer rounded to the
   places typed, from two significant figures ("1.7" for 1.738, never "2")
-  (`lib/problemAnswer`).
+  (`lib/grading/problemAnswer`).
 - **A short exact answer** (what code prints, a name, "O(n log n)") is
   matched without case, spaces, quotes or a closing full stop, against its
   other accepted forms too.
@@ -755,7 +755,7 @@ so. A lecture with code in its strings reads, pasted or uploaded.
 0.75. A right answer grows S more the more had faded; a flip card's Hard
 grows it half as much (Flip cards). A miss resets to the strength of first
 learning and is due again after about 3 hours. The forgetting rate is fitted to the student's own
-answers as they build up, starting from the default (`lib/personalScale.ts`),
+answers as they build up, starting from the default (`lib/scheduling/personalScale.ts`),
 and card times are measured on the device.
 
 **Waiting on the owner's study log (back burner):** calibrating the model
@@ -787,7 +787,7 @@ ones you missed" or anything else that brings misses back (the owner,
 
 - **The tree** shows a lecture's state at a glance: a section never opened
   is a bare branch, what is learned is in leaf, what has faded falls. The
-  same lecture always grows the same tree (`lib/growTree.ts` holds the
+  same lecture always grows the same tree (`lib/tree/growTree.ts` holds the
   drawing rules). Its look is the one the owner chose (2026-11-07, look C
   of docs/proposals/tree.md): larger leaves and fewer, each with a vein;
   limbs at uneven angles, the low ones opening out; one ground line, and
@@ -829,7 +829,7 @@ ones you missed" or anything else that brings misses back (the owner,
   branch grows from its twig's wood (`growTree` nearestOnWood; Testing 2),
   and every leaf, standing, falling or fallen, is drawn the same: outline,
   vein, and filled with the paper, its colour and grain at the page's
-  scale (`lib/usePaperFill`; the owner, 2026-11-26). The words under the
+  scale (`lib/tree/usePaperFill`; the owner, 2026-11-26). The words under the
   tree are plain: blue is only for what can be tapped. Mouse: hover;
   keyboard: focus, Tab through the numbers, Enter (docs/proposals/tree.md
   §2; live 2026-11-07, look C the same day). Picking a branch sets the rest
@@ -860,7 +860,7 @@ ones you missed" or anything else that brings misses back (the owner,
   at the foot. Closest to gone first; how well it was answered (accuracy and the least
   accurate sections and tags) folds below it (design audit 3D, live
   2026-11-06). It also shows the mix-ups on record: answers that named another term of the lecture
-  (`lib/mixUps.ts`), typed or picked from the options. Each brings that term
+  (`lib/sessions/mixUps.ts`), typed or picked from the options. Each brings that term
   straight after the card in Review until the card is right on a later day.
 - **Related terms** under a definition, and under a typed term once it is
   answered, are the neighbours the lecture sets beside it: only those the
@@ -887,7 +887,7 @@ study: a column a week, Sunday at the top, half a year on a phone, up to a
 year from 640px, from the first week studied; each day a drawn leaf,
 larger and deeper green for more time, a day without a small bud, never a
 colour for "missed"; today edged in the accent (`components/StudyHeatmap`,
-`lib/dayLeaf`, `lib/heatmap`). A line counted from the first day studied;
+`lib/progress/dayLeaf`, `lib/progress/heatmap`). A line counted from the first day studied;
 a tap shows a day's minutes and lectures. Four figures: time studied, days
 studied, longest and current streak (from yesterday until today is
 studied). Time by class, most first, then Other, then Removed lectures. A
@@ -926,9 +926,9 @@ obvious kind which is like a daily study reminder"). Never a streak or
 guilt (CLAUDE.md, Today). Plan: docs/proposals/notifications.md.
 
 **How it works.** Web push through Supabase. The device plans the next
-week (`lib/reminderPlan`) and saves it in place of the last plan after
-each sync, when the app opens and when it is put away (`lib/push`,
-`lib/autoSync`); the `arborous-push` function sends what is due each
+week (`lib/scheduling/reminderPlan`) and saves it in place of the last plan after
+each sync, when the app opens and when it is put away (`lib/data/push`,
+`lib/data/autoSync`); the `arborous-push` function sends what is due each
 minute, at most two a day, and drops anything over six hours late. Kinds,
 each a tick on the student's page (`components/RemindersField`, settings
 per device in `store/reminders`): each day at the chosen time when there
@@ -942,7 +942,7 @@ iPhone; blocked in settings). The first run asks after the account page,
 only when signed in on a device that can take a push, with the daily time
 to tap (8 am, noon, 6 pm, 9 pm; 6 pm chosen). Once four days of the last
 30 have been studied, the page offers "You usually start around 9 pm. Use
-that" (`lib/usualTime`: the middle of each day's first answer, to the
+that" (`lib/scheduling/usualTime`: the middle of each day's first answer, to the
 quarter hour; the owner, 2026-11-25: "why not help the user choose?").
 
 **Working means.** A student who studied their time in the morning hears
@@ -959,7 +959,7 @@ its side, sits on a desk with room to look around: the page spreads out.
 
 **How it works.**
 - Phone first, designed at 390px. Width alone picks the layout: from
-  1024px (`lib/useMediaQuery` WIDE, Tailwind `lg:`) the desktop one. An
+  1024px (`lib/ui/useMediaQuery` WIDE, Tailwind `lg:`) the desktop one. An
   iPad on its side (1024 to 1366 wide) gets the desktop layout, upright
   the phone one (checked at the iPad Mini, 7th generation and Pro 11
   sizes, 2026-11-10).
@@ -1002,7 +1002,7 @@ its side, sits on a desk with room to look around: the page spreads out.
 - **A phone on its side** (the owner, 2026-11-10: "when it does the view is
   very cut off"). iOS gives a web page no rotation lock, so a short screen
   held sideways (landscape, under 500px tall, 600px or wider) gets the
-  wide layouts (Tailwind `wide:`, `lib/useMediaQuery` WIDE): the lecture
+  wide layouts (Tailwind `wide:`, `lib/ui/useMediaQuery` WIDE): the lecture
   page in two columns, a sitting with its side column, where the section
   picker moves (`sideways:`), and no running head over a sitting
   (`short:`), so the card is on the first screen. A "Turn your phone
@@ -1019,7 +1019,7 @@ its side, sits on a desk with room to look around: the page spreads out.
   "when you let go it just jumps"): the page stays under the finger 1:1,
   carries on off the screen at the finger's speed (a quick flick counts),
   and the next slides in from the far edge at that speed and settles
-  (`lib/useSwipe`; measured frame by frame, no frame over 40px).
+  (`lib/ui/useSwipe`; measured frame by frame, no frame over 40px).
 - **Paper** (2026-11-25, Testing 10): every surface that is paper carries
   the grain to its bottom at every scroll position (the grain sits on a
   scrolling sheet's content, not on the scrolling box); bands pinned over
@@ -1036,7 +1036,7 @@ phone column across it.
 - **Backup** (Help → Back up everything) saves everything, including the
   study log; restore refuses a newer app's format. Without sync, the
   library says when work has never been backed up, or not for a week with
-  new answers since (`lib/keepSafe.ts`; Not now quiets it for 3 days), and
+  new answers since (`lib/data/keepSafe.ts`; Not now quiets it for 3 days), and
   a restore counts as a backup.
 - **Restore** (Help, or the empty library) asks in the app's own sheet,
   never a browser box: the backup beside this device (date, lectures,
@@ -1053,7 +1053,7 @@ phone column across it.
   typing), or on coming back to it, or on leaving the session; in a session
   a toast offers Reload. An iPhone home-screen app otherwise ran a copy
   days old (the owner, 2026-10-26). Help shows the version running
-  (`lib/appUpdate.ts`) as MAJOR.MINOR.PATCH, counted by the deploy (the
+  (`lib/data/appUpdate.ts`) as MAJOR.MINOR.PATCH, counted by the deploy (the
   owner, 2026-11-24: "a version number rule"): the middle number goes up
   with each change a student would notice (each adds to What's new), the
   last with each fix since; the first only when old course files stop
@@ -1064,14 +1064,14 @@ phone column across it.
   prompt makes, new ways to study and screens that work differently, one
   plain sentence each (the owner, 2026-11-10: "really concise"); a prompt
   change says it is for lectures made from now. The lines live in
-  `lib/whatsNew.ts`, added in the commit that ships the change.
+  `lib/data/whatsNew.ts`, added in the commit that ships the change.
 - **Share Arborous** (Help, under the welcome replay): a QR code of the
   app's own address to scan with a phone camera, the address, Copy link,
   and the phone's share sheet where there is one. The code is dark on
   light paper in both themes, since inverted codes fail on many cameras;
   its library loads only when opened.
 - **Storage**: lectures are kept compressed, one key each
-  (`lib/packedStorage.ts`), about an eighth of their plain size; the old
+  (`lib/data/packedStorage.ts`), about an eighth of their plain size; the old
   plain form is still read and converted on load, and backups stay plain
   JSON. From 75% full the library warns. When a save does not fit, the
   oldest part of the study log is trimmed (half, then three quarters) and

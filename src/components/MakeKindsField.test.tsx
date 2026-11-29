@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { MakeKindsField } from './MakeKindsField';
-import { ALL_KINDS, type MakeKind } from '@/lib/makeKinds';
+import { ALL_KINDS, type MakeKind } from '@/lib/prompts/makeKinds';
 
 afterEach(cleanup);
 

@@ -11,7 +11,7 @@
  *
  * What it measures, and what each one decides (sim/FINDINGS.md):
  * - Seconds per card, by type — replaces the guesses in sim/student.ts and
- *   lib/today.ts (the app already uses its own measured pace).
+ *   lib/scheduling/today.ts (the app already uses its own measured pace).
  * - How fast a missed card is forgotten — the number the audit found every
  *   "reviews come too late" question waits on. If recall a day after a miss
  *   is low, missed cards should come back sooner than the next sitting.

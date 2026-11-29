@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { HelpRoute } from './HelpRoute';
-import { WHATS_NEW } from '@/lib/whatsNew';
+import { WHATS_NEW } from '@/lib/data/whatsNew';
 
 afterEach(cleanup);
 

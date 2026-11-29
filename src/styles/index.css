@@ -486,7 +486,7 @@
   }
   .app-header {
     /* The fallback is for iPhones that draw under the status bar and report
-       no inset (lib/statusBarFallback); 0 everywhere else. */
+       no inset (lib/ui/statusBarFallback); 0 everywhere else. */
     padding-top: max(env(safe-area-inset-top), var(--safe-top-fallback, 0px));
   }
   /* The page scrolls up under the status bar in the installed app; without
@@ -595,7 +595,7 @@
      branch until the drawing-on ended, so the fall came after the shiver
      instead of with it. */
   /* Every leaf, on the branch, falling or on the ground, is filled with the
-     paper: its colour and grain (CourseTree's pattern, lib/usePaperFill),
+     paper: its colour and grain (CourseTree's pattern, lib/tree/usePaperFill),
      the flat paper colour until that is measured. */
   .tree .lf,
   .tree .lfm {
@@ -937,7 +937,7 @@
        A flash is exactly what this preference is asking us not to do. */
     animation-delay: 0ms !important;
     /* Covers scrolling CSS starts. A scroll started from script names its
-       own behaviour and ignores this, so those ask lib/motion.ts instead. */
+       own behaviour and ignores this, so those ask lib/ui/motion.ts instead. */
     scroll-behavior: auto !important;
   }
 

@@ -262,7 +262,7 @@ about two to three times heavier.
 implied, that it should not lag.
 **Status:** built 2026-11-27: the grain's images (turbulence filters with a
 blend mode) were painted inside every leaf; now baked once into one picture
-per theme and density (lib/usePaperFill), same look (leaf interiors measured
+per theme and density (lib/tree/usePaperFill), same look (leaf interiors measured
 equal to the page in both themes). Emulated phone at a quarter speed: "Skip
 ahead three weeks" longest freeze 1.3 s → 0.25 s; a branch growing 0.35 →
 0.2-0.3 s; the change to the find page 0.7 → 0.45-0.55 s. Waiting on the
@@ -294,7 +294,7 @@ from the same page.
   page's scale, not a flat patch / checked by: zoomed dark screenshot, the
   grain continuous through a leaf / not: fill with the flat bg colour (what
   standing leaves had, and why they "looked cheap" in dark).
-**Status:** built (CourseTree's paper pattern, lib/usePaperFill): every leaf filled with the page's colour and grain, at the page's scale, outline and vein. Checked: a lecture's tree mid-fall and settled, zoomed, light and dark: standing, falling and fallen leaves alike, the grain continuous through them.
+**Status:** built (CourseTree's paper pattern, lib/tree/usePaperFill): every leaf filled with the page's colour and grain, at the page's scale, outline and vein. Checked: a lecture's tree mid-fall and settled, zoomed, light and dark: standing, falling and fallen leaves alike, the grain continuous through them.
 
 ### 2026-11-26 · Review page round 2: blue means tappable; the first run's tree
 

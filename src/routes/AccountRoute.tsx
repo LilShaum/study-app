@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { useStudyLogStore } from '@/store/studyLog';
 import { useCoursesStore } from '@/store/courses';
 import { pageName, useProfileStore } from '@/store/profile';
-import { useMediaQuery } from '@/lib/useMediaQuery';
-import { dayLine, heatmapWeeks, studyStats, summaryLine, sumDays, timeByClass, timeStudied } from '@/lib/heatmap';
+import { useMediaQuery } from '@/lib/ui/useMediaQuery';
+import { dayLine, heatmapWeeks, studyStats, summaryLine, sumDays, timeByClass, timeStudied } from '@/lib/progress/heatmap';
 import { StudyHeatmap } from '@/components/StudyHeatmap';
 
 /** Wide enough for a whole year of weeks at a readable size. */

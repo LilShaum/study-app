@@ -54,7 +54,7 @@ in; `scripts/icon-candidates.mjs` is deleted) and writes `icon.svg`,
 `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (the drawing inside
 the 80% safe circle), `apple-touch-icon.png`, the new white-on-transparent
 `badge-96.png` (used by the push handler in `src/sw.ts`) and
-`src/lib/sprigMark.ts` for `src/components/Sprig.tsx`. The manifest's
+`src/lib/tree/sprigMark.ts` for `src/components/Sprig.tsx`. The manifest's
 `background_color` and `theme_color` and the light `theme-color` meta in
 `index.html` are now the app's paper, #faf8f0. `public/og.png` shows the
 course tree, not the sprig, so it is unchanged. Still to check: the

@@ -1,15 +1,15 @@
 import { useId, useState } from 'react';
-import { useReportStage, type CardStage } from '@/lib/useReportStage';
+import { useReportStage, type CardStage } from '@/lib/ui/useReportStage';
 import type { FlashcardItem } from '@/schema/course';
 import { Icon } from '@/components/Icon';
-import { answerPoints, type AnswerPoints } from '@/lib/answerPoints';
-import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
-import type { Grade } from '@/lib/memory';
+import { answerPoints, type AnswerPoints } from '@/lib/grading/answerPoints';
+import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
+import type { Grade } from '@/lib/scheduling/memory';
 import { DifficultyBadge } from './DifficultyBadge';
 import { SourceNote } from './SourceNote';
 import { RichText } from './RichText';
 
-/** When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/memory inWords. */
+/** When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords. */
 export interface ComesBack {
   got: string;
   hard: string;
@@ -18,7 +18,7 @@ export interface ComesBack {
 
 interface FlashcardCardProps {
   item: FlashcardItem;
-  /** Right; `grade` 'hard' when it was Hard (lib/memory Grade). */
+  /** Right; `grade` 'hard' when it was Hard (lib/scheduling/memory Grade). */
   onGot?: (grade?: Grade) => void;
   onMissed?: () => void;
   /** Shown under each grade on a flip card, as Anki does, so Hard is an informed choice. */
@@ -203,7 +203,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
 }
 
 /**
- * A short- or long-answer question (lib/answerPoints): write the answer,
+ * A short- or long-answer question (lib/grading/answerPoints): write the answer,
  * then tick each point of the model answer it made. Got it only with every
  * point, as full marks; the student sees which points were missing. Writing
  * is optional, for a phone on a bus: the points are ticked against what
@@ -227,7 +227,7 @@ function WrittenCard({
   const fieldId = useId();
   useReportStage(!shown ? 'front' : dontKnow ? 'dont' : 'back', onStage);
   const one = answer.points.length === 1;
-  // "Name three" of five listed: three is full marks (lib/answerPoints need).
+  // "Name three" of five listed: three is full marks (lib/grading/answerPoints need).
   const need = answer.need;
   const some = need < answer.points.length;
   const made = ticked.filter(Boolean).length;
@@ -243,7 +243,7 @@ function WrittenCard({
   };
   const toggle = (k: number) => setTicked((t) => t.map((v, i) => (i === k ? !v : v)));
 
-  // Outside the box (lib/useKeyboardShortcuts): Space shows the answer, a
+  // Outside the box (lib/ui/useKeyboardShortcuts): Space shows the answer, a
   // number ticks that point, Enter is Done.
   useKeyboardShortcuts((e) => {
     if (!shown) {

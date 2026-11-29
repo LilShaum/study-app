@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { filterGlossary, type GlossaryEntry } from '@/lib/glossary';
-import { someTextCoversTerm } from '@/lib/termMatch';
+import { filterGlossary, type GlossaryEntry } from '@/lib/lecture/glossary';
+import { someTextCoversTerm } from '@/lib/grading/termMatch';
 
 /** Every piece of text on a card: its question, options, answer and explanation, however its type names them. */
 function cardTexts(card: unknown): string[] {

@@ -1,13 +1,16 @@
+/**
+ * The study simulator: runs a month of simulated study through the app and scores it against a model of forgetting.
+ */
 import type { Course } from '@/schema/course';
-import { recallId, type SessionItem } from '@/lib/buildSessionItems';
-import { examRule } from '@/lib/exam';
-import { partMinutes, PART_GAP_HOURS, splitSitting } from '@/lib/today';
-import { daysToExam } from '@/lib/libraryToday';
+import { recallId, type SessionItem } from '@/lib/sessions/buildSessionItems';
+import { examRule } from '@/lib/scheduling/exam';
+import { partMinutes, PART_GAP_HOURS, splitSitting } from '@/lib/scheduling/today';
+import { daysToExam } from '@/lib/scheduling/libraryToday';
 import { forecast } from './experiments/forecast';
-import { examTime, isDueFor, retrievability, setPersonalScale, stabilityOf, type Grade } from '@/lib/memory';
-import { nextSectionToLearn } from '@/lib/nextToLearn';
-import { scoredEntries } from '@/lib/scored';
-import { sortedSections } from '@/lib/sortedSections';
+import { examTime, isDueFor, retrievability, setPersonalScale, stabilityOf, type Grade } from '@/lib/scheduling/memory';
+import { nextSectionToLearn } from '@/lib/scheduling/nextToLearn';
+import { scoredEntries } from '@/lib/progress/scored';
+import { sortedSections } from '@/lib/lecture/sortedSections';
 import { useProgressStore } from '@/store/progress';
 import { usePlanStore } from '@/store/plan';
 import { useStudyLogStore } from '@/store/studyLog';
@@ -99,7 +102,7 @@ export interface Metrics {
   /** Expected score per scope section, in course order. */
   bySection: number[];
   /**
-   * What the app's forecast (lib/forecast.ts) said on day 0 and day 10, as
+   * What the app's forecast (lib/scheduling/forecast.ts) said on day 0 and day 10, as
    * [low, high, truth]: truth is the exam score on the sections the app had
    * when it said it (it cannot know later lectures).
    */
@@ -140,7 +143,7 @@ export interface Day {
   available: number;
   /** Open Review, as the course page does, and study until it ends or time does. */
   review: (capMs?: number) => 'done' | 'out' | 'empty';
-  /** Whether the app plans this day in parts a few hours apart (lib/today.ts, partMinutes). */
+  /** Whether the app plans this day in parts a few hours apart (lib/scheduling/today.ts, partMinutes). */
   parts: boolean;
   /** Press Today: one sitting the app sizes to the day's minutes (or to capMs). */
   today: (capMs?: number) => 'done' | 'out' | 'empty';
@@ -156,7 +159,7 @@ export interface Day {
   adaptive: (capMs?: number) => 'done' | 'out' | 'empty';
   /** Scored items released but never answered. */
   unseen: () => number;
-  /** How the app's Today plan would divide this day's minutes (lib/today.ts). */
+  /** How the app's Today plan would divide this day's minutes (lib/scheduling/today.ts). */
   split: (cap?: number, withinDays?: number | null) => { reviewMs: number; learnMs: number };
   daysLeft: number;
 }
@@ -164,7 +167,7 @@ export interface Day {
 export type Policy = (d: Day) => void;
 
 /**
- * The Today plan: the split lib/today.ts computes, then Review up to its
+ * The Today plan: the split lib/scheduling/today.ts computes, then Review up to its
  * share, Learn with the rest, and anything left over back to Review.
  */
 const today =
@@ -303,7 +306,7 @@ export const POLICIES: Record<string, Policy> = {
    * Near the exam, the next part a few hours later (todayButton).
    */
   'today-button': todayButton,
-  /** The Today plan as the app ships it (lib/today.ts defaults). */
+  /** The Today plan as the app ships it (lib/scheduling/today.ts defaults). */
   today: today(),
   /**
    * Experiment, 2026-09-26: cap Review at 60% whenever anything is unseen,
@@ -450,7 +453,7 @@ export function simulate(sc: Scenario, seed: number): RunResult {
   // SIM_KEEP_LOG keeps it, so scripts/calibrate-log.mjs can be checked on a
   // student whose forgetting is known (sim/calibrate.sim.ts).
   // Answers are logged as in the app: the app fits the student's forgetting
-  // rate from them (lib/personalScale, 2026-10-13). SIM_NO_PERSONAL drops
+  // rate from them (lib/scheduling/personalScale, 2026-10-13). SIM_NO_PERSONAL drops
   // them, which leaves the app on its default rate, as before.
   if (process.env.SIM_KEEP_LOG) useStudyLogStore.setState({ byCourse: {} });
   else

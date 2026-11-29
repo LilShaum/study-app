@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { GraphicItem } from '@/schema/course';
-import { prepareSvg } from '@/lib/prepareSvg';
-import { purposeLabel } from '@/lib/figurePurpose';
+import { prepareSvg } from '@/lib/lecture/prepareSvg';
+import { purposeLabel } from '@/lib/lecture/figurePurpose';
 import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
 import { RichText } from './RichText';

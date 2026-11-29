@@ -1,3 +1,6 @@
+/**
+ * The card that shows a worked example.
+ */
 import type { ExampleItem } from '@/schema/course';
 import { Icon } from '@/components/Icon';
 import { DifficultyBadge } from './DifficultyBadge';

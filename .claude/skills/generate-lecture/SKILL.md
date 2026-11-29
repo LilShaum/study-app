@@ -27,7 +27,7 @@ text alone hides how much is in the figures.
 ## 2. Generate exactly as the app does
 
 - The prompt is `buildNewCoursePrompt(notes, undefined, studies, kinds)`
-  from `src/lib/buildNewCoursePrompt.ts`, written out with a one-line
+  from `src/lib/prompts/buildNewCoursePrompt.ts`, written out with a one-line
   `npx tsx -e` call, with the student's settings (studies only if their
   exams ask about studies; the kinds they ticked; all kinds by default).
 - Run it in a fresh session on Opus 5.5 at high effort, with the files
@@ -42,7 +42,7 @@ text alone hides how much is in the figures.
 
 ```
 RUBRIC_COURSE=raw.study.json RUBRIC_SOURCE=slides.txt \
-  npx vitest run src/lib/rubric.test.ts --reporter=verbose
+  npx vitest run src/lib/checks/rubric.test.ts --reporter=verbose
 ```
 
 Then the judged sample (`docs/rubric.md` §3), with the slides open. Write

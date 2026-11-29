@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { sectionMemory } from '@/lib/sectionMemory';
-import { sortedSections } from '@/lib/sortedSections';
+import { sectionMemory } from '@/lib/progress/sectionMemory';
+import { sortedSections } from '@/lib/lecture/sortedSections';
 import { useCoursesStore } from '@/store/courses';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
-import { computeCourseStats, type StatRow } from '@/lib/computeCourseStats';
+import { computeCourseStats, type StatRow } from '@/lib/progress/computeCourseStats';
 import { CourseTree } from '@/components/CourseTree';
-import { examRule } from '@/lib/exam';
-import { mixUps } from '@/lib/mixUps';
-import { forecastDue } from '@/lib/forecast';
-import { plural } from '@/lib/plural';
+import { examRule } from '@/lib/scheduling/exam';
+import { mixUps } from '@/lib/sessions/mixUps';
+import { forecastDue } from '@/lib/scheduling/forecast';
+import { plural } from '@/lib/ui/plural';
 import { ThumbBar } from '@/components/ThumbBar';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 import { useStudyLogStore } from '@/store/studyLog';
-import { dayLine, heatmapWeeks, sumDays, summaryLine, timeStudied } from '@/lib/heatmap';
+import { dayLine, heatmapWeeks, sumDays, summaryLine, timeStudied } from '@/lib/progress/heatmap';
 import { StudyHeatmap } from '@/components/StudyHeatmap';
 
 /** The latest mix-ups shown; the rest are counted. */

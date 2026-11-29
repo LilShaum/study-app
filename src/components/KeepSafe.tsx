@@ -1,16 +1,16 @@
 /**
  * Shows one quiet line on the library about backing up the student's work.
- * Reads lib/keepSafe to decide whether to nudge; offers a backup or sign-in.
+ * Reads lib/data/keepSafe to decide whether to nudge; offers a backup or sign-in.
  */
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { keepSafe, readBackedUp, writeBackedUp, countAnswers, type KeepSafe as Notice } from '@/lib/keepSafe';
-import { storageUsage } from '@/lib/safeStorage';
-import { hasSavedSignIn } from '@/lib/cloud';
+import { keepSafe, readBackedUp, writeBackedUp, countAnswers, type KeepSafe as Notice } from '@/lib/data/keepSafe';
+import { storageUsage } from '@/lib/data/safeStorage';
+import { hasSavedSignIn } from '@/lib/data/cloud';
 import { useCoursesStore } from '@/store/courses';
 import { useProgressStore } from '@/store/progress';
 import { toast } from '@/store/toast';
-import { backUpNow } from '@/lib/backup';
+import { backUpNow } from '@/lib/data/backup';
 
 const ago = (at: number, now: number) => {
   const days = Math.floor((now - at) / 86_400_000);
@@ -20,7 +20,7 @@ const ago = (at: number, now: number) => {
 /**
  * One quiet line on the library about keeping the student's work safe: that
  * storage is nearly full, or that everything is only on this device and has
- * not been backed up (lib/keepSafe.ts decides when). Nothing at all otherwise.
+ * not been backed up (lib/data/keepSafe.ts decides when). Nothing at all otherwise.
  */
 export function KeepSafe() {
   const lectureIds = useCoursesStore(useShallow((s) => Object.keys(s.courses)));

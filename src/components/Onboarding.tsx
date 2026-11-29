@@ -4,17 +4,17 @@ import { useOnboardingStore } from '@/store/onboarding';
 import { usePlanStore, DAILY_CHOICES } from '@/store/plan';
 import { useFallenStore } from '@/store/fallen';
 import { useProfileStore } from '@/store/profile';
-import { cloud, cloudError, syncNow } from '@/lib/cloud';
-import { pushBlock, turnOnReminders } from '@/lib/push';
+import { cloud, cloudError, syncNow } from '@/lib/data/cloud';
+import { pushBlock, turnOnReminders } from '@/lib/data/push';
 import { useRemindersStore } from '@/store/reminders';
-import { timeLabel } from '@/lib/usualTime';
+import { timeLabel } from '@/lib/scheduling/usualTime';
 
 /** Times offered for the daily reminder; any other is set on the student's page. */
 const REMIND_TIMES = ['08:00', '12:00', '18:00', '21:00'];
 import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import { CourseTree } from './CourseTree';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 import { Icon, type IconName } from './Icon';
 
 type Platform = 'ios' | 'android' | 'desktop';

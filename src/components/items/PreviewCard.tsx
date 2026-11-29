@@ -1,12 +1,12 @@
 /**
  * Shows a flashcard open, question and answer together, to read before it is asked in Learn.
  */
-import type { PreviewItem } from '@/lib/buildSessionItems';
+import type { PreviewItem } from '@/lib/sessions/buildSessionItems';
 import { Icon } from '@/components/Icon';
-import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
+import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import { FRAME, type ItemFrame } from './frame';
 import { SourceNote } from './SourceNote';
-import { answerPoints } from '@/lib/answerPoints';
+import { answerPoints } from '@/lib/grading/answerPoints';
 import { RichText } from './RichText';
 
 interface PreviewCardProps {
@@ -31,7 +31,7 @@ export function PreviewCard({ item, keyboardEnabled = false, onNext, frame = 'sh
   const points = answerPoints(card);
 
   // A written question's outline: what the section builds to, read before
-  // its parts are taught and asked at its end (lib/learnSteps outlines).
+  // its parts are taught and asked at its end (lib/sessions/learnSteps outlines).
   if (points && points.points.length >= 2) {
     return (
       <div className={FRAME[frame]}>

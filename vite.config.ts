@@ -20,7 +20,7 @@ const BASE = '/study-app/';
  * out here from the page itself, so editing one cannot silently break it.
  */
 function contentSecurityPolicy(): Plugin {
-  const supabase = readFileSync(new URL('./src/lib/cloud.ts', import.meta.url), 'utf8').match(/https:\/\/[a-z0-9-]+\.supabase\.co/)?.[0];
+  const supabase = readFileSync(new URL('./src/lib/data/cloud.ts', import.meta.url), 'utf8').match(/https:\/\/[a-z0-9-]+\.supabase\.co/)?.[0];
   return {
     name: 'content-security-policy',
     apply: 'build',

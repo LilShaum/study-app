@@ -13,7 +13,7 @@
   ],
   "ignore": [
     "sim/node.d.ts",
-    "src/lib/sprigMark.ts"
+    "src/lib/tree/sprigMark.ts"
   ],
   "ignoreDependencies": [
     "playwright"

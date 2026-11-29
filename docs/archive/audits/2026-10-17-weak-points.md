@@ -28,7 +28,7 @@ it is full:
 - before that, to make room, `safeStorage` **silently deletes the study
   log**: the data the back-burner calibration is waiting for.
 
-Done: lectures are stored compressed, a key each (`lib/packedStorage.ts`):
+Done: lectures are stored compressed, a key each (`lib/data/packedStorage.ts`):
 1.78M characters became 0.26M, about 7× the room in Chromium and about 4×
 by WebKit's count. The library warns from 75% full, counted the strict
 way; the study log is trimmed (and put back if that does not help), never

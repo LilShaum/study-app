@@ -1,10 +1,10 @@
-import type { SessionItem } from '@/lib/buildSessionItems';
+import type { SessionItem } from '@/lib/sessions/buildSessionItems';
 
 /**
  * The simulated student: how they actually forget, answer and spend time.
  *
  * This is the "truth" the app is scored against, and it must NOT be the
- * app's own memory model (lib/memory.ts). Scoring the app against itself
+ * app's own memory model (lib/scheduling/memory.ts). Scoring the app against itself
  * only measures whether it agrees with itself. So truth models here are
  * written independently, and any conclusion worth acting on should hold
  * under more than one of them.

@@ -1,6 +1,6 @@
 /**
  * Draws the app icon and writes public/icons/* and the header mark's path data
- * (src/lib/sprigMark.ts).
+ * (src/lib/tree/sprigMark.ts).
  *
  *   node scripts/make-icons.mjs
  *
@@ -120,7 +120,7 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'icon.svg'), TILE + '\n');
 
 fs.writeFileSync(
-  path.join(ROOT, 'src', 'lib', 'sprigMark.ts'),
+  path.join(ROOT, 'src', 'lib', 'tree', 'sprigMark.ts'),
   `/**
  * The sprig, as path data in a 0 0 512 512 viewBox.
  *
@@ -167,4 +167,4 @@ for (const [name, markup, size, transparent] of PNGS) {
   console.log(`wrote ${name}`);
 }
 await browser.close();
-console.log('wrote icon.svg and src/lib/sprigMark.ts');
+console.log('wrote icon.svg and src/lib/tree/sprigMark.ts');

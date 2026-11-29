@@ -1,12 +1,15 @@
-import { closeClass, normalizeCourseCode } from '@/lib/courseCode';
-import { classOf } from '@/lib/classExams';
+/**
+ * The sheet that hands a student the generator prompt and opens the lecture file it produces.
+ */
+import { closeClass, normalizeCourseCode } from '@/lib/lecture/courseCode';
+import { classOf } from '@/lib/progress/classExams';
 import { useMemo, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Course } from '@/schema/course';
 import { parseCourse } from '@/schema/parseCourse';
-import { buildNewCoursePrompt } from '@/lib/buildNewCoursePrompt';
+import { buildNewCoursePrompt } from '@/lib/prompts/buildNewCoursePrompt';
 import { useCoursesStore } from '@/store/courses';
-import { persisted } from '@/lib/safeStorage';
+import { persisted } from '@/lib/data/safeStorage';
 import { toast } from '@/store/toast';
 import { Icon } from './Icon';
 import { TeacherNotesField } from './TeacherNotesField';
@@ -14,10 +17,10 @@ import { MoreContextField, StudiesField } from './StudiesField';
 import { MakeKindsField } from './MakeKindsField';
 import { PromptBody, PromptStep, Row, Rows } from './PromptStep';
 import { Sheet } from './Sheet';
-import { ALL_KINDS, storedKinds, type MakeKind } from '@/lib/makeKinds';
-import { cutMessage, readReply } from '@/lib/readReply';
-import { toastNotesFromAI } from '@/lib/notesFromAI';
-import { plural } from '@/lib/plural';
+import { ALL_KINDS, storedKinds, type MakeKind } from '@/lib/prompts/makeKinds';
+import { cutMessage, readReply } from '@/lib/prompts/readReply';
+import { toastNotesFromAI } from '@/lib/lecture/notesFromAI';
+import { plural } from '@/lib/ui/plural';
 
 const STORAGE_FULL =
   "Browser storage is full, so this wasn't saved. It will disappear when you reload. Export a lecture you've finished and remove it, then try again.";
@@ -54,7 +57,7 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
   const [notes, setNotes] = useState('');
   const [studies, setStudies] = useState(false);
   const [moreContext, setMoreContext] = useState(false);
-  // The AI chooses the kinds, unless the student picks "Only these" (lib/makeKinds).
+  // The AI chooses the kinds, unless the student picks "Only these" (lib/prompts/makeKinds).
   const [aiChooses, setAiChooses] = useState(true);
   const [ticked, setKinds] = useState<MakeKind[]>(ALL_KINDS);
   const kinds = aiChooses ? ALL_KINDS : ticked;
@@ -95,7 +98,7 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
   const result = useMemo((): { course: Course; cut: string | null } | { error: string } | null => {
     if (!pasted.trim()) return null;
     // Finds the JSON in a whole copied reply, and keeps what came before a
-    // cut-off (lib/readReply).
+    // cut-off (lib/prompts/readReply).
     const read = readReply(pasted);
     if (!read.ok) return { error: read.error };
     const parsed = parseCourse(read.json);
@@ -157,7 +160,7 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
   };
 
   // The file's text goes through the same reader as a copied reply did
-  // (lib/readReply), so the student sees the same preview before adding.
+  // (lib/prompts/readReply), so the student sees the same preview before adding.
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';

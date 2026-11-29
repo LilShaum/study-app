@@ -6,7 +6,7 @@ description: Run and develop Arborous's study simulator — a month of simulated
 # The study simulator
 
 `sim/` drives the real app code — `useSessionStore`, `buildSessionItems`,
-`lib/memory.ts`, `lib/learnSteps.ts` — over simulated weeks on a fake clock,
+`lib/scheduling/memory.ts`, `lib/sessions/learnSteps.ts` — over simulated weeks on a fake clock,
 and scores exam morning against a *simulated student* whose memory is a
 different model from the app's. It answers "does this change make a
 student more ready on exam day, and at what cost in time?", which no unit
@@ -69,7 +69,7 @@ The simulator scores memory; it cannot see what a card says. Its synthetic
 lectures have random wording, so repeats and give-aways never happen in it.
 Before calling a Learn or Today change good, also read a real sitting (the
 "Checking what a student is asked" steps in the arborous-design skill) and
-keep `src/lib/sessionAudit.test.ts` passing.
+keep `src/lib/sessions/sessionAudit.test.ts` passing.
 
 ## Where things are
 
