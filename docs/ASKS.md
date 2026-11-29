@@ -20,6 +20,8 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Interactive diagrams for any course, as a general framework** (2026-11-29: "the right way is to make a general protocol for various types of interactions that are possible with the framework of arborous, and outlining when they can work … like for psyc seeing how different aphasias affect the speach pathway … or stats graphs where u can mess with sliders … something like an action potential … you fill in the names of the various steps"). Proposal in `docs/proposals/interactive.md`; not to main before the Dec 2 midterm unless clearly safe.
+
 - **Diagrams, end to end** (2026-11-27: "another thing I think needs
   attention in every level it is handles in this app is diagrams and how
   they are made and their quality and when they are made and why they are

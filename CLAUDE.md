@@ -129,6 +129,12 @@ this is the intent it serves.
   about is the point, to be known (2026-11-03: "if a pathway is shown in a
   diagram and then there are bullet points about it … things I need to
   know").
+- **Interactive figures are a general framework, never built for one
+  example** (2026-11-29: "the wrong way to go about it is making hyper
+  specific updates to the examples im giving"). An example the owner gives
+  (aphasias, a stats slider, an action potential) stands for a class of
+  figure; build the class, test it on other subjects, and make one only
+  where the student must know the figure (`docs/proposals/interactive.md`).
 - **Motion is realistic, not step by step** (2026-11-25): things overlap
   as they would in life ("very soon after it starts shaking the leaves
   should start falling and continuing to do so while the shake continues"),
