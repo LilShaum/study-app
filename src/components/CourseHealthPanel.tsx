@@ -4,15 +4,15 @@
  */
 import { useMemo, useState } from 'react';
 import type { Course } from '@/schema/course';
-import { analyseCourseHealth, findingGroup, type HealthFinding } from '@/lib/courseHealth';
-import { optionsToRework } from '@/lib/evenOptions';
+import { analyseCourseHealth, findingGroup, type HealthFinding } from '@/lib/checks/courseHealth';
+import { optionsToRework } from '@/lib/prompts/evenOptions';
 import { Icon } from './Icon';
 
 interface CourseHealthPanelProps {
   course: Course;
   /** Opens the "fix what the check found" prompt. Omitted, the offer is hidden. */
   onFix?: () => void;
-  /** Opens the small repair that only rewrites wrong options (lib/evenOptions.ts). */
+  /** Opens the small repair that only rewrites wrong options (lib/prompts/evenOptions.ts). */
   onEvenOut?: () => void;
 }
 
@@ -21,7 +21,7 @@ interface CourseHealthPanelProps {
  *
  * It leads with what changes your score or what you learn (`fix`), then what
  * only your slides can settle (`slides`), and folds the rest behind one line
- * (`minor`, lib/courseHealth.ts findingGroup). Every one of the owner's
+ * (`minor`, lib/checks/courseHealth.ts findingGroup). Every one of the owner's
  * lectures had findings, mostly minor ones, and a flat list of all of them
  * read as noise, so nothing got fixed. The one fault with its own cheap
  * repair, the right answer being the longest option, gets its own button.

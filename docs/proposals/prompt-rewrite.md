@@ -155,7 +155,7 @@ The choices inside it:
 - *The explanation.* When None is right, the explanation gives the correct
   version, since no option shows it.
 - *Where it sits.* Always last. The app's option shuffle already keeps an
-  option that points at the others last (`lib/optionOrder`); these two are
+  option that points at the others last (`lib/sessions/optionOrder`); these two are
   added to it by exact wording. Since None is right half the time, its
   place gives nothing away.
 

@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompareDiagram, Diagram, DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
-import { asDecisionTree, boxEdgePoint, flowRows, isWaypoint, whatIfEffect, type WhatIfEffect } from '@/lib/diagram';
+import { asDecisionTree, boxEdgePoint, flowRows, isWaypoint, whatIfEffect, type WhatIfEffect } from '@/lib/lecture/diagram';
 import { TreeView } from './TreeView';
 import { CurveView } from './CurveView';
 

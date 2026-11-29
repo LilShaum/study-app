@@ -1,6 +1,6 @@
 import { CourseTree } from '@/components/CourseTree';
-import { lectureName } from '@/lib/classExams';
-import { roman } from '@/lib/roman';
+import { lectureName } from '@/lib/progress/classExams';
+import { roman } from '@/lib/lecture/roman';
 import { useCoursesStore } from '@/store/courses';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { useSessionStore } from '@/store/session';

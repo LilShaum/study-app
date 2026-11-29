@@ -1,7 +1,7 @@
 import { RichText } from './RichText';
 
 /**
- * The explanation a question rests on (an `explain` item, lib/learnSteps
+ * The explanation a question rests on (an `explain` item, lib/sessions/learnSteps
  * explanationFor), under its answer: open after a miss, where the why is
  * most needed and Today never showed it; folded as "Why" after a right
  * answer, for the curious and for a right guess (docs/proposals/understanding.md).

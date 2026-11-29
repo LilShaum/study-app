@@ -4,24 +4,24 @@ import { useCoursesStore } from '@/store/courses';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { usePlanStore } from '@/store/plan';
 import { measuredPace, useStudyLogStore } from '@/store/studyLog';
-import { classExams, lectureName, lecturesOf, type ClassExamView } from '@/lib/classExams';
-import { examLabel } from '@/lib/examLabel';
-import { todayAcrossCourses, todayLine } from '@/lib/libraryToday';
-import { plannedMinutes, studiedToday } from '@/lib/todaySitting';
-import { scoredEntries } from '@/lib/scored';
-import { roman } from '@/lib/roman';
-import { examTime } from '@/lib/memory';
+import { classExams, lectureName, lecturesOf, type ClassExamView } from '@/lib/progress/classExams';
+import { examLabel } from '@/lib/lecture/examLabel';
+import { todayAcrossCourses, todayLine } from '@/lib/scheduling/libraryToday';
+import { plannedMinutes, studiedToday } from '@/lib/scheduling/todaySitting';
+import { scoredEntries } from '@/lib/progress/scored';
+import { roman } from '@/lib/lecture/roman';
+import { examTime } from '@/lib/scheduling/memory';
 import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import { LazyTree } from '@/components/LazyTree';
 import { ClassExamDialog } from '@/components/ClassExamDialog';
 import { NewCourseDialog } from '@/components/NewCourseDialog';
 import { ClassEvenOutDialog } from '@/components/ClassEvenOutDialog';
-import { classToRework } from '@/lib/evenOptions';
+import { classToRework } from '@/lib/prompts/evenOptions';
 import { Icon } from '@/components/Icon';
-import { useListKeys } from '@/lib/useListKeys';
+import { useListKeys } from '@/lib/ui/useListKeys';
 import { ThumbBar } from '@/components/ThumbBar';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
 /** How far into a lecture the student is: never opened, partway, every item answered once. */
 function studied(course: Course, progress: Record<string, ItemResult>): string {
@@ -285,7 +285,7 @@ export function ClassRoute() {
             );
           })}
         </ul>
-        {/* One cheap round for the whole class (lib/evenOptions.ts). */}
+        {/* One cheap round for the whole class (lib/prompts/evenOptions.ts). */}
         {reworkCount > 0 && (
           <p className="mt-3 text-small text-text-2">
             In {rework.length === 1 ? 'one lecture' : `${rework.length} lectures`} here the right answer is too often the

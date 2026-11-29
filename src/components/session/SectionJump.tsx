@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import type { SessionItem, StudyMode } from '@/lib/buildSessionItems';
-import { sessionSections } from '@/lib/sessionSections';
+import type { SessionItem, StudyMode } from '@/lib/sessions/buildSessionItems';
+import { sessionSections } from '@/lib/sessions/sessionSections';
 
 /**
  * Modes whose item list is still grouped by section.

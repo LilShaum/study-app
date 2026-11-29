@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import type { Course } from '@/schema/course';
-import { isWrittenExample } from '@/lib/answerPoints';
-import { choiceLink } from '@/lib/practice';
-import { kindOfItem, PRACTICE_KINDS, WHICH, type PracticeKind } from '@/lib/practiceChoice';
-import { recallId, scoredEntries } from '@/lib/scored';
+import { isWrittenExample } from '@/lib/grading/answerPoints';
+import { choiceLink } from '@/lib/sessions/practice';
+import { kindOfItem, PRACTICE_KINDS, WHICH, type PracticeKind } from '@/lib/sessions/practiceChoice';
+import { recallId, scoredEntries } from '@/lib/progress/scored';
 
 /**
  * One kind of card at a time, one tap from the lecture or section page:

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/safeStorage';
+import { safeJSONStorage } from '@/lib/data/safeStorage';
 
 /**
  * What studying actually looks like on this device: how long cards take,
@@ -32,10 +32,10 @@ export interface AnswerEvent {
   afterMiss: boolean;
   /** Recall the app's model expected at this moment, or null the first time. */
   predicted: number | null;
-  /** The personal scale `predicted` was read with (lib/personalScale); 1 when absent. */
+  /** The personal scale `predicted` was read with (lib/scheduling/personalScale); 1 when absent. */
   scale?: number;
   /**
-   * A flip card got right and called Hard (lib/memory Grade); absent for Got
+   * A flip card got right and called Hard (lib/scheduling/memory Grade); absent for Got
    * it and every other card. Kept to test, on real answers, whether Hard
    * cards do fade sooner (sim/FINDINGS.md, 2026-11-03).
    */
@@ -55,7 +55,7 @@ export interface CourseLog {
    * The lecture was removed from the library: only its days are kept, for
    * the heatmap (the owner, 2026-11-11: "even if u dont study that anymore
    * it doesnt mean you didnt spend real time studying it"). Sync keeps a
-   * log so marked after its lecture is gone (lib/syncMerge).
+   * log so marked after its lecture is gone (lib/data/syncMerge).
    */
   removed?: boolean;
   /**
@@ -69,7 +69,7 @@ export interface CourseLog {
 
 // Sized so a course's log stays under about 100 KB: it shares the browser's
 // ~5 MB with the courses and progress, and those matter more (see also
-// lib/safeStorage.ts, which drops the log first when storage is full).
+// lib/data/safeStorage.ts, which drops the log first when storage is full).
 const MAX_TIMES = 500;
 export const MAX_ANSWERS = 800;
 /** Under a second, the card was skipped past, not studied. */

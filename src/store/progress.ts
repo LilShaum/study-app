@@ -4,14 +4,14 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/safeStorage';
-import { memoryBefore, nextStability, type Grade } from '@/lib/memory';
+import { safeJSONStorage } from '@/lib/data/safeStorage';
+import { memoryBefore, nextStability, type Grade } from '@/lib/scheduling/memory';
 
 export interface ItemResult {
   got: number;
   missed: number;
   lastSeen: number | null;
-  /** Days for recall to fade to ~37% (see lib/memory.ts). Absent on records older than the model. */
+  /** Days for recall to fade to ~37% (see lib/scheduling/memory.ts). Absent on records older than the model. */
   stability?: number;
   /**
    * The memory state just before the latest answer — null if it was the
@@ -29,13 +29,13 @@ export interface ItemResult {
   lastGot?: boolean;
   /**
    * When it was last answered in a practice test: a new test asks first
-   * what has not been on one yet (lib/practiceTest drawTest).
+   * what has not been on one yet (lib/sessions/practiceTest drawTest).
    */
   testedAt?: number;
   /**
    * When it was last answered wrong. A miss put right by a retry minutes
    * later in the same sitting is still worth the catch-up a few hours on
-   * (lib/memory.ts, missedThisSitting).
+   * (lib/scheduling/memory.ts, missedThisSitting).
    */
   missedAt?: number;
 }
@@ -87,7 +87,7 @@ interface ProgressState {
   missedIds: (courseId: string) => Set<string>;
   recordResult: (courseId: string, itemId: string, got: boolean) => void;
   /** Several answers in one write (a practice test's whole batch), each as recordResult would. */
-  /** `grade`: how well a right answer was known, when the student said (lib/memory Grade). */
+  /** `grade`: how well a right answer was known, when the student said (lib/scheduling/memory Grade). */
   recordResults: (courseId: string, results: { itemId: string; got: boolean; grade?: Grade }[]) => void;
   /**
    * Correct an attempt already recorded, rather than record another one.

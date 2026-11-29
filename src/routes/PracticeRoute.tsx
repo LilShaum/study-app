@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
 import { EMPTY_PROGRESS, useProgressStore, type ItemResult } from '@/store/progress';
-import { sortedSections } from '@/lib/sortedSections';
-import { testPool } from '@/lib/practiceTest';
-import { classOf, lectureName, lecturesOf } from '@/lib/classExams';
-import { onlyStudies, studiesIn } from '@/lib/studies';
-import { choiceLink, examSoon } from '@/lib/practice';
+import { sortedSections } from '@/lib/lecture/sortedSections';
+import { testPool } from '@/lib/sessions/practiceTest';
+import { classOf, lectureName, lecturesOf } from '@/lib/progress/classExams';
+import { onlyStudies, studiesIn } from '@/lib/lecture/studies';
+import { choiceLink, examSoon } from '@/lib/sessions/practice';
 import {
   kindOfItem,
   kindsIn,
@@ -19,16 +19,16 @@ import {
   type PracticeChoice,
   type PracticeKind,
   type Which,
-} from '@/lib/practiceChoice';
-import { buildSessionItems, type SessionItem } from '@/lib/buildSessionItems';
-import { examRule } from '@/lib/exam';
-import { isDueFor } from '@/lib/memory';
-import { roman } from '@/lib/roman';
+} from '@/lib/sessions/practiceChoice';
+import { buildSessionItems, type SessionItem } from '@/lib/sessions/buildSessionItems';
+import { examRule } from '@/lib/scheduling/exam';
+import { isDueFor } from '@/lib/scheduling/memory';
+import { roman } from '@/lib/lecture/roman';
 import type { Course } from '@/schema/course';
 import { Sheet } from '@/components/Sheet';
-import { plural } from '@/lib/plural';
+import { plural } from '@/lib/ui/plural';
 import { ThumbBar } from '@/components/ThumbBar';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
 /** A group of ticks longer than this folds on a phone. */
 const LONG = 6;
@@ -61,7 +61,7 @@ function loadSaved(scope: string): Saved | null {
       which,
       order,
       nearExam: !!v.nearExam,
-      // Checked as a link's is (lib/practiceChoice decodeChoice): a lecture
+      // Checked as a link's is (lib/sessions/practiceChoice decodeChoice): a lecture
       // mapped to anything but 'all' or a list of ids would break the page.
       where:
         v.where && typeof v.where === 'object'
@@ -156,7 +156,7 @@ function PracticePage() {
   });
   const [which, setWhich] = useState<Which[]>(() => (saved?.which.length ? saved.which : ALL_WHICH));
   // A class mixes its lectures in the last week before an exam unless the
-  // student picked otherwise in the same situation (lib/practice lecturesFor).
+  // student picked otherwise in the same situation (lib/sessions/practice lecturesFor).
   const [order, setOrder] = useState<Order>(() =>
     saved && (id || saved.nearExam === !!soon) ? saved.order : soon ? 'mixed' : id ? 'mixed' : 'inorder',
   );

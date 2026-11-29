@@ -5,7 +5,7 @@ import { useProfileStore } from '@/store/profile';
 import { useThemeStore } from '@/store/theme';
 
 // No network in a test: the account reads as signed out.
-vi.mock('@/lib/cloud', () => ({
+vi.mock('@/lib/data/cloud', () => ({
   cloud: () => Promise.resolve({ auth: { getSession: () => Promise.resolve({ data: { session: null } }) } }),
   cloudError: (e: unknown) => String(e),
   syncNow: () => Promise.resolve(),

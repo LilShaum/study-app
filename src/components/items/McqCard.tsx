@@ -4,9 +4,9 @@
  */
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import type { McqItem } from '@/schema/course';
-import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
-import { normalisedRationale } from '@/lib/mcqRationale';
-import { inOrder, orderForShowing } from '@/lib/optionOrder';
+import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
+import { normalisedRationale } from '@/lib/grading/mcqRationale';
+import { inOrder, orderForShowing } from '@/lib/sessions/optionOrder';
 import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
 import { SourceNote } from './SourceNote';
@@ -32,7 +32,7 @@ interface McqCardProps {
 }
 
 export function McqCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabled = false, frame = 'card', learning = false, idea }: McqCardProps) {
-  // A new order at every showing, the key and notes following (lib/optionOrder).
+  // A new order at every showing, the key and notes following (lib/sessions/optionOrder).
   const [seed] = useState(() => Math.random().toString(36));
   const order = useMemo(() => orderForShowing(written.id, written.options ?? [], written.correct_index, seed), [written, seed]);
   const item = useMemo(() => inOrder(written, order), [written, order]);

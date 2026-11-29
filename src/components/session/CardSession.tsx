@@ -1,47 +1,48 @@
-import { partCount } from '@/lib/partCount';
+/**
+ * The study screen for every mode but Browse: one card at a time, its keys, the glossary beside it, pauses between Learn steps.
+ */
+import { partCount } from '@/lib/sessions/partCount';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useKeyboardShortcuts } from '@/lib/useKeyboardShortcuts';
+import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Course } from '@/schema/course';
-import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/buildSessionItems';
-import { explanationFor, phaseOfItem, type LearnPhase } from '@/lib/learnSteps';
-import { useSessionStore, restartCardTimer, fileItemOf, isSetAside, lectureOf, cardKey, AGAIN_MAX } from '@/store/session';
-import { onlyStudies } from '@/lib/studies';
+import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
+import { useSessionStore, restartCardTimer, fileItemOf, isSetAside, lectureOf, cardKey } from '@/store/session';
+import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
 import { resumesOnOpen, useResumeStore } from '@/store/resume';
 import { CourseTree } from '@/components/CourseTree';
-import { answered, EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
+import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { ItemRenderer } from '@/components/items/ItemRenderer';
-import { RichText } from '@/components/items/RichText';
-import type { ComesBack } from '@/components/items/FlashcardCard';
 import { SectionJump } from './SectionJump';
 import { SessionGlossary } from './SessionGlossary';
 import { AdaptiveBar } from './AdaptiveBar';
-import { glossaryOf } from '@/lib/glossary';
+import { glossaryOf } from '@/lib/lecture/glossary';
 import { SessionRail } from './SessionRail';
-import type { CardStage } from '@/lib/useReportStage';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
-import { useSwipe } from '@/lib/useSwipe';
+import type { CardStage } from '@/lib/ui/useReportStage';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
+import { useSwipe } from '@/lib/ui/useSwipe';
 import { ThumbBar } from '@/components/ThumbBar';
 import { Sheet } from '@/components/Sheet';
-import { MixedLectures } from './MixedLectures';
-import { CATCH_UP_HOURS, inWords, missedThisSitting, nextDueAt, whenLabel, type Grade } from '@/lib/memory';
-import { examRule } from '@/lib/exam';
+import { SessionEnd } from './SessionEnd';
+import { CATCH_UP_HOURS, missedThisSitting, nextDueAt, whenLabel } from '@/lib/scheduling/memory';
+import { examRule } from '@/lib/scheduling/exam';
 import { useCoursesStore } from '@/store/courses';
 import { useLearnStore } from '@/store/learn';
 import { measuredPace, useStudyLogStore } from '@/store/studyLog';
-import { todayAcrossCourses, type CourseToday } from '@/lib/libraryToday';
-import { plannedMinutes, studiedToday, todaySitting } from '@/lib/todaySitting';
-import { CATCH_UP_MINUTES, PART_GAP_HOURS } from '@/lib/today';
-import { sectionsToLearn } from '@/lib/nextToLearn';
-import { lectureName, lecturesOf } from '@/lib/classExams';
-import { choiceCount, choiceLink, choiceOf, countBasis, practiceCount, practiceLink } from '@/lib/practice';
-import { encodeChoice } from '@/lib/practiceChoice';
-import { answerPoints } from '@/lib/answerPoints';
-import { answerKind } from '@/lib/problemAnswer';
-import { termPicked } from '@/lib/mixUps';
-
-type CardMode = Exclude<StudyMode, 'browse'>;
+import { todayAcrossCourses, type CourseToday } from '@/lib/scheduling/libraryToday';
+import { plannedMinutes, studiedToday, todaySitting } from '@/lib/scheduling/todaySitting';
+import { CATCH_UP_MINUTES, PART_GAP_HOURS } from '@/lib/scheduling/today';
+import { sectionsToLearn } from '@/lib/scheduling/nextToLearn';
+import { lectureName, lecturesOf } from '@/lib/progress/classExams';
+import { choiceCount, choiceLink, choiceOf, countBasis, practiceCount, practiceLink } from '@/lib/sessions/practice';
+import { encodeChoice } from '@/lib/sessions/practiceChoice';
+import { answerPoints } from '@/lib/grading/answerPoints';
+import { answerKind } from '@/lib/grading/problemAnswer';
+import { termPicked } from '@/lib/sessions/mixUps';
+import { type CardMode, MODE_LABELS, NAV_HINTS, MULTI_HINTS, KEY_HINTS, WRITTEN_HINTS, STEPS_HINTS, ONE_POINT_HINTS, keyText, keysFor, EMPTY_COPY } from './cardModes';
+import { comesBackFor, ideaFor, Pause, shortName } from './cardHelpers';
+import { StepLine } from './StepLine';
 
 /** The cards that ask: while one is unanswered the glossary stays shut. */
 const QUESTION_TYPES = new Set<SessionItem['type']>(['mcq', 'multi', 'flashcard', 'recall', 'problem']);
@@ -79,324 +80,6 @@ interface CardSessionProps {
    * (store/session initMixed), rather than this lecture and then the next.
    */
   mixed?: boolean;
-}
-
-const MODE_LABELS: Record<CardMode, string> = {
-  learn: 'Learn',
-  weakest: 'Weakest first',
-  quiz: 'Multiple choice',
-  flashcards: 'Flashcards',
-  definitions: 'Terms',
-  problems: 'Problems',
-  practice: 'Practice',
-  mixed: 'Everything',
-  missed: 'Mistakes',
-  review: 'Review',
-  today: 'Today',
-  adaptive: 'Adaptive quiz',
-};
-
-interface KeyHint {
-  keys: string[];
-  label: string;
-}
-
-const NAV_HINTS: KeyHint[] = [
-  { keys: ['←', '→'], label: 'prev / next' },
-  { keys: ['Esc'], label: 'back' },
-];
-
-/** A select-all question: a number ticks or unticks its statement. */
-const MULTI_HINTS: KeyHint[] = [
-  { keys: ['1', '–', '6'], label: 'tick' },
-  { keys: ['Enter'], label: 'check' },
-  ...NAV_HINTS,
-];
-
-const ALL_CARD_KEYS: KeyHint[] = [
-  { keys: ['1', '–', '4'], label: 'choose' },
-  { keys: ['Space'], label: 'flip' },
-  { keys: ['Enter'], label: 'check' },
-  { keys: ['G'], label: 'got' },
-  { keys: ['H'], label: 'hard' },
-  { keys: ['M'], label: 'missed' },
-  ...NAV_HINTS,
-];
-
-/**
- * When a flip card comes back after each grade, for the words under its
- * buttons: the progress store's own after-answer rule, then when that
- * record is next due (an exam near included). A miss in Learn comes back
- * in the same sitting (store/session requeue), and says so. Undefined for
- * any other card.
- */
-function comesBackFor(item: SessionItem, lectureId: string, lecture: Course | undefined, mode: StudyMode): ComesBack | undefined {
-  if (item.type !== 'flashcard' || answerPoints(item)) return undefined;
-  const now = Date.now();
-  const progress = useProgressStore.getState().getProgress(lectureId);
-  const was = progress[item.id];
-  const examAt = lecture ? examRule(lecture, progress, now).covering(item.id) : null;
-  const when = (got: boolean, grade?: Grade) => {
-    const at = nextDueAt(answered(was, got, now, grade), now, examAt);
-    return at == null ? '' : inWords(at - now);
-  };
-  const requeues = (mode === 'learn' || (mode === 'today' && item._step !== undefined)) && (item._again ?? 0) < AGAIN_MAX;
-  return { got: when(true), hard: when(true, 'hard'), missed: requeues ? 'again this sitting' : when(false) };
-}
-
-/** A question's explanation, from its section of its own lecture (lib/learnSteps explanationFor). */
-function ideaFor(item: SessionItem, lecture: Course | undefined): { title: string; text: string } | null {
-  if ((item.type !== 'mcq' && item.type !== 'multi') || !lecture) return null;
-  const section = lecture.sections.find((s) => s.id === item._sectionId);
-  const ex = section ? explanationFor(item, section.items as SessionItem[]) : null;
-  return ex ? { title: ex.title, text: ex.text } : null;
-}
-
-const KEY_HINTS: Record<CardMode, KeyHint[]> = {
-  adaptive: ALL_CARD_KEYS,
-  learn: ALL_CARD_KEYS,
-  weakest: ALL_CARD_KEYS,
-  review: ALL_CARD_KEYS,
-  today: ALL_CARD_KEYS,
-  quiz: [
-    { keys: ['1', '–', '4'], label: 'choose' },
-    { keys: ['Enter'], label: 'check' },
-    ...NAV_HINTS,
-  ],
-  flashcards: [
-    { keys: ['Space'], label: 'flip' },
-    { keys: ['G'], label: 'got it' },
-    { keys: ['H'], label: 'hard' },
-    { keys: ['M'], label: 'missed it' },
-    ...NAV_HINTS,
-  ],
-  definitions: [{ keys: ['Enter'], label: 'check' }, ...NAV_HINTS],
-  problems: [{ keys: ['Enter'], label: 'check' }, ...NAV_HINTS],
-  practice: ALL_CARD_KEYS,
-  mixed: [
-    { keys: ['1', '–', '4'], label: 'choose' },
-    { keys: ['Space'], label: 'flip' },
-    { keys: ['Enter'], label: 'check' },
-    { keys: ['G'], label: 'got' },
-    { keys: ['H'], label: 'hard' },
-    { keys: ['M'], label: 'missed' },
-    ...NAV_HINTS,
-  ],
-  missed: [
-    { keys: ['1', '–', '4'], label: 'choose' },
-    { keys: ['Space'], label: 'flip' },
-    { keys: ['Enter'], label: 'check' },
-    ...NAV_HINTS,
-  ],
-};
-
-/** A short- or long-answer card (lib/answerPoints) has its own keys, whatever the mode. */
-const WRITTEN_HINTS: KeyHint[] = [
-  { keys: ['Space'], label: 'show the answer' },
-  { keys: ['1', '–', '9'], label: 'tick a point' },
-  { keys: ['Enter'], label: 'done' },
-  ...NAV_HINTS,
-];
-/** A problem checked against its steps (lib/problemAnswer, 'self'). */
-const STEPS_HINTS: KeyHint[] = [
-  { keys: ['Space'], label: 'show the solution' },
-  { keys: ['1', '–', '9'], label: 'tick a step' },
-  { keys: ['Enter'], label: 'done' },
-  ...NAV_HINTS,
-];
-const ONE_POINT_HINTS: KeyHint[] = [
-  { keys: ['Space'], label: 'show the answer' },
-  { keys: ['G'], label: 'got it' },
-  { keys: ['M'], label: 'missed it' },
-  ...NAV_HINTS,
-];
-
-/** "1–4" for a run of number keys, else the keys side by side. */
-function keyText(keys: string[]): string {
-  return keys[1] === '–' ? keys.join('') : keys.join(' / ');
-}
-
-/**
- * The keys that work on this card right now, for the line under it: from the
- * card, whether it is answered, and the stage it reports (flipped, "I don't
- * know"), so no key is listed that would do nothing. The full list stays
- * behind the ? button.
- */
-function keysFor(
-  current: SessionItem | null | undefined,
-  hints: KeyHint[],
-  written: ReturnType<typeof answerPoints>,
-  stage: CardStage,
-  answeredNow: boolean,
-  pause: boolean,
-): KeyHint[] {
-  if (!current || pause) return [];
-  const next: KeyHint = { keys: ['→'], label: 'next' };
-  const pick = (list: KeyHint[], ...first: string[]) => list.filter((h) => first.includes(h.keys[0]));
-  /** The number keys run to the card's own count, not the list's. */
-  const upTo = (list: KeyHint[], n: number) =>
-    list.map((h) => (h.keys.length === 3 ? { ...h, keys: [h.keys[0], '–', String(Math.min(9, Math.max(1, n)))] } : h));
-  const enterNext: KeyHint = { keys: ['Enter'], label: 'next' };
-  switch (current.type) {
-    case 'mcq':
-    case 'multi':
-      return answeredNow ? [next] : pick(hints, '1', 'Enter');
-    case 'flashcard':
-      if (written) {
-        if (stage === 'front') return pick(WRITTEN_HINTS, 'Space');
-        if (stage === 'dont') return [enterNext];
-        return written.points.length === 1 ? pick(ONE_POINT_HINTS, 'G', 'M') : upTo(pick(WRITTEN_HINTS, '1', 'Enter'), written.points.length);
-      }
-      if (stage === 'front') return pick(KEY_HINTS.flashcards, 'Space');
-      return stage === 'dont' ? [enterNext] : pick(KEY_HINTS.flashcards, 'G', 'H', 'M');
-    case 'problem':
-      if (answeredNow) return [next];
-      if (answerKind(current) !== 'self') return [{ keys: ['Enter'], label: 'check' }];
-      if (stage === 'front') return pick(STEPS_HINTS, 'Space');
-      return stage === 'dont' ? [{ keys: ['Enter'], label: 'done' }] : upTo(pick(STEPS_HINTS, '1', 'Enter'), current.steps?.length ?? 1);
-    case 'recall':
-    case 'slides':
-      return [next];
-    default:
-      // Reading cards: Enter moves on as well as the arrow.
-      return [{ keys: ['Enter', '→'], label: 'next' }];
-  }
-}
-
-const EMPTY_COPY: Record<CardMode, { title: string; text: string }> = {
-  // New cards come only from parts already studied (sim/FINDINGS.md, 2026-11-24).
-  adaptive: { title: 'Nothing to quiz yet', text: 'The quiz asks about parts you have studied. Learn a section first, then come back.' },
-  learn: { title: 'Nothing to learn yet', text: 'This lecture has no items to walk through.' },
-  weakest: {
-    title: 'Nothing to rank',
-    text: 'Nothing to score yet in this lecture.',
-  },
-  quiz: { title: 'No MCQ items', text: "This lecture doesn't have any MCQ items yet. Try Browse or Mixed mode." },
-  flashcards: {
-    title: 'No Flashcard items',
-    text: "This lecture doesn't have any Flashcard items yet. Try Browse or Mixed mode.",
-  },
-  definitions: {
-    title: 'No terms',
-    text: "This lecture doesn't have any definitions to ask you for yet. Try Browse or Mixed mode.",
-  },
-  practice: {
-    title: 'Nothing to practise',
-    text: 'No card matches what was ticked. Go back to Practice and tick more kinds, cards or sections.',
-  },
-  problems: {
-    title: 'No problems',
-    text: "This lecture doesn't have any problems to work out yet. Add questions, on the lecture page, can write some.",
-  },
-  review: {
-    title: 'Nothing to review',
-    text: 'Everything you have studied is still fresh.',
-  },
-  mixed: { title: 'No items', text: 'This lecture has no items yet.' },
-  today: {
-    title: 'Nothing for today',
-    text: 'Nothing to review, and everything here has been studied.',
-  },
-  missed: {
-    title: 'Nothing to review',
-    text: 'Nothing missed yet.',
-  },
-};
-
-const PHASES: { key: LearnPhase; label: string }[] = [
-  { key: 'read', label: 'Read' },
-  { key: 'recall', label: 'Recall' },
-  { key: 'apply', label: 'Apply' },
-];
-
-/**
- * Where you are in Learn: which step of the section, and which part of it.
- *
- * Set as a ruled line in the page's own voice. It used to be a boxed panel
- * naming one of three stages that each lasted forty cards, so it said the
- * same thing for minutes at a time.
- */
-function StepLine({ item, questionsFirst, onSwitch }: { item: SessionItem; questionsFirst: boolean; onSwitch: () => void }) {
-  const phase = item._phase ?? phaseOfItem(item);
-  // Today's sitting opens with what is due; say so, the way a step is named.
-  if (item._block === 'review') {
-    return (
-      <div className="mb-4 flex items-baseline gap-3 border-b border-border pb-2 text-small">
-        <span className="mark shrink-0 whitespace-nowrap text-text-3">Review</span>
-        <span className="min-w-0 text-text-2">fading, faintest first</span>
-        {item._again ? <span className="ml-auto whitespace-nowrap text-text-2">Again, from earlier</span> : null}
-      </div>
-    );
-  }
-  // A section's start names the section and asks how to begin; a part
-  // name above it ("Read") said nothing yet.
-  if (item.type === 'slides' || item._step === undefined || !phase) return null;
-  const at = PHASES.findIndex((p) => p.key === phase);
-  return (
-    <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border pb-2 text-small">
-      {/* All three parts where there is room; on a phone, the one you are in.
-          No step count: the header says where you are in the section, and
-          two counts on one screen read as two different promises. */}
-      <span className="flex items-baseline gap-2 whitespace-nowrap" aria-label={`Part: ${PHASES[at].label}`}>
-        {PHASES.map((p, i) => (
-          <span
-            key={p.key}
-            className={i === at ? 'text-text' : 'hidden text-text-3 sm:inline'}
-            aria-hidden="true"
-          >
-            {p.label}
-          </span>
-        ))}
-      </span>
-      {item._again ? <span className="whitespace-nowrap text-text-2">Again, from earlier</span> : null}
-      {/* The section's choice, changed partway (the owner, 2026-11-22). Not
-          on the section's first card, which asks it. */}
-      <button
-        type="button"
-        onClick={onSwitch}
-        className="tap-safe ml-auto whitespace-nowrap text-text-3 underline-offset-4 hover:text-text hover:underline"
-      >
-        {questionsFirst ? 'Read it here first' : 'Questions first'}
-      </button>
-    </div>
-  );
-}
-
-/** What the step just finished covered, for the pause after it. */
-interface Pause {
-  /** Today only: the review part of the sitting has ended and Learn is next. */
-  reviewDone: boolean;
-  step: number;
-  steps: number;
-  section: string;
-  /** True when the next card is in another section. */
-  sectionDone: boolean;
-  terms: string[];
-  got: number;
-  asked: number;
-  /** What the step's last answer to it was wrong, named for the student. */
-  shaky: string[];
-  /** When those are worth one more look: the catch-up (lib/memory.ts). */
-  backAt: number;
-}
-
-/** A card named in a few words: its term, or the start of its question. */
-function shortName(item: SessionItem): string {
-  const clip = (s: string) => {
-    const words = s.trim().split(/\s+/);
-    return words.length > 7 ? `${words.slice(0, 7).join(' ')}…` : s.trim();
-  };
-  switch (item.type) {
-    case 'recall':
-      return item.question ? clip(item.question) : item.target.term;
-    case 'flashcard':
-      return clip(item.front);
-    case 'mcq':
-    case 'multi':
-      return clip(item.question);
-    default:
-      return '';
-  }
 }
 
 /** Every mode except Browse — one item at a time. */
@@ -519,7 +202,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // one (a swipe can be an accident). A flipped flashcard takes its own
   // swipes, as its verdict.
   // The page slides off with the finger and the next comes in from the far
-  // edge, one motion (lib/useSwipe).
+  // edge, one motion (lib/ui/useSwipe).
   const cardSwipe = useSwipe({
     enabled: !wideLayout && !pause && !!current && !questionUp,
     onLeft: () => handleNext(),
@@ -653,7 +336,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     const { items: done, results } = useSessionStore.getState();
     const prog = useProgressStore.getState().getProgress(courseId);
     const now = Date.now();
-    // Close to the exam the day comes in parts (lib/today.ts): say when the
+    // Close to the exam the day comes in parts (lib/scheduling/today.ts): say when the
     // next one is, and the misses come back in it.
     if (mode === 'today') {
       const left = todaySitting(courseId, course, prog, now);
@@ -669,7 +352,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     for (const i of results.keys()) if (done[i]) answered.set(cardKey(done[i]), done[i]);
     const recordOf = (item: SessionItem) => useProgressStore.getState().getProgress(lectureOf(item, courseId))[item.id];
     // Misses first: one more look a few hours on is the cheapest gain there is
-    // (lib/memory.ts, catchUpDue), but only if the student knows to come back.
+    // (lib/scheduling/memory.ts, catchUpDue), but only if the student knows to come back.
     // Put right by a retry still counts: the later look is what lasts.
     const missed = [...answered.values()].filter((item) => missedThisSitting(recordOf(item)));
     if (missed.length) {
@@ -887,160 +570,29 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   }
 
   if (finished) {
-    const attempted = score.got + score.missed;
-    const pct = attempted > 0 ? Math.round((score.got / attempted) * 100) : 100;
-    // Not score.missed: in Learn a miss comes back until it is right, and
-    // one put right in the sitting is not still to retry.
-    const missedKeys = stillMissed();
-    const missedNow = missedKeys.length;
-    // A computer has room to face the tree with the result (design-update.md).
-    const spreadEnd = wideLayout && !mixedClass;
-    const missedItems = missedKeys
-      .map((key) => items.find((it) => cardKey(it) === key))
-      .filter((it): it is SessionItem => !!it)
-      .map((it) => {
-        const c = it as unknown as { question?: string; front?: string; term?: string; title?: string };
-        return c.question ?? c.front ?? c.term ?? c.title ?? '';
-      })
-      .filter(Boolean);
     return (
-      /*
-       * The end of a session is where the tree pays off.
-       *
-       * It used to be a green tick, three numbers and two buttons — the one
-       * moment in the app where something has actually been earned, and the
-       * most generic screen in it. The course's own tree draws itself on
-       * here, carrying the growth this session just put into it, because a
-       * number cannot show you that a branch you had never opened is now in
-       * leaf.
-       */
-      <div
-        className={
-          spreadEnd
-            ? 'mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_minmax(0,30rem)] items-start gap-14 py-10'
-            : 'mx-auto flex max-w-2xl flex-col items-center py-10 text-center sm:px-10'
-        }
-      >
-        {/* A mixed sitting grew several trees: they are in the list below. */}
-        {!mixedClass && (
-          <div className={spreadEnd ? 'sticky top-6 flex justify-center' : undefined}>
-            <CourseTree
-              courseId={courseId}
-              course={course}
-              progress={progress}
-              className={spreadEnd ? 'h-[30rem] max-w-full' : 'h-44 sm:h-56'}
-              // What this session changed, shown on the tree: leaves won back
-              // rise from the ground, new ones grow. It replaced a draw-on of the
-              // whole tree, which looked the same whatever the session had done.
-              grewFrom={startProgress}
-            />
-          </div>
-        )}
-        {/* On a computer the right page: the result, what was missed, and
-            what comes next, facing the tree that grew. */}
-        <div className={spreadEnd ? 'flex min-w-0 flex-col items-start border-l border-border pl-10 text-left' : 'contents'}>
-        <h1 className={`${mixedClass || spreadEnd ? '' : 'mt-5 '}font-display text-title font-semibold text-text`}>
-          {MODE_LABELS[mode]} finished
-        </h1>
-        <div className="mt-3 flex justify-center gap-5 text-small tabular-nums">
-          <span className="text-success">{score.got} correct</span>
-          <span className="text-error">{score.missed} missed</span>
-          {attempted > 0 && <span className="text-text-2">{pct}%</span>}
-        </div>
-        {mixedClass && <MixedLectures classCode={mixedClass} />}
-        {appointment && <p className="mt-3 max-w-prose text-small text-text-2">{appointment}</p>}
-        {moreDue > 0 && (
-          <p className="mt-3 max-w-prose text-small text-text-2">
-            {moreDue} more {moreDue === 1 ? 'is' : 'are'} waiting to review.
-          </p>
-        )}
-        {spreadEnd && missedItems.length > 0 && (
-          <section aria-label="Still to get right" className="mt-6 w-full">
-            <h2 className="mark mb-1 text-text-3">Still to get right</h2>
-            <ol className="divide-y divide-border border-y border-border text-small text-text-2">
-              {missedItems.slice(0, 8).map((text, i) => (
-                <li key={i} className="line-clamp-2 py-2">
-                  <RichText text={text} />
-                </li>
-              ))}
-            </ol>
-            {missedItems.length > 8 && <p className="mt-1 text-small text-text-3">and {missedItems.length - 8} more</p>}
-          </section>
-        )}
-        <div className={`mt-6 flex flex-wrap gap-3 ${spreadEnd ? '' : 'justify-center'}`}>
-          {/* Straight back over what went wrong, while the correction is
-              fresh — the most useful next step when there is one, so it
-              leads. */}
-          {moreDue > 0 && (
-            <button type="button" onClick={() => restart()} className="press press-ink tap-safe">
-              Keep reviewing
-            </button>
-          )}
-          {mode === 'today' && (
-            <button type="button" onClick={() => restart(true)} className="press press-ink tap-safe">
-              Keep going
-            </button>
-          )}
-          {/* A class's Practice carries on in the next lecture with cards for it. */}
-          {nextPractice && (
-            <Link to={nextPractice.to} className={`press tap-safe max-w-full ${moreDue > 0 ? '' : 'press-ink'}`}>
-              Next: {nextPractice.title}, {nextPractice.count} card{nextPractice.count === 1 ? '' : 's'}
-            </Link>
-          )}
-          {nextSection && (
-            <Link
-              to={`/session/${courseId}/learn?section=${encodeURIComponent(nextSection.id)}`}
-              className="press press-ink tap-safe max-w-full"
-            >
-              Next: {nextSection.title}
-            </Link>
-          )}
-          {missedNow > 0 && (
-            <button
-              type="button"
-              onClick={retryMissed}
-              // Never the lead: the screen has just said the misses are
-              // worth one more look in a few hours, and the simulator found
-              // re-asking them now adds nothing to that (sim/FINDINGS.md,
-              // 2026-10-02). There for a quiz in ten minutes.
-              className="press tap-safe"
-            >
-              Try the {missedNow} you missed again
-            </button>
-          )}
-          {/* Today is planned in whole steps, so it usually ends a little
-              short of the time set aside; carrying on is a fresh plan from
-              where things now stand. The simulator found this is what makes
-              Today match its plan (sim/FINDINGS.md). */}
-          {/* In Review with more due, "Keep reviewing" already is this. */}
-          {moreDue === 0 && mode !== 'today' && (
-            <button
-              type="button"
-              onClick={() => restart()}
-              className={`press tap-safe ${missedNow > 0 || nextSection || nextPractice ? '' : 'press-ink'}`}
-            >
-              Study again
-            </button>
-          )}
-          <Link
-            to={home}
-            // The lead when nothing else is: with misses waiting for later,
-            // stopping here is the advice.
-            className={`press tap-safe ${missedNow > 0 && !(moreDue > 0 || mode === 'today' || nextSection || nextPractice) ? 'press-ink' : ''}`}
-          >
-            {homeLabel}
-          </Link>
-        </div>
-        {mode === 'today' && nextCourse && (
-          <Link
-            to={`/session/${nextCourse.id}/today${classCode ? `?class=${encodeURIComponent(classCode)}` : ''}`}
-            className="press tap-safe mt-3 max-w-full"
-          >
-            Next: Today in {classCode ? lectureName(nextCourse.title, classCode) : nextCourse.title}
-          </Link>
-        )}
-        </div>
-      </div>
+      <SessionEnd
+        mode={mode}
+        courseId={courseId}
+        course={course}
+        progress={progress}
+        startProgress={startProgress}
+        score={score}
+        missedKeys={stillMissed()}
+        items={items}
+        wideLayout={wideLayout}
+        mixedClass={mixedClass}
+        appointment={appointment}
+        moreDue={moreDue}
+        nextPractice={nextPractice}
+        nextSection={nextSection}
+        nextCourse={nextCourse}
+        classCode={classCode}
+        home={home}
+        homeLabel={homeLabel}
+        restart={restart}
+        retryMissed={retryMissed}
+      />
     );
   }
 
@@ -1179,7 +731,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
             </p>
           )}
           {/* What did not settle, by name, and when it comes back: the
-              catch-up a few hours on (lib/memory.ts, catchUpDue). */}
+              catch-up a few hours on (lib/scheduling/memory.ts, catchUpDue). */}
           {pause.shaky.length > 0 && (
             <p className="mx-auto mt-3 max-w-prose text-small text-text-2">
               <span className="text-error">Not yet: </span>
@@ -1238,7 +790,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
               onAnswered={(got, picked, sure) => {
                 record(got, undefined, sure);
                 // A wrong pick that is another term of the lecture is a mix-up,
-                // kept so Review asks that term beside this question (lib/mixUps).
+                // kept so Review asks that term beside this question (lib/sessions/mixUps).
                 if (got || picked == null || it.type !== 'mcq') return;
                 const lectureId = lectureOf(it, courseId);
                 const lectureCourse = useCoursesStore.getState().courses[lectureId];

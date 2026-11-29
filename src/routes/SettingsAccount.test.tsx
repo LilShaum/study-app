@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 // Signed in as sam@example.com, with updateUser recorded.
 const updateUser = vi.fn(() => Promise.resolve({ error: null }));
-vi.mock('@/lib/cloud', () => ({
+vi.mock('@/lib/data/cloud', () => ({
   cloud: () =>
     Promise.resolve({
       auth: {

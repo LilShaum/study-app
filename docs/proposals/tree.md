@@ -24,7 +24,7 @@ The large tree (a tap away) is for looking closer.
 phone, touch, CPU slowed 4x, a lecture with progress (results and shots in
 the scratchpad, `tree-test2`); my own sweep timings (below); the drawing
 rendered from the real generator at 6x; the code (components/CourseTree,
-lib/growTree, the motion CSS in styles/index.css).
+lib/tree/growTree, the motion CSS in styles/index.css).
 
 **What was found.**
 
@@ -41,7 +41,7 @@ lib/growTree, the motion CSS in styles/index.css).
 
 Faults 1 to 5 are fixed on this branch. The directions are argued below.
 
-## 1. How it is grown (lib/growTree)
+## 1. How it is grown (lib/tree/growTree)
 
 **Does the structure carry the lecture?** Mostly. One limb per section,
 its length and thickness from how many items it holds; leaves from how
@@ -86,7 +86,7 @@ third of the first screen and the page must still scroll:
   come up.
 - **Any touch raises all the numbers, and the branch under the finger is
   the one picked out.** Numbers rise out of their branch tips to a ring
-  outside the crown (lib/treeKeys, the placement version 2 had); the
+  outside the crown (lib/tree/treeKeys, the placement version 2 had); the
   branch under the finger is drawn heavier, its neighbours swing aside,
   its lost leaves fall once, and the line under the tree names it with
   "Open". A swipe moves the pick from branch to branch.
@@ -185,7 +185,7 @@ loosens; one still shows L2 with it.
    the branches, the caption naming the picked branch, the tap rules
    above. Recorded for the owner before it ships.
 3. **The look and the habit**, once the owner picks from the stills: G1
-   with the chosen leaf style, in lib/growTree, keeping its contract; the
+   with the chosen leaf style, in lib/tree/growTree, keeping its contract; the
    contract's taper note updated if limbs are filled. The owner chose C,
    L2 with the habit change (2026-11-07, "c"); built on the branch
    `tree-look` (§5, the look as built).
@@ -232,7 +232,7 @@ only); real-sitting feel of the linger time (5 s) and the hold (180 ms).
 ### The look as built (2026-11-07, on the branch `tree-look`)
 
 The owner chose C from the stills: L2's leaves with the habit change of
-§1. It is in lib/growTree for every tree, with no switch left.
+§1. It is in lib/tree/growTree for every tree, with no switch left.
 
 - **Leaves.** A clump carries 45% of the leaves it has room for, each 1.55
   times the habit's leaf, each with a vein: its midrib, a fine line from
@@ -287,7 +287,7 @@ The owner chose C from the stills: L2's leaves with the habit change of
   less, about 34 units across twenty courses where they spread 62. Most of
   that is the habit change itself opening every crown out: the narrowest
   of the twenty went from 105 units to 129.
-- **The numbers sit 4 units further out** (lib/treeKeys: 16 at the sides
+- **The numbers sit 4 units further out** (lib/tree/treeKeys: 16 at the sides
   and 18 above, from 12 and 14), about what the leaves grew by. In crowns
   in full leaf a number sat on a leaf one time in 26 with the larger
   leaves at the old ring (one in 40 with the old leaves); now one in 80,

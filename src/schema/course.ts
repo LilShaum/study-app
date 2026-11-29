@@ -60,7 +60,7 @@ export const McqItemSchema = z.looseObject({
  * as an mcq's out-of-range `correct_index` does: refusing the whole lecture
  * over one question would cost the student every other card in it. The card
  * then says the fault is the file's and scores nothing, and the lecture
- * check names it (lib/courseHealth, lib/multiKey).
+ * check names it (lib/checks/courseHealth, lib/grading/multiKey).
  */
 export const MultiItemSchema = z.looseObject({
   ...itemBase,
@@ -120,7 +120,7 @@ export const ExplainItemSchema = z.looseObject({
  * science student found the app "mainly good for multiple choice", not for
  * "software development classes or math centered classes"). The student
  * works it, then checks: a number or a short exact answer is checked by the
- * app (lib/problemAnswer), anything else against the worked steps.
+ * app (lib/grading/problemAnswer), anything else against the worked steps.
  */
 export const ProblemItemSchema = z.looseObject({
   ...itemBase,
@@ -308,7 +308,7 @@ export const InventorySchema = z.looseObject({
 });
 
 /**
- * One of a class's exams, as stored on a lecture it covers (lib/classExams).
+ * One of a class's exams, as stored on a lecture it covers (lib/progress/classExams).
  * Every lecture of the class carries the exams that cover it, with its own
  * sections, so the list syncs, backs up and travels in a share link with the
  * lectures themselves. Bounded, because a share link is someone else's file.
@@ -335,9 +335,9 @@ const CourseMetadataSchema = z.looseObject({
    */
   exams: z.array(ClassExamSchema).max(20).optional().catch(undefined),
   subject: z.string().optional(),
-  /** What the student's teacher said matters, sent with every prompt for this lecture (lib/teacherNotes). */
+  /** What the student's teacher said matters, sent with every prompt for this lecture (lib/prompts/teacherNotes). */
   student_notes: z.string().max(4000).optional().catch(undefined),
-  /** The kinds of item the student chose to have made (lib/makeKinds); every kind when absent. */
+  /** The kinds of item the student chose to have made (lib/prompts/makeKinds); every kind when absent. */
   make: z.array(z.string()).max(20).optional().catch(undefined),
   description: z.string().optional(),
   /** What the AI wants the student to know about this lecture (gaps, choices it made); a malformed list is dropped. */

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { DefinitionItem } from '@/schema/course';
-import { normaliseTerm } from '@/lib/termMatch';
+import { normaliseTerm } from '@/lib/grading/termMatch';
 
 /**
  * A term's neighbours, to tell it apart from: the generator's

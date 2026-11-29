@@ -1,7 +1,10 @@
+/**
+ * The form for editing any item in place, with fields for each item type.
+ */
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { Difficulty, McqItem, MultiItem, StudyItem } from '@/schema/course';
-import { normalisedRationale } from '@/lib/mcqRationale';
-import { multiReasons } from '@/lib/multiKey';
+import { normalisedRationale } from '@/lib/grading/mcqRationale';
+import { multiReasons } from '@/lib/grading/multiKey';
 
 interface EditItemFormProps {
   item: StudyItem;

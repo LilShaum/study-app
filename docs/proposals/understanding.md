@@ -47,7 +47,7 @@ The owner, 2026-11-03 (docs/ASKS.md, in full there):
 
 - **Explanations** (`explain`, generator.md): 2 to 4 sentences on a key
   idea: what it is, why, how it follows from the one before. Learn shows
-  each before the cards it prepares (lib/learnSteps `practises`). That is
+  each before the cards it prepares (lib/sessions/learnSteps `practises`). That is
   their only use. They are not shown:
   - after a miss;
   - in the test's review of what was missed;

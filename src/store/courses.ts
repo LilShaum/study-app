@@ -2,14 +2,14 @@
  * Holds every imported lecture, persisted, with actions to import, merge, edit and remove them.
  * Imports go through parseCourseFile so only valid files are stored.
  */
-import { withNormalCode } from '@/lib/courseCode';
+import { withNormalCode } from '@/lib/lecture/courseCode';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Course, StudyItem } from '@/schema/course';
 import { parseCourseFile } from '@/schema/parseCourse';
-import { slugifyCourseId } from '@/lib/slugify';
-import { packedCourseStorage } from '@/lib/packedStorage';
-import { applyMerge, type MergePlan } from '@/lib/mergeFragment';
+import { slugifyCourseId } from '@/lib/lecture/slugify';
+import { packedCourseStorage } from '@/lib/data/packedStorage';
+import { applyMerge, type MergePlan } from '@/lib/prompts/mergeFragment';
 
 interface CoursesState {
   courses: Record<string, Course>;
@@ -168,11 +168,11 @@ export const useCoursesStore = create<CoursesState>()(
     }),
     {
       name: 'arborous:courses',
-      // Compressed, a key per lecture (lib/packedStorage.ts).
+      // Compressed, a key per lecture (lib/data/packedStorage.ts).
       storage: packedCourseStorage(),
       partialize: (state) => ({ courses: state.courses }),
       // Lectures saved before codes were written one way: "BIOL365" becomes
-      // "BIOL 365", so it joins its class (lib/courseCode).
+      // "BIOL 365", so it joins its class (lib/lecture/courseCode).
       merge: (persisted, current) => {
         const saved = (persisted as { courses?: Record<string, Course> } | undefined)?.courses ?? {};
         const courses = Object.fromEntries(Object.entries(saved).map(([id, c]) => [id, withNormalCode(c)]));

@@ -99,7 +99,7 @@ lecture on Progress is cheap later if wanted.
    study that anymore it doesnt mean you didnt spend real time studying
    it, like people finish classes and move on." A removed lecture's log
    keeps its days, marked removed (`store/studyLog` retire); sync keeps
-   such a log after its lecture is gone (`lib/syncMerge`); Undo puts the
+   such a log after its lecture is gone (`lib/data/syncMerge`); Undo puts the
    whole log back.
 
 ## The questions as they were put
@@ -113,7 +113,7 @@ lecture on Progress is cheap later if wanted.
 
 ## 5. Build
 
-`lib/heatmap.ts` (pure: the weeks, the shade of each day, the summary
+`lib/progress/heatmap.ts` (pure: the weeks, the shade of each day, the summary
 line) with tests; `components/StudyHeatmap.tsx` on the library below the
 lectures; phone and desktop screenshots in both themes to the owner
 before it goes live (a new element on the daily screen is taste as much

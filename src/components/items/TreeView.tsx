@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { DiagramPart, FlowDiagram } from '@/schema/diagram';
-import type { DecisionTree } from '@/lib/diagram';
+import type { DecisionTree } from '@/lib/lecture/diagram';
 
 /**
  * A tree set down the page instead of across it, since a tree spreads

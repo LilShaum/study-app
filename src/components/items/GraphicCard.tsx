@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import type { GraphicItem } from '@/schema/course';
-import { prepareSvg } from '@/lib/prepareSvg';
+import { prepareSvg } from '@/lib/lecture/prepareSvg';
 import { normalizeDiagram } from '@/schema/diagram';
-import { purposeLabel } from '@/lib/figurePurpose';
+import { purposeLabel } from '@/lib/lecture/figurePurpose';
 import { FRAME, type ItemFrame } from './frame';
 import { RichText } from './RichText';
 import { DrawnDiagram } from './DrawnDiagram';
@@ -84,10 +84,12 @@ export function GraphicCard({
 
   return (
     <div className={FRAME[frame]}>
-      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-3">
-        Diagram
-        {sectionTitle?.trim() && <span className="font-normal normal-case tracking-normal">· {sectionTitle.trim()}</span>}
-        {purpose && <span className="font-normal normal-case tracking-normal">· {purpose}</span>}
+      {/* Wraps between fields, never inside one: squeezed onto one phone
+          line, "Diagram" and a long section title broke mid-word (2026-11-29). */}
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-semibold uppercase tracking-wide text-text-3">
+        <span className="shrink-0 whitespace-nowrap">Diagram</span>
+        {sectionTitle?.trim() && <span className="min-w-0 font-normal normal-case tracking-normal">· {sectionTitle.trim()}</span>}
+        {purpose && <span className="shrink-0 whitespace-nowrap font-normal normal-case tracking-normal">· {purpose}</span>}
       </div>
       <div className="font-display text-heading font-semibold text-text">{item.title}</div>
 

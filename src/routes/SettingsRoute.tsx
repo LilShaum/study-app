@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { scrollToAnchor } from '@/lib/scrollToAnchor';
-import { cloud, cloudError, syncNow } from '@/lib/cloud';
+import { scrollToAnchor } from '@/lib/ui/scrollToAnchor';
+import { cloud, cloudError, syncNow } from '@/lib/data/cloud';
 import { useSyncMetaStore } from '@/store/syncMeta';
 import { useProfileStore } from '@/store/profile';
 import { useThemeStore, type ThemeMode } from '@/store/theme';

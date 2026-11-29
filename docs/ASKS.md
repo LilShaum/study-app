@@ -49,6 +49,13 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   a branch for it to start growing leaves, you have to click the number …
   is this intentional?" Broken down in `docs/FEEDBACK.md`; plan in
   `docs/proposals/first-run-flow.md`. Open until live.
+- **Quick fixes for studying the generated courses, while the owner studies
+  for STAT 255** (2026-11-29: "anything thats part way done or whatever and
+  would improve my studying with the already generated courses I want to be
+  worked on while I start studying"). From the fresh-eyes review's small
+  list, checked on the five STAT 255 lectures: terms no longer named the
+  moment they are read, figure labels that broke mid-word, the worked
+  example's filled box. Open until merged and live.
 
 - **Lectures a student can trust** (2026-11-27: "it needs to be built in a
   way where users can trust that the course they are studying is very
@@ -59,18 +66,11 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 - **Make lectures here, and grade them** (2026-11-27: "maybe we should make
   a rubric … ways to measure the variables of the course generating …
   especially since different classes can provide wide ranges of examples").
-  Rubric `docs/rubric.md`, scorer `src/lib/rubric.ts`, procedure
+  Rubric `docs/rubric.md`, scorer `src/lib/checks/rubric.ts`, procedure
   `.claude/skills/generate-lecture`, log `docs/rubric-log.md`. Also (same
   day) fold the four pasted session summaries into the prompt, "with a
   grain of salt" (`docs/proposals/trust.md` §6). Open until the first real
   lecture is made and graded.
-
-- **A phone round for Today, Learn, the lecture page, Practice and
-  Progress** (2026-11-27: "i wanna go ahead with all your suggestions btw",
-  on the fresh-eyes review's findings; plan in
-  `docs/proposals/phone-round.md`). Before part 4's final check.
-  Built on the work branch 2026-11-27; the owner kept the rows under
-  Start and chose the compact Progress page. Open until part 4 is live.
 
 - **Make how Arborous gets built work better** (2026-11-27: "while working
   on arborous I want any inefficiencies in the process of making it to be
@@ -186,7 +186,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   quiz is its own mode; waits on the owner's look before going live. 2026-11-25: the Missed list
   taken out (it only repeated what each answer already shows; the owner
   meant "easier than implementing a way to see them all at once", 2026-11-25).
-  Held on the branch until part 4 ("Hold off again until 4 is done").
+  Held on the branch until part 4 ("Hold off again until 4 is done"); part 4 live 2026-11-28 (PR #9).
 - **The ways to study fit together, audited as a whole** (2026-11-22: "make
   sure it fits nicely into the ecosystem with the other modes and the daily
   things … would the daily studying be more fitting to be the learn daily
@@ -212,7 +212,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   still think more thought and testing needs to be put into it to see if
   it really is a good way to do it and how it handles different
   scenarios"; its look is for the design update.
-  2026-11-24: held on the branch until part 4 ("Hold until part 4");
+  2026-11-24: held on the branch until part 4 ("Hold until part 4"); part 4 live 2026-11-28 (PR #9);
   "questions to review" kept ("Happy with the wording").
 - **Phone and computer each use their format; a design update with the
   onboarding** (2026-11-22: "the difference between the phone view and pc
@@ -325,22 +325,6 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   you did mock ups or tried showing me things it was always unclear what
   was what. Like make it like a presentation almost but don't waste too
   much usage"). Standing for the design work.
-- **The app's own words explained where they are met** (2026-11-24: "when
-  I read "14 fading" it's unclear what is fading and what fading means. If
-  we are gonna use new terms unique to the app, they need to be explained
-  in the on-boarding or something … fading could be outlined in the
-  onboarding when it shows the tree pop up and how it works and it shows
-  the user what happens when they don't study and topics fade and the
-  leaves fall … "cards" seems maybe specifically referring to flash cards
-  so maybe items is better but like what items, the graded ones only?
-  These things need to be somehow made clear and intuitive to the user by
-  being elegantly integrated into the flow of the app"). With the first
-  run: a list of the app's own terms, each taught where it is first met.
-  2026-11-25 (P4-1): listed and decided in docs/proposals/terms.md, built
-  on the branch; waits on P4-2/P4-3.
-- **The daily time asked in the first run** (2026-11-24, on where "Set one
-  daily time" belongs: "this is something that would be good to ask in the
-  onboarding"). Built on the branch 2026-11-25 (P4-1); waits on P4-2/P4-3.
 - **A scantron layout for the practice test** (2026-11-25, an idea for
   later: "it could be as a tick in the practice test settings called
   scantron multiple choice or something"; from the owner's earlier "like a
@@ -615,6 +599,39 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Done
 
+- **A first run without repeats, and a tree that keeps up** (2026-11-27:
+  "dont they seem to be kinda showing the same thing? … the order of the
+  onboarding should be reevaluated and also the contents of it, not only for
+  the redundant stuff but also if its maybe missing anything important"; and
+  three faults: lag after a tap grows leaves, a leafy branch skipped when
+  sweeping, leaves that vanish and reappear before falling). Also: "to click
+  a branch for it to start growing leaves, you have to click the number …
+  is this intentional?" Broken down in `docs/FEEDBACK.md`; plan in
+  `docs/proposals/first-run-flow.md`. Live 2026-11-28 (PR #9, part 4).
+
+- **A phone round for Today, Learn, the lecture page, Practice and
+  Progress** (2026-11-27: "i wanna go ahead with all your suggestions btw",
+  on the fresh-eyes review's findings; plan in
+  `docs/proposals/phone-round.md`). Before part 4's final check.
+  Built on the work branch 2026-11-27; the owner kept the rows under
+  Start and chose the compact Progress page. Live 2026-11-28 (PR #9, part 4).
+
+- **The app's own words explained where they are met** (2026-11-24: "when
+  I read "14 fading" it's unclear what is fading and what fading means. If
+  we are gonna use new terms unique to the app, they need to be explained
+  in the on-boarding or something … fading could be outlined in the
+  onboarding when it shows the tree pop up and how it works and it shows
+  the user what happens when they don't study and topics fade and the
+  leaves fall … "cards" seems maybe specifically referring to flash cards
+  so maybe items is better but like what items, the graded ones only?
+  These things need to be somehow made clear and intuitive to the user by
+  being elegantly integrated into the flow of the app"). With the first
+  run: a list of the app's own terms, each taught where it is first met.
+  2026-11-25 (P4-1): listed and decided in docs/proposals/terms.md, built
+  on the branch; Live 2026-11-28 (PR #9, part 4).
+- **The daily time asked in the first run** (2026-11-24, on where "Set one
+  daily time" belongs: "this is something that would be good to ask in the
+  onboarding"). Built on the branch 2026-11-25 (P4-1); Live 2026-11-28 (PR #9, part 4).
 - **Versions follow a rule** (2026-11-24: "make it so the versions follow
   an actual rule rather than being a random string every time"; then "Why
   not make it a version number rule"). Live 2026-11-24: MAJOR.MINOR.PATCH,
@@ -702,7 +719,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   in the negative, the answer All, None or one option. Still banned:
   options pointing at two others ("Both X and Y", "A and C only"). Needs
   the prompt, the lecture check (it flags all/none of the above) and the
-  option shuffle (lib/optionOrder) changed. For the prompt plan. Live 2026-11-22 (2e35940): prompt, lecture check, shuffle.
+  option shuffle (lib/sessions/optionOrder) changed. For the prompt plan. Live 2026-11-22 (2e35940): prompt, lecture check, shuffle.
 - **Lectures numbered within their class** (2026-11-22: "rn the lectures on
   the main page are in a running count but they should be numbered based
   on each class, so each class starts from 1"). Live 2026-11-22 (2e35940).
@@ -727,7 +744,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   the first included (checked on the live site 2026-10-26: right answers at
   B D C D B B B A A C B A A in one sitting). The owner's phone was running
   an old copy: an iPhone home-screen app keeps the page it loaded. Fixed
-  (lib/appUpdate): the app looks for a new version whenever it comes back
+  (lib/data/appUpdate): the app looks for a new version whenever it comes back
   into view and reloads where that loses nothing; Help shows the version.
   Live; waits on the owner checking Help's version after reopening. Closed 2026-11-22 (the owner: "sure").
 - **Less AI explainer text in the app** (2026-11-22: "I really want this
@@ -854,7 +871,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   from screenshots in both themes to the right address. (ShareApp)
 - 2026-11-10 What's new in Help (2026-11-10: "really concise and only
   really things that the user would care about"), live: the last section
-  of Help and a link beside the version; the lines in lib/whatsNew.ts,
+  of Help and a link beside the version; the lines in lib/data/whatsNew.ts,
   added with each change a student would notice (CLAUDE.md).
 - 2026-11-10 The tree: numbers on a touch, and look C, live (2026-11-06:
   "can we make it version 1 by default but if u do something the numbers
@@ -1003,7 +1020,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   for a card once got right that has faded to where Review asks it, so the
   tree and Today give the same signal; a swipe drops each branch's lost
   leaves once, as before. The rest of "the tree needs updating" goes in the
-  design audit. (lib/sectionMemory heldShare)
+  design audit. (lib/progress/sectionMemory heldShare)
 
 - 2026-10-29 Problems to work out, for math, code and the like (2026-10-29:
   "my friend who is in computer science said he wouldn't find much use from
@@ -1018,14 +1035,14 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   leads to says which. In Learn after the worked example on its method, at
   most two a step; a Problems choice in Practice; on the practice test when
   chosen; code set as code in every card. The lecture check flags an answer
-  its own steps never reach. (ProblemCard, lib/problemAnswer, RichText)
+  its own steps never reach. (ProblemCard, lib/grading/problemAnswer, RichText)
 
 - 2026-10-29 Choose which item types a lecture gets (2026-10-29: "if they
   just want flash cards for example they will just get flash cards"): What
   to make, a box per kind on New lecture, Add material and More practice;
   the prompt makes only those, the lecture keeps the choice for later
   prompts, and the lecture check does not ask for a kind left out.
-  (lib/makeKinds, MakeKindsField)
+  (lib/prompts/makeKinds, MakeKindsField)
 - 2026-10-29 The prompt screens made clear for a new user (2026-10-29:
   "massive blocks of text … confusing and not intuitive"): New lecture is
   three steps (what to make, copy the prompt, paste the reply), one line
@@ -1098,7 +1115,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   writing last; a step with no question whose terms a later one uses joins
   it. Checked on the live site (read ×3, multiple choice ×2, name ×3). The
   simulator scores it lower (sim/FINDINGS.md, 2026-10-26); the owner's
-  order, re-baselined. (lib/learnSteps ORDER, withQuestions)
+  order, re-baselined. (lib/sessions/learnSteps ORDER, withQuestions)
 
 - 2026-10-26 ASTR 201 midterm: written (the owner, 2026-10-26: "I already
   did the astronomy midterm"). Lecture 1 no longer needed.
@@ -1111,7 +1128,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   out with Skip the reading, in Review and in Practice. New lectures get
   them from the generator; an older one gets them from "Add explanations"
   on its page, a prompt for the chat that wrote it, without regenerating.
-  (ExplainCard, lib/buildExplainPrompt, learnSteps)
+  (ExplainCard, lib/prompts/buildExplainPrompt, learnSteps)
 
 - 2026-10-26 Export works on an iPhone (2026-10-26: "they won't download to
   my iPhone files"): a lecture's Export opens the share sheet on a phone
@@ -1190,20 +1207,20 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 - 2026-10-21 Wrong options that teach (2026-10-17, 10-20): a wrong pick that
   is another term of the lecture is kept as a mix-up and asked beside the
-  question in Review, listed on Progress (lib/mixUps); the generator has a
+  question in Review, listed on Progress (lib/sessions/mixUps); the generator has a
   qualifier-swap wrong option (never for rarely, only for mostly); the
   lecture check flags wrong options with no reason, and Fix repairs them.
 
 - 2026-10-21 Multiple-choice options shuffled at every showing, in
   sessions and the Practice test (asked before 2026-10-14, again
-  2026-10-21). (lib/optionOrder, McqCard, TestRoute)
+  2026-10-21). (lib/sessions/optionOrder, McqCard, TestRoute)
 
 - 2026-10-21 Each way to study has one clear use, checked against the
   owner's picture; Practice says what each choice is for. (CLAUDE.md,
   EXPECTATIONS "Practice")
 - 2026-10-21 Written answers: short and long answers are written and
   ticked point by point, in sessions and in the Practice test.
-  (lib/answerPoints, FlashcardCard, TestRoute)
+  (lib/grading/answerPoints, FlashcardCard, TestRoute)
 - 2026-10-21 Mistakes: a miss stays until right on a later day. (isMistake)
 - 2026-10-21 The owner's picture of the app, in CLAUDE.md, for future
   sessions to check the app against (2026-10-21: "there should be an area
@@ -1214,7 +1231,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   in (handed over, not in the repo).
 - 2026-10-20 Nutrition regeneration verdict, checked properly per lecture.
 - 2026-10-19 Mixed lectures closer to an exam: mixed by default in the week
-  before one. (lib/practice examSoon)
+  before one. (lib/sessions/practice examSoon)
 - 2026-10-18 Better systems suggested and tested: mixed-lecture class
   Practice, modelled in the simulator first.
 - 2026-10-17 Audit of the app's weak points. (docs/archive/audits/2026-10-17)
@@ -1222,7 +1239,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   it"). Do not try again unless asked.
 - 2026-10-15 Practise every lecture of a class together, and a class
   practice test. (class Practice, TestRoute)
-- 2026-10-15 Studies easy to reach: practise only the study cards. (lib/studies)
+- 2026-10-15 Studies easy to reach: practise only the study cards. (lib/lecture/studies)
 - 2026-10-15 Unflip a flashcard ("Flip back").
 - 2026-10-15 Slides explained only in class: a cited study may be filled in
   from outside the slides, labelled. (generator.md)

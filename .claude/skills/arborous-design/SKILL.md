@@ -36,7 +36,7 @@ reasoning; this is the working version.
 - **Colour.** Only theme tokens (`text-text`, `text-text-2`, `text-text-3`,
   `text-accent`, `border-border`…), never literals. Both themes must pass
   `node scripts/contrast-report.mjs`.
-- **The tree** follows the contract at the top of `src/lib/growTree.ts`: no
+- **The tree** follows the contract at the top of `src/lib/tree/growTree.ts`: no
   primitives, no mirror symmetry, three line weights, `currentColor`,
   deterministic per course. Vary continuous traits; never named species (they
   were tried and could not be told apart).
@@ -54,7 +54,7 @@ reasoning; this is the working version.
   colon; keep a dash where it genuinely reads better or does a design job
   (a placeholder, a deliberate aside). `node scripts/ui-dashes.mjs` lists
   every one in the UI so each can be judged (the prompts in
-  `src/lib/build*Prompt.ts` are left out: only the AI reads them).
+  `src/lib/prompts/build*Prompt.ts` are left out: only the AI reads them).
 - Name a control by what the student does ("upload a file instead"), never
   by the data model ("open a saved reply", "Subjects" for tags).
 - The reason to come back is when knowledge will fade, never a streak or
@@ -171,7 +171,7 @@ them out, all of which every screenshot had missed
 (docs/proposals/content-quality.md).
 
 1. Print the walk: `AUDIT_COURSE=<lecture.study.json> npx vitest run
-   src/lib/sessionAudit.test.ts --reporter=verbose` (a real lecture stays
+   src/lib/sessions/sessionAudit.test.ts --reporter=verbose` (a real lecture stays
    outside the repo; the test lectures in `scripts/__fixtures__` are printed
    with `AUDIT_PRINT=1`).
 2. Read it start to finish and note, for the main ideas: every card on each
@@ -179,8 +179,8 @@ them out, all of which every screenshot had missed
    `!`); any definition that names its own term; whether each key idea is
    asked from more than one side (name it, tell it apart, use it, explain
    it) or only reworded; and how much is reading against asking.
-3. Anything wrong in the order is a rule for `lib/learnSteps.ts` or
-   `lib/contentChecks.ts`, with a test in `sessionAudit.test.ts`. Anything
+3. Anything wrong in the order is a rule for `lib/sessions/learnSteps.ts` or
+   `lib/checks/contentChecks.ts`, with a test in `sessionAudit.test.ts`. Anything
    wrong in the content is a rule in `prompts/generator.md` (Quality bar, so
    all four prompts carry it) and, where the app can see it, a course check
    with a Fix request.

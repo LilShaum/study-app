@@ -1,6 +1,6 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import type { CurveDiagram } from '@/schema/diagram';
-import { normalCdf, normalPdf, normalQuantile, tCdf, tPdf } from '@/lib/distributions';
+import { normalCdf, normalPdf, normalQuantile, tCdf, tPdf } from '@/lib/lecture/distributions';
 
 /**
  * A normal or t curve with an area shaded under it, whose cutoffs the student

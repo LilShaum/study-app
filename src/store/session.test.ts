@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { Course, StudyItem } from '@/schema/course';
 import { useSessionStore } from './session';
-import type { SessionItem } from '@/lib/buildSessionItems';
+import type { SessionItem } from '@/lib/sessions/buildSessionItems';
 import { useProgressStore } from './progress';
 import { useStudyLogStore } from './studyLog';
 

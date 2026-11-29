@@ -1,7 +1,10 @@
+/**
+ * The buttons that save everything to a backup file and restore from one.
+ */
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { backUpNow, holdingsHere, holdingsOf, keepForUndo, nothingHere, readBackup, restoreAndTell, restoreUndoable, type Backup } from '@/lib/backup';
-import { countAnswers, readBackedUp, writeBackedUp } from '@/lib/keepSafe';
+import { backUpNow, holdingsHere, holdingsOf, keepForUndo, nothingHere, readBackup, restoreAndTell, restoreUndoable, type Backup } from '@/lib/data/backup';
+import { countAnswers, readBackedUp, writeBackedUp } from '@/lib/data/keepSafe';
 import { toast } from '@/store/toast';
 import { Sheet } from './Sheet';
 
@@ -104,7 +107,7 @@ function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: () => voi
   const [last, setLast] = useState(readBackedUp);
   // "Back up this device first", used: what restoring replaces is in that file.
   const [saved, setSaved] = useState(false);
-  // Not with sync on (lib/backup restoreUndoable), nor where the browser
+  // Not with sync on (lib/data/backup restoreUndoable), nor where the browser
   // would not keep the copy to undo with, found as Replace is pressed.
   const [undo, setUndo] = useState(restoreUndoable);
   const [refused, setRefused] = useState(false);

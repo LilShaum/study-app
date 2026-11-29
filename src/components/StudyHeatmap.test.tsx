@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { dayKey } from '@/store/studyLog';
-import { dayLine, heatmapWeeks, type DayTotal } from '@/lib/heatmap';
+import { dayLine, heatmapWeeks, type DayTotal } from '@/lib/progress/heatmap';
 import { StudyHeatmap } from './StudyHeatmap';
 
 const today = () => dayKey(Date.now());

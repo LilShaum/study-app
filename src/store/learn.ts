@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/safeStorage';
+import { safeJSONStorage } from '@/lib/data/safeStorage';
 
 /**
  * Which sections were started questions first, so a sitting left partway

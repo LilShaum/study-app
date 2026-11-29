@@ -1,3 +1,6 @@
+/**
+ * A small ruled label of fixed fields, like the label on a herbarium specimen.
+ */
 import type { ReactNode } from 'react';
 
 export interface SpecimenRow {

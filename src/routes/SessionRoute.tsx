@@ -6,10 +6,10 @@ import { useLayoutEffect } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
 import { useSessionStore } from '@/store/session';
-import { STUDY_MODES, type CardKind, type StudyMode } from '@/lib/buildSessionItems';
+import { STUDY_MODES, type CardKind, type StudyMode } from '@/lib/sessions/buildSessionItems';
 import { BrowseSession } from '@/components/session/BrowseSession';
 import { CardSession } from '@/components/session/CardSession';
-import { decodeChoice } from '@/lib/practiceChoice';
+import { decodeChoice } from '@/lib/sessions/practiceChoice';
 
 const KINDS: readonly CardKind[] = ['questions', 'flashcards', 'terms', 'problems'];
 
@@ -26,7 +26,7 @@ function isStudyMode(mode: string | undefined): mode is StudyMode {
  * path segments so that every existing session link keeps working and means
  * exactly what it did before. `?kind=questions|flashcards|terms` is the
  * Practice page's filter for Review, Weakest first and Mistakes, and
- * `?study=all|<key>` keeps only the cards on studies (lib/studies.ts).
+ * `?study=all|<key>` keeps only the cards on studies (lib/lecture/studies.ts).
  * `?class=CODE&mix=1` is a class's Practice with its lectures mixed in one
  * sitting (store/session initMixed); `:id` is then the lecture it opened in.
  */
@@ -46,9 +46,9 @@ export function SessionRoute() {
   const mixed = search.get('mix') === '1';
   const rawKind = search.get('kind');
   const kind = KINDS.find((k) => k === rawKind);
-  // "?study=all|<key>": the Practice page's studies choice (lib/studies.ts).
+  // "?study=all|<key>": the Practice page's studies choice (lib/lecture/studies.ts).
   const study = search.get('study') || null;
-  // "?p=…": a Practice sitting as the student built it (lib/practiceChoice).
+  // "?p=…": a Practice sitting as the student built it (lib/sessions/practiceChoice).
   const rawPractice = search.get('p');
   // "?min=15": Today sized to the time the student said they have.
   const rawMin = Number(search.get('min'));

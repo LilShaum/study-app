@@ -1,5 +1,8 @@
-import { SPRIG_LEAF_STROKE_WIDTH, SPRIG_LEAVES, SPRIG_STEM, SPRIG_VIEWBOX } from '@/lib/sprigMark';
-import { opticalStroke } from '@/lib/opticalStroke';
+/**
+ * The app mark, a stem with six leaves, drawn in ink at any size.
+ */
+import { SPRIG_LEAF_STROKE_WIDTH, SPRIG_LEAVES, SPRIG_STEM, SPRIG_VIEWBOX } from '@/lib/tree/sprigMark';
+import { opticalStroke } from '@/lib/tree/opticalStroke';
 
 interface SprigProps {
   /**

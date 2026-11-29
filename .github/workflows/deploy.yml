@@ -37,13 +37,14 @@ jobs:
       #   breaks old course files or remakes the whole app;
       # - MINOR: how many changes a student would notice have shipped,
       #   counted as the commits that added to What's new
-      #   (src/lib/whatsNew.ts), which every such change does (CLAUDE.md);
+      #   (src/lib/data/whatsNew.ts, src/lib/whatsNew.ts before 2026-11-28;
+      #   the commit that moved it counts once), which every such change does (CLAUDE.md);
       # - PATCH: fixes since the last of those.
       - name: Version
         run: |
           MAJOR=$(node -p "require('./package.json').version.split('.')[0]")
-          MINOR=$(git rev-list --count HEAD -- src/lib/whatsNew.ts)
-          LAST=$(git log -1 --format=%H -- src/lib/whatsNew.ts)
+          MINOR=$(git rev-list --count HEAD -- src/lib/whatsNew.ts src/lib/data/whatsNew.ts)
+          LAST=$(git log -1 --format=%H -- src/lib/whatsNew.ts src/lib/data/whatsNew.ts)
           PATCH=$(git rev-list --count "$LAST"..HEAD)
           echo "VITE_VERSION=$MAJOR.$MINOR.$PATCH" >> "$GITHUB_ENV"
 

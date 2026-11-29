@@ -1,6 +1,6 @@
 /**
  * "What your teacher said": optional notes sent with the prompt
- * (lib/teacherNotes). Kept on the lecture, so they are written once.
+ * (lib/prompts/teacherNotes). Kept on the lecture, so they are written once.
  */
 export function TeacherNotesField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (

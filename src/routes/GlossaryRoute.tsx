@@ -1,10 +1,13 @@
+/**
+ * The glossary page: every term in a lecture, indexed by letter and searchable.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
-import { filterGlossary, glossaryOf, type GlossaryEntry } from '@/lib/glossary';
-import { normaliseTerm } from '@/lib/termMatch';
-import { scrollToAnchor } from '@/lib/scrollToAnchor';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
+import { filterGlossary, glossaryOf, type GlossaryEntry } from '@/lib/lecture/glossary';
+import { normaliseTerm } from '@/lib/grading/termMatch';
+import { scrollToAnchor } from '@/lib/ui/scrollToAnchor';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
 const LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 

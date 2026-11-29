@@ -4,10 +4,10 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/safeStorage';
+import { safeJSONStorage } from '@/lib/data/safeStorage';
 import type { Course } from '@/schema/course';
-import type { CardKind, StudyMode } from '@/lib/buildSessionItems';
-import { recallId } from '@/lib/scored';
+import type { CardKind, StudyMode } from '@/lib/sessions/buildSessionItems';
+import { recallId } from '@/lib/progress/scored';
 
 export interface Bookmark {
   mode: StudyMode;
@@ -17,7 +17,7 @@ export interface Bookmark {
   kind?: CardKind | null;
   /** The Practice page's studies choice, so Continue keeps it. */
   study?: string | null;
-  /** A Practice sitting's choice (lib/practiceChoice encodeChoice), so Continue keeps it. */
+  /** A Practice sitting's choice (lib/sessions/practiceChoice encodeChoice), so Continue keeps it. */
   practice?: string | null;
   /** A class's Practice, so Continue still runs through the class (and `single` keeps it to this lecture). */
   classCode?: string | null;
@@ -112,7 +112,7 @@ export function resumesOnOpen(mode: StudyMode, bookmark: Pick<Bookmark, 'updated
  *
  * A bookmark outlives the item it points at — the item can be edited away,
  * the section deleted. And a typed-recall card is scored, and bookmarked,
- * under an id the course file does not hold (lib/scored.ts): a bookmark saved
+ * under an id the course file does not hold (lib/progress/scored.ts): a bookmark saved
  * on one used to be judged unresolvable, so Continue never appeared for
  * Terms, and disappeared from Learn, Review and Today whenever the last card
  * seen was a term to type.

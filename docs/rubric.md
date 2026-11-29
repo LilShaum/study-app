@@ -31,7 +31,7 @@ than averaged into nothing. One line each:
 
 ## 2. The measured part
 
-`src/lib/rubric.ts`, run on the raw reply (see the test file's header for the
+`src/lib/checks/rubric.ts`, run on the raw reply (see the test file's header for the
 command). Targets come from the prompt; a measure that does not apply to the
 source (no problems in a class with no maths) is n/a, never a pass or a
 fail.

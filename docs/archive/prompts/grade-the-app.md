@@ -214,16 +214,16 @@ the tests, in rough systems (HANDOFF §8 maps them):
 
 - the lecture file and its schema (`src/schema`);
 - what is stored and how (`src/store`, Zustand persisted in localStorage);
-- the memory model (`lib/memory`);
-- building a sitting (`lib/buildSessionItems`, `lib/learnSteps`,
+- the memory model (`lib/scheduling/memory`);
+- building a sitting (`lib/sessions/buildSessionItems`, `lib/sessions/learnSteps`,
   `store/session`, `components/session`);
 - the item kinds and their cards (`components/items`);
 - the practice test (`routes/TestRoute`);
-- the lecture check (`lib/courseHealth`);
+- the lecture check (`lib/checks/courseHealth`);
 - the prompts the app hands out (`prompts/`, `lib/build*Prompt`);
-- sync and backup (`lib/cloud`, `lib/autoSync`, `lib/backup`);
-- the tree (`lib/growTree`, `components/CourseTree`);
-- the offline app and its updates (`sw.ts`, `lib/appUpdate`);
+- sync and backup (`lib/data/cloud`, `lib/data/autoSync`, `lib/data/backup`);
+- the tree (`lib/tree/growTree`, `components/CourseTree`);
+- the offline app and its updates (`sw.ts`, `lib/data/appUpdate`);
 - the simulator (`sim/`), the tests and the screenshot script.
 
 Questions to ask of each:
@@ -315,7 +315,7 @@ the document misses, and say that it was missing.
 
 - **Use it as a student.** Phone size first, both themes
   (`npm run build`, `node scripts/screenshots.mjs <dir>` outside the repo).
-  Walk a real sitting start to finish (`src/lib/sessionAudit.test.ts`, its
+  Walk a real sitting start to finish (`src/lib/sessions/sessionAudit.test.ts`, its
   steps in the arborous-design skill). Note what a student meets, and what
   a student who never went to the lecture would make of it.
 - **For the lecture files, take the real slides.** Slide by slide: what

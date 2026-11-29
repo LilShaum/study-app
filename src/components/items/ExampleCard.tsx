@@ -1,3 +1,6 @@
+/**
+ * The card that shows a worked example.
+ */
 import type { ExampleItem } from '@/schema/course';
 import { Icon } from '@/components/Icon';
 import { DifficultyBadge } from './DifficultyBadge';
@@ -30,12 +33,12 @@ export function ExampleCard({ item, frame = 'card', notesOpen = false }: { item:
       )}
 
       {item.takeaway && (
-        <div className="mt-3 flex items-start gap-1.5 paper-grain rounded border-l-2 border-border-strong bg-surface-sunken px-3 py-2 text-sm text-text">
-          <Icon name="bulb" size={13} className="mt-0.5 shrink-0" />
-          <span>
-            <span className="font-medium">Key Takeaway</span>: <RichText text={item.takeaway} />
-          </span>
-        </div>
+        // A note set in the text is a rule at its side, never a filled box
+        // (arborous-design: a flat patch on grained paper reads as a hole).
+        <p className="mt-3 border-l-2 border-border-strong pl-3 text-sm text-text">
+          <span className="mark mr-1.5 text-text-2">Key takeaway</span>
+          <RichText text={item.takeaway} />
+        </p>
       )}
       <SourceNote excerpt={item.source_excerpt} page={item.source_page} open={notesOpen} />
     </div>

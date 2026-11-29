@@ -178,7 +178,7 @@ The owner (2026-10-26): reading definitions and naming each term straight
 after "accomplish[es] no teaching and slows shit down"; multiple choice
 "helps the user remember and apply what they just learned". Now in a step:
 read, multiple choice, flashcards, the typed terms, writing last (ORDER in
-lib/learnSteps), and a step with no question whose terms a later question
+lib/sessions/learnSteps), and a step with no question whose terms a later question
 uses joins that step. On the biochem test lecture, a term named straight
 after its reading went from 21 times to 4; spacing held (0 too close).
 
@@ -214,7 +214,7 @@ only from a definition read before its typed term. What it should change,
 the first-time accuracy on questions about a mechanism or a reason, waits
 on real answer logs: compare a lecture's MCQs answered after its
 explanations with the same lecture before them. Reading time is guessed at
-30 s (sim/student.ts, lib/today.ts).
+30 s (sim/student.ts, lib/scheduling/today.ts).
 
 ---
 
@@ -234,9 +234,9 @@ before its ask, with the parts taught between.
 
 **Change.** In Learn, a card that practises a worked example (most of its
 words in the example) is asked after the example, never in an earlier step
-(`lib/learnSteps.ts` PRACTISES); a short or long answer to write is asked
+(`lib/sessions/learnSteps.ts` PRACTISES); a short or long answer to write is asked
 last in its section; and a long answer laid out as an example is asked as a
-written question and scored (`lib/answerPoints.ts` isWrittenExample). Found
+written question and scored (`lib/grading/answerPoints.ts` isWrittenExample). Found
 by reading a real sitting: a calculation came a step before its formula and
 both worked examples, and every long answer was only ever read.
 
@@ -261,8 +261,8 @@ after its walkthrough, a calculation after its worked example).
 **Change.** An MCQ answered with an option that is another term of the
 lecture now records that term (`confusedWith`, as a typed answer naming the
 wrong term already did), and Review asks it straight after the question
-until the question is right on a later day (`lib/mixUps.ts`). Options are
-also shuffled at every showing (`lib/optionOrder.ts`).
+until the question is right on a later day (`lib/sessions/mixUps.ts`). Options are
+also shuffled at every showing (`lib/sessions/optionOrder.ts`).
 
 **Not simulated.** The simulated student cannot confuse two ideas (items
 are independent), and its answers are not picks, so the suite cannot see
@@ -305,7 +305,7 @@ every three days, each learned through Learn on its day and reviewed for
 Practice for 15, 30 or 60 minutes, or to the end, instead. **One by one**:
 each lecture's session in library order, then the next, as the app has
 done. **Mixed**: the same lists through the store's `initMixed`
-(`lib/mixLectures.ts`). Both arms build the same lists from the same
+(`lib/sessions/mixLectures.ts`). Both arms build the same lists from the same
 shuffles, and each answer is drawn per card, so a card answered at the same
 recall gets the same outcome in both (common random numbers). 5 seeds; ± is
 the spread of the paired difference. Everything before the practice days
@@ -402,7 +402,7 @@ competitive inhibitor do to Km and Vmax?" followed at once by "raises Km,
 leaves Vmax: which mode?" (a fact turned round), and "what does an
 uncompetitive inhibitor do?" → "both decrease" three cards after the
 definition that says so. `revealsAnswer` skipped answers of one or two
-words. `shortReveal` (lib/contentChecks) now catches both, but only when the
+words. `shortReveal` (lib/checks/contentChecks) now catches both, but only when the
 earlier card is about the same thing: it names the answer and the later
 question carries its traits, or it holds the whole later question. A
 contrast ("what does a mixed inhibitor do…") is left alone. Four more pairs
@@ -420,7 +420,7 @@ tests nothing. Re-baselined.
 **Found with the new real-lecture harness** (`sim/lecture.sim.ts`, the
 owner's five lectures, studied states): Review and Today's review part put a
 term's cards side by side, so 2 to 11 review cards a sitting came within five
-cards of one that printed their answer. Now `spaced()` (lib/learnSteps)
+cards of one that printed their answer. Now `spaced()` (lib/sessions/learnSteps)
 reorders the same cards: 0 to 2. Keep going during the exam-week parts
 planned the whole day again (40-minute part, then 132 minutes); now one part.
 
@@ -444,7 +444,7 @@ its list, so real sittings overshoot (re-asks are not planned). Open.
 per card were guesses about a quarter short of the owner's measured medians
 (typed term 25 s, not 15; MCQ 40, not 35), and a missed first try comes
 back in its step but was not in the plan. Defaults are now the owner's
-medians (`CARD_SECONDS` in lib/today.ts; a device's own times still take
+medians (`CARD_SECONDS` in lib/scheduling/today.ts; a device's own times still take
 over after 15 of a type), and new material is planned with the expected
 re-asks: the measured share of first tries missed (`AGAIN_KEY` in
 store/studyLog, pulled toward 30% until there are answers; at least 60%
@@ -477,7 +477,7 @@ week or more after first answers where the app expected about 8% and they
 got 11 of 12. The personal-scale hook (`setPersonalScale`) existed but
 nothing set it.
 
-**Change.** `lib/personalScale.ts` fits one number (how much slower or
+**Change.** `lib/scheduling/personalScale.ts` fits one number (how much slower or
 faster this student forgets) from every logged review, shrunk toward 1 by
 a log-normal prior (`PRIOR_SD` 0.3), held to [1/3, 4], ignoring answers
 within an hour of the last; refitted at app start and every session start.
@@ -564,7 +564,7 @@ Cell Signaling and Endocrinology. Three changes:
   instead of padding this one with one-card steps.
 - **Review asks at most three due cards on one term a sitting**
   (`perTermCap`, by `mainTerms`); the rest stay due.
-- **One term in two lectures is scored once** (lib/linkedTerms: same name,
+- **One term in two lectures is scored once** (lib/progress/linkedTerms: same name,
   definitions sharing most words), and a session adopts the other
   lecture's earlier record. Not simulated (one course).
 
@@ -583,7 +583,7 @@ feedback loops and Cell Signaling's reached its third section.
 term just typed from its definition ("Autocrine" after the autocrine
 definition), or a flashcard whose answer rewords a definition read a card
 earlier, is the definition again. `sameName` and a reworded-answer check in
-lib/contentChecks catch them, and Learn's spacing (`apart`) now counts each
+lib/checks/contentChecks catch them, and Learn's spacing (`apart`) now counts each
 definition read as showing its meaning, so those cards move a step on.
 
 **Result** (3 seeds, against the baseline above). Every scenario within ±2
@@ -599,10 +599,10 @@ lectures, cards within five of one that answers them went to 0 in four and
 (docs/proposals/content-quality.md). A flashcard is no longer shown open on
 a reading card before it is asked; the flip shows the answer anyway. Two
 cards on one fact, or one whose answer the card before printed
-(lib/contentChecks, `answeredBy`), are never in one step or within five
+(lib/checks/contentChecks, `answeredBy`), are never in one step or within five
 cards: the later one moves to the next step. A definition that spells out
 its own term is read but never asked as "name the term" (and leaves every
-count, lib/scored.ts).
+count, lib/progress/scored.ts).
 
 **Result** (5 seeds, against the 2026-10-12 baseline). Level under both
 students: every scenario within ±1 point except steady-30-cutoff +2,
@@ -625,7 +625,7 @@ answer after counts as reading (2026-10-12).
 the same sitting used to leave the catch-up (`catchUpDue` looked only at
 the latest answer), so a student who crammed their misses lost the later
 look. Now a miss in the latest sitting counts (`missedAt` on the record,
-`missedThisSitting` in lib/memory.ts). The owner asked for it before a
+`missedThisSitting` in lib/scheduling/memory.ts). The owner asked for it before a
 midterm. Fixed with it: a typed answer's mix-up (`confusedWith`) was
 dropped by the card's next answer of any kind, so a confused pair was put
 side by side in one session at most; it now stays until the term is got
@@ -717,7 +717,7 @@ leaves a quarter to a third of the exam never studied (26–36% against
 stops re-asking a card once it has been reviewed inside the window.
 
 **What helped was the spacing.** So Today now plans the last three days
-before an exam in three parts, three hours apart (lib/today.ts,
+before an exam in three parts, three hours apart (lib/scheduling/today.ts,
 partMinutes; only when the day is 30 minutes or more), says so on the
 course page ("10 min · 1 of 3") and names the next sitting's time on the
 finish screen. The default policy follows it: the student comes back for
@@ -870,7 +870,7 @@ candidates, tried as policies before any screen (3 seeds each):
 2. `today-personal`: the Today button, with the app's memory model scaled
    each morning to this student's own review answers (maximum-likelihood fit
    of how much faster or slower they forget than the model assumes). Needs a
-   hook in `lib/memory.ts` (`setPersonalScale`, 1 everywhere in the app).
+   hook in `lib/scheduling/memory.ts` (`setPersonalScale`, 1 everywhere in the app).
 
 | Scenario | today-button | personal | evening, 6 h |
 |---|---|---|---|
@@ -1113,10 +1113,10 @@ re-runs the suite with one field varied. The suite's default policy is
 now `today` (what the app will offer); `steady-30-follow-app` keeps the old
 course-page behaviour for comparison.
 
-**Changes to the app.** `lib/exam.ts`: the exam date applies only to the
+**Changes to the app.** `lib/scheduling/exam.ts`: the exam date applies only to the
 sections it covers and holds back while any of them is unstudied (except
 in the last 7 days). Measured alone: within noise everywhere (0 to +2).
-`lib/today.ts`: the split below. `nextSectionToLearn` teaches exam sections
+`lib/scheduling/today.ts`: the split below. `nextSectionToLearn` teaches exam sections
 first while an exam with a scope is coming.
 
 **Capping Review all month is much worse** (30 min/day, 3 seeds):

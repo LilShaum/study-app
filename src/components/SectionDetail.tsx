@@ -1,16 +1,19 @@
+/**
+ * A section's page content: its items, progress and the ways to study just that section.
+ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PracticeKinds } from '@/components/PracticeKinds';
-import { scoredEntries } from '@/lib/scored';
-import { isDueFor } from '@/lib/memory';
+import { scoredEntries } from '@/lib/progress/scored';
+import { isDueFor } from '@/lib/scheduling/memory';
 import type { Course, Section } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
-import { availableModes, sectionStats } from '@/lib/sectionStats';
+import { availableModes, sectionStats } from '@/lib/progress/sectionStats';
 import { ItemRenderer } from '@/components/items/ItemRenderer';
 import { CourseTree } from '@/components/CourseTree';
-import { examRule } from '@/lib/exam';
+import { examRule } from '@/lib/scheduling/exam';
 import { RichText } from '@/components/items/RichText';
-import { plural } from '@/lib/plural';
+import { plural } from '@/lib/ui/plural';
 
 const TYPE_LABELS: Record<string, string> = {
   mcq: 'MCQ',

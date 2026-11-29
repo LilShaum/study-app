@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Course } from '@/schema/course';
 import { useCoursesStore } from '@/store/courses';
 import { useToastStore } from '@/store/toast';
-import { classExams, lecturesOf } from '@/lib/classExams';
+import { classExams, lecturesOf } from '@/lib/progress/classExams';
 import { ClassExamDialog } from './ClassExamDialog';
 
 const lecture = (title: string, metadata: Partial<Course['metadata']> = {}): Course =>

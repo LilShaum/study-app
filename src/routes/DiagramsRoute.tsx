@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
-import { sortedSections } from '@/lib/sortedSections';
-import { prepareSvg } from '@/lib/prepareSvg';
+import { sortedSections } from '@/lib/lecture/sortedSections';
+import { prepareSvg } from '@/lib/lecture/prepareSvg';
 import { normalizeDiagram } from '@/schema/diagram';
-import { scrollToAnchor } from '@/lib/scrollToAnchor';
+import { scrollToAnchor } from '@/lib/ui/scrollToAnchor';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/Sheet';
-import { useMediaQuery, WIDE } from '@/lib/useMediaQuery';
-import { useSwipe } from '@/lib/useSwipe';
+import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
+import { useSwipe } from '@/lib/ui/useSwipe';
 import { SourceNote } from '@/components/items/SourceNote';
 import { FigureElsewhere, FigureWhy } from '@/components/items/GraphicCard';
 import { DrawnDiagram } from '@/components/items/DrawnDiagram';
-import { purposeLabel } from '@/lib/figurePurpose';
+import { purposeLabel } from '@/lib/lecture/figurePurpose';
 import type { GraphicItem } from '@/schema/course';
-import { prefersReducedMotion, scrollBehavior } from '@/lib/motion';
+import { prefersReducedMotion, scrollBehavior } from '@/lib/ui/motion';
 
 /** Lectures whose row of sections has already shown it moves, this visit. */
 const glided = new Set<string>();

@@ -14,7 +14,7 @@ receive notifications for in the settings."
 - **Who meets it.** A student on a phone, the app closed. That is the whole
   difficulty: a web app cannot wake itself. Anything that must arrive while
   the app is closed has to be sent from a server as a push.
-- **What exists.** Accounts and sync on Supabase (`lib/cloud.ts`, table
+- **What exists.** Accounts and sync on Supabase (`lib/data/cloud.ts`, table
   `user_state`); a service worker (`src/sw.ts`) with no push handler; the
   memory model, which knows on the device when each card will fall due.
 - **The limits.** On iPhone, push reaches only an app added to the Home
@@ -33,7 +33,7 @@ receive notifications for in the settings."
    A day already studied in full loses it. This takes the place of the
    first plan's "Fading", which was the same reminder only on fading days.
 2. **A second look** (on): the misses of a sitting are worth one more look
-   three hours later (lib/memory, CATCH_UP_HOURS); one reminder then, never
+   three hours later (lib/scheduling/memory, CATCH_UP_HOURS); one reminder then, never
    between 10 at night and 8 in the morning.
 3. **An exam is near** (on): three days and one day before an exam with a
    date. That day's reminder becomes the exam's ("BIO 101 Midterm in 3
@@ -99,7 +99,7 @@ yourself if you are connected". Done through the Supabase connector:
   key was never seen by anyone; POST sends what is due, at most two a day
   per student, drops any more than six hours late, forgets dead devices.
 - pg_cron job `arborous-push` posts to it each minute.
-- App: `lib/reminderPlan.ts` (what to say and when, tested), `lib/push.ts`
+- App: `lib/scheduling/reminderPlan.ts` (what to say and when, tested), `lib/data/push.ts`
   (subscribe, save the week's plan after each sync), `store/reminders.ts`
   (this device's settings), the service worker's push and tap handlers,
   Reminders on the student's page, and the first run's question after the

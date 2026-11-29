@@ -13,7 +13,7 @@ the address follows the repo name on GitHub Pages:
 - `public/manifest.webmanifest` (`start_url`, `scope`)
 - `.github/workflows/deploy.yml` (live-site check URL)
 - `scripts/screenshots.mjs`, `README.md`
-- comments in `src/lib/basePath.ts`, `src/sw.ts`, `src/store/migrateLegacy.ts`
+- comments in `src/lib/data/basePath.ts`, `src/sw.ts`, `src/store/migrateLegacy.ts`
 - `docs/archive/briefs/fable-audit.md` (historical, can stay)
 
 ## Why it isn't just a find-and-replace
@@ -37,7 +37,7 @@ not using Sync.
 
 1. ~~**Add "Back up everything" / "Restore".**~~ Done (2026-09-27):
    Help → "Where your courses are saved", and a "Restore a backup" link on
-   the empty library (`src/lib/backup.ts`).
+   the empty library (`src/lib/data/backup.ts`).
 2. **Ship one release at the old address that announces the move.** It shows
    the new address and a one-tap "Save backup" button, and stays up long
    enough for users to see it.

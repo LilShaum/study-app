@@ -1,6 +1,9 @@
+/**
+ * The store for light or dark mode, or following the operating system.
+ */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/safeStorage';
+import { safeJSONStorage } from '@/lib/data/safeStorage';
 
 export type ThemeMode = 'light' | 'dark' | null;
 

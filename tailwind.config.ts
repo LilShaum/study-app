@@ -15,7 +15,7 @@ export default {
       // A phone on its side is a short, wide screen: it gets the wide
       // layouts a desktop has rather than the upright phone column
       // stretched across it, which left the card below the fold (the owner,
-      // 2026-11-10: "when it does the view is very cut off"). lib/useMediaQuery
+      // 2026-11-10: "when it does the view is very cut off"). lib/ui/useMediaQuery
       // WIDE is the same query, for layout decided in code.
       screens: {
         wide: { raw: '(min-width: 1024px), (orientation: landscape) and (max-height: 500px) and (min-width: 600px)' },

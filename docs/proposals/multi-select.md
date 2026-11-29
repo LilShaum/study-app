@@ -30,7 +30,7 @@ select questions". On 2026-11-05: "Ready".
   only answer: wrong marks, silently.
 - **B. A new kind, `multi`.** Paths that do not know it leave it alone
   until taught. An old copy refuses the lecture until it updates, which the
-  app does when it comes back into view (lib/appUpdate), as when `problem`
+  app does when it comes back into view (lib/data/appUpdate), as when `problem`
   was added.
 
 **B.** A refusal that fixes itself on update beats wrong marks nobody

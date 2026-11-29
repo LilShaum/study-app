@@ -1,4 +1,4 @@
-import { WHATS_NEW, changeDate, type Change } from '@/lib/whatsNew';
+import { WHATS_NEW, changeDate, type Change } from '@/lib/data/whatsNew';
 
 /** How many of the latest days show before the rest fold under "Earlier". */
 const SHOWN = 3;
@@ -18,7 +18,7 @@ function Day({ change }: { change: Change }) {
 
 /**
  * What's new, newest first: the last few days open, the rest folded. Only
- * what a student would notice; the lines live in lib/whatsNew.
+ * what a student would notice; the lines live in lib/data/whatsNew.
  */
 export function WhatsNew() {
   const latest = WHATS_NEW.slice(0, SHOWN);
