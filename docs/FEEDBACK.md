@@ -11,6 +11,18 @@ The entries before 2026-11-25 (late) were written afterwards, from the
 conversation, as the first examples of the habits this file is meant to
 stop.
 
+### 2026-11-29 · Arborous works for every kind of course, not only mine
+**Their words:** "the goal is for arborous to work for most course types, and since we have been making it with only my concept learning multi choice exams only classes, im afraid arborous is biased towards being able to handle those types of classes … one of my friends is a cs major and whenever I told him he should try arborous he said he thinks it doesnt really apply to his types of classes … I want it to be able to handle and create really valuable and personalized items for a wider variety of course types, like classes that are focused on different types of problem solving/questions the student has to learn to answer (multi choice vs a worked problem for example)". On organic chemistry: "I want a lot of forethought to go into how arborous can work for organic chemistry … its a fucked course so I think things like diagrams and other item types need to be made to better accommodate ochem."
+**Question or instruction:** Instruction: a researched proposal and prototypes for the course types the app does not serve, ochem given forethought, then a build.
+**What went wrong:** The 2026-10-29 answer to the same CS complaint was one `problem` item that checks only a final answer and otherwise has the student tick steps themselves. The friend's verdict did not change, so that approach did not land. (habit: met a class-wide ask with one item shaped like the classes already served.)
+**What they are asking:** Find what students in each kind of course must learn to *do* (solve in steps, draw and push arrows, trace and write code, produce a language, argue a case, read a graph), audit where Arborous cannot practise or check that, and add ways to practise and check each, made by the generator from any course's notes. Their subjects (ochem, stats, CS) are seeds; the survey covers course types broadly.
+**Expectations, broken down:**
+- *works for most course types*: means a CS, maths, physics, chemistry, language or law student meets items that look like their exam, checked by the app, not self-ticked / checked by the gallery showing each type on that subject's real material and the generator rules naming when each is made / not: more problem items of the same final-answer shape.
+- *really valuable and personalized*: means items built from the student's own notes, aimed at the steps they get wrong, with fresh cases rather than the same numbers memorised / checked by per-step diagnosis and number variants in the prototypes / not: generic drills.
+- *a lot of forethought for ochem*: means the mechanism, synthesis, stereo and spectroscopy skills each get a way to practise, with honest notes on what is too ambitious / checked by an ochem section in the proposal and prototypes / not: a molecule picture with a multiple choice under it.
+**Rules and ripples:** CLAUDE.md "Built for any class" already covers it; no new line. Proposal: docs/proposals/course-types.md.
+**Status:** noted; proposal in progress.
+
 ### 2026-11-27 · The new diagrams, first try (preview of PR #7)
 **Their words:** "I tried them out and they are a good start but I feel like
 improvements could be made or maybe the examples just arent doing them

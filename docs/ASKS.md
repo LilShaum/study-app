@@ -20,6 +20,8 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Arborous for every kind of course** (2026-11-29: "the goal is for arborous to work for most course types … im afraid arborous is biased towards … my concept learning multi choice exams only classes … one of my friends is a cs major … he thinks it doesnt really apply to his types of classes"; organic chemistry "I want a lot of forethought to go into"). A researched proposal (course types, audit, new item types, grading, generator), prototypes with options, then a build. Repeat of 2026-10-29 (Done: the `problem` item), which did not land. Nothing risky to main before Dec 2. Proposal: docs/proposals/course-types.md.
+
 - **Diagrams, end to end** (2026-11-27: "another thing I think needs
   attention in every level it is handles in this app is diagrams and how
   they are made and their quality and when they are made and why they are
