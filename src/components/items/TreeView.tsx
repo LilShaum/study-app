@@ -3,97 +3,34 @@ import type { DiagramPart, FlowDiagram } from '@/schema/diagram';
 import type { DecisionTree } from '@/lib/diagram';
 
 /**
- * A decision tree (a key: "Fluent? yes → Comprehends? no → …") set down the
- * page instead of across it. PROTOTYPE: three ways to show it, for the owner
- * to pick from; the two not picked are removed.
+ * A tree set down the page instead of across it, since a tree spreads
+ * sideways faster than a phone is wide (eight ends in three questions). The
+ * whole tree is an outline, so its shape can be learned at a glance; a key
+ * of questions can also be walked one question at a time, to quiz yourself
+ * through it (the owner's pick, 2026-11-29).
  */
-export type TreeVariant = 'key' | 'walk' | 'branches';
-
-export function TreeView({ diagram, tree, title, still, variant }: { diagram: FlowDiagram; tree: DecisionTree; title: string; still: boolean; variant: TreeVariant }) {
+export function TreeView({ diagram, tree, title, still }: { diagram: FlowDiagram; tree: DecisionTree; title: string; still: boolean }) {
   const byId = useMemo(() => new Map(diagram.parts.map((p) => [p.id, p])), [diagram.parts]);
-  // A hierarchy has no questions to walk or key: it is always an outline.
-  if (!tree.decision) return <Branches tree={tree} byId={byId} title={title} still={still} />;
-  if (variant === 'walk' && !still) return <Walk tree={tree} byId={byId} title={title} />;
-  if (variant === 'branches') return <Branches tree={tree} byId={byId} title={title} still={still} />;
-  return <Key tree={tree} byId={byId} title={title} still={still} />;
-}
-
-type Props = { tree: DecisionTree; byId: Map<string, DiagramPart>; title: string };
-
-const isEnd = (tree: DecisionTree, id: string) => (tree.branches.get(id) ?? []).length === 0;
-
-/* A field guide's key: numbered couplets, each answer leading to a number or a name. */
-function Key({ tree, byId, title, still }: Props & { still: boolean }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const [lit, setLit] = useState<string | null>(null);
-  // Questions numbered in the order you would meet them going down the first answers first.
-  const order = useMemo(() => {
-    const out: string[] = [];
-    const walk = (id: string) => {
-      if (isEnd(tree, id)) return;
-      out.push(id);
-      for (const b of tree.branches.get(id)!) walk(b.to);
-    };
-    walk(tree.root);
-    return out;
-  }, [tree]);
-  const num = new Map(order.map((id, i) => [id, i + 1]));
-
+  const [walking, setWalking] = useState(false);
+  const canWalk = tree.decision && !still;
   return (
     <div data-diagram role="group" aria-label={title} className="w-full">
-      <ol className="border-t border-border">
-        {order.map((id) => (
-          <li key={id} id={`key-${id}`} className={'grid grid-cols-[1.75rem_minmax(0,1fr)] border-b border-border py-2 transition-colors ' + (lit === id ? 'bg-accent/5' : '')}>
-            <span className="pt-0.5 font-display text-small text-text-3 tabular-nums">{num.get(id)}</span>
-            <div>
-              <p className="font-display text-body font-semibold text-text">{byId.get(id)!.label}</p>
-              <ul className="mt-0.5">
-                {tree.branches.get(id)!.map((b) => {
-                  const end = isEnd(tree, b.to);
-                  const target = end ? byId.get(b.to)!.label : String(num.get(b.to));
-                  return (
-                    <li key={b.to} className="flex items-baseline gap-2 text-small">
-                      <span className="max-w-[45%] text-text-2">{b.answer}</span>
-                      <span className="min-w-0 flex-1 translate-y-[-3px] border-b border-dotted border-border-strong" aria-hidden />
-                      {still ? (
-                        <span className={end ? 'font-display text-text' : 'tabular-nums text-text-2'}>{target}</span>
-                      ) : (
-                        <button
-                          type="button"
-                          className={'tap-safe py-1 text-right font-display text-accent hover:text-accent-hover ' + (open === b.to ? 'underline decoration-accent decoration-2 underline-offset-4' : '')}
-                          onClick={() => {
-                            if (end) setOpen((o) => (o === b.to ? null : b.to));
-                            else {
-                              setLit(b.to);
-                              document.getElementById(`key-${b.to}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                              window.setTimeout(() => setLit((l) => (l === b.to ? null : l)), 1400);
-                            }
-                          }}
-                        >
-                          {end ? target : `go to ${target}`}
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-              {tree.branches.get(id)!.map((b) =>
-                open === b.to && byId.get(b.to)!.note ? (
-                  <p key={b.to} className="mt-1 border-l-2 border-border-strong pl-3 text-small text-text-2">
-                    {byId.get(b.to)!.note}
-                  </p>
-                ) : null,
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
+      {walking ? <Walk tree={tree} byId={byId} /> : <Branches tree={tree} byId={byId} still={still} />}
+      {canWalk && (
+        <button type="button" className="press mt-5" onClick={() => setWalking((w) => !w)}>
+          {walking ? 'See the whole tree' : 'Walk through it'}
+        </button>
+      )}
     </div>
   );
 }
 
+type Props = { tree: DecisionTree; byId: Map<string, DiagramPart> };
+
+const isEnd = (tree: DecisionTree, id: string) => (tree.branches.get(id) ?? []).length === 0;
+
 /* One question at a time, the way the teacher would ask it. */
-function Walk({ tree, byId, title }: Props) {
+function Walk({ tree, byId }: Props) {
   const [path, setPath] = useState<{ at: string; answer: string }[]>([]);
   const at = path.length ? (tree.branches.get(path[path.length - 1].at)!.find((b) => b.answer === path[path.length - 1].answer)!.to) : tree.root;
   const part = byId.get(at)!;
@@ -101,7 +38,7 @@ function Walk({ tree, byId, title }: Props) {
   const ends = useMemo(() => [...tree.branches.keys()].filter((id) => isEnd(tree, id)).length, [tree]);
 
   return (
-    <div data-diagram role="group" aria-label={title} className="w-full">
+    <div>
       {path.length > 0 && (
         <ol className="flex flex-wrap gap-x-3 gap-y-1 text-small text-text-3">
           {path.map((s, i) => (
@@ -145,7 +82,7 @@ function Walk({ tree, byId, title }: Props) {
 }
 
 /* The whole tree, indented, every branch visible. */
-function Branches({ tree, byId, title, still }: Props & { still: boolean }) {
+function Branches({ tree, byId, still }: Props & { still: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const node = (id: string, answer: string | null, depth: number) => {
     const part = byId.get(id)!;
@@ -177,8 +114,6 @@ function Branches({ tree, byId, title, still }: Props & { still: boolean }) {
     );
   };
   return (
-    <div data-diagram role="group" aria-label={title} className="w-full">
-      <ul>{node(tree.root, null, 0)}</ul>
-    </div>
+    <ul>{node(tree.root, null, 0)}</ul>
   );
 }

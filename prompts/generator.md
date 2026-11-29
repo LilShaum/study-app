@@ -293,7 +293,7 @@ suggestions:
 | Each comparison the slides only imply | the same `mcq`, **and** an `explain` that sets the two side by side |
 | Each caveat or flagged misconception | an `mcq` whose distractors encode that specific misconception |
 | Each meaningful figure | the relationship it shows, tested in a gradable item |
-| Each figure the lecture turns on, and each mechanism or comparison a picture would make clearer | a `graphic` carrying `why` and `purpose`, drawn as a `diagram` where it is parts and links or things side by side |
+| Each figure the lecture turns on, and each mechanism or comparison a picture would make clearer | a `graphic` carrying `why` and `purpose`, drawn as a `diagram` where it is parts and links, things side by side, or an area under a normal or t curve |
 | Each run of slides that builds to one point (Pass 1) | the section's `builds_to` |
 | Each handwritten note that says more than its slide | wherever it belongs, as "Writing the narration" below says |
 | Example questions the student gave (past questions, a study guide, assignments) | questions of their types and style (Item types, "Which type for what") |
@@ -764,7 +764,7 @@ a diagram for content that's just as clear as text.
 **`diagram`: describe it, the app draws it.** You give the parts and how they
 connect; the app lays it out in its own type and colours, in light and dark,
 at phone width, and lets the student step through it, tap a part for its
-note, and try each what-if. So write no coordinates, sizes or colours. Three
+note, and try each what-if. So write no coordinates, sizes or colours. Four
 kinds:
 
 ```
@@ -776,6 +776,11 @@ kinds:
 { "kind": "cycle", "parts": [...in order around the cycle], "links"?: [labels for steps], "what_ifs"? }
 { "kind": "compare",    // 2 to 4 things on the same rows
   "columns": [{ "label" }], "rows": [{ "label", "values": [one per column] }] }
+{ "kind": "curve",      // an area under a normal or t curve; the student drags the cut
+  "dist": "normal" | "t", "mean"?, "sd"? (normal; leave out for Z), "df"? (t),
+  "shade": "left" | "right" | "between" | "outside", "at": cut or [low, high] in the variable's units,
+  "symmetric"? (two cuts mirrored about the mean, as ±zα/2), "compare_z"? (t only: draw Z dashed),
+  "choose_side"? (let the student switch the shaded side, as a p-value follows H₁) }
 ```
 
 - **Parts in teaching order.** The student steps through them in the order
@@ -798,6 +803,11 @@ kinds:
   fails. Never one the slides do not support. Give `affects` when the loss
   is not simply everything downstream (a cut link that spares one function).
   At most 6.
+- **Curve** wherever the slides shade an area under a normal or t curve
+  (a z or t table question, a critical value, a p-value, a standardized
+  cut): the app computes the area as the cut moves, so give the cut and the
+  side the slides use, and let the `why` speak of that shaded area. Other
+  curves are drawn as `svg`.
 - **Compare** where the slides set things against each other on the same
   properties; a row whose values are all the same is shown as shared, so the
   rows that differ are the lesson.

@@ -223,3 +223,25 @@ describe('GraphicItemSchema with a diagram', () => {
     expect(normalizeDiagram(cmp)).toEqual(cmp);
   });
 });
+
+describe('normalizeDiagram: curve', () => {
+  it('fills in a standard normal right tail', () => {
+    const d = normalizeDiagram({ kind: 'curve' });
+    expect(d).toMatchObject({ kind: 'curve', dist: 'normal', mean: 0, sd: 1, shade: 'right', variable: 'Z' });
+  });
+  it('reads a normal with its own mean and SD as X, in its own units', () => {
+    const d = normalizeDiagram({ kind: 'curve', mean: 3, sd: 2, shade: 'left', at: 5 });
+    expect(d).toMatchObject({ variable: 'X', at: [5, 5] });
+  });
+  it('mirrors one cutoff for two tails, and keeps two in order', () => {
+    expect(normalizeDiagram({ kind: 'curve', shade: 'outside', at: 1.96 })).toMatchObject({ at: [-1.96, 1.96], symmetric: true });
+    expect(normalizeDiagram({ kind: 'curve', shade: 'between', at: [1, -0.5] })).toMatchObject({ at: [-0.5, 1], symmetric: false });
+  });
+  it('takes t with its degrees of freedom, and refuses an unknown curve', () => {
+    expect(normalizeDiagram({ kind: 'curve', dist: 't', df: 9.4, compare_z: true })).toMatchObject({ dist: 't', df: 9, variable: 'T', compare_z: true });
+    expect(normalizeDiagram({ kind: 'curve', dist: 'gamma' })).toBeUndefined();
+  });
+  it('keeps a cutoff on the drawing', () => {
+    expect(normalizeDiagram({ kind: 'curve', at: 12 })).toMatchObject({ at: [4, 4] });
+  });
+});

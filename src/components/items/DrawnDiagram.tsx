@@ -1,7 +1,8 @@
 import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompareDiagram, Diagram, DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { asDecisionTree, boxEdgePoint, flowRows, isWaypoint, whatIfEffect, type WhatIfEffect } from '@/lib/diagram';
-import { TreeView, type TreeVariant } from './TreeView';
+import { TreeView } from './TreeView';
+import { CurveView } from './CurveView';
 
 /**
  * A diagram the app draws from the generator's description
@@ -24,13 +25,10 @@ type Box = { x: number; y: number; w: number; h: number };
 
 export function DrawnDiagram({ diagram, title, still = false }: { diagram: Diagram; title: string; still?: boolean }) {
   if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   const tree = asDecisionTree(diagram);
   if (tree) {
-    // PROTOTYPE switch for the owner's pick; removed once chosen.
-    const variant = ((globalThis as { __treeVariant?: TreeVariant }).__treeVariant ??
-      new URLSearchParams(globalThis.location?.search).get('tree') ??
-      'key') as TreeVariant;
-    return <TreeView diagram={diagram} tree={tree} title={title} still={still} variant={variant} />;
+    return <TreeView diagram={diagram} tree={tree} title={title} still={still} />;
   }
   return <FlowView diagram={diagram} title={title} still={still} />;
 }
@@ -195,26 +193,22 @@ function linkState(l: DiagramLink, effect: WhatIfEffect | null, reached: Set<str
 
 const PART_CLASS: Record<PartState, string> = {
   // Blue: a part can be tapped, as everything blue in the app can.
-  rest: 'border-border-strong text-accent shadow-[0_2px_0_0_var(--color-border-strong)] hover:text-accent-hover',
-  current: 'border-accent text-text shadow-[0_2px_0_0_var(--color-accent)]',
-  reached: 'border-text-3 text-text shadow-[0_2px_0_0_var(--color-text-3)]',
+  rest: 'border-border-strong text-accent hover:text-accent-hover',
+  current: 'border-accent text-text',
+  reached: 'border-text-3 text-text',
   ahead: 'border-border text-text-3 opacity-50',
   broken: 'border-dashed border-error text-error',
-  affected: 'border-warning text-warning shadow-[0_2px_0_0_var(--color-warning)]',
+  affected: 'border-warning text-warning',
 };
-
-// PROTOTYPE switch for the owner's pick of how a part is set; removed once chosen.
-const PART_STYLE: 'box' | 'label' =
-  ((globalThis as { __partStyle?: 'box' | 'label' }).__partStyle ?? new URLSearchParams(globalThis.location?.search).get('parts')) === 'label' ? 'label' : 'box';
 
 function PartButton({ part, state, still, onTap }: { part: DiagramPart; state: PartState; still: boolean; onTap: () => void }) {
   const cls =
-    (PART_STYLE === 'label'
-      ? // A label on a plate: the words, ruled once underneath, as a herbarium sheet names its parts.
-        'max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug '
-      : 'max-w-[11rem] rounded-[1px] border px-2.5 py-1.5 text-center font-display text-small leading-snug ') +
+    // A label on a plate: the words, ruled once underneath, as a herbarium
+    // sheet names its parts (the owner's pick, 2026-11-29; outlined boxes
+    // read as a stock flowchart).
+    'max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug ' +
     'transition-[color,border-color,opacity,box-shadow] duration-150 motion-reduce:transition-none ' +
-    (PART_STYLE === 'label' ? PART_CLASS[state].replace(/shadow-\[[^\]]*\]/g, '') : PART_CLASS[state]);
+    PART_CLASS[state];
   if (still) {
     return (
       <span data-part={part.id} className={cls}>

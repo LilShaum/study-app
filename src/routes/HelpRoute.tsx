@@ -179,10 +179,13 @@ const SECTIONS: HelpSection[] = [
     title: 'Diagrams',
     body: (
       <p>
-        If a lecture has diagrams, its page has a <strong>Diagrams</strong> link that shows them all
-        on one page. Diagrams in lectures made from now are drawn by the app: tap a part to read what
-        it does, <strong>Step through it</strong> to follow it in order, and try each{' '}
-        <strong>What if</strong> to see what breaks when a part fails.
+        If a lecture has diagrams, its page lists <strong>Diagrams</strong> with the other ways to
+        study, all of them on one page. Diagrams in lectures made from now are drawn by the app: tap a
+        part to read what it does, <strong>Step through it</strong> to follow it in order, and try
+        each <strong>What if</strong> to see what breaks when a part fails. A decision tree can be
+        walked one question at a time, and on a normal or T curve you drag the cut and watch the
+        shaded area's probability change. A figure the app can't draw gives its point first and
+        tells you where it is in your notes.
       </p>
     ),
   },

@@ -76,10 +76,62 @@ export type DiagramWhatIf = { ask: string; name?: string; breaks: string[]; affe
 
 export type FlowDiagram = { kind: 'flow' | 'cycle'; parts: DiagramPart[]; links: DiagramLink[]; what_ifs: DiagramWhatIf[] };
 export type CompareDiagram = { kind: 'compare'; columns: { id: string; label: string }[]; rows: { label: string; values: string[] }[] };
-export type Diagram = FlowDiagram | CompareDiagram;
+/**
+ * A distribution with an area shaded under it, whose cutoffs the student
+ * drags: the picture behind every z and t table question. Cutoffs are in the
+ * variable's own units (x when a mean and SD are given, else z or t).
+ */
+export type CurveDiagram = {
+  kind: 'curve';
+  dist: 'normal' | 't';
+  mean: number;
+  sd: number;
+  /** Degrees of freedom, for t. */
+  df: number;
+  shade: 'left' | 'right' | 'between' | 'outside';
+  /** One cutoff for left and right, two (low, high) for between and outside. */
+  at: [number, number];
+  /** Between or outside, kept the same distance either side of the mean (±zα/2). */
+  symmetric: boolean;
+  /** The variable's letter: Z, T or X. */
+  variable: string;
+  /** Draw the standard normal too, dashed, to set a t curve against it. */
+  compare_z: boolean;
+  /** Let the student switch which area is shaded (a p-value's side follows H₁). */
+  choose_side: boolean;
+};
+export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram;
+
+const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined);
+
+function normalizeCurve(d: Record<string, unknown>): CurveDiagram | undefined {
+  const dist = d.dist === 't' ? 't' : d.dist === 'normal' || d.dist == null ? 'normal' : undefined;
+  if (!dist) return undefined;
+  const shade = (['left', 'right', 'between', 'outside'] as const).find((s) => s === d.shade) ?? 'right';
+  const df = Math.round(Math.min(1000, Math.max(1, num(d.df) ?? 10)));
+  const mean = dist === 'normal' ? (num(d.mean) ?? 0) : 0;
+  const sdRaw = dist === 'normal' ? (num(d.sd) ?? 1) : 1;
+  const sd = sdRaw > 0 ? sdRaw : 1;
+  const raw = Array.isArray(d.at) ? d.at.map(num).filter((v): v is number => v != null) : num(d.at) != null ? [num(d.at)!] : [];
+  const clamp = (v: number) => Math.min(mean + 4 * sd, Math.max(mean - 4 * sd, v));
+  const two = shade === 'between' || shade === 'outside';
+  const symmetric = two && (d.symmetric === true || raw.length < 2);
+  let at: [number, number];
+  if (two) {
+    const hi = raw.length >= 2 ? Math.max(raw[0], raw[1]) : raw.length === 1 ? mean + Math.abs(raw[0] - mean) : mean + 1.96 * sd;
+    const lo = raw.length >= 2 ? Math.min(raw[0], raw[1]) : mean - (hi - mean);
+    at = [clamp(lo), clamp(hi)];
+  } else {
+    const v = clamp(raw[0] ?? (shade === 'right' ? mean + 1.645 * sd : mean - 1.645 * sd));
+    at = [v, v];
+  }
+  const variable = typeof d.variable === 'string' && d.variable.trim() ? d.variable.trim().slice(0, 3) : dist === 't' ? 'T' : mean === 0 && sd === 1 ? 'Z' : 'X';
+  return { kind: 'curve', dist, mean, sd, df, shade, at, symmetric, variable, compare_z: dist === 't' && d.compare_z === true, choose_side: d.choose_side === true };
+}
 
 /** Turns what the generator wrote into something the app can draw, or `undefined`. */
 export function normalizeDiagram(raw: unknown): Diagram | undefined {
+  if (raw && typeof raw === 'object' && (raw as { kind?: unknown }).kind === 'curve') return normalizeCurve(raw as Record<string, unknown>);
   const parsed = RawDiagramSchema.safeParse(raw);
   if (!parsed.success) return undefined;
   const d = parsed.data;

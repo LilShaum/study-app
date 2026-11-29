@@ -84,6 +84,7 @@ Dialogs, panels and pieces shared by several screens.
 One card per item type (multiple choice, flashcard, definition, problem...), plus the editor.
 
 - `AddItemButton.tsx`: A button on a section that lets the student add a blank item of a chosen type and edit it.
+- `CurveView.tsx`: A normal or t curve with an area shaded under it, whose cutoffs the student moves (drag on the drawing, or the slider) and watches the area and its probability change: the picture behind every table question, so the table's numbers stop being numbers.
 - `DefinitionCard.tsx`: Shows a definition card to read, with its source note and related terms.
 - `DifficultyBadge.tsx`: _no header yet_
 - `DrawnDiagram.tsx`: A diagram the app draws from the generator's description (docs/proposals/diagrams.md): in the book's type, in both themes, at the width it is given.
@@ -104,6 +105,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `RichText.tsx`: A fenced block: ``` (a language name and a line break after it, or not), the code, ```.
 - `SlidesCard.tsx`: Opens each Learn section with where it sits in the slides and what it builds to.
 - `SourceNote.tsx`: _no header yet_
+- `TreeView.tsx`: A tree set down the page instead of across it, since a tree spreads sideways faster than a phone is wide (eight ends in three questions).
 
 ## src/components/session/
 
@@ -174,6 +176,7 @@ Logic with no screen: scheduling, Learn steps, prompts handed to the AI, content
 - `dailyShare.ts`: One daily time, shared between courses.
 - `dayLeaf.ts`: A day of study drawn as a leaf (look L3 of docs/proposals/heatmap.md §6): the more time that day, the larger and deeper the leaf; a day without is a small bud.
 - `diagram.ts`: The thinking behind a drawn diagram, kept out of the component so it can be tested: which rows a flow is laid out in, and what a "what if" breaks.
+- `distributions.ts`: The two curves a statistics lecture shades areas under, for the drawn curve diagram (src/components/items/CurveView.tsx).
 - `evenOptions.ts`: Builds the small repair prompt that rewrites wrong options so the right answer is no longer the longest.
 - `exam.ts`: When the exam date starts to steer Review, and for which items.
 - `examLabel.ts`: 1,2,3,5,7,8 → "1–3, 5, 7–8".

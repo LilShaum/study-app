@@ -984,3 +984,37 @@
 .figure-svg text {
   font-family: var(--font-display);
 }
+
+/* The slider under a drawn curve: a ruled line with a small mark to move,
+   not the browser's own control (it read as web furniture on the page). */
+.curve-range {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  height: 28px;
+}
+.curve-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--color-border-strong);
+}
+.curve-range::-moz-range-track {
+  height: 1px;
+  background: var(--color-border-strong);
+}
+.curve-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 1px;
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-accent);
+  box-shadow: 0 2px 0 0 var(--color-accent);
+}
+.curve-range::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  border-radius: 1px;
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-accent);
+}
