@@ -497,7 +497,7 @@ out item counts and totals as well; the app counts.
       "title": string,               // required
       "description": string?,
       "order": number?,
-      "source_range": string?,       // where it is in the source, unit included: "slides 12–18", "pages 4–6"
+      "source_range": string?,       // where it is in the source, unit included, ≤ 60 chars: "slides 12–18", "pages 4–6"
       "builds_to": string?,          // what this run of slides builds to (Pass 3, "Writing the narration")
       "items": [ /* see item types below */ ]
     }
@@ -514,7 +514,9 @@ Mirror the structure of the source material in your sections — if the notes
 have chapters/lectures/weeks/topics, each becomes a section, in that order.
 
 When the source numbers its slides or pages, give each section its
-`source_range`, with the unit: `"slides 12–18"`, `"pages 4–6"`. Students
+`source_range`, with the unit: `"slides 12–18"`, `"pages 4–6"`, in at
+most 60 characters. With several source files, name each file once, in
+short: `"Set 19 notes, pp. 2–9"`, not every file and every page. Students
 read that part of their own slides and then answer the section's questions
 from memory, so the range must cover exactly the slides the section's items
 come from. Leave it out when the source has no numbers; never guess one.
@@ -1117,6 +1119,11 @@ one real course, against 25% by chance). The app checks this and reports it.
 - No option carries a parenthetical gloss the others lack — "Guard cells
   (the paired cells around each pore)" hands over the answer.
 - Never let one option run past twice the length of the others.
+- **Where the options explain why** ("It stops, because …"), every option
+  carries a reason of the same weight, and each wrong one is a reason a
+  student could believe: a misconception, not a stub. This is where the
+  rule slips most: the right answer gets the extra clause of reasoning
+  (a real statistics lecture, 2026-11-29).
 - **Do it as you write each question:** write the correct option first,
   then make at least one distractor as long as it or longer, in
   characters, as the app counts.
