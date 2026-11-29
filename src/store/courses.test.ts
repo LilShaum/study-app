@@ -37,6 +37,20 @@ describe('addCourse id allocation', () => {
     expect(Object.keys(useCoursesStore.getState().courses)).toHaveLength(1);
   });
 
+  // A class's lectures share one code, so the second and later lectures live
+  // at suffixed ids. Re-importing one of them must replace it in place, not
+  // add a copy beside the old one (the owner re-opened three upgraded STAT 255
+  // lectures and kept seeing the old ones, 2026-11-29).
+  it('replaces a later lecture of a class in place when it is re-imported', () => {
+    const store = useCoursesStore.getState();
+    store.addCourse(makeCourse('Sets 10-12', 'STAT 255'));
+    const second = store.addCourse(makeCourse('Sets 13-14', 'STAT 255'));
+    const third = store.addCourse(makeCourse('Sets 17-18', 'STAT 255'));
+    expect(store.addCourse(makeCourse('Sets 13-14', 'STAT 255'))).toBe(second);
+    expect(store.addCourse(makeCourse('Sets 17-18', 'STAT 255'))).toBe(third);
+    expect(Object.keys(useCoursesStore.getState().courses)).toHaveLength(3);
+  });
+
   // The slug is lossy, so genuinely different courses can collide and used to
   // silently destroy each other.
   it('suffixes rather than overwriting when a different course collides', () => {
