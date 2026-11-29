@@ -21,6 +21,7 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-11-30',
     items: [
+      'Back from a lecture in a class goes to the class, and a sitting started on a class page or the Library goes back there.',
       'A lecture made from several files opens even when a section lists every file it came from.',
       'Lectures made from now give each wrong "because" answer a reason as believable as the right one.',
     ],

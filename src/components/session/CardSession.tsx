@@ -4,6 +4,7 @@
 import { partCount } from '@/lib/sessions/partCount';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { sessionHome, type SessionFrom } from '@/lib/sessions/sessionHome';
 import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Course } from '@/schema/course';
 import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
@@ -80,6 +81,8 @@ interface CardSessionProps {
    * (store/session initMixed), rather than this lecture and then the next.
    */
   mixed?: boolean;
+  /** The page it was started from, when that is not its lecture (lib/sessions/sessionHome). */
+  from?: SessionFrom;
 }
 
 /** Every mode except Browse — one item at a time. */
@@ -89,7 +92,7 @@ function practiceKeyOf(mode: StudyMode): string | null {
   return p ? encodeChoice(p) : null;
 }
 
-export function CardSession({ courseId, course, mode, sectionId, resume = false, classCode, single = false, mixed = false }: CardSessionProps) {
+export function CardSession({ courseId, course, mode, sectionId, resume = false, classCode, single = false, mixed = false, from }: CardSessionProps) {
   const navigate = useNavigate();
   // A practice session opened from a class's Practice runs through the class:
   // its ways out lead back there, and its end offers the next lecture.
@@ -97,8 +100,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // The class's lectures mixed in one sitting: every card carries its own
   // lecture, and everything done to a card is done in that lecture.
   const mixedClass = practiceClass && mixed && !single ? practiceClass : undefined;
-  const home = practiceClass ? `/class/${encodeURIComponent(practiceClass)}/practice` : `/study/${courseId}`;
-  const homeLabel = practiceClass ? 'Back to Practice' : 'Back to lecture';
+  // Its ways out go back to the page it was started from (lib/sessions/sessionHome).
+  const { home, homeLabel } = sessionHome({ courseId, classCode, practiceClass, from });
   // The lecture's glossary, beside the card on a wide screen. A mixed sitting
   // spans several lectures, so it has none.
   const glossary = useMemo(() => (mixedClass ? [] : glossaryOf(course)), [course, mixedClass]);
@@ -588,6 +591,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
         nextSection={nextSection}
         nextCourse={nextCourse}
         classCode={classCode}
+        from={from}
         home={home}
         homeLabel={homeLabel}
         restart={restart}

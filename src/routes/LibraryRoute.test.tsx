@@ -37,7 +37,7 @@ describe("the library's Today, as suggestions (the owner, 2026-11-22)", () => {
     expect(learns).toHaveLength(2);
     expect(learns[0].classList.contains('press-ink')).toBe(true);
     expect(learns[1].classList.contains('press-ink')).toBe(false);
-    expect(learns[0].getAttribute('href')).toMatch(/^\/session\/[ab]\/learn$/);
+    expect(learns[0].getAttribute('href')).toMatch(/^\/session\/[ab]\/learn\?from=library$/);
     expect(today.textContent).toContain('not started');
     // No Start over every lecture, no share of a daily time per lecture.
     expect(screen.queryByText(/All 2 lectures/)).toBeNull();

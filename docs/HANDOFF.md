@@ -80,8 +80,8 @@ a classmate.
   to a period, comma or colon and keep a dash only where it reads better or
   does a design job. If a label needs explaining ("open a saved reply"), change the
   label ("upload a file instead").
-- Every page has an obvious way back (a "← Library" link, not only the
-  wordmark).
+- Every page has an obvious way back (a "← Library" or "← STAT 255" link
+  one level up, not only the wordmark).
 - Anything that can be opened can be closed again; anything destructive has
   Undo.
 

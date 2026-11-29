@@ -743,17 +743,15 @@ export function CourseRoute() {
     <div className={wide ? '' : 'pb-24'}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <span className="flex items-baseline gap-2 text-sm text-text-3">
-          <Link to="/" className="tap-safe inline-flex items-center text-text-2 hover:text-text">
-            ← Library
+          {/* Back goes up one level: to the class when the lecture is in one, as
+              the class page goes up to the Library (the owner, 2026-11-29: Back
+              from a lecture opened in a class went to the Library). */}
+          <Link
+            to={classCode ? `/class/${encodeURIComponent(classCode)}` : '/'}
+            className="tap-safe inline-flex items-center text-text-2 hover:text-text"
+          >
+            ← {classCode ?? 'Library'}
           </Link>
-          {classCode && (
-            <>
-              <span aria-hidden="true">·</span>
-              <Link to={`/class/${encodeURIComponent(classCode)}`} className="tap-safe inline-flex items-center text-text-2 hover:text-text">
-                {classCode}
-              </Link>
-            </>
-          )}
         </span>
       </div>
 

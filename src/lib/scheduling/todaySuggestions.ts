@@ -75,13 +75,13 @@ export function todaySuggestions(lectures: readonly LectureState[], now: number)
         // Today's sitting: what is fading first. The adaptive quiz was tried
         // here and did a little worse in the simulator (sim/FINDINGS.md,
         // 2026-11-24), so Today stays the daily way in.
-        to: code ? `/session/${ls.find((l) => l.due > 0)!.id}/today?class=${encodeURIComponent(code)}` : `/session/${ls[0].id}/today?single=1`,
+        to: code ? `/session/${ls.find((l) => l.due > 0)!.id}/today?class=${encodeURIComponent(code)}&from=library` : `/session/${ls[0].id}/today?single=1&from=library`,
       });
     const underWay = ls.find((l) => l.learnUnderWay);
     if (underWay)
-      lines.push({ key: `${key}:carry`, who, what: name(underWay), action: 'Carry on in Learn', to: `/session/${underWay.id}/learn?resume=1` });
+      lines.push({ key: `${key}:carry`, who, what: name(underWay), action: 'Carry on in Learn', to: `/session/${underWay.id}/learn?resume=1&from=library` });
     const fresh = ls.find((l) => !l.started && !l.learnUnderWay);
-    if (fresh) lines.push({ key: `${key}:new`, who, what: `${name(fresh)}, not started`, action: 'Learn', to: `/session/${fresh.id}/learn` });
+    if (fresh) lines.push({ key: `${key}:new`, who, what: `${name(fresh)}, not started`, action: 'Learn', to: `/session/${fresh.id}/learn?from=library` });
     return { days, due, lines: lines.slice(0, PER_CLASS) };
   });
   // The nearest exam first; then the most fading.
