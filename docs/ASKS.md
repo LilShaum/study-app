@@ -35,6 +35,20 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   Phase 1 approved 2026-11-27, being built. Fill-in-the-blank diagrams
   (2026-11-27: "diagrams for example of an action potential and the user
   has to fill in the blanks of the diagram") go in phase 2, planned first.
+  2026-11-29: "what about interactive diagrams? … none of the diagrams I see
+  on the stats course are interactive": interactive curves for stats
+  (drag z, see the area) offered on a card, recommended before the STAT 255
+  midterm on Dec 2; the owner wants part-done work that helps existing
+  courses live while they study.
+- **A first run without repeats, and a tree that keeps up** (2026-11-27:
+  "dont they seem to be kinda showing the same thing? … the order of the
+  onboarding should be reevaluated and also the contents of it, not only for
+  the redundant stuff but also if its maybe missing anything important"; and
+  three faults: lag after a tap grows leaves, a leafy branch skipped when
+  sweeping, leaves that vanish and reappear before falling). Also: "to click
+  a branch for it to start growing leaves, you have to click the number …
+  is this intentional?" Broken down in `docs/FEEDBACK.md`; plan in
+  `docs/proposals/first-run-flow.md`. Open until live.
 
 - **Lectures a student can trust** (2026-11-27: "it needs to be built in a
   way where users can trust that the course they are studying is very
@@ -46,13 +60,17 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   a rubric … ways to measure the variables of the course generating …
   especially since different classes can provide wide ranges of examples").
   Rubric `docs/rubric.md`, scorer `src/lib/rubric.ts`, procedure
-  `.claude/skills/generate-lecture`, log `docs/rubric-log.md`. Open until the
-  first real lecture is made and graded.
+  `.claude/skills/generate-lecture`, log `docs/rubric-log.md`. Also (same
+  day) fold the four pasted session summaries into the prompt, "with a
+  grain of salt" (`docs/proposals/trust.md` §6). Open until the first real
+  lecture is made and graded.
 
 - **A phone round for Today, Learn, the lecture page, Practice and
   Progress** (2026-11-27: "i wanna go ahead with all your suggestions btw",
   on the fresh-eyes review's findings; plan in
   `docs/proposals/phone-round.md`). Before part 4's final check.
+  Built on the work branch 2026-11-27; the owner kept the rows under
+  Start and chose the compact Progress page. Open until part 4 is live.
 
 - **Make how Arborous gets built work better** (2026-11-27: "while working
   on arborous I want any inefficiencies in the process of making it to be

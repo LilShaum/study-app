@@ -308,6 +308,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `diagrams-row.md`: Diagrams on a phone: the row of sections
 - `diagrams.md`: Diagrams, end to end: how, when and why they are made, and how they teach
 - `ecosystem.md`: The ways to study, as one system
+- `first-run-flow.md`: The first run: one lesson per page
 - `first-run-general.md`: The first run without a made-up lecture
 - `grade-2026-11-16.md`: Arborous graded against its goals
 - `heatmap.md`: A heatmap of study each day
