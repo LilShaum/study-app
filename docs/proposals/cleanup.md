@@ -110,3 +110,17 @@ understands TypeScript, Vite and Vitest, and needs one small config. knip.
    GitHub Support can purge it.
 3. **After part 4 merges:** header comments on the part 4 files; `src/lib/` into domain folders;
    split TestRoute and CardSession.
+
+## Done
+
+- Round 1 (2026-11-27): everything in step 1, merged; the six branches
+  deleted by the owner.
+- Round 2 (2026-11-28): `src/lib/` in ten folders (scheduling, sessions,
+  progress, grading, prompts, checks, lecture, tree, data, ui), every import
+  and doc path following; TestRoute split into `src/routes/test/` (setup,
+  taking, marked, results); CardSession's helpers, step line and finished
+  screen in their own files; a header on every file. Checked by: build,
+  lint, tests, knip, 55 of 55 screens unchanged, and a scripted messy
+  student on phone and desktop with no errors on the old or new build.
+  CardSession's main body (about 1,000 lines) was left whole: splitting the
+  state it shares would risk behaviour for little gain.
