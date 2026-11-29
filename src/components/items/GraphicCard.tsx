@@ -40,11 +40,13 @@ export function GraphicCard({
 
   return (
     <div className={FRAME[frame]}>
-      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-3">
-        Diagram
-        {sectionTitle?.trim() && <span className="font-normal normal-case tracking-normal">· {sectionTitle.trim()}</span>}
-        {purpose && <span className="font-normal normal-case tracking-normal">· {purpose}</span>}
-        <DifficultyBadge difficulty={item.difficulty} />
+      {/* Wraps between fields, never inside one: squeezed onto one phone
+          line, "Diagram" and "Easy" broke mid-word (2026-11-29). */}
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-semibold uppercase tracking-wide text-text-3">
+        <span className="shrink-0 whitespace-nowrap">Diagram</span>
+        {sectionTitle?.trim() && <span className="min-w-0 font-normal normal-case tracking-normal">· {sectionTitle.trim()}</span>}
+        {purpose && <span className="shrink-0 whitespace-nowrap font-normal normal-case tracking-normal">· {purpose}</span>}
+        <span className="shrink-0 whitespace-nowrap"><DifficultyBadge difficulty={item.difficulty} /></span>
       </div>
       <div className="font-display text-heading font-semibold text-text">{item.title}</div>
 

@@ -450,8 +450,11 @@ const inOrder = (step: SessionItem[]): SessionItem[] => {
  * joins the next step when a later question uses one of its terms: they are
  * read with that step's, used in its questions, and named after them. Read
  * and then named straight away was "accomplishing no teaching" (the owner,
- * 2026-10-26). A step whose terms no question uses keeps its own: there is
- * nothing to apply them in first.
+ * 2026-10-26). A step whose terms no question uses joins the
+ * next step too when that step asks something and the two fit in one: until
+ * 2026-11-29 it kept its own, so its terms were named the moment they were
+ * read (two real statistics lectures opened sections that way). Named after
+ * the next step's questions, other work comes between.
  */
 function withQuestions(steps: SessionItem[][], termsIn: (item: SessionItem) => readonly number[]): SessionItem[][] {
   const isAsk = (i: SessionItem) => i.type === 'mcq' || i.type === 'multi' || i.type === 'flashcard' || i.type === 'problem';
@@ -462,7 +465,11 @@ function withQuestions(steps: SessionItem[][], termsIn: (item: SessionItem) => r
     if (!step.some(isAsk) && s + 1 < steps.length) {
       const terms = new Set(own.filter((i) => i.type === 'recall').flatMap(termsIn));
       const usedLater = steps.slice(s + 1).some((later) => later.some((i) => isAsk(i) && termsIn(i).some((k) => terms.has(k))));
-      if (usedLater) {
+      // Unused terms join only a next step that asks something and still
+      // fits, so a run of reading steps never piles into one long step.
+      const next = steps[s + 1];
+      const fits = next.some(isAsk) && sizeOf([...own, ...next]) <= STEP_CARDS;
+      if (usedLater || fits) {
         carry = own;
         return;
       }

@@ -20,6 +20,14 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Quick fixes for studying the generated courses, while the owner studies
+  for STAT 255** (2026-11-29: "anything thats part way done or whatever and
+  would improve my studying with the already generated courses I want to be
+  worked on while I start studying"). From the fresh-eyes review's small
+  list, checked on the five STAT 255 lectures: terms no longer named the
+  moment they are read, figure labels that broke mid-word, the worked
+  example's filled box. Open until merged and live.
+
 - **Lectures a student can trust** (2026-11-27: "it needs to be built in a
   way where users can trust that the course they are studying is very
   accurate to what they are meant to be studying, even if they missed
