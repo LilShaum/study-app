@@ -19,7 +19,9 @@ import { examRule } from '@/lib/scheduling/exam';
 import { clearSavedTests } from '@/lib/sessions/practiceTest';
 import { KeepSafe } from '@/components/KeepSafe';
 import { RestoreButton } from '@/components/Backup';
-import { useStudyLogStore } from '@/store/studyLog';
+import { measuredPace, useStudyLogStore } from '@/store/studyLog';
+import { todayAcrossCourses } from '@/lib/scheduling/libraryToday';
+import { plannedMinutes, studiedToday } from '@/lib/scheduling/todaySitting';
 import { usePlanStore, DAILY_CHOICES } from '@/store/plan';
 import { todaySuggestions } from '@/lib/scheduling/todaySuggestions';
 import { roman } from '@/lib/lecture/roman';
@@ -65,6 +67,21 @@ export function LibraryRoute() {
   // J and K through the lectures, / to search (a computer's keyboard).
   useListKeys();
   // Two to four suggestions, each into one way to study (lib/scheduling/todaySuggestions).
+  // What each lecture's Today would review, the count its Review opens: the
+  // raw number due said "20 to review" and opened a sitting of 2 (shakedown,
+  // 2026-11-29). The same call the class page makes.
+  const total = usePlanStore((s) => s.total);
+  const logs = useStudyLogStore((s) => s.byCourse);
+  const pace = useMemo(() => measuredPace(logs), [logs]);
+  const reviewIn = useMemo(
+    () =>
+      new Map(
+        todayAcrossCourses(courses, allProgress, now, (id) => plannedMinutes(id, now), pace, (id) => studiedToday(id, now)).map((t) => [t.id, t.review]),
+      ),
+    // `total` is read through plannedMinutes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [courses, allProgress, now, total, pace],
+  );
   const suggestions = useMemo(
     () =>
       todaySuggestions(
@@ -73,14 +90,14 @@ export function LibraryRoute() {
           return {
             id,
             course: courses[id],
-            due: courseTotals(courses[id], progress, now).due,
+            due: reviewIn.get(id) ?? 0,
             started: Object.values(progress).some((r) => r.got + r.missed > 0),
             learnUnderWay: bookmarks[id]?.mode === 'learn',
           };
         }),
         now,
       ),
-    [courses, allProgress, bookmarks, now],
+    [courses, allProgress, bookmarks, now, reviewIn],
   );
 
   // The first run ends on New lecture: it sends the student here with ?new=1.

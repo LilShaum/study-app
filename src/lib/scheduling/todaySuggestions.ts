@@ -26,7 +26,7 @@ export interface Suggestion {
 export interface LectureState {
   id: string;
   course: Course;
-  /** Cards due now. */
+  /** What Today's sitting would review now (lib/scheduling/libraryToday), so the line and the sitting agree. */
   due: number;
   /** Any card ever answered. */
   started: boolean;
@@ -59,6 +59,7 @@ export function todaySuggestions(lectures: readonly LectureState[], now: number)
       .filter((d): d is number => d != null)
       .sort((a, b) => a - b)[0] ?? null;
     const due = ls.reduce((n, l) => n + l.due, 0);
+    const dueIn = ls.filter((l) => l.due > 0).length;
     const name = (l: LectureState) => (code ? lectureName(l.course.metadata.title, code) : l.course.metadata.title);
     const who = code ?? ls[0].course.metadata.title;
     const lines: Suggestion[] = [];
@@ -70,7 +71,9 @@ export function todaySuggestions(lectures: readonly LectureState[], now: number)
         key: `${key}:review`,
         who,
         // Plain words until the first run teaches "fading" (the owner, 2026-11-24).
-        what: [`${due} question${due === 1 ? '' : 's'} to review`, exam].filter(Boolean).join(' · '),
+        // The class's Today goes one lecture at a time, so a count over
+        // several says so: "20 to review" opened "1 of 2" (shakedown, 2026-11-29).
+        what: [`${due} question${due === 1 ? '' : 's'} to review${dueIn > 1 ? `, in ${dueIn} lectures` : ''}`, exam].filter(Boolean).join(' · '),
         action: 'Review',
         // Today's sitting: what is fading first. The adaptive quiz was tried
         // here and did a little worse in the simulator (sim/FINDINGS.md,

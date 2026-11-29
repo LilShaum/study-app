@@ -153,9 +153,12 @@ export function McqCard({ item: written, onAnswered, onNext, onUnsure, keyboardE
           } else if (isSelected) {
             stateClasses = 'border-text text-text';
           }
-          // Once revealed the mark says what the letter cannot: this one is
-          // the answer, this one was yours and wrong.
-          const mark = revealed && !keyBroken && isCorrectOpt ? '✓' : chosenWrongOf(i) ? '✗' : ('ABCDE'[i] ?? String(i + 1));
+          // Once revealed a mark beside the letter says what the letter cannot:
+          // this one is the answer, this one was yours and wrong. The letter
+          // stays: the mark used to replace it, so "The answer is D" named a
+          // letter no longer on the screen (shakedown, 2026-11-29).
+          const letter = 'ABCDE'[i] ?? String(i + 1);
+          const mark = revealed && !keyBroken && isCorrectOpt ? '✓' : chosenWrongOf(i) ? '✗' : '';
           const rationale = revealed ? rationales?.[i] || undefined : undefined;
           const chosenWrong = chosenWrongOf(i);
           return (
@@ -171,10 +174,15 @@ export function McqCard({ item: written, onAnswered, onNext, onUnsure, keyboardE
               >
                 <span
                   className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold"
-                  aria-label={mark === '✓' ? `${'ABCDE'[i] ?? i + 1}, the answer` : mark === '✗' ? `${'ABCDE'[i] ?? i + 1}, your answer` : undefined}
+                  aria-label={mark === '✓' ? `${letter}, the answer` : mark === '✗' ? `${letter}, your answer` : undefined}
                 >
-                  {mark}
+                  {letter}
                 </span>
+                {mark && (
+                  <span aria-hidden="true" className="-ml-1.5 w-3 shrink-0 text-xs font-semibold">
+                    {mark}
+                  </span>
+                )}
                 <span><RichText text={opt} /></span>
               </button>
               {rationale && (

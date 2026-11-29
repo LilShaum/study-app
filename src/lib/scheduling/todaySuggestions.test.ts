@@ -43,6 +43,11 @@ describe('Today on the library, as suggestions (the owner, 2026-11-22)', () => {
     expect(out[1]).toMatchObject({ action: 'Carry on in Learn', what: 'Nerves', to: '/session/a/learn?resume=1&from=library' });
   });
 
+  it('says how many lectures a class review spans, since its sitting goes one lecture at a time (shakedown, 2026-11-29)', () => {
+    const out = todaySuggestions([lecture('a', 'STAT 255', 'Sets 10', { due: 2 }), lecture('b', 'STAT 255', 'Sets 13', { due: 18 })], NOW);
+    expect(out[0]).toMatchObject({ action: 'Review', what: '20 questions to review, in 2 lectures' });
+  });
+
   it('says nothing about a class with nothing fading, nothing under way and nothing new', () => {
     expect(todaySuggestions([lecture('a', 'BIOL 365', 'BIOL 365: Nerves')], NOW)).toEqual([]);
   });
