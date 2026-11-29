@@ -385,7 +385,9 @@ names, and never before the passage it was written from: a question naming
 only an earlier term but quoting a later definition's passage waits for
 that step (a decay-chain question in step 1 of a real lecture, 2026-10-26).
 A step with no question of its own whose terms a later question uses
-joins the next step. Where every question on a
+joins the next step; so does one whose terms no question uses, when the
+next step asks something and the two fit in one (2026-11-29: two real
+statistics lectures read terms and named them on the spot). Where every question on a
 term only restates its definition, the question still waits five cards
 after it, and the typed terms are what comes between; a term named in a
 question waits five cards before it is typed, so in a short section it can

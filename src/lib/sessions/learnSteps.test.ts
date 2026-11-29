@@ -54,6 +54,17 @@ describe('Learn in steps', () => {
     expect(items.map((i) => i._phase)).toEqual(['read', 'read', 'apply', 'apply', 'apply']);
   });
 
+  it('never names terms straight after reading them, even when no question uses them', () => {
+    // Two real statistics lectures, 2026-11-29: a step of definitions no
+    // question used, read and then named on the spot. It joins the next step,
+    // which asks something, and is named after that step's question.
+    const items = learn([...defs.slice(0, 5), { ...mcq('q', 'What does Calmodulin bind?'), difficulty: 'medium' } as StudyItem]);
+    const at = (id: string) => items.findIndex((i) => i.id === id);
+    expect(items[0]._steps).toBe(1);
+    expect(at(recallId('d0'))).toBeGreaterThan(at('q'));
+    expect(at(recallId('d0')) - at('d0')).toBeGreaterThanOrEqual(MIN_GAP);
+  });
+
   it('puts a question in the step whose terms it uses', () => {
     const items = learn([...defs, mcq('early', 'What does Gs protein switch on?'), mcq('late', 'What does Calmodulin bind?')]);
     expect(stepOf(items, 'early')).toBe(0);
