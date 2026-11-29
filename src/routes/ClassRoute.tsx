@@ -146,7 +146,7 @@ export function ClassRoute() {
               </span>
             </div>
             {first && (
-              <Link ref={startRef} to={`/session/${first.id}/today?class=${encodeURIComponent(code)}`} className="press press-ink tap-safe shrink-0">
+              <Link ref={startRef} to={`/session/${first.id}/today?class=${encodeURIComponent(code)}&from=class`} className="press press-ink tap-safe shrink-0">
                 Start
               </Link>
             )}
@@ -162,7 +162,7 @@ export function ClassRoute() {
               ? [
                   {
                     // The class's lectures together, in one sitting (store/session initMixed).
-                    to: `/session/${lectures[0][0]}/adaptive?class=${encodeURIComponent(code)}&mix=1`,
+                    to: `/session/${lectures[0][0]}/adaptive?class=${encodeURIComponent(code)}&mix=1&from=class`,
                     label: 'Adaptive quiz',
                     use: 'Questions keep coming, from every lecture, picked for where you need them.',
                   },
@@ -339,7 +339,7 @@ export function ClassRoute() {
             <span className="min-w-0 flex-1 truncate text-small text-text-2">
               <span className="font-display font-semibold text-text">Today</span> · {code}
             </span>
-            <Link to={`/session/${first.id}/today?class=${encodeURIComponent(code)}`} className="press press-ink shrink-0">
+            <Link to={`/session/${first.id}/today?class=${encodeURIComponent(code)}&from=class`} className="press press-ink shrink-0">
               Start
             </Link>
           </div>

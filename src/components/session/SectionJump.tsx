@@ -48,8 +48,11 @@ export function SectionJump({ items, mode, activeSectionId, onJump }: SectionJum
           onChange={(e) => onJump(e.target.value)}
           className="field tap-safe w-full truncate text-xs text-text-2"
         >
-          {sections.map((s) => (
-            <option key={s.id} value={s.id}>
+          {/* Keyed by place, not id: the runs can repeat a section, and a
+              repeated key left the last sitting's sections in the list
+              (a BIOL sitting listed STAT sections after a mixed STAT quiz). */}
+          {sections.map((s, i) => (
+            <option key={`${i}:${s.id}`} value={s.id}>
               {s.title} ({s.count})
             </option>
           ))}

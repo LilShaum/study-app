@@ -20,6 +20,16 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Back goes where you came from** (2026-11-29: "when you go to a class
+  and go to a lecture, the back button takes you to the library rather
+  than the course"). In PR #17; open until merged and checked live.
+- **Iron the whole app out** (2026-11-29: "we need to get the app fully
+  ironed out rn because we have done a lot of changes"). Round 1 of fixes
+  in PR #17. Still open from the shakedown, for the owner to decide: one
+  plan to the exam across lectures (Library, class page and Today each
+  suggest a different next step); the adaptive quiz draws only from what
+  has been studied though it says "every lecture"; the Library suggests a
+  Practice test at 3% studied when the exam is within 3 days.
 - **Diagrams, end to end** (2026-11-27: "another thing I think needs
   attention in every level it is handles in this app is diagrams and how
   they are made and their quality and when they are made and why they are

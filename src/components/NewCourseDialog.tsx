@@ -134,7 +134,7 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
     // Never announce a save that didn't happen — see safeStorage.persisted.
     if (saved) toast(`"${title || 'Lecture'}" added.`, { type: 'success' });
     else toast(STORAGE_FULL, { type: 'error', duration: 12000 });
-    if (notesCourse) toastNotesFromAI(notesCourse);
+    if (notesCourse) toastNotesFromAI(notesCourse, id);
     onClose();
     navigate(`/study/${id}`);
   };

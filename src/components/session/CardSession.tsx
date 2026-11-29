@@ -4,13 +4,14 @@
 import { partCount } from '@/lib/sessions/partCount';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { sessionHome, type SessionFrom } from '@/lib/sessions/sessionHome';
 import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Course } from '@/schema/course';
 import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
 import { useSessionStore, restartCardTimer, fileItemOf, isSetAside, lectureOf, cardKey } from '@/store/session';
 import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
-import { resumesOnOpen, useResumeStore } from '@/store/resume';
+import { resumesOnOpen, takeReload, useResumeStore } from '@/store/resume';
 import { CourseTree } from '@/components/CourseTree';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { ItemRenderer } from '@/components/items/ItemRenderer';
@@ -80,6 +81,8 @@ interface CardSessionProps {
    * (store/session initMixed), rather than this lecture and then the next.
    */
   mixed?: boolean;
+  /** The page it was started from, when that is not its lecture (lib/sessions/sessionHome). */
+  from?: SessionFrom;
 }
 
 /** Every mode except Browse — one item at a time. */
@@ -89,7 +92,7 @@ function practiceKeyOf(mode: StudyMode): string | null {
   return p ? encodeChoice(p) : null;
 }
 
-export function CardSession({ courseId, course, mode, sectionId, resume = false, classCode, single = false, mixed = false }: CardSessionProps) {
+export function CardSession({ courseId, course, mode, sectionId, resume = false, classCode, single = false, mixed = false, from }: CardSessionProps) {
   const navigate = useNavigate();
   // A practice session opened from a class's Practice runs through the class:
   // its ways out lead back there, and its end offers the next lecture.
@@ -97,8 +100,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // The class's lectures mixed in one sitting: every card carries its own
   // lecture, and everything done to a card is done in that lecture.
   const mixedClass = practiceClass && mixed && !single ? practiceClass : undefined;
-  const home = practiceClass ? `/class/${encodeURIComponent(practiceClass)}/practice` : `/study/${courseId}`;
-  const homeLabel = practiceClass ? 'Back to Practice' : 'Back to lecture';
+  // Its ways out go back to the page it was started from (lib/sessions/sessionHome).
+  const { home, homeLabel } = sessionHome({ courseId, classCode, practiceClass, from });
   // The lecture's glossary, beside the card on a wide screen. A mixed sitting
   // spans several lectures, so it has none.
   const glossary = useMemo(() => (mixedClass ? [] : glossaryOf(course)), [course, mixedClass]);
@@ -127,6 +130,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   const init = useSessionStore((s) => s.init);
   const items = useSessionStore((s) => s.items);
   const index = useSessionStore((s) => s.index);
+  // Which sitting the store holds as this render saw it. On the first render
+  // of a new sitting it is still the last one (the new one starts in an
+  // effect), so nothing may be saved for this lecture until they match.
+  const storeCourseId = useSessionStore((s) => s.courseId);
+  const storeMode = useSessionStore((s) => s.mode);
   const answeredIndices = useSessionStore((s) => s.answeredIndices);
   const score = useSessionStore((s) => s.score);
   const current = useSessionStore((s) => s.current());
@@ -211,13 +219,19 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   });
   const keysNow = keysFor(current, hints, written, stages[index] ?? 'front', answeredIndices.has(index), !!pause);
 
+  /** A sitting picked up again carries on its count: its end said "1 correct, 100%" after a night of answers. */
+  const keepScore = (bookmark: { score?: { got: number; missed: number } } | null) => {
+    const score = bookmark?.score;
+    if (score && useSessionStore.getState().resumed) useSessionStore.setState({ score: { got: score.got, missed: score.missed } });
+  };
+
   useEffect(() => {
     // Read the bookmark rather than subscribing to it: this session writes one
     // on every card, and a subscription would re-run this effect and restart
     // the session each time.
     // Continue, or a mode that picks up where it was left (store/resume resumesOnOpen).
     const saved = useResumeStore.getState().getBookmark(courseId);
-    const bookmark = saved && (resume || resumesOnOpen(mode, saved, Date.now())) ? saved : null;
+    const bookmark = saved && (resume || resumesOnOpen(mode, saved, Date.now(), takeReload())) ? saved : null;
     const usable =
       bookmark &&
       bookmark.mode === mode &&
@@ -236,10 +250,12 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
       // Every lecture of the class; the bookmark's card may be in any of them.
       const resumeAt = usable ? { courseId: bookmark?.itemCourseId ?? courseId, itemId: usable } : undefined;
       useSessionStore.getState().initMixed(courseId, lecturesOf(courses, mixedClass), mode, resumeAt);
+      keepScore(usable ? bookmark : null);
       return;
     }
     const atStart = courses[courseId];
     if (atStart) init(courseId, atStart, mode, sectionId, usable);
+    keepScore(usable ? bookmark : null);
   }, [courseId, mode, sectionId, resume, init, mixedClass]);
 
   // Remember where you are, so closing the tab 60 cards into a 151-card
@@ -247,6 +263,9 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // that is just "you opened it" — so the bookmark starts once you've moved.
   useEffect(() => {
     if (finished || !current || index === 0) return;
+    // Opening a sitting right after another saved the last sitting's card as
+    // this lecture's bookmark, losing its Continue (shakedown, 2026-11-29).
+    if (storeCourseId !== courseId || storeMode !== mode) return;
     // A mixed sitting keeps its bookmark in the lecture it was opened in, as
     // any sitting does (so it never takes the place of another lecture's own
     // bookmark), and notes which lecture the card is from.
@@ -262,9 +281,10 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
       itemId: current.id,
       index,
       total,
+      score,
       updatedAt: Date.now(),
     });
-  }, [courseId, mode, sectionId, index, current, total, finished, practiceClass, single, mixedClass]);
+  }, [courseId, mode, sectionId, index, current, total, finished, practiceClass, single, mixedClass, storeCourseId, storeMode, score]);
 
   /** `fullDay`: "Keep going" carries on past the day's plan, so Today is planned afresh at the full time. */
   const restart = (fullDay = false) => {
@@ -588,6 +608,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
         nextSection={nextSection}
         nextCourse={nextCourse}
         classCode={classCode}
+        from={from}
         home={home}
         homeLabel={homeLabel}
         restart={restart}
@@ -759,7 +780,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
             }} className="press press-ink tap-safe" autoFocus>
               {pause.reviewDone ? 'Start learning' : pause.sectionDone ? 'Next section' : 'Next step'}
             </button>
-            <Link to={`/study/${courseId}`} className="press tap-safe">
+            <Link to={home} className="press tap-safe">
               Stop here
             </Link>
           </div>
