@@ -44,3 +44,25 @@ describe("opening a sitting never overwrites another lecture's bookmark (shakedo
     expect(b?.mode).toBe('quiz');
   });
 });
+
+describe('a sitting picked up again keeps its count (shakedown, 2026-11-29)', () => {
+  it('ends with every answer, not only the ones after Continue', () => {
+    useCoursesStore.setState({ courses: { a: lecture('a') } });
+    const router = createMemoryRouter([{ path: '/session/:id/:mode', element: <SessionRoute /> }], { initialEntries: ['/session/a/quiz'] });
+    render(<RouterProvider router={router} />);
+    act(() => {
+      const s = useSessionStore.getState();
+      s.record(true);
+      s.next();
+      useSessionStore.getState().record(false);
+      useSessionStore.getState().next();
+    });
+    expect(useResumeStore.getState().byCourse.a?.score).toEqual({ got: 1, missed: 1 });
+    cleanup();
+    useSessionStore.setState({ courseId: null, mode: null, items: [], index: 0, score: { got: 0, missed: 0 } });
+    const again = createMemoryRouter([{ path: '/session/:id/:mode', element: <SessionRoute /> }], { initialEntries: ['/session/a/quiz?resume=1'] });
+    render(<RouterProvider router={again} />);
+    expect(useSessionStore.getState().resumed).toBe(true);
+    expect(useSessionStore.getState().score).toEqual({ got: 1, missed: 1 });
+  });
+});
