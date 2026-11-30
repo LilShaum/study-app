@@ -11,7 +11,7 @@
  */
 const KEY = 'arborous:launch';
 /** How long a page must stay up to count as safe. */
-export const SAFE_AFTER_MS = 6000;
+const SAFE_AFTER_MS = 6000;
 /** A crash longer ago than this is not a loop: the student came back later. */
 const LOOP_WITHIN_MS = 2 * 60 * 1000;
 
