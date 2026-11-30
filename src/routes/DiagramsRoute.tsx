@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
 import { sortedSections } from '@/lib/lecture/sortedSections';
@@ -179,10 +179,12 @@ function PlateFigure({
 
       {diagram ? (
         tile ? (
-          // A plate in the grid shows the drawing still; opening it gives the parts to tap.
-          <FitTile onOpen={onOpen}>
-            <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} still />
-          </FitTile>
+          // A plate in the grid is live, as in Learn: a still drawing here read
+          // as a picture, and the owner never found that a click opened the
+          // working one (2026-11-30). The title still opens it large.
+          <div className="mt-4">
+            <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} />
+          </div>
         ) : (
           <div className="mt-4 border-y border-border py-5">
             <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} />
@@ -237,33 +239,6 @@ function PlateFigure({
     </figure>
   );
 }
-
-/**
- * A drawn diagram shrunk whole into a grid tile's height, so a tall pathway
- * shows end to end rather than cut off at the tile's edge.
- */
-function FitTile({ onOpen, children }: { onOpen?: () => void; children: ReactNode }) {
-  const inner = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-  useLayoutEffect(() => {
-    const el = inner.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const fit = () => setScale(Math.min(1, TILE_HEIGHT / Math.max(1, el.scrollHeight)));
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return (
-    <div onClick={onOpen} className="mt-4 cursor-zoom-in overflow-hidden" style={{ height: TILE_HEIGHT }}>
-      <div ref={inner} style={{ transform: `scale(${scale})`, transformOrigin: 'top center' }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-const TILE_HEIGHT = 192;
 
 /** One plate opened large, its note beside it (a leaf over the page on a computer). */
 function PlateDetail({

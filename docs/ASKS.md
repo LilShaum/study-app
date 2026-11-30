@@ -29,6 +29,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   the whole screen turns white"). Opened three minutes after two deploys,
   gone after a reinstall; not reproduced in a phone-sized Chromium with
   the real lectures. Open until the owner says it has not come back.
+- **Interactive diagrams for any course, as a general framework** (2026-11-29: "the right way is to make a general protocol for various types of interactions that are possible with the framework of arborous, and outlining when they can work … like for psyc seeing how different aphasias affect the speach pathway … or stats graphs where u can mess with sliders … something like an action potential … you fill in the names of the various steps"). Proposal in `docs/proposals/interactive.md`; not to main before the Dec 2 midterm unless clearly safe.
 - **Iron the whole app out** (2026-11-29: "we need to get the app fully
   ironed out rn because we have done a lot of changes"). Round 1 of fixes
   in PR #17. Still open from the shakedown, for the owner to decide: one

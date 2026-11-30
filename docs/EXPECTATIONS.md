@@ -1167,7 +1167,7 @@ measured against.
   rest under "What the picture on slide N shows". Diagrams is a row among
   the ways to study on the lecture page (the fresh-eyes test, 2026-11-27,
   found it hidden under More). The same diagram is interactive in Learn, the section page
-  and here; a grid tile on a computer shows it still. A diagram the app
+  and here, a grid tile on a computer included: a still tile read as a picture and was never opened (the owner, 2026-11-30: "none of the diagrams … were interactable"). A diagram the app
   cannot draw falls back to the svg or `where`, and the lecture check
   reports it (`diagram-undrawable`) for Fix.
 - **Help**: the answer to what a student wonders while studying, short,
