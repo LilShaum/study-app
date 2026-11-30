@@ -21,6 +21,7 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-01',
     items: [
+      'On a computer, the figures on a lecture\'s Diagrams page work where they sit: drag a curve\'s cutoff or tap a pathway without opening it first.',
       'Arrange on the library: drag classes and lectures into your order, rename them, move them between classes, put finished ones away.',
     ],
   },
