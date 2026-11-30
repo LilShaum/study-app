@@ -14,6 +14,7 @@ import { router } from './router';
 import { applyPersonalScale } from '@/lib/scheduling/personalScale';
 import { watchStatusBar } from '@/lib/ui/statusBarFallback';
 import { watchForUpdates } from '@/lib/data/appUpdate';
+import { guardLaunch } from '@/lib/ui/crashGuard';
 import '@/styles/index.css';
 
 // Let the storage layer surface write failures (quota, blocked site data)
@@ -34,6 +35,10 @@ startAutoSync();
 watchStatusBar();
 // A new deploy reaches an app left open for days (lib/data/appUpdate).
 watchForUpdates();
+
+// A page that crashed the app on opening does not reopen straight into the
+// same crash (lib/ui/crashGuard).
+guardLaunch();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

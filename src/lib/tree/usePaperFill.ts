@@ -90,12 +90,27 @@ async function bake(g: Grain, dpr: number): Promise<{ href: string; px: number }
   return blob ? { href: URL.createObjectURL(blob), px } : null;
 }
 
+/**
+ * Safari's engine, which every browser on an iPhone uses. It keeps its own
+ * copy of a pattern's tile for every shape the pattern fills, so a tree of a
+ * few hundred leaves held a few hundred screen-sized pictures: on a phone
+ * the onboarding tree slowed as its leaves grew, and a class page with a
+ * tree beside each lecture was closed by iOS for using too much memory
+ * ("A problem repeatedly occurred", the owner, 2026-11-30). There the leaves
+ * keep the flat paper colour; Chrome and Firefox draw one tile and keep the
+ * grain.
+ */
+export function drawsPatternPerShape(ua: string = typeof navigator === 'undefined' ? '' : navigator.userAgent): boolean {
+  return /AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg|OPR)\//.test(ua);
+}
+
 export function usePaperFill(svgRef: RefObject<SVGSVGElement | null>): PaperFill | null {
-  const [grain, setGrain] = useState(() => readGrain());
+  const [grain, setGrain] = useState(() => (drawsPatternPerShape() ? null : readGrain()));
   const [unitsPerPx, setUnitsPerPx] = useState<number | null>(null);
 
   // The theme: an attribute on the document, or the device's own setting.
   useEffect(() => {
+    if (drawsPatternPerShape()) return;
     const again = () => setGrain(readGrain());
     const watch = typeof MutationObserver === 'function' ? new MutationObserver(again) : null;
     watch?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
