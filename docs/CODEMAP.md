@@ -329,6 +329,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `prompt-rewrite.md`: The generator prompt, round of 2026-11-22: what the PSYC run taught
 - `settings.md`: A Settings place
 - `swipes.md`: Swipes in a sitting on a phone
+- `teaching-review.md`: How Arborous teaches, checked against the research
 - `terms.md`: The app's own words
 - `tree.md`: The tree: how it is grown, how it moves and speaks, how it looks
 - `trust.md`: Trusting a lecture the AI made
