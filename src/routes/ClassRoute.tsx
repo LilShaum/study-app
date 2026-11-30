@@ -281,7 +281,7 @@ export function ClassRoute() {
           <button
             type="button"
             onClick={() => setArranging(!arranging)}
-            className={arranging ? 'press press-ink tap-safe' : 'mark tap-safe text-text-3 hover:text-text'}
+            className={`press tap-safe ${arranging ? 'press-ink' : ''}`}
           >
             {arranging ? 'Done' : 'Arrange'}
           </button>
