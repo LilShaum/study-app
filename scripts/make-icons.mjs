@@ -16,7 +16,7 @@
  * It is NOT the course tree itself: the generated tree is several hundred
  * leaves and collapses into a smudge below about 64px.
  *
- * The tile keeps its own light paper background in both themes, because a
+ * The tile keeps its own light paper, grain and all, in both themes, because a
  * home-screen or tab icon is composited by the OS and cannot follow one.
  * The header mark (src/components/Sprig.tsx) uses the same path data, so the
  * app icon, the tab and the header are one drawing rather than three that
@@ -32,7 +32,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'icons');
 
-const PAPER = '#f4f0e6';
+// The page's own paper (styles/theme.css --color-bg, light), with its grain
+// over it: the tile is a piece of the page, not a flat white card (the owner,
+// 2026-11-30: "if it was the paper texture like the background it would be
+// much better"). The midribs keep the flat tone the grain averages to.
+const PAPER = '#faf8f0';
+const RIB = '#efebe1';
 const INK = '#1d1c19';
 
 const r = (n) => Math.round(n * 10) / 10;
@@ -95,7 +100,7 @@ function sprig({ bg = PAPER, ink = INK, ribs = true, scale = 1, centre = false }
   const g = [`<path d="${stem}" stroke-width="${STEM_W}"/>`];
   for (const l of leaves) {
     g.push(`<path d="${l.o}" fill="${ink}" stroke-width="${LEAF_W}"/>`);
-    if (ribs) g.push(`<path d="${l.rib}" stroke="${bg}" stroke-width="${RIB_W}"/>`);
+    if (ribs) g.push(`<path d="${l.rib}" stroke="${bg === PAPER ? RIB : bg}" stroke-width="${RIB_W}"/>`);
   }
   const body = `<g fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round">${g.join('')}</g>`;
   if (scale === 1 && !centre) return body;
@@ -103,8 +108,31 @@ function sprig({ bg = PAPER, ink = INK, ribs = true, scale = 1, centre = false }
   return `<g transform="translate(256 256) scale(${r(scale * 1000) / 1000}) translate(${-r(ox)} ${-r(oy)})">${body}</g>`;
 }
 
-const ROUND = `<path d="M112,0H400C470,0 512,42 512,112V400C512,470 470,512 400,512H112C42,512 0,470 0,400V112C0,42 42,0 112,0Z" fill="${PAPER}"/>`;
-const SQUARE = `<rect width="512" height="512" fill="${PAPER}"/>`;
+/**
+ * The page's grain, the same two turbulence layers as the light theme's
+ * --paper-grain (fine tooth and slow mottle), multiplied over the paper. The
+ * page's grain is about one point across; a home-screen icon is about sixty
+ * points wide, so the noise here is scaled to read as the same paper held at
+ * that size, a little stronger than the page so it survives being shrunk.
+ */
+const GRAIN_DEFS =
+  `<defs><filter id="tooth" x="0" y="0" width="100%" height="100%">` +
+  `<feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="3" seed="7" stitchTiles="stitch"/>` +
+  `<feColorMatrix type="saturate" values="0"/>` +
+  `<feComponentTransfer><feFuncR type="linear" slope="2.4" intercept="-0.7"/><feFuncG type="linear" slope="2.4" intercept="-0.7"/><feFuncB type="linear" slope="2.4" intercept="-0.7"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter>` +
+  `<filter id="mottle" x="0" y="0" width="100%" height="100%">` +
+  `<feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="3" stitchTiles="stitch"/>` +
+  `<feColorMatrix type="saturate" values="0"/>` +
+  `<feComponentTransfer><feFuncR type="linear" slope="2" intercept="-0.5"/><feFuncG type="linear" slope="2" intercept="-0.5"/><feFuncB type="linear" slope="2" intercept="-0.5"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter></defs>`;
+const grain = (clip) =>
+  `<g${clip ? ` clip-path="url(#${clip})"` : ''} style="mix-blend-mode:multiply">` +
+  `<rect width="512" height="512" filter="url(#tooth)" opacity=".1"/>` +
+  `<rect width="512" height="512" filter="url(#mottle)" opacity=".07"/></g>`;
+const TILE_PATH = 'M112,0H400C470,0 512,42 512,112V400C512,470 470,512 400,512H112C42,512 0,470 0,400V112C0,42 42,0 112,0Z';
+const ROUND =
+  GRAIN_DEFS.replace('</defs>', `<clipPath id="tile"><path d="${TILE_PATH}"/></clipPath></defs>`) +
+  `<path d="${TILE_PATH}" fill="${PAPER}"/>` + grain('tile');
+const SQUARE = GRAIN_DEFS + `<rect width="512" height="512" fill="${PAPER}"/>` + grain();
 const svg = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${inner}</svg>`;
 
 const TILE = svg(ROUND + sprig());
@@ -153,6 +181,15 @@ let chromium;
 try {
   ({ chromium } = await import('playwright'));
 } catch {
+  // A globally installed playwright (the cloud sessions' one) is not found by
+  // an ES import, but require resolves it.
+  try {
+    ({ chromium } = (await import('node:module')).createRequire(import.meta.url)('playwright'));
+  } catch {
+    /* fall through */
+  }
+}
+if (!chromium) {
   console.log('icon.svg written. playwright not found, render these from it by hand:');
   for (const [name, , size] of PNGS) console.log(`  ${name} (${size}px)`);
   process.exit(0);

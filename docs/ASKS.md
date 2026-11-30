@@ -20,11 +20,16 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **App icon on the page's paper** (2026-11-30: "i like the new leaf thing
+  for the icon but the background is just white. if it was the paper
+  texture like the background it would be much better"). In PR #21; the
+  home-screen copy shows it only after removing and re-adding the app.
+- **Slow loading and white flashes on the phone** (2026-11-30: "it is
+  loading extremely slowly like chunk per chunk and when i scroll quickly
+  the whole screen turns white"). Opened three minutes after two deploys,
+  gone after a reinstall; not reproduced in a phone-sized Chromium with
+  the real lectures. Open until the owner says it has not come back.
 - **Interactive diagrams for any course, as a general framework** (2026-11-29: "the right way is to make a general protocol for various types of interactions that are possible with the framework of arborous, and outlining when they can work … like for psyc seeing how different aphasias affect the speach pathway … or stats graphs where u can mess with sliders … something like an action potential … you fill in the names of the various steps"). Proposal in `docs/proposals/interactive.md`; not to main before the Dec 2 midterm unless clearly safe.
-
-- **Back goes where you came from** (2026-11-29: "when you go to a class
-  and go to a lecture, the back button takes you to the library rather
-  than the course"). In PR #17; open until merged and checked live.
 - **Iron the whole app out** (2026-11-29: "we need to get the app fully
   ironed out rn because we have done a lot of changes"). Round 1 of fixes
   in PR #17. Still open from the shakedown, for the owner to decide: one
@@ -618,6 +623,8 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   simulator, the three-cards-per-term limit, weighting by importance.
 
 ## Done
+
+- **Back goes where you came from** (2026-11-29). PR #17, live 2026-11-29.
 
 - **A first run without repeats, and a tree that keeps up** (2026-11-27:
   "dont they seem to be kinda showing the same thing? … the order of the
