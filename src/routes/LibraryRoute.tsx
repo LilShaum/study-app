@@ -16,7 +16,6 @@ import { isDueFor } from '@/lib/scheduling/memory';
 import { sectionStats } from '@/lib/progress/sectionStats';
 import { NewCourseDialog } from '@/components/NewCourseDialog';
 import { examRule } from '@/lib/scheduling/exam';
-import { clearSavedTests } from '@/lib/sessions/practiceTest';
 import { KeepSafe } from '@/components/KeepSafe';
 import { RestoreButton } from '@/components/Backup';
 import { measuredPace, useStudyLogStore } from '@/store/studyLog';
@@ -28,6 +27,12 @@ import { roman } from '@/lib/lecture/roman';
 import { toastNotesFromAI } from '@/lib/lecture/notesFromAI';
 import { ThumbBar } from '@/components/ThumbBar';
 import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
+import { useLibraryStore, isPutAway } from '@/store/library';
+import { groupsOf, putAway, setClassOrder, setLectureOrder } from '@/lib/library/arrange';
+import { NumberOrder } from '@/components/NumberOrder';
+import { ArrangeList } from '@/components/ArrangeList';
+import { ArrangeSheet, type ArrangeTarget } from '@/components/ArrangeSheet';
+import { classOf, lectureName } from '@/lib/progress/classExams';
 
 /** The classes open on the library, on this device. */
 const OPEN_KEY = 'arborous:library-open';
@@ -59,10 +64,22 @@ export function LibraryRoute() {
   // Due is judged as of opening the library; rendering must not read the clock.
   const [now] = useState(Date.now);
   const importCourse = useCoursesStore((s) => s.importCourse);
-  const removeCourse = useCoursesStore((s) => s.removeCourse);
-  const updateCourse = useCoursesStore((s) => s.updateCourse);
   const inputRef = useRef<HTMLInputElement>(null);
-  const ids = Object.keys(courses);
+  const classOrder = useLibraryStore((s) => s.classOrder);
+  const putAwayKeys = useLibraryStore((s) => s.putAway);
+  // The student's order: classes as they arranged them, each class's
+  // lectures in the order of the courses record, then lectures with no class.
+  const groups = useMemo(() => groupsOf(courses, classOrder), [courses, classOrder]);
+  const ordered = useMemo(() => groups.flatMap((g) => g.ids), [groups]);
+  // Put away (a finished class, a lecture done with): out of Today and the
+  // list, kept with its progress under Put away at the bottom.
+  const ids = useMemo(
+    () => ordered.filter((id) => !isPutAway(putAwayKeys, id, classOf(courses[id]))),
+    [ordered, putAwayKeys, courses],
+  );
+  const awayIds = ordered.filter((id) => !ids.includes(id));
+  const [arranging, setArranging] = useState(false);
+  const [editing, setEditing] = useState<ArrangeTarget | null>(null);
   const bookmarks = useResumeStore((s) => s.byCourse);
   // J and K through the lectures, / to search (a computer's keyboard).
   useListKeys();
@@ -76,16 +93,16 @@ export function LibraryRoute() {
   const reviewIn = useMemo(
     () =>
       new Map(
-        todayAcrossCourses(courses, allProgress, now, (id) => plannedMinutes(id, now), pace, (id) => studiedToday(id, now)).map((t) => [t.id, t.review]),
+        todayAcrossCourses(Object.fromEntries(ids.map((id) => [id, courses[id]])), allProgress, now, (id) => plannedMinutes(id, now), pace, (id) => studiedToday(id, now)).map((t) => [t.id, t.review]),
       ),
     // `total` is read through plannedMinutes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [courses, allProgress, now, total, pace],
+    [ids, courses, allProgress, now, total, pace],
   );
   const suggestions = useMemo(
     () =>
       todaySuggestions(
-        Object.keys(courses).map((id) => {
+        ids.map((id) => {
           const progress = allProgress[id] ?? EMPTY_PROGRESS;
           return {
             id,
@@ -97,7 +114,7 @@ export function LibraryRoute() {
         }),
         now,
       ),
-    [courses, allProgress, bookmarks, now, reviewIn],
+    [ids, courses, allProgress, bookmarks, now, reviewIn],
   );
 
   // The first run ends on New lecture: it sends the student here with ?new=1.
@@ -125,7 +142,7 @@ export function LibraryRoute() {
   // tags: five courses already carried twenty-odd tags, a wall that pushed
   // the list itself off a phone screen. Classes come first and stay short.
   const allClasses = useMemo(
-    () => [...new Set(ids.map((id) => courses[id].metadata.course_code?.trim()).filter((c): c is string => !!c))].sort(),
+    () => [...new Set(ids.map((id) => classOf(courses[id])).filter((c): c is string => !!c))],
     [ids, courses],
   );
 
@@ -154,11 +171,11 @@ export function LibraryRoute() {
     });
   /** Lecture number within its class (the owner, 2026-11-22: "each class starts from 1"), or among those with none. */
   const numberIn = (id: string) => {
-    const code = courses[id].metadata.course_code?.trim() ?? '';
-    return ids.filter((i) => (courses[i].metadata.course_code?.trim() ?? '') === code).indexOf(id) + 1;
+    const code = classOf(courses[id]);
+    return ordered.filter((i) => classOf(courses[i]) === code).indexOf(id) + 1;
   };
 
-  const filteredIds = ids.filter((id) => {
+  const filteredIds = (search.trim() ? ordered : ids).filter((id) => {
     const c = courses[id];
     const text = search.trim().toLowerCase();
     const haystack = [c.metadata.title, c.metadata.course_code, c.metadata.subject, ...(c.metadata.tags ?? [])]
@@ -167,15 +184,10 @@ export function LibraryRoute() {
       .toLowerCase();
     const matchesText = !text || haystack.includes(text);
     const matchesTags = selectedTags.size === 0 || (c.metadata.tags ?? []).some((t) => selectedTags.has(t));
-    const matchesClass = selectedClass === null || c.metadata.course_code?.trim() === selectedClass;
+    const matchesClass = selectedClass === null || classOf(c) === selectedClass;
     return matchesText && matchesTags && matchesClass;
   });
-  // Courses of one class sit together, in the order they were added.
-  filteredIds.sort((a, b) => {
-    const ca = courses[a].metadata.course_code?.trim() ?? '\uffff';
-    const cb = courses[b].metadata.course_code?.trim() ?? '\uffff';
-    return ca.localeCompare(cb);
-  });
+  // Already in the student's order: classes together, as they arranged them.
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) => {
@@ -216,29 +228,6 @@ export function LibraryRoute() {
     }
   };
 
-  const handleDelete = (id: string, title: string) => {
-    const courseSnapshot = courses[id];
-    const progressSnapshot = useProgressStore.getState().getProgress(id);
-    const bookmarkSnapshot = useResumeStore.getState().getBookmark(id);
-    const logSnapshot = useStudyLogStore.getState().byCourse[id];
-    removeCourse(id);
-    useProgressStore.getState().removeCourseProgress(id);
-    useResumeStore.getState().clear(id);
-    // Its days of study stay on the heatmap; Undo puts the whole log back.
-    useStudyLogStore.getState().retire(id, { code: courseSnapshot?.metadata.course_code, title: courseSnapshot?.metadata.title });
-    clearSavedTests(id);
-    toast(`"${title}" removed from library.`, {
-      type: 'info',
-      actionLabel: 'Undo',
-      onAction: () => {
-        updateCourse(id, courseSnapshot);
-        useProgressStore.setState((s) => ({ byCourse: { ...s.byCourse, [id]: progressSnapshot } }));
-        useResumeStore.getState().restore(id, bookmarkSnapshot);
-        if (logSnapshot) useStudyLogStore.setState((s) => ({ byCourse: { ...s.byCourse, [id]: logSnapshot } }));
-      },
-    });
-  };
-
   const wide = useMediaQuery(WIDE);
   // The thumb bar carries the first suggestion only while its own button is
   // out of view: with both showing, the page said the same thing twice.
@@ -262,7 +251,7 @@ export function LibraryRoute() {
           <p className="mark mt-1 text-text-3">
             {isFiltering
               ? `${filteredIds.length} of ${ids.length} shown`
-              : `${ids.length} in the library`}
+              : `${ids.length} in the library${awayIds.length ? ` · ${awayIds.length} put away` : ''}`}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -289,7 +278,7 @@ export function LibraryRoute() {
 
   const todayBlock = (
     <>
-          {suggestions.length > 0 && (
+          {suggestions.length > 0 && !arranging && (
             <div className={spread ? '' : 'mb-7'}>
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2 className="mark text-text-3">Today</h2>
@@ -324,7 +313,15 @@ export function LibraryRoute() {
           )}
     </>
   );
-  const listPage = (
+  const listPage = arranging ? (
+    <ArrangeLibrary
+      groups={groups}
+      putAwayKeys={putAwayKeys}
+      courses={courses}
+      onEdit={setEditing}
+      onDone={() => setArranging(false)}
+    />
+  ) : (
     <>
           <KeepSafe />
           {/* The apparatus of a contents page: a ruled line to write the
@@ -354,6 +351,8 @@ export function LibraryRoute() {
                 onToggle={(c) => setSelectedClass((prev) => (prev === c ? null : c))}
               />
             )}
+            <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
             {allTags.length > 0 &&
               (showTags || selectedTags.size > 0 ? (
                 <div className="space-y-2">
@@ -378,6 +377,14 @@ export function LibraryRoute() {
                   Tags ({allTags.length}) ▸
                 </button>
               ))}
+            </div>
+            {/* Order, names, classes, putting away: all in one place, so the
+                list itself stays a list to study from. */}
+            <button type="button" onClick={() => setArranging(true)} className="press tap-safe shrink-0">
+              <Icon name="edit" size={13} />
+              Arrange
+            </button>
+            </div>
           </div>
 
           {filteredIds.length === 0 ? (
@@ -395,11 +402,11 @@ export function LibraryRoute() {
               {filteredIds.map((id, index) => {
                 const course = courses[id];
                 const stats = courseTotals(course, allProgress[id] ?? EMPTY_PROGRESS, now);
-                const code = course.metadata.course_code?.trim() || null;
+                const code = classOf(course);
                 // A class opens its own page: lectures, exams, Today for all of
                 // it. Its name heads its lectures like a part title in a book.
-                const opensClass = code && (index === 0 || courses[filteredIds[index - 1]].metadata.course_code?.trim() !== code);
-                const inClass = code ? ids.filter((i) => courses[i].metadata.course_code?.trim() === code) : [];
+                const opensClass = code && (index === 0 || classOf(courses[filteredIds[index - 1]]) !== code);
+                const inClass = code ? ids.filter((i) => classOf(courses[i]) === code) : [];
                 // A search or a filter shows what it found, folded or not.
                 const open = !code || isFiltering || openClasses.has(code);
                 const classDue = opensClass
@@ -448,7 +455,8 @@ export function LibraryRoute() {
                             them to be dots rather than a smudge. */}
                         <span className="flex items-baseline gap-2">
                           <span className="font-display text-heading font-semibold leading-snug text-text group-hover:text-accent">
-                            {course.metadata.title}
+                            {/* Under its class's heading, without the code it repeats. */}
+                            {code ? lectureName(course.metadata.title, code) : course.metadata.title}
                           </span>
                           <span className="leaders hidden sm:block" aria-hidden="true" />
                         </span>
@@ -467,23 +475,12 @@ export function LibraryRoute() {
                         {stats.due > 0 && <span className="mark block text-text">{stats.due} to review</span>}
                       </span>
                     </Link>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${course.metadata.title} from library`}
-                      title="Remove from library"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleDelete(id, course.metadata.title);
-                      }}
-                      className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-text-3 opacity-0 transition-opacity hover:text-error group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-60"
-                    >
-                      <Icon name="x" size={14} />
-                    </button>
                   </li>,
                 ];
               })}
             </ul>
           )}
+          {awayIds.length > 0 && !isFiltering && <PutAwayFold ids={awayIds} courses={courses} />}
     </>
   );
 
@@ -491,7 +488,7 @@ export function LibraryRoute() {
     <div className={wide && !spread ? 'mx-auto max-w-[44rem]' : !wide && hasToday ? 'pb-24' : ''}>
       {!spread && header}
 
-      {ids.length === 0 ? (
+      {ordered.length === 0 ? (
         <div className="border-y border-border py-14 text-center text-text-2">
           <div className="mb-5 flex justify-center text-text-3">
             <Sprig size={48} />
@@ -534,7 +531,7 @@ export function LibraryRoute() {
         </>
       )}
 
-      {!wide && hasToday && !firstInView && (
+      {!wide && hasToday && !firstInView && !arranging && (
         <ThumbBar>
           <div className="flex items-center gap-4">
             <span className="min-w-0 flex-1 truncate text-small text-text-2">
@@ -549,6 +546,7 @@ export function LibraryRoute() {
 
 
       {creating && <NewCourseDialog onClose={() => setCreating(false)} />}
+      {editing && <ArrangeSheet target={editing} onClose={() => setEditing(null)} />}
     </div>
   );
 }
@@ -644,6 +642,129 @@ function DailyTime() {
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The library in Arrange: classes in the student's order, each with its
+ * lectures under it, every row with a grip to drag and Edit for the rest.
+ * Put-away classes and lectures are arranged too, marked as put away, so
+ * nothing is out of reach here.
+ */
+function ArrangeLibrary({
+  groups,
+  putAwayKeys,
+  courses,
+  onEdit,
+  onDone,
+}: {
+  groups: ReturnType<typeof groupsOf>;
+  putAwayKeys: readonly string[];
+  courses: Record<string, Course>;
+  onEdit: (t: ArrangeTarget) => void;
+  onDone: () => void;
+}) {
+  const classes = groups.filter((g) => g.code);
+  const loose = groups.filter((g) => !g.code);
+  const away = (id: string, code: string | null) => isPutAway(putAwayKeys, id, code);
+  const lectureRows = (ids: string[], code: string | null) =>
+    ids.map((id, i) => ({
+      key: id,
+      label: courses[id].metadata.title,
+      content: (
+        <span className="flex items-baseline gap-3">
+          <span className="mark w-6 shrink-0 text-right text-text-3">{roman(i + 1)}</span>
+          <span className={`min-w-0 font-display text-body font-semibold leading-snug ${away(id, code) ? 'text-text-3' : 'text-text'}`}>
+            {code ? lectureName(courses[id].metadata.title, code) : courses[id].metadata.title}
+            {putAwayKeys.includes(`lecture:${id}`) && <span className="mark ml-2 font-normal text-text-3">put away</span>}
+          </span>
+        </span>
+      ),
+    }));
+
+  return (
+    <div>
+      <div className="mb-5 flex items-baseline justify-between gap-4 border-b-2 border-border-strong pb-3">
+        <h2 className="font-display text-heading font-semibold text-text">Arrange</h2>
+        <button type="button" onClick={onDone} className="press press-ink tap-safe">
+          Done
+        </button>
+      </div>
+      {classes.length > 0 && (
+        <ArrangeList
+          rows={classes.map((g) => ({
+            key: g.key,
+            label: g.code!,
+            content: (
+              <span className="flex items-baseline gap-3">
+                <span className={`mark ${putAwayKeys.includes(g.code!) ? 'text-text-3' : 'text-text'}`}>{g.code}</span>
+                <span className="text-small text-text-3">
+                  {g.ids.length} lecture{g.ids.length === 1 ? '' : 's'}
+                  {putAwayKeys.includes(g.code!) && ' · put away'}
+                </span>
+              </span>
+            ),
+            below: (
+              <div className="border-t border-border">
+                <NumberOrder courses={courses} ids={g.ids} code={g.code} className="py-2 pl-[3.25rem]" />
+                <ArrangeList nested rows={lectureRows(g.ids, g.code)} onReorder={setLectureOrder} onMore={(id) => onEdit({ kind: 'lecture', id })} />
+              </div>
+            ),
+          }))}
+          onReorder={setClassOrder}
+          onMore={(code) => onEdit({ kind: 'class', code })}
+        />
+      )}
+      {loose.length > 0 && (
+        <div className="mt-8">
+          <h3 className="mark mb-2 text-text-3">Not in a class</h3>
+          <ArrangeList
+            rows={lectureRows(loose.flatMap((g) => g.ids), null)}
+            onReorder={(keys) => useCoursesStore.getState().reorder([...Object.keys(courses).filter((i) => !keys.includes(i)), ...keys])}
+            onMore={(id) => onEdit({ kind: 'lecture', id })}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Put-away classes and lectures, folded at the foot of the library: open one, or bring it back. */
+function PutAwayFold({ ids, courses }: { ids: string[]; courses: Record<string, Course> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-8">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mark tap-safe text-text-3 hover:text-text">
+        Put away ({ids.length}) {open ? '▾' : '▸'}
+      </button>
+      {open && (
+        <ul className="mt-2 border-t border-border">
+          {ids.map((id) => {
+            const code = classOf(courses[id]);
+            return (
+              <li key={id} className="flex items-baseline gap-3 border-b border-border py-3">
+                <Link to={`/study/${id}`} className="min-w-0 flex-1 text-small text-text-2 hover:text-accent">
+                  {code && <span className="mark mr-2 text-text-3">{code}</span>}
+                  {code ? lectureName(courses[id].metadata.title, code) : courses[id].metadata.title}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    // Back on its own: the lecture, or the whole class it went away with.
+                    const away = useLibraryStore.getState().putAway;
+                    const key = away.includes(`lecture:${id}`) ? `lecture:${id}` : code!;
+                    putAway(key, false, key === code ? code : `"${courses[id].metadata.title}"`);
+                  }}
+                  className="tap-safe shrink-0 text-small text-accent hover:underline"
+                >
+                  Bring back
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

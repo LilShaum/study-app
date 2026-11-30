@@ -19,6 +19,12 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-01',
+    items: [
+      'Arrange on the library: drag classes and lectures into your order, rename them, move them between classes, put finished ones away.',
+    ],
+  },
+  {
     date: '2026-11-30',
     items: [
       'A sitting picks up where you were after a reload and keeps its score, and a lecture\'s Continue is no longer lost when you open another.',
