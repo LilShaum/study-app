@@ -370,6 +370,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `grade-2026-11-16.md`: Arborous graded against its goals
 - `heatmap.md`: A heatmap of study each day
 - `icon.md`: The app icon
+- `interactive.md`: Interactive figures for any course: a general framework
 - `learn.md`: Learn: what it lacks
 - `modes.md`: Every mode: why it is here, and how well it does it
 - `multi-select.md`: Multi-select questions ("select all that apply")
