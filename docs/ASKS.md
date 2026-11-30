@@ -22,6 +22,16 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 - **Interactive diagrams for any course, as a general framework** (2026-11-29: "the right way is to make a general protocol for various types of interactions that are possible with the framework of arborous, and outlining when they can work … like for psyc seeing how different aphasias affect the speach pathway … or stats graphs where u can mess with sliders … something like an action potential … you fill in the names of the various steps"). Proposal in `docs/proposals/interactive.md`; not to main before the Dec 2 midterm unless clearly safe.
 
+- **Back goes where you came from** (2026-11-29: "when you go to a class
+  and go to a lecture, the back button takes you to the library rather
+  than the course"). In PR #17; open until merged and checked live.
+- **Iron the whole app out** (2026-11-29: "we need to get the app fully
+  ironed out rn because we have done a lot of changes"). Round 1 of fixes
+  in PR #17. Still open from the shakedown, for the owner to decide: one
+  plan to the exam across lectures (Library, class page and Today each
+  suggest a different next step); the adaptive quiz draws only from what
+  has been studied though it says "every lecture"; the Library suggests a
+  Practice test at 3% studied when the exam is within 3 days.
 - **Diagrams, end to end** (2026-11-27: "another thing I think needs
   attention in every level it is handles in this app is diagrams and how
   they are made and their quality and when they are made and why they are
@@ -335,6 +345,14 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   doing to much tho"). Several multiple-choice questions on a page, an
   answer sheet beside them, marked at the end. A tick on the test's setup;
   fits the design update's computer layout.
+- **Customize the library and courses** (2026-11-29: "a lot more
+  customizing to the app and your lectures and courses. I should be able to
+  go into my course and edit the order of lectures and edit the order of
+  courses and various QOL things like this"). Owner chose "Arrange and
+  tidy" (reorder classes and lectures, rename, move between classes, put
+  away, undo). Built 2026-11-29 on claude/project-thread-uku1u9, in a PR.
+  Next if wanted: per-class settings (daily time per class, pausing a class
+  from Today, a full class name).
 - **Rearrange lectures, and fold each class's lectures on the library**
   (2026-11-16: "also i should be able to rearrange them and also collapse
   all the lectures of each course on the home page"). Folding live

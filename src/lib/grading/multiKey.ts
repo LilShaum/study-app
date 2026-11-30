@@ -49,8 +49,13 @@ export function multiReasons(item: Pick<MultiItem, 'options' | 'option_rationale
   const list = item.option_rationale;
   const n = item.options?.length ?? 0;
   if (!Array.isArray(list) || list.length !== n || !n) return undefined;
-  return list.map((r) => (typeof r === 'string' ? r.trim() : ''));
+  // The card puts its own "True" / "Why not" before a reason, so a verdict
+  // the file starts it with is dropped: "True: True: this is…" read as a
+  // glitch on every select-all row (shakedown, 2026-11-29).
+  return list.map((r) => (typeof r === 'string' ? r.trim().replace(VERDICT, '') : ''));
 }
+
+const VERDICT = /^(?:true|false|correct|incorrect)\s*[:.\u2013\u2014-]\s*/i;
 
 /** A picked answer kept as the student's: the statements' indices in the file, each once, in order. */
 export const pickedList = (picked: Iterable<number>): number[] => [...new Set(picked)].sort((a, b) => a - b);

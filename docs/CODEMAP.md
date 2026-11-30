@@ -48,6 +48,8 @@ One component per screen (the hash route it serves is in src/router.tsx).
 Dialogs, panels and pieces shared by several screens.
 
 - `AddToCourseDialog.tsx`: What More practice can make: questions, not reading.
+- `ArrangeList.tsx`: A ruled list the student puts in order by dragging each row's grip, with a "more" button on each row for everything else (rename, move, put away).
+- `ArrangeSheet.tsx`: What can be done to one lecture or one class while arranging: rename it, move a lecture to another class, put it away or bring it back, remove a lecture.
 - `Backup.tsx`: The buttons that save everything to a backup file and restore from one.
 - `ClassEvenOutDialog.tsx`: Even out the answers (lib/prompts/evenOptions.ts) for every lecture of a class in one prompt and one reply.
 - `ClassExamDialog.tsx`: The sheet for adding or changing a class exam and which lectures it covers.
@@ -62,6 +64,7 @@ Dialogs, panels and pieces shared by several screens.
 - `LectureTree.tsx`: The line of words: the plain statement that agrees with the drawing.
 - `MakeKindsField.tsx`: Which kinds of item to make (lib/prompts/makeKinds), as boxes always in view.
 - `NewCourseDialog.tsx`: The sheet that hands a student the generator prompt and opens the lecture file it produces.
+- `NumberOrder.tsx`: "Put in order: 10, 13, 15, 17, 19" when a class's names number its lectures and the list disagrees.
 - `Onboarding.tsx`: Times offered for the daily reminder; any other is set on the student's page.
 - `PracticeKinds.tsx`: One kind of card at a time, one tap from the lecture or section page: every multiple-choice question, every flashcard, every written answer, every term, every problem, or a practice test.
 - `PromptStep.tsx`: One step of a prompt screen (New lecture, Add to a lecture): its number and the task in the heading, then the controls.
@@ -131,6 +134,7 @@ Zustand stores: lectures, progress, the study log, settings. Everything saved on
 - `courses.ts`: Holds every imported lecture, persisted, with actions to import, merge, edit and remove them.
 - `fallen.ts`: Which of a section's lost leaves have already been seen to fall.
 - `learn.ts`: Which sections were started questions first, so a sitting left partway and opened again carries on the way the section began.
+- `library.ts`: How the student has arranged their library: the order of their classes and what they have put away.
 - `migrateLegacy.ts`: Copies the old vanilla app's localStorage data into the current stores, once.
 - `onboarding.ts`: Remembers whether the student has seen the welcome screen, and lets it be shown again.
 - `plan.ts`: How long the student means to study each course a day.
@@ -185,6 +189,7 @@ What a sitting asks and in what order: Learn steps, Practice, the practice test,
 - `practiceChoice.ts`: A Practice sitting, as the student builds it (docs/proposals/practice.md): which kinds of card, which of them by how well they are known, in what order, from which sections of which lectures.
 - `practiceTest.ts`: Builds a practice test: understanding questions asked exam-style, marked only at the end.
 - `sessionAudit.ts`: A sitting read the way a student meets it, measured.
+- `sessionHome.ts`: Where a sitting's ways out (Back, Escape, the end's button) lead: back to the page it was started from.
 - `sessionSections.ts`: Finds the runs of consecutive same-section items in a built session list.
 
 ## src/lib/progress/

@@ -2,7 +2,7 @@
  * Builds a preview of the current branch that the owner can try on their own
  * phone before anything is merged, as a private claude.ai artifact.
  *
- *   node scripts/preview.mjs <outDir> [--fresh]
+ *   node scripts/preview.mjs <outDir> [--fresh] [--all]
  *
  * Writes <outDir>/ with index.html and its assets, ready to publish with the
  * Artifact tool: `file_path: <outDir>/index.html`, and `files` mapping every
@@ -84,7 +84,15 @@ if (!fresh) {
     localStorage.setItem('arborous:onboarding', JSON.stringify({ state: { onboarded: true }, version: 0 })),
   );
   await p.goto(`http://127.0.0.1:${server.address().port}/`);
-  await p.locator('input[type=file]').first().setInputFiles(FIXTURE);
+  // --all: every made-up test lecture, for trying anything that needs a
+  // library of several classes (arranging, class pages).
+  const files = args.includes('--all')
+    ? fs.readdirSync(path.dirname(FIXTURE)).filter((f) => f.endsWith('.study.json')).map((f) => path.join(path.dirname(FIXTURE), f))
+    : [FIXTURE];
+  for (const f of files) {
+    await p.locator('input[type=file]').first().setInputFiles(f);
+    await p.waitForTimeout(400);
+  }
   await p.waitForTimeout(1500);
   const stored = await p.evaluate(() => {
     const out = {};

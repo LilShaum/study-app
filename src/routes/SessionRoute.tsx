@@ -1,3 +1,4 @@
+import { parseFrom } from '@/lib/sessions/sessionHome';
 /**
  * The route that starts a study session for a lecture in a given mode and shows it.
  * Reads the mode, section and kind filters from the URL and picks Browse or Card session.
@@ -39,6 +40,8 @@ export function SessionRoute() {
   const resume = search.get('resume') === '1';
   // "?class=CODE": Today started from a class page carries on within the class.
   const classCode = search.get('class') ?? undefined;
+  // "?from=class|library": the page it was started from, where Back leads (lib/sessions/sessionHome).
+  const from = parseFrom(search.get('from'));
   // "?single=1": this lecture only, so nothing offers the next one at the end
   // — from a class's Practice, or Today from the library's one-lecture row.
   const single = search.get('single') === '1';
@@ -94,6 +97,7 @@ export function SessionRoute() {
       classCode={classCode}
       single={single}
       mixed={mixed}
+      from={from}
     />
   );
 }

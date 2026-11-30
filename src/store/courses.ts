@@ -20,6 +20,13 @@ interface CoursesState {
   addCourse: (course: Course) => string;
   updateCourse: (id: string, course: Course) => void;
   removeCourse: (id: string) => void;
+  /**
+   * Puts lectures in this order. The record's own order is the library's
+   * order everywhere; ids left out keep their place after the listed ones.
+   * The lectures themselves are untouched (same objects), so nothing counts
+   * as edited and no progress moves.
+   */
+  reorder: (ids: string[]) => void;
 
   /** Replaces one item in place (edit-in-browse). */
   updateItem: (courseId: string, sectionId: string, itemId: string, updated: StudyItem) => void;
@@ -92,6 +99,15 @@ export const useCoursesStore = create<CoursesState>()(
         set((state) => {
           const courses = { ...state.courses };
           delete courses[id];
+          return { courses };
+        });
+      },
+
+      reorder: (ids) => {
+        set((state) => {
+          const courses: Record<string, Course> = {};
+          for (const id of ids) if (state.courses[id]) courses[id] = state.courses[id];
+          for (const [id, c] of Object.entries(state.courses)) if (!(id in courses)) courses[id] = c;
           return { courses };
         });
       },

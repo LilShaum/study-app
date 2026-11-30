@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { normalizeCourseCode } from '@/lib/lecture/courseCode';
 import { useCoursesStore } from '@/store/courses';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { usePlanStore } from '@/store/plan';
@@ -22,6 +23,11 @@ import { Icon } from '@/components/Icon';
 import { useListKeys } from '@/lib/ui/useListKeys';
 import { ThumbBar } from '@/components/ThumbBar';
 import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
+import { ArrangeList } from '@/components/ArrangeList';
+import { ArrangeSheet, type ArrangeTarget } from '@/components/ArrangeSheet';
+import { setLectureOrder, putAway } from '@/lib/library/arrange';
+import { useLibraryStore } from '@/store/library';
+import { NumberOrder } from '@/components/NumberOrder';
 
 /** How far into a lecture the student is: never opened, partway, every item answered once. */
 function studied(course: Course, progress: Record<string, ItemResult>): string {
@@ -92,6 +98,10 @@ export function ClassRoute() {
   const [editing, setEditing] = useState<ClassExamView | 'new' | null>(null);
   const [adding, setAdding] = useState(false);
   const [evening, setEvening] = useState(false);
+  const [arranging, setArranging] = useState(false);
+  const navigate = useNavigate();
+  const [arrangeTarget, setArrangeTarget] = useState<ArrangeTarget | null>(null);
+  const classAway = useLibraryStore((s) => s.putAway.includes(normalizeCourseCode(code) ?? code));
   const wide = useMediaQuery(WIDE);
   // The thumb bar carries Today's Start only while the page's own Start is out
   // of view, so a phone never shows the same button twice.
@@ -129,6 +139,14 @@ export function ClassRoute() {
           .filter(Boolean)
           .join(' · ')}
       </p>
+      {classAway && (
+        <p className="mt-3 border-l-2 border-border-strong pl-3 text-small text-text-2">
+          Put away: not in Today or the library list.{' '}
+          <button type="button" onClick={() => putAway(normalizeCourseCode(code) ?? code, false, code)} className="tap-safe text-accent hover:underline">
+            Bring it back
+          </button>
+        </p>
+      )}
 
     </>
   );
@@ -146,7 +164,7 @@ export function ClassRoute() {
               </span>
             </div>
             {first && (
-              <Link ref={startRef} to={`/session/${first.id}/today?class=${encodeURIComponent(code)}`} className="press press-ink tap-safe shrink-0">
+              <Link ref={startRef} to={`/session/${first.id}/today?class=${encodeURIComponent(code)}&from=class`} className="press press-ink tap-safe shrink-0">
                 Start
               </Link>
             )}
@@ -162,7 +180,7 @@ export function ClassRoute() {
               ? [
                   {
                     // The class's lectures together, in one sitting (store/session initMixed).
-                    to: `/session/${lectures[0][0]}/adaptive?class=${encodeURIComponent(code)}&mix=1`,
+                    to: `/session/${lectures[0][0]}/adaptive?class=${encodeURIComponent(code)}&mix=1&from=class`,
                     label: 'Adaptive quiz',
                     use: 'Questions keep coming, from every lecture, picked for where you need them.',
                   },
@@ -256,7 +274,37 @@ export function ClassRoute() {
   const lecturesBlock = (
     <>
       <section className="mt-8">
-        <h2 className="mark mb-2 text-text-3">Lectures</h2>
+        <div className="mb-2 flex items-baseline justify-between gap-4">
+          <h2 className="mark text-text-3">Lectures</h2>
+          {/* Order and names, here where the student meets them; the
+              library's Arrange does the same for every class at once. */}
+          <button
+            type="button"
+            onClick={() => setArranging(!arranging)}
+            className={arranging ? 'press press-ink tap-safe' : 'mark tap-safe text-text-3 hover:text-text'}
+          >
+            {arranging ? 'Done' : 'Arrange'}
+          </button>
+        </div>
+        <NumberOrder courses={courses} ids={lectures.map(([id]) => id)} code={normalizeCourseCode(code) ?? code} className="mb-2" />
+        {arranging ? (
+          <ArrangeList
+            rows={lectures.map(([id, course], i) => ({
+              key: id,
+              label: course.metadata.title,
+              content: (
+                <span className="flex items-baseline gap-3">
+                  <span className="mark w-6 shrink-0 text-right text-text-3">{roman(i + 1)}</span>
+                  <span className="min-w-0 font-display text-body font-semibold leading-snug text-text">
+                    {lectureName(course.metadata.title, code)}
+                  </span>
+                </span>
+              ),
+            }))}
+            onReorder={setLectureOrder}
+            onMore={(id) => setArrangeTarget({ kind: 'lecture', id })}
+          />
+        ) : (
         <ul className="border-t border-border">
           {lectures.map(([id, course], i) => {
             const progress = allProgress[id] ?? EMPTY_PROGRESS;
@@ -285,6 +333,14 @@ export function ClassRoute() {
             );
           })}
         </ul>
+        )}
+        {arranging && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => setArrangeTarget({ kind: 'class', code: normalizeCourseCode(code) ?? code })} className="press tap-safe">
+              Rename the class
+            </button>
+          </div>
+        )}
         {/* One cheap round for the whole class (lib/prompts/evenOptions.ts). */}
         {reworkCount > 0 && (
           <p className="mt-3 text-small text-text-2">
@@ -339,7 +395,7 @@ export function ClassRoute() {
             <span className="min-w-0 flex-1 truncate text-small text-text-2">
               <span className="font-display font-semibold text-text">Today</span> · {code}
             </span>
-            <Link to={`/session/${first.id}/today?class=${encodeURIComponent(code)}`} className="press press-ink shrink-0">
+            <Link to={`/session/${first.id}/today?class=${encodeURIComponent(code)}&from=class`} className="press press-ink shrink-0">
               Start
             </Link>
           </div>
@@ -357,6 +413,13 @@ export function ClassRoute() {
       )}
       {adding && <NewCourseDialog classCode={code} onClose={() => setAdding(false)} />}
       {evening && <ClassEvenOutDialog code={code} lectures={lectures} onClose={() => setEvening(false)} />}
+      {arrangeTarget && (
+        <ArrangeSheet
+          target={arrangeTarget}
+          onClose={() => setArrangeTarget(null)}
+          onRenamed={(to) => navigate(`/class/${encodeURIComponent(to)}`, { replace: true })}
+        />
+      )}
     </div>
   );
 }

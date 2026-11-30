@@ -223,9 +223,13 @@ export const SectionSchema = z.looseObject({
   /**
    * Where the section is in the student's source, unit included: "slides
    * 12–18", "pages 4–6". Learn uses it to send the student to read that part
-   * first and then asks before it shows (docs/proposals/modes.md).
+   * first and then asks before it shows (docs/proposals/modes.md). The
+   * prompt asks for 60 characters at most; a longer one is kept, never
+   * refused: it used to be, and a lecture made from several files, whose
+   * ranges listed every file and page, was refused whole (STAT 255,
+   * 2026-11-29). A long range is still true; a cut one would not be.
    */
-  source_range: z.string().max(60).optional(),
+  source_range: z.string().optional(),
   /**
    * What this run of slides builds to, as a teacher opens it: the point the
    * section is heading for, and how it follows from the one before

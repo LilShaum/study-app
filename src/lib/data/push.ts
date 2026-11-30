@@ -2,6 +2,8 @@ import { cloud, hasSavedSignIn } from './cloud';
 import { planReminders } from '../scheduling/reminderPlan';
 import { plannedMinutes, studiedToday } from '../scheduling/todaySitting';
 import { useCoursesStore } from '@/store/courses';
+import { useLibraryStore, isPutAway } from '@/store/library';
+import { classOf } from '@/lib/progress/classExams';
 import { useProgressStore } from '@/store/progress';
 import { useRemindersStore } from '@/store/reminders';
 
@@ -115,7 +117,11 @@ export async function saveReminderPlan(force = false): Promise<void> {
   const settings = useRemindersStore.getState();
   if (!settings.on || !hasSavedSignIn()) return;
   const now = Date.now();
-  const courses = useCoursesStore.getState().courses;
+  // A put-away class or lecture sends no reminders (store/library).
+  const away = useLibraryStore.getState().putAway;
+  const courses = Object.fromEntries(
+    Object.entries(useCoursesStore.getState().courses).filter(([id, c]) => !isPutAway(away, id, classOf(c))),
+  );
   const plan = planReminders({
     courses,
     progress: useProgressStore.getState().byCourse,

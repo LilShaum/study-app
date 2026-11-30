@@ -315,6 +315,22 @@ const SECTIONS: HelpSection[] = [
     ),
   },
   {
+    id: 'arranging',
+    title: 'Arranging your library',
+    body: (
+      <p>
+        <strong>Arrange</strong> on the library page (and beside Lectures on a class page) puts your classes and
+        lectures in the order you want: drag a row by the dots on its left. The order is used everywhere, so
+        Today, the numbers and a class&rsquo;s practice follow it. When a class&rsquo;s lecture names carry numbers
+        (Sets 10&ndash;12, Week 3), <strong>Put in order</strong> sorts them in one tap. <strong>Edit</strong> on a
+        row renames it, moves a lecture to another class or a new one, or puts it away. Renaming a class to a code
+        another class has joins the two. A class or lecture put away leaves Today, reminders and the list, and
+        waits under <strong>Put away</strong> at the foot of the library, with its progress, until you bring it
+        back. Every change can be undone from the message it shows, and nothing you arrange touches your progress.
+      </p>
+    ),
+  },
+  {
     id: 'classes',
     title: 'Classes and their exams',
     body: (
