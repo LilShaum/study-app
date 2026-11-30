@@ -169,11 +169,15 @@ ${leaves.map((l) => `  '${l.rib}',`).join('\n')}
 `,
 );
 
+// The PNGs carry a version in their names. iOS keeps a home-screen icon by
+// its address, so a new drawing at the old address never showed, however
+// often the app was removed and added again (the owner, 2026-11-30). Bump
+// the version whenever the drawing changes (index.html, the manifest, sw.ts).
 const PNGS = [
-  ['icon-192.png', TILE, 192, true],
-  ['icon-512.png', TILE, 512, true],
-  ['icon-maskable-512.png', MASKABLE, 512, false],
-  ['apple-touch-icon.png', APPLE, 180, false],
+  ['icon-192-v2.png', TILE, 192, true],
+  ['icon-512-v2.png', TILE, 512, true],
+  ['icon-maskable-512-v2.png', MASKABLE, 512, false],
+  ['apple-touch-icon-v2.png', APPLE, 180, false],
   ['badge-96.png', BADGE, 96, true],
 ];
 

@@ -99,7 +99,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(msg.title || 'Arborous', {
       body: msg.body ?? '',
-      icon: `${BASE}icons/icon-192.png`,
+      icon: `${BASE}icons/icon-192-v2.png`,
       badge: `${BASE}icons/badge-96.png`,
       data: { url: msg.url ?? '' },
       // A newer reminder replaces one still showing, never piles up.

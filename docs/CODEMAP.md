@@ -300,6 +300,7 @@ Keeping and moving data: storage, backup, sync and share links, push, the app ve
 
 Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motion, plurals, shuffling.
 
+- `crashGuard.ts`: A page that crashes on opening must not crash every time the app opens.
 - `motion.ts`: Whether the reader has asked for less movement.
 - `plural.ts`: "1 card", "3 cards"; pass `pluralWord` where adding "s" is wrong.
 - `qrPath.ts`: One SVG path for a QR code: every dark module, offset by the quiet zone.
