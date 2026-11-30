@@ -30,6 +30,7 @@ import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 import { useLibraryStore, isPutAway } from '@/store/library';
 import { groupsOf, putAway, setClassOrder, setLectureOrder } from '@/lib/library/arrange';
 import { NumberOrder } from '@/components/NumberOrder';
+import { removeLecture } from '@/lib/library/removeLecture';
 import { ArrangeList } from '@/components/ArrangeList';
 import { ArrangeSheet, type ArrangeTarget } from '@/components/ArrangeSheet';
 import { classOf, lectureName } from '@/lib/progress/classExams';
@@ -254,7 +255,7 @@ export function LibraryRoute() {
               : `${ids.length} in the library${awayIds.length ? ` · ${awayIds.length} put away` : ''}`}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button type="button" className="press tap-safe" onClick={() => inputRef.current?.click()}>
             <Icon name="upload" size={13} />
             Upload
@@ -265,6 +266,15 @@ export function LibraryRoute() {
             <Icon name="plus" size={13} />
             New lecture
           </button>
+          {/* Beside Upload and New lecture, where the library's own actions
+              are: it sat by Tags at first and the owner could not find it
+              (2026-11-30). Order, names, classes, putting away, removing. */}
+          {ordered.length > 1 && !arranging && (
+            <button type="button" className="press tap-safe" onClick={() => setArranging(true)}>
+              <Icon name="edit" size={13} />
+              Arrange
+            </button>
+          )}
         </div>
         <input
           ref={inputRef}
@@ -351,8 +361,6 @@ export function LibraryRoute() {
                 onToggle={(c) => setSelectedClass((prev) => (prev === c ? null : c))}
               />
             )}
-            <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0 flex-1">
             {allTags.length > 0 &&
               (showTags || selectedTags.size > 0 ? (
                 <div className="space-y-2">
@@ -377,14 +385,6 @@ export function LibraryRoute() {
                   Tags ({allTags.length}) ▸
                 </button>
               ))}
-            </div>
-            {/* Order, names, classes, putting away: all in one place, so the
-                list itself stays a list to study from. */}
-            <button type="button" onClick={() => setArranging(true)} className="press tap-safe shrink-0">
-              <Icon name="edit" size={13} />
-              Arrange
-            </button>
-            </div>
           </div>
 
           {filteredIds.length === 0 ? (
@@ -475,6 +475,21 @@ export function LibraryRoute() {
                         {stats.due > 0 && <span className="mark block text-text">{stats.due} to review</span>}
                       </span>
                     </Link>
+                    {/* A computer's quick remove, shown on hover (Undo in its
+                        toast). A phone removes from Arrange, where a stray
+                        tap can't reach it. */}
+                    <button
+                      type="button"
+                      aria-label={`Remove ${course.metadata.title} from library`}
+                      title="Remove from library"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        removeLecture(id);
+                      }}
+                      className="absolute right-0 top-1/2 hidden h-7 w-7 -translate-y-1/2 items-center justify-center text-text-3 opacity-0 transition-opacity hover:text-error group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:hover)]:flex"
+                    >
+                      <Icon name="x" size={14} />
+                    </button>
                   </li>,
                 ];
               })}
