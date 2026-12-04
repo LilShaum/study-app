@@ -1,6 +1,8 @@
 /**
  * The practice test being taken: one question at a time, the list of questions, and handing it in.
  */
+import { isFigureMcq } from '@/lib/figures/questions';
+import { FigureQuestion } from '@/components/items/FigureQuestion';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DONT_KNOW, isMulti, isProblem, isWritten, type CheckedProblem, type TestAnswer, type TestQuestion } from '@/lib/sessions/practiceTest';
@@ -156,6 +158,11 @@ export function Taking({
       ) : (
         <>
           <div className="prose-set mt-4 text-heading text-text"><RichText text={q.item.question} /></div>
+          {isFigureMcq(q.item) && (
+            <div className="mt-4">
+              <FigureQuestion figure={q.item.figure} revealed={shown} />
+            </div>
+          )}
           <div role="radiogroup" aria-label="Answer options" className="mt-4 space-y-2">
             {order.map((k, i) => {
               const opt = options[k];

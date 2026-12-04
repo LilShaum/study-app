@@ -56,10 +56,21 @@ function sample(plot: ModelPlot, env: Env): { from: number; to: number; series: 
   return { from, to, series };
 }
 
-export function ModelView({ diagram, title, still }: { diagram: ModelDiagram; title: string; still: boolean }) {
+export function ModelView({
+  diagram,
+  title,
+  still,
+  keepFrom,
+}: {
+  diagram: ModelDiagram;
+  title: string;
+  still: boolean;
+  /** Keep the curve at these inputs, dashed, beside the live one: a question's case set against where it started. */
+  keepFrom?: Record<string, number>;
+}) {
   const start = useMemo(() => Object.fromEntries(diagram.inputs.map((i) => [i.id, i.value])), [diagram.inputs]);
   const [values, setValues] = useState<Record<string, number>>(start);
-  const [kept, setKept] = useState<Sampled | null>(null);
+  const [kept, setKept] = useState<Sampled | null>(() => (keepFrom && diagram.plot ? sample(diagram.plot, envOf(diagram, keepFrom)).series : null));
   const [asked, setAsked] = useState(false);
   const env = useMemo(() => envOf(diagram, values), [diagram, values]);
   const set = (id: string, v: number) => setValues((cur) => ({ ...cur, [id]: v }));

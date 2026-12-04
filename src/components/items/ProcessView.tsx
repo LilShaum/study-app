@@ -28,9 +28,23 @@ function interp(pts: [number, number][], x: number): number {
   return pts[pts.length - 1][1];
 }
 
-export function ProcessView({ diagram, title, still }: { diagram: ProcessDiagram; title: string; still: boolean }) {
+export function ProcessView({
+  diagram,
+  title,
+  still,
+  at,
+  hidePhases = false,
+}: {
+  diagram: ProcessDiagram;
+  title: string;
+  still: boolean;
+  /** Open at this moment instead of the figure's own start. */
+  at?: number;
+  /** Phases unnamed and the reading hidden: the question asks which phase it is. */
+  hidePhases?: boolean;
+}) {
   const { time } = diagram;
-  const [t, setT] = useState(diagram.start);
+  const [t, setT] = useState(at ?? diagram.start);
   const [variantId, setVariantId] = useState(diagram.variants[0]?.id);
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
@@ -97,7 +111,7 @@ export function ProcessView({ diagram, title, still }: { diagram: ProcessDiagram
           const on = p === phase;
           const label = p.short ?? p.name;
           // A label wider than its phase is left off unless it is the current one.
-          const fits = label.length * 6 <= x1 - x0 || on;
+          const fits = !hidePhases && (label.length * 6 <= x1 - x0 || on);
           return (
             <g key={i}>
               {i > 0 && <line x1={x0} x2={x0} y1={TOP - 6} y2={H - 22} stroke="currentColor" strokeWidth={0.75} strokeDasharray="2 3" className="text-text-3" />}
@@ -116,7 +130,8 @@ export function ProcessView({ diagram, title, still }: { diagram: ProcessDiagram
           const v = interp(tr.points, t);
           return (
             <g key={tr.id}>
-              {[tr.min, tr.max].map((g) => (
+              {/* The ends, and zero where it falls inside: a resting −70 read against −90 alone looked like −90. */}
+              {[tr.min, ...(tr.min < 0 && tr.max > 0 && Y(0) - Y(tr.max) > 16 && Y(tr.min) - Y(0) > 16 ? [0] : []), tr.max].map((g) => (
                 <text key={g} x={L - 6} y={Y(g) + 3} textAnchor="end" className="fill-text-3 font-display text-[10px] tabular-nums">
                   {formatNumber(g, tr.digits)}
                 </text>
@@ -142,13 +157,20 @@ export function ProcessView({ diagram, title, still }: { diagram: ProcessDiagram
       </svg>
 
       {!still && (
-        <label className="mt-1 block">
-          <span className="sr-only">Move through time</span>
+        <label className="mt-2 block">
+          {/* Labelled like every slider in a figure, so the handle reads as a control (fresh-eyes review, 2026-12-04). */}
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="mark text-text-3">Drag through time</span>
+            <span className="font-display text-small tabular-nums text-text">
+              {formatNumber(t, digits)}
+              {time.unit ? ` ${time.unit}` : ''}
+            </span>
+          </span>
           <input type="range" min={time.from} max={time.to} step={step} value={t} onChange={(e) => setT(Number(e.target.value))} className="curve-range w-full" />
         </label>
       )}
 
-      <div aria-live="polite" className="mt-2">
+      <div aria-live="polite" className="mt-2" hidden={hidePhases}>
         {phase && <p className="font-display text-title font-semibold text-text">{phase.name}</p>}
         {phase?.note && (
           <p className="mt-0.5 text-small text-text">
@@ -156,9 +178,7 @@ export function ProcessView({ diagram, title, still }: { diagram: ProcessDiagram
           </p>
         )}
         <p className="mt-1 text-small tabular-nums text-text-2">
-          {formatNumber(t, digits)}
-          {time.unit ? ` ${time.unit}` : ''}
-          {traces.map((tr) => ` · ${tr.label} ${formatNumber(interp(tr.points, t), tr.digits)}${tr.unit ? ` ${tr.unit}` : ''}`).join('')}
+          {traces.map((tr) => `${tr.label} ${formatNumber(interp(tr.points, t), tr.digits)}${tr.unit ? ` ${tr.unit}` : ''}`).join(' · ')}
         </p>
         {variant?.note && <p className="mt-2 border-l-2 border-border-strong pl-3 text-small text-text">{variant.note}</p>}
       </div>

@@ -8,9 +8,9 @@
   "tags": [
    "test"
   ],
-  "total_items": 7,
+  "total_items": 10,
   "item_counts": {
-   "graphic": 7
+   "graphic": 10
   }
  },
  "sections": [
@@ -910,6 +910,229 @@
       ]
      },
      "source_page": 1
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "title": "Systems and comparisons",
+   "description": "A flow with what-ifs and a comparison.",
+   "order": 5,
+   "items": [
+    {
+     "id": "g_money",
+     "type": "graphic",
+     "title": "From interest rates to prices",
+     "why": "Follow a rate cut through borrowing and spending to jobs and prices.",
+     "purpose": "know",
+     "diagram": {
+      "kind": "flow",
+      "parts": [
+       {
+        "id": "rate",
+        "label": "Interest rate",
+        "note": "Set by the central bank."
+       },
+       {
+        "id": "borrow",
+        "label": "Borrowing",
+        "note": "Cheaper money means more loans."
+       },
+       {
+        "id": "spend",
+        "label": "Spending",
+        "note": "Loans are spent on homes and machines."
+       },
+       {
+        "id": "jobs",
+        "label": "Employment",
+        "note": "Firms hire to meet demand."
+       },
+       {
+        "id": "prices",
+        "label": "Prices",
+        "note": "More demand pushes prices up."
+       }
+      ],
+      "links": [
+       {
+        "from": "rate",
+        "to": "borrow",
+        "kind": "blocks",
+        "label": "raises cost of"
+       },
+       {
+        "from": "borrow",
+        "to": "spend"
+       },
+       {
+        "from": "spend",
+        "to": "jobs"
+       },
+       {
+        "from": "spend",
+        "to": "prices"
+       }
+      ],
+      "what_ifs": [
+       {
+        "ask": "What if banks stop lending?",
+        "breaks": [
+         "borrow"
+        ],
+        "then": "Spending falls, so hiring slows and prices stop rising."
+       },
+       {
+        "ask": "What if spending stops reaching prices, as in a slump with idle factories?",
+        "breaks": [
+         "spend>prices"
+        ],
+        "affects": [
+         "prices"
+        ],
+        "then": "Spending can rise without pushing prices up, so jobs grow alone."
+       },
+       {
+        "ask": "What if firms cannot hire?",
+        "breaks": [
+         "jobs"
+        ],
+        "then": "Extra spending only raises prices: employment cannot follow."
+       }
+      ]
+     },
+     "source_page": "slide 9"
+    },
+    {
+     "id": "g_sorts",
+     "type": "graphic",
+     "title": "Three sorts compared",
+     "why": "The rows that differ are the lesson.",
+     "purpose": "know",
+     "diagram": {
+      "kind": "compare",
+      "columns": [
+       {
+        "label": "Bubble sort"
+       },
+       {
+        "label": "Merge sort"
+       },
+       {
+        "label": "Quick sort"
+       }
+      ],
+      "rows": [
+       {
+        "label": "Average time",
+        "values": [
+         "n²",
+         "n log n",
+         "n log n"
+        ]
+       },
+       {
+        "label": "Extra memory",
+        "values": [
+         "none",
+         "n",
+         "log n"
+        ]
+       },
+       {
+        "label": "Stable",
+        "values": [
+         "yes",
+         "yes",
+         "no"
+        ]
+       }
+      ]
+     },
+     "source_page": "slide 12"
+    },
+    {
+     "id": "g_pic",
+     "type": "graphic",
+     "title": "Only a picture",
+     "why": "Paints the picture.",
+     "purpose": "picture",
+     "diagram": {
+      "kind": "flow",
+      "parts": [
+       {
+        "id": "rate",
+        "label": "Interest rate",
+        "note": "Set by the central bank."
+       },
+       {
+        "id": "borrow",
+        "label": "Borrowing",
+        "note": "Cheaper money means more loans."
+       },
+       {
+        "id": "spend",
+        "label": "Spending",
+        "note": "Loans are spent on homes and machines."
+       },
+       {
+        "id": "jobs",
+        "label": "Employment",
+        "note": "Firms hire to meet demand."
+       },
+       {
+        "id": "prices",
+        "label": "Prices",
+        "note": "More demand pushes prices up."
+       }
+      ],
+      "links": [
+       {
+        "from": "rate",
+        "to": "borrow",
+        "kind": "blocks",
+        "label": "raises cost of"
+       },
+       {
+        "from": "borrow",
+        "to": "spend"
+       },
+       {
+        "from": "spend",
+        "to": "jobs"
+       },
+       {
+        "from": "spend",
+        "to": "prices"
+       }
+      ],
+      "what_ifs": [
+       {
+        "ask": "What if banks stop lending?",
+        "breaks": [
+         "borrow"
+        ],
+        "then": "Spending falls, so hiring slows and prices stop rising."
+       },
+       {
+        "ask": "What if spending stops reaching prices, as in a slump with idle factories?",
+        "breaks": [
+         "spend>prices"
+        ],
+        "affects": [
+         "prices"
+        ],
+        "then": "Spending can rise without pushing prices up, so jobs grow alone."
+       },
+       {
+        "ask": "What if firms cannot hire?",
+        "breaks": [
+         "jobs"
+        ],
+        "then": "Extra spending only raises prices: employment cannot follow."
+       }
+      ]
+     }
     }
    ]
   }

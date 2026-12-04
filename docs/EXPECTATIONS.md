@@ -301,9 +301,13 @@ card's "From your notes" line names its slide ("From your notes, slide
 12").
 
 A figure the generator marked as something to know that no question asks
-about is reported with the slides' findings: a diagram is read, never
-scored, so it is the one way the student learns it will not be tested
-(`untested-figures`).
+about is reported with the slides' findings (`untested-figures`). The app
+asks a few questions on a figure itself (lib/figures/questions: a
+what-if's consequence, a model's prediction, which phase a moment is in, a
+row that tells compared things apart), shown on the figure in Learn's
+Apply, Review, Practice and the test like any multiple choice, the figure
+still before the answer and alive in the asked case after; those do not
+stand in for the lecture's own questions on it.
 
 **Working means.** Findings are plain, each says what to do, and none
 blocks studying. They are grouped by what they ask (`findingGroup`): to

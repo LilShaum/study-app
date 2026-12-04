@@ -1,6 +1,7 @@
 import type { StudyItem } from '@/schema/course';
 import { givesAway } from '../checks/contentChecks';
 import { isWrittenExample } from '../grading/answerPoints';
+import { figureQuestions } from '../figures/questions';
 
 /** The id a definition's typed-recall question is scored under. */
 export const recallId = (definitionId: string) => `${definitionId}~recall`;
@@ -38,6 +39,8 @@ export function scoredEntries(items: readonly StudyItem[]): { id: string; item: 
     // A definition whose own words spell out its term is read, never asked
     // as "name the term": the answer is on the card (lib/checks/contentChecks).
     else if (item.type === 'definition' && !givesAway(item.term, item.definition)) out.push({ id: recallId(item.id), item });
+    // A figure to know is asked about, on the figure (lib/figures/questions).
+    else if (item.type === 'graphic') for (const q of figureQuestions(item)) out.push({ id: q.id, item: q });
   }
   return out;
 }

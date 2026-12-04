@@ -874,8 +874,11 @@ one has a stated result, is a `flow` with what-ifs.
   properties; a row whose values are all the same is shown as shared, so the
   rows that differ are the lesson.
 
-A diagram is still read, never scored: a figure marked `know` needs its
-questions too.
+The app asks a few questions on a figure itself, from what you gave it
+(each what-if's consequence, a model's `predict`, which phase a moment is
+in, a row that tells compared things apart), so give these where the
+slides state them. They do not replace the figure's own items: a figure
+marked `know` still needs questions that use it, written like any other.
 
 **`svg`, the fallback.** Only for a figure no kind fits that you can still
 draw honestly. Use `currentColor` for every stroke and text fill (the app has
