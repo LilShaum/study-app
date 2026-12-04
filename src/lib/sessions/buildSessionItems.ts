@@ -15,6 +15,7 @@ import { sectionsToLearn } from '../scheduling/nextToLearn';
 import { cardSeconds, DEFAULT_MINUTES, splitSitting } from '../scheduling/today';
 import type { ExamRule } from '../scheduling/exam';
 import { AGAIN_KEY, AGAIN_SHARE } from '@/store/studyLog';
+import { figureQuestions } from '../figures/questions';
 import { kindOfItem, whichOf, type Order, type PracticeKind, type Which } from './practiceChoice';
 
 export const STUDY_MODES = [
@@ -391,7 +392,10 @@ export function buildSessionItems(
   let items: SessionItem[] = sections.flatMap((section) =>
     // Set aside by the student (schema: set_aside): out of every session.
     // Browse renders from the file and shows them with Put back.
-    section.items.filter((item) => (mode === 'browse' || !item.set_aside) && (!onlyIds || onlyIds.has(item.id))).map((item) => ({
+    section.items
+      // A figure to know brings the questions asked on it (lib/figures/questions), right behind it.
+      .flatMap((item): StudyItem[] => (mode !== 'browse' && item.type === 'graphic' ? [item, ...figureQuestions(item)] : [item]))
+      .filter((item) => (mode === 'browse' || !item.set_aside) && (!onlyIds || onlyIds.has(item.id))).map((item) => ({
       // A long answer laid out as an example is asked, not shown (lib/grading/answerPoints).
       ...(mode !== 'browse' && isWrittenExample(item) ? writtenFromExample(item) : item),
       _sectionTitle: section.title,

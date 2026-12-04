@@ -11,6 +11,8 @@ import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
 import { SourceNote } from './SourceNote';
 import { IdeaNote } from './IdeaNote';
+import { isFigureMcq } from '@/lib/figures/questions';
+import { FigureQuestion } from './FigureQuestion';
 import { RichText } from './RichText';
 
 interface McqCardProps {
@@ -47,6 +49,8 @@ export function McqCard({ item: written, onAnswered, onNext, onUnsure, keyboardE
    */
   const [unsure, setUnsure] = useState(false);
   const options = item.options ?? [];
+  /** A question asked on a figure (lib/figures/questions): the figure goes with it. */
+  const figure = isFigureMcq(written) ? written.figure : null;
 
   /**
    * A `correct_index` that points outside the options — the fault the health
@@ -126,10 +130,11 @@ export function McqCard({ item: written, onAnswered, onNext, onUnsure, keyboardE
   return (
     <div className={FRAME[frame]}>
       <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-3">
-        Multiple Choice
+        {figure ? (figure.ask.kind === 'compare' ? 'From a diagram' : 'On a diagram') : 'Multiple Choice'}
         <DifficultyBadge difficulty={item.difficulty} />
       </div>
       <div className="prose-set mb-4 text-heading text-text"><RichText text={item.question} /></div>
+      {figure && <FigureQuestion figure={figure} revealed={revealed} />}
 
       <div
         role="radiogroup"

@@ -2,7 +2,8 @@
  * Builds a practice test: understanding questions asked exam-style, marked only at the end.
  * Also marks written and checked-problem answers.
  */
-import type { Course, FlashcardItem, McqItem, MultiItem, ProblemItem } from '@/schema/course';
+import type { Course, FlashcardItem, McqItem, MultiItem, ProblemItem, StudyItem } from '@/schema/course';
+import { figureQuestions } from '../figures/questions';
 import { answerPoints, isWrittenExample, writtenFromExample } from '../grading/answerPoints';
 import { answerKind, checkAnswer, writtenFromProblem } from '../grading/problemAnswer';
 import { multiKey, multiRight } from '../grading/multiKey';
@@ -97,7 +98,8 @@ export function testPool(scopes: TestScope[]): TestQuestion[] {
   for (const { courseId, course, covers, only } of scopes) {
     for (const section of sortedSections(course)) {
       if (covers !== 'all' && !covers.includes(section.id)) continue;
-      for (const item of section.items) {
+      // A figure to know is asked on, as in every other mode (lib/figures/questions).
+      for (const item of section.items.flatMap((i): StudyItem[] => (i.type === 'graphic' ? figureQuestions(i) : [i]))) {
         if (item.set_aside || (only && !only.has(item.id))) continue;
         // A problem of any difficulty: an easy one is still worked, never recognised.
         if (item.type === 'problem') {

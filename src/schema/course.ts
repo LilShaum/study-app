@@ -190,7 +190,8 @@ export const GraphicItemSchema = z.looseObject({
    * the generator's Pass 1 already decides: `know` for a pathway, cycle or
    * structure the slide's text talks about, or a plot whose pattern is a
    * result the lecture relies on; `picture` for one that makes an idea
-   * concrete. A graphic is read, never scored, so `know` is what lets the
+   * concrete. A graphic is read, and only asked about through what its
+   * diagram states (lib/figures/questions), so `know` is what lets the
    * lecture check notice that nothing in the lecture asks about it.
    */
   purpose: z.enum(['know', 'picture']).optional().catch(undefined),

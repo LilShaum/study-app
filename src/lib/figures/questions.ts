@@ -1,0 +1,129 @@
+import type { GraphicItem, McqItem } from '@/schema/course';
+import { normalizeDiagram, type Diagram } from '@/schema/diagram';
+
+/**
+ * Questions asked ON a figure, made by the app from the figure itself
+ * (docs/proposals/interactive.md §7, slice 2). Until now a figure was met
+ * once, as reading, and never again; a figure to know is what an exam
+ * draws, so it comes back as a question in Learn's Apply, Review, Practice
+ * and the test like any card, with the figure in front of the student.
+ *
+ * Each is an ordinary multiple-choice question (so every mode, the
+ * schedule, "I don't know" and "not sure" already work on it) with a
+ * `figure` that says what to draw and how. Made only from what the lecture
+ * stated: a what-if's consequence, a phase's name, a model's prediction, a
+ * comparison's cell. Nothing here is invented, so a figure the generator
+ * gave nothing to ask about gets no question.
+ */
+
+export type FigureAsk =
+  /** A model's prediction: the figure waits at its start, then plays the case. */
+  | { kind: 'predict' }
+  /** A system's what-if: what follows when this part fails. */
+  | { kind: 'whatif'; index: number }
+  /** A process stopped at a moment, its phases unnamed: which phase is it? */
+  | { kind: 'phase'; at: number }
+  /** A comparison with one cell asked: which of the things has it? */
+  | { kind: 'compare'; row: number };
+
+export type FigureMcq = McqItem & {
+  /** The figure the question is asked on; never in a file, made each session. */
+  figure: { graphicId: string; title: string; diagram: Diagram; why?: string; ask: FigureAsk };
+};
+
+export const isFigureMcq = (item: unknown): item is FigureMcq => !!item && typeof item === 'object' && 'figure' in item && (item as { type?: unknown }).type === 'mcq';
+
+/** At most this many questions from one figure: it is one figure, not a quiz on it. */
+const PER_FIGURE = 3;
+
+/** The id a figure's nth question is scored under. */
+const figureQuestionId = (graphicId: string, key: string) => `${graphicId}~fig-${key}`;
+
+function base(g: GraphicItem, diagram: Diagram, ask: FigureAsk, key: string) {
+  return {
+    id: figureQuestionId(g.id, key),
+    type: 'mcq' as const,
+    difficulty: 'medium' as const,
+    ...(g.tags ? { tags: g.tags } : {}),
+    ...(g.source_excerpt ? { source_excerpt: g.source_excerpt } : {}),
+    ...(g.source_page ? { source_page: g.source_page } : {}),
+    figure: { graphicId: g.id, title: g.title, diagram, ask, ...(g.why ? { why: g.why } : {}) },
+  };
+}
+
+/** Options with the right one at a fixed place; the card shuffles them at every showing. */
+function withAnswer(right: string, wrong: string[]): { options: string[]; correct_index: number } | null {
+  const seen = new Set([right.trim().toLowerCase()]);
+  const others: string[] = [];
+  for (const w of wrong) {
+    const k = w.trim().toLowerCase();
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    others.push(w);
+    if (others.length === 3) break;
+  }
+  return others.length >= 1 ? { options: [right, ...others], correct_index: 0 } : null;
+}
+
+export function figureQuestions(g: GraphicItem): FigureMcq[] {
+  // A figure only there to paint the picture is not asked about.
+  if (g.purpose === 'picture' || g.set_aside) return [];
+  const diagram = normalizeDiagram(g.diagram);
+  if (!diagram) return [];
+  const out: FigureMcq[] = [];
+
+  if (diagram.kind === 'model' && diagram.predict) {
+    const p = diagram.predict;
+    const opts = withAnswer(p.answer, p.options.filter((o) => o !== p.answer));
+    if (opts) out.push({ ...base(g, diagram, { kind: 'predict' }, 'predict'), question: p.question, ...opts, ...(p.why ? { explanation: p.why } : {}) });
+  }
+
+  if ((diagram.kind === 'flow' || diagram.kind === 'cycle') && diagram.what_ifs.length >= 2) {
+    // Each what-if asked with the others' consequences as the wrong options:
+    // the lecture's own contrasts (Broca's against Wernicke's) are the misconceptions.
+    // Two at most: each shares its options with the others, so a third is
+    // answered by elimination, not understanding (fresh-eyes review, 2026-12-04).
+    diagram.what_ifs.slice(0, 2).forEach((w, i) => {
+      const opts = withAnswer(w.then, diagram.what_ifs.filter((_, j) => j !== i).map((x) => x.then));
+      if (!opts) return;
+      const ask = w.ask.replace(/^\s*what if\s+/i, 'If ').replace(/\?\s*$/, '');
+      out.push({ ...base(g, diagram, { kind: 'whatif', index: i }, `whatif-${i}`), question: `${ask}, what follows?`, ...opts, ...(w.name ? { explanation: `This is ${w.name}.` } : {}) });
+    });
+  }
+
+  if (diagram.kind === 'process') {
+    const names = [...new Set(diagram.phases.map((p) => p.name))];
+    if (names.length >= 3) {
+      // The phases the lecture explains, the middle of each, spread across the figure.
+      const explained = diagram.phases.filter((p) => p.note);
+      const pick = (explained.length >= 2 ? explained : diagram.phases).filter((p, i, all) => all.findIndex((q) => q.name === p.name) === i);
+      const step = Math.max(1, Math.floor(pick.length / Math.min(2, pick.length)));
+      for (let i = 0; i < pick.length && out.length < 2; i += step) {
+        const p = pick[i];
+        const opts = withAnswer(p.name, names.filter((n) => n !== p.name));
+        if (!opts) continue;
+        out.push({
+          ...base(g, diagram, { kind: 'phase', at: (p.from + p.to) / 2 }, `phase-${i}`),
+          question: 'The figure is stopped at the marked moment. Which phase is it in?',
+          ...opts,
+          ...(p.note ? { explanation: p.note } : {}),
+        });
+      }
+    }
+  }
+
+  if (diagram.kind === 'compare' && diagram.columns.length >= 2) {
+    // A row whose cells all differ tells the things apart; one asked per such row.
+    diagram.rows.forEach((r, row) => {
+      if (out.length >= 2) return;
+      const vals = r.values.map((v) => v.trim().toLowerCase());
+      if (vals.some((v) => !v) || new Set(vals).size !== vals.length) return;
+      const col = row % diagram.columns.length;
+      const opts = withAnswer(diagram.columns[col].label, diagram.columns.filter((_, j) => j !== col).map((c) => c.label));
+      if (!opts) return;
+      out.push({ ...base(g, diagram, { kind: 'compare', row }, `compare-${row}`), question: `${r.label}: “${r.values[col]}”. Which is it?`, ...opts });
+    });
+  }
+
+  return out.slice(0, PER_FIGURE);
+}

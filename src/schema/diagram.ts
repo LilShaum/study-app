@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { normalizeModel, normalizeProcess, type ModelDiagram, type ProcessDiagram } from './figureKinds';
+
+export type { ModelDiagram, ModelInput, ModelPlot, ProcessDiagram } from './figureKinds';
 
 /**
  * A diagram the generator describes and the app draws (docs/proposals/diagrams.md).
@@ -100,7 +103,7 @@ export type CurveDiagram = {
   /** Let the student switch which area is shaded (a p-value's side follows H₁). */
   choose_side: boolean;
 };
-export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram;
+export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram | ModelDiagram | ProcessDiagram;
 
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined);
 
@@ -131,7 +134,10 @@ function normalizeCurve(d: Record<string, unknown>): CurveDiagram | undefined {
 
 /** Turns what the generator wrote into something the app can draw, or `undefined`. */
 export function normalizeDiagram(raw: unknown): Diagram | undefined {
-  if (raw && typeof raw === 'object' && (raw as { kind?: unknown }).kind === 'curve') return normalizeCurve(raw as Record<string, unknown>);
+  const kind = raw && typeof raw === 'object' ? (raw as { kind?: unknown }).kind : undefined;
+  if (kind === 'curve') return normalizeCurve(raw as Record<string, unknown>);
+  if (kind === 'model') return normalizeModel(raw as Record<string, unknown>);
+  if (kind === 'process') return normalizeProcess(raw as Record<string, unknown>);
   const parsed = RawDiagramSchema.safeParse(raw);
   if (!parsed.success) return undefined;
   const d = parsed.data;
