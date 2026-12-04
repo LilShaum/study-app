@@ -299,3 +299,79 @@ Step 1 is a day of session work. Steps 2–4 are the size of the first
 diagrams phase (several sessions), mostly the session itself since a
 student sees all of it; agents only for the maths language's tests and
 the fixtures.
+
+## 7. Building it (2026-12-04)
+
+The owner, 2026-11-30, on the gallery: "im pretty impressed by what is
+possible … I love the ochem drawing the lines idea and if we can perfect
+that it would be really cool … they def need testing and also like
+figuring out they will be generated and how the prompt will be changed …
+and also some more brain storming for ideas that may have been missed".
+2026-12-04: interactive diagrams are the priority ("making them super
+good"), real slide pictures are dropped, and "how the diagrams show up in
+the modes needs to be updated". Read as **macro**: figures stop being a
+picture met once in Learn and become something the student works with in
+every mode.
+
+### What a student will notice, largest first
+
+1. A figure in Learn is something to do, not only to read: move the
+   inputs, scrub the trace, break a part, push the arrows.
+2. Later in the same Learn step, and in Review, Practice and the test,
+   the figure comes back as a question asked on the figure itself
+   (predict, name the part, what breaks), scored and scheduled like any
+   card. Today a figure appears once, as reading, and never again.
+3. Courses made from now on carry these figures wherever the slides state
+   what they would show, in any subject.
+
+**Removed or replaced:** the figure as a reading-only card; the
+stats-only `curve` as the one maths figure (it stays readable for old
+files, and new files write a `model`).
+**The cheap version, not built:** more kinds on the Diagrams page while
+the modes stay as they are.
+
+### Slices, each shippable on its own
+
+1. **Engine and generator rules.** The safe maths language (parsed, never
+   run as code), the `model` kind (inputs, a plot of any formula,
+   readouts and stated outcomes, keep-a-curve to compare, place on a
+   scale) and the `process` kind (traces on one time axis, phases,
+   variants, scrub). Checked on import. Generator rules for when to make
+   each, replacing the curve-only passage.
+2. **Figures in the modes.** Questions made from the figure itself (no
+   extra generator items): predict-then-see on a model, name the phase on
+   a process, what breaks on a system; in Learn's Apply, in Review on the
+   usual schedule, in Practice and the test as their own kind. Simulator
+   run.
+3. **Push the arrows, trace the code, run chance, narrow down, link two
+   views** as kinds, from the gallery.
+4. **The new interactions from the brainstorm** (section 8) that earn it.
+
+Each slice is a pull request. Nothing reaches the live site before the
+owner's PSYC test on 2026-12-07 unless it is clearly safe and checked on
+iPhone Safari's engine.
+
+## 8. Brainstorm: what the gallery missed
+
+Gone through by subject and by what a student does, beyond the fourteen.
+Each is named by the act, and by the kind that would carry it.
+
+| Interaction | What the student does | Subjects (seeds, not the spec) | Carried by |
+|---|---|---|---|
+| Sort into bins | drag cases into categories, wrong ones bounce back with why | aphasia cases, functional groups, sampling designs, logical fallacies, cell types | new kind `sort` |
+| Fill the grid | complete a table the rules generate, cell by cell | Punnett squares, truth tables, contingency tables, a free-energy table, a payoff matrix | new kind `grid` |
+| Spot the wrong step | a worked solution with one step wrong; tap it | a derivation, a mechanism, a proof, a code trace, a dosage calculation | `trace` with a planted fault |
+| Place the forces | drag arrows onto a body; checked by direction | free-body diagrams, torque, field lines, enzyme–substrate fit | new kind `vectors` |
+| Pick the graph | choose which shape a quantity's graph takes, then see it | kinetics orders, dose–response, supply shifts, motion graphs | `model` + predict |
+| Choose the next step | at each fork pick the reagent, test or move; the path plays out | synthesis routes, clinical reasoning, a diagnostic key, a proof strategy | new kind `route` |
+| Rotate the view | turn a bond or an object; the energy or projection follows | Newman projections, chair flips, R/S, crystal planes | `model` with a drawn molecule |
+| Estimate first | drag a guess onto a number line, then compute | any calculation; teaches sense of size | `model` + predict on a scale |
+| Shift a curve | drag a whole curve and watch the crossing move | supply and demand, oxygen–haemoglobin, enzyme inhibition | `model` |
+| Zoom a level | tap through organ → tissue → cell → molecule | physiology, ecology, computer architecture | `system` with nested parts |
+| Map an argument | claims, evidence and objections as parts; break the evidence | philosophy, history, law, any essay course | `system` |
+| Balance it | add or remove until both sides match | equations, equilibrium, budgets, free-body sums | `model` with a state rule |
+
+Built first from this list: **choose the next step** (it is the
+organic-chemistry exam: which reagent, which product) and **sort into
+bins** (fits almost every concept course). The rest wait for a lecture
+that needs them.
