@@ -94,15 +94,18 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `EditItemForm.tsx`: The form for editing any item in place, with fields for each item type.
 - `ExampleCard.tsx`: The card that shows a worked example.
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
+- `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
 - `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/sessions/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
 - `ItemRenderer.tsx`: Picks the right card for an item by its type.
 - `McqCard.tsx`: Shows a multiple choice question, shuffles the options, and marks the pick with its reasons.
+- `ModelView.tsx`: A relationship between quantities, written by the generator in the safe maths language: the student moves the inputs and the plot, the numbers and what the slides say follows all move with them (docs/proposals/interactive.md, "Move the inputs", "Find the threshold", "Compare two settings", "Place it on a scale").
 - `MultiCard.tsx`: Shows a select-all-that-apply question, lets the student tick statements, and marks them.
 - `PreviewCard.tsx`: Shows a flashcard open, question and answer together, to read before it is asked in Learn.
 - `ProblemCard.tsx`: The card for a problem: the student enters an answer, it is checked, and the steps are shown.
+- `ProcessView.tsx`: A process over time: several traces on one time axis, read together at the moment the student drags to, with the phase named and what the lecture says happens in it (docs/proposals/interactive.md, "Scrub through time", "Change the history").
 - `RecallCard.tsx`: Shows a term's meaning and asks the student to type the word, graded against accepted forms.
 - `RelatedTerms.tsx`: A term's neighbours, to tell it apart from: the generator's `related_terms`, the terms the lecture sets beside it.
 - `RichText.tsx`: A fenced block: ``` (a language name and a line break after it, or not), the code, ```.
@@ -153,7 +156,8 @@ Zustand stores: lectures, progress, the study log, settings. Everything saved on
 The .study.json format (Zod) and its parser.
 
 - `course.ts`: .study.json SCHEMA — must match the vanilla app's format exactly.
-- `diagram.ts`: A diagram the generator describes and the app draws (docs/proposals/diagrams.md).
+- `diagram.ts`: _no header yet_
+- `figureKinds.ts`: The interactive figure kinds built on the maths language (docs/proposals/interactive.md §7): a `model`, a relationship between quantities the student moves, and a `process`, traces over one time axis the student scrubs.
 - `formatZodError.ts`: Turns a ZodError into a few lines a student can act on — and, more to the point, paste back into the chat that produced the bad JSON.
 - `fragment.ts`: COURSE FRAGMENT — the shape accepted when ADDING to an existing course, as opposed to importing a whole new one.
 - `parseCourse.ts`: Reads and validates the contents of a lecture file, with plain errors when it is wrong.

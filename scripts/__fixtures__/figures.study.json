@@ -1,0 +1,917 @@
+{
+ "schema_version": "1.0",
+ "metadata": {
+  "title": "Figures across subjects (test lecture)",
+  "course_code": "TEST100",
+  "subject": "Mixed",
+  "description": "A made-up lecture for testing interactive figures.",
+  "tags": [
+   "test"
+  ],
+  "total_items": 7,
+  "item_counts": {
+   "graphic": 7
+  }
+ },
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Enzyme rates",
+   "description": "Michaelis–Menten",
+   "order": 1,
+   "items": [
+    {
+     "id": "g_mm",
+     "type": "graphic",
+     "title": "Rate against substrate, with and without an inhibitor",
+     "why": "Follow the curve to where it flattens: that ceiling is Vmax, and the substrate at half of it is Km.",
+     "purpose": "know",
+     "diagram": {
+      "kind": "model",
+      "inputs": [
+       {
+        "id": "Vmax",
+        "label": "Vmax",
+        "min": 20,
+        "max": 200,
+        "step": 5,
+        "value": 100,
+        "unit": "µM/s"
+       },
+       {
+        "id": "Km",
+        "label": "Km",
+        "min": 0.5,
+        "max": 20,
+        "step": 0.5,
+        "value": 4,
+        "unit": "µM"
+       },
+       {
+        "id": "inh",
+        "label": "Inhibitor",
+        "options": [
+         {
+          "label": "None",
+          "value": 0
+         },
+         {
+          "label": "Competitive",
+          "value": 1
+         },
+         {
+          "label": "Non-competitive",
+          "value": 2
+         }
+        ],
+        "value": 0
+       }
+      ],
+      "define": [
+       {
+        "name": "Kapp",
+        "is": "inh == 1 ? 3*Km : Km"
+       },
+       {
+        "name": "Vapp",
+        "is": "inh == 2 ? Vmax/3 : Vmax"
+       }
+      ],
+      "plot": {
+       "x": {
+        "name": "S",
+        "from": 0,
+        "to": 40,
+        "label": "[S] (µM)"
+       },
+       "y": {
+        "from": 0,
+        "to": "Vmax*1.1",
+        "label": "v₀"
+       },
+       "series": [
+        {
+         "y": "Vapp*S/(Kapp+S)",
+         "label": "rate"
+        }
+       ],
+       "marks": [
+        {
+         "x": "Kapp",
+         "y": "Vapp/2",
+         "label": "Km = {Kapp|1}"
+        }
+       ],
+       "lines": [
+        {
+         "y": "Vapp",
+         "label": "Vmax = {Vapp|0}"
+        }
+       ]
+      },
+      "compare": true,
+      "readouts": [
+       {
+        "text": "Half the top speed at [S] = {Kapp|1} µM",
+        "big": true
+       }
+      ],
+      "outcomes": [
+       {
+        "when": "inh == 1",
+        "text": "A competitive inhibitor raises the apparent Km; enough substrate still reaches the same Vmax."
+       },
+       {
+        "when": "inh == 2",
+        "text": "A non-competitive inhibitor lowers Vmax; no amount of substrate wins it back, and Km is unchanged."
+       }
+      ],
+      "predict": {
+       "question": "A competitive inhibitor is added. What happens to Vmax?",
+       "options": [
+        "It stays the same",
+        "It falls",
+        "It rises"
+       ],
+       "answer": "It stays the same",
+       "set": {
+        "inh": 1
+       },
+       "why": "The inhibitor competes for the site, so enough substrate outcompetes it."
+      }
+     },
+     "source_page": 1
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Interval estimates",
+   "description": "Confidence intervals",
+   "order": 2,
+   "items": [
+    {
+     "id": "g_ci",
+     "type": "graphic",
+     "title": "How wide is the interval?",
+     "why": "The margin of error shrinks with the square root of n and grows with the spread and the confidence.",
+     "purpose": "know",
+     "diagram": {
+      "kind": "model",
+      "inputs": [
+       {
+        "id": "n",
+        "label": "Sample size n",
+        "min": 4,
+        "max": 200,
+        "step": 1,
+        "value": 25
+       },
+       {
+        "id": "s",
+        "label": "Standard deviation",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "value": 10
+       },
+       {
+        "id": "conf",
+        "label": "Confidence",
+        "options": [
+         {
+          "label": "90%",
+          "value": 0.9
+         },
+         {
+          "label": "95%",
+          "value": 0.95
+         },
+         {
+          "label": "99%",
+          "value": 0.99
+         }
+        ],
+        "value": 0.95
+       }
+      ],
+      "define": [
+       {
+        "name": "z",
+        "is": "normq(1-(1-conf)/2)"
+       },
+       {
+        "name": "m",
+        "is": "z*s/sqrt(n)"
+       }
+      ],
+      "plot": {
+       "x": {
+        "name": "x",
+        "from": -25,
+        "to": 25,
+        "label": "distance from x̄"
+       },
+       "y": {
+        "from": 0,
+        "to": 0.42
+       },
+       "series": [
+        {
+         "y": "normpdf(x/(s/sqrt(n)))",
+         "shade": "abs(x) <= m"
+        }
+       ],
+       "marks": [
+        {
+         "x": "-m"
+        },
+        {
+         "x": "m",
+         "label": "±{m|2}"
+        }
+       ]
+      },
+      "readouts": [
+       {
+        "text": "Margin of error ±{m|2}",
+        "big": true
+       },
+       {
+        "text": "z* = {z|3}, standard error {s/sqrt(n)|2}"
+       }
+      ]
+     },
+     "source_page": 1
+    },
+    {
+     "id": "g_pois",
+     "type": "graphic",
+     "title": "A Poisson count",
+     "why": "The bars are the probability of each count; the hatched ones are P(K ≤ 2).",
+     "purpose": "know",
+     "diagram": {
+      "kind": "model",
+      "inputs": [
+       {
+        "id": "lam",
+        "label": "Average count λ",
+        "min": 0.5,
+        "max": 12,
+        "step": 0.5,
+        "value": 3
+       }
+      ],
+      "plot": {
+       "x": {
+        "name": "k",
+        "from": 0,
+        "to": 15,
+        "label": "count k"
+       },
+       "y": {
+        "from": 0
+       },
+       "series": [
+        {
+         "y": "pois(k, lam)",
+         "style": "bars",
+         "shade": "k <= 2"
+        }
+       ]
+      },
+      "readouts": [
+       {
+        "text": "P(K ≤ 2) = {sum(j,0,2,pois(j,lam))|4}",
+        "big": true
+       }
+      ]
+     },
+     "source_page": 1
+    },
+    {
+     "id": "g_evid",
+     "type": "graphic",
+     "title": "Where a p-value falls",
+     "why": "A p-value is evidence on a sliding scale, not a yes or no.",
+     "purpose": "know",
+     "diagram": {
+      "kind": "model",
+      "inputs": [
+       {
+        "id": "p",
+        "label": "p-value",
+        "min": 0.001,
+        "max": 0.3,
+        "step": 0.001,
+        "value": 0.03,
+        "digits": 3
+       }
+      ],
+      "scale": {
+       "value": "p",
+       "label": "Strength of evidence against H₀",
+       "min": 0.0001,
+       "log": true,
+       "bands": [
+        {
+         "up_to": 0.001,
+         "label": "Very strong"
+        },
+        {
+         "up_to": 0.01,
+         "label": "Strong"
+        },
+        {
+         "up_to": 0.05,
+         "label": "Moderate"
+        },
+        {
+         "up_to": 0.1,
+         "label": "Weak"
+        },
+        {
+         "up_to": 1,
+         "label": "None"
+        }
+       ]
+      },
+      "outcomes": [
+       {
+        "when": "p <= 0.05",
+        "text": "Below α = 0.05: reject H₀."
+       },
+       {
+        "when": "p > 0.05",
+        "text": "Above α = 0.05: do not reject H₀."
+       }
+      ]
+     },
+     "source_page": 1
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Projectiles",
+   "description": "Motion in two dimensions",
+   "order": 3,
+   "items": [
+    {
+     "id": "g_proj",
+     "type": "graphic",
+     "title": "A projectile's path",
+     "why": "Speed and angle set the path; air resistance is left out.",
+     "purpose": "know",
+     "diagram": {
+      "kind": "model",
+      "inputs": [
+       {
+        "id": "v",
+        "label": "Launch speed",
+        "min": 5,
+        "max": 30,
+        "step": 1,
+        "value": 15,
+        "unit": "m/s"
+       },
+       {
+        "id": "a",
+        "label": "Angle",
+        "min": 5,
+        "max": 85,
+        "step": 1,
+        "value": 45,
+        "unit": "°"
+       }
+      ],
+      "define": [
+       {
+        "name": "vx",
+        "is": "v*cos(rad(a))"
+       },
+       {
+        "name": "vy",
+        "is": "v*sin(rad(a))"
+       },
+       {
+        "name": "tf",
+        "is": "2*vy/9.8"
+       },
+       {
+        "name": "range",
+        "is": "vx*tf"
+       }
+      ],
+      "plot": {
+       "x": {
+        "name": "x",
+        "from": 0,
+        "to": 95,
+        "label": "distance (m)"
+       },
+       "y": {
+        "from": 0,
+        "to": 50,
+        "label": "height (m)"
+       },
+       "series": [
+        {
+         "y": "x <= range ? x*vy/vx - 4.9*(x/vx)^2 : 0/0"
+        }
+       ],
+       "marks": [
+        {
+         "x": "range",
+         "y": 0,
+         "label": "lands at {range|1} m"
+        }
+       ]
+      },
+      "compare": true,
+      "outcomes": [
+       {
+        "when": "abs(a-45) < 1",
+        "text": "At 45° the range is the largest for this speed."
+       },
+       {
+        "when": "a < 45",
+        "text": "Lower than 45°: faster across, but it lands sooner."
+       },
+       {
+        "when": "a > 45",
+        "text": "Higher than 45°: more time in the air, but slower across."
+       }
+      ]
+     },
+     "source_page": 1
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "Signals over time",
+   "description": "Membranes and reactions",
+   "order": 4,
+   "items": [
+    {
+     "id": "g_ap",
+     "type": "graphic",
+     "title": "An action potential and the channels behind it",
+     "why": "Read the voltage and both conductances at the same moment: the spike follows Na⁺ in, then K⁺ out.",
+     "purpose": "know",
+     "diagram": {
+      "kind": "process",
+      "time": {
+       "from": 0,
+       "to": 5,
+       "unit": "ms",
+       "ticks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      },
+      "traces": [
+       {
+        "id": "vm",
+        "label": "Membrane potential",
+        "unit": "mV",
+        "min": -90,
+        "max": 40,
+        "points": [
+         [
+          0,
+          -70
+         ],
+         [
+          0.9,
+          -68
+         ],
+         [
+          1,
+          -55
+         ],
+         [
+          1.3,
+          30
+         ],
+         [
+          1.6,
+          10
+         ],
+         [
+          2.2,
+          -60
+         ],
+         [
+          2.6,
+          -82
+         ],
+         [
+          3.6,
+          -74
+         ],
+         [
+          5,
+          -70
+         ]
+        ]
+       },
+       {
+        "id": "gna",
+        "label": "Na⁺ conductance",
+        "min": 0,
+        "max": 1,
+        "digits": 2,
+        "points": [
+         [
+          0,
+          0
+         ],
+         [
+          1,
+          0.05
+         ],
+         [
+          1.25,
+          1
+         ],
+         [
+          1.6,
+          0.1
+         ],
+         [
+          2,
+          0
+         ],
+         [
+          5,
+          0
+         ]
+        ]
+       },
+       {
+        "id": "gk",
+        "label": "K⁺ conductance",
+        "min": 0,
+        "max": 1,
+        "digits": 2,
+        "points": [
+         [
+          0,
+          0
+         ],
+         [
+          1.2,
+          0.05
+         ],
+         [
+          1.8,
+          0.8
+         ],
+         [
+          2.5,
+          0.5
+         ],
+         [
+          3.6,
+          0.05
+         ],
+         [
+          5,
+          0
+         ]
+        ]
+       }
+      ],
+      "phases": [
+       {
+        "name": "Resting",
+        "short": "Rest",
+        "from": 0,
+        "to": 1,
+        "note": "Leak K⁺ channels hold the membrane near −70 mV."
+       },
+       {
+        "name": "Depolarisation",
+        "short": "Rise",
+        "from": 1,
+        "to": 1.3,
+        "note": "Past threshold, voltage-gated Na⁺ channels open and Na⁺ rushes in."
+       },
+       {
+        "name": "Repolarisation",
+        "short": "Fall",
+        "from": 1.3,
+        "to": 2.4,
+        "note": "Na⁺ channels inactivate and K⁺ channels open; K⁺ leaves."
+       },
+       {
+        "name": "Hyperpolarisation",
+        "short": "Undershoot",
+        "from": 2.4,
+        "to": 3.6,
+        "note": "K⁺ channels close slowly, so the inside dips below rest."
+       },
+       {
+        "name": "Return to rest",
+        "short": "Rest",
+        "from": 3.6,
+        "to": 5
+       }
+      ],
+      "variants": [
+       {
+        "id": "ttx",
+        "label": "Na⁺ channels blocked",
+        "note": "With Na⁺ channels blocked the stimulus brings no spike: the rise needs Na⁺ in.",
+        "traces": {
+         "vm": [
+          [
+           0,
+           -70
+          ],
+          [
+           0.9,
+           -68
+          ],
+          [
+           1,
+           -58
+          ],
+          [
+           1.5,
+           -66
+          ],
+          [
+           5,
+           -70
+          ]
+         ],
+         "gna": [
+          [
+           0,
+           0
+          ],
+          [
+           5,
+           0
+          ]
+         ],
+         "gk": [
+          [
+           0,
+           0
+          ],
+          [
+           5,
+           0
+          ]
+         ]
+        },
+        "phases": [
+         {
+          "name": "No action potential",
+          "from": 0,
+          "to": 5
+         }
+        ]
+       }
+      ],
+      "base_label": "Normal",
+      "start": 1.15
+     },
+     "source_page": 1
+    },
+    {
+     "id": "g_rx",
+     "type": "graphic",
+     "title": "A → B → C over time",
+     "why": "B is an intermediate: it rises, peaks and falls.",
+     "purpose": "know",
+     "diagram": {
+      "kind": "process",
+      "time": {
+       "from": 0,
+       "to": 60,
+       "unit": "s",
+       "ticks": [
+        0,
+        20,
+        40,
+        60
+       ]
+      },
+      "traces": [
+       {
+        "id": "a",
+        "label": "[A]",
+        "min": 0,
+        "max": 1,
+        "digits": 2,
+        "points": [
+         [
+          0,
+          1.0
+         ],
+         [
+          3,
+          0.741
+         ],
+         [
+          6,
+          0.549
+         ],
+         [
+          9,
+          0.407
+         ],
+         [
+          12,
+          0.301
+         ],
+         [
+          15,
+          0.223
+         ],
+         [
+          18,
+          0.165
+         ],
+         [
+          21,
+          0.122
+         ],
+         [
+          24,
+          0.091
+         ],
+         [
+          27,
+          0.067
+         ],
+         [
+          30,
+          0.05
+         ],
+         [
+          33,
+          0.037
+         ],
+         [
+          36,
+          0.027
+         ],
+         [
+          39,
+          0.02
+         ],
+         [
+          42,
+          0.015
+         ],
+         [
+          45,
+          0.011
+         ],
+         [
+          48,
+          0.008
+         ],
+         [
+          51,
+          0.006
+         ],
+         [
+          54,
+          0.005
+         ],
+         [
+          57,
+          0.003
+         ],
+         [
+          60,
+          0.002
+         ]
+        ]
+       },
+       {
+        "id": "b",
+        "label": "[B]",
+        "min": 0,
+        "max": 1,
+        "digits": 2,
+        "points": [
+         [
+          0,
+          0.0
+         ],
+         [
+          3,
+          0.082
+         ],
+         [
+          6,
+          0.135
+         ],
+         [
+          9,
+          0.167
+         ],
+         [
+          12,
+          0.185
+         ],
+         [
+          15,
+          0.192
+         ],
+         [
+          18,
+          0.192
+         ],
+         [
+          21,
+          0.187
+         ],
+         [
+          24,
+          0.179
+         ],
+         [
+          27,
+          0.17
+         ],
+         [
+          30,
+          0.159
+         ],
+         [
+          33,
+          0.148
+         ],
+         [
+          36,
+          0.137
+         ],
+         [
+          39,
+          0.126
+         ],
+         [
+          42,
+          0.116
+         ],
+         [
+          45,
+          0.106
+         ],
+         [
+          48,
+          0.097
+         ],
+         [
+          51,
+          0.088
+         ],
+         [
+          54,
+          0.08
+         ],
+         [
+          57,
+          0.073
+         ],
+         [
+          60,
+          0.066
+         ]
+        ]
+       }
+      ],
+      "phases": [
+       {
+        "name": "B builds up",
+        "from": 0,
+        "to": 16.5,
+        "note": "A turns into B faster than B turns into C."
+       },
+       {
+        "name": "B is used up",
+        "from": 16.5,
+        "to": 60,
+        "note": "Once A runs low, B is consumed faster than it forms."
+       }
+      ]
+     },
+     "source_page": 1
+    }
+   ]
+  }
+ ]
+}

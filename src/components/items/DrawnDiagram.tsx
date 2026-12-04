@@ -3,6 +3,8 @@ import type { CompareDiagram, Diagram, DiagramLink, DiagramPart, FlowDiagram } f
 import { asDecisionTree, boxEdgePoint, flowRows, isWaypoint, whatIfEffect, type WhatIfEffect } from '@/lib/lecture/diagram';
 import { TreeView } from './TreeView';
 import { CurveView } from './CurveView';
+import { ModelView } from './ModelView';
+import { ProcessView } from './ProcessView';
 
 /**
  * A diagram the app draws from the generator's description
@@ -26,6 +28,8 @@ type Box = { x: number; y: number; w: number; h: number };
 export function DrawnDiagram({ diagram, title, still = false }: { diagram: Diagram; title: string; still?: boolean }) {
   if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'process') return <ProcessView diagram={diagram} title={title} still={still} />;
   const tree = asDecisionTree(diagram);
   if (tree) {
     return <TreeView diagram={diagram} tree={tree} title={title} still={still} />;
