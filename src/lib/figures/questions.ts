@@ -37,7 +37,7 @@ export const isFigureMcq = (item: unknown): item is FigureMcq => !!item && typeo
 const PER_FIGURE = 3;
 
 /** The id a figure's nth question is scored under. */
-export const figureQuestionId = (graphicId: string, key: string) => `${graphicId}~fig-${key}`;
+const figureQuestionId = (graphicId: string, key: string) => `${graphicId}~fig-${key}`;
 
 function base(g: GraphicItem, diagram: Diagram, ask: FigureAsk, key: string) {
   return {
