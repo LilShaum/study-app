@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import { normalizeModel, normalizeProcess, type ModelDiagram, type ProcessDiagram } from './figureKinds';
+
+export type { ModelDiagram, ModelInput, ModelPlot, ProcessDiagram } from './figureKinds';
+import { normalizeMechanism, type MechanismDiagram } from '@/lib/figures/mechanism';
+export type { MechanismDiagram } from '@/lib/figures/mechanism';
 
 /**
  * A diagram the generator describes and the app draws (docs/proposals/diagrams.md).
@@ -27,6 +32,8 @@ const PartSchema = z.looseObject({
   label: text(80),
   /** What this part is or does, shown when it is tapped or reached in a step-through. */
   note: optText(300),
+  /** The lecture's name for this quantity or thing, the same in every figure that shows it ("stroke volume"), so the app can join figures. */
+  term: optText(60),
 });
 
 const LinkSchema = z.looseObject({
@@ -37,6 +44,8 @@ const LinkSchema = z.looseObject({
   label: optText(60),
   /** `blocks` is drawn with a bar for an end, as inhibition is drawn in every textbook. */
   kind: z.enum(['leads', 'blocks']).optional().catch(undefined),
+  /** Which way the second part moves when the first one rises, as the slides state it. */
+  effect: z.enum(['raises', 'lowers']).optional().catch(undefined),
 });
 
 const WhatIfSchema = z.looseObject({
@@ -70,8 +79,8 @@ const RawDiagramSchema = z.looseObject({
   rows: lenientArray(RowSchema, 12).optional(),
 });
 
-export type DiagramPart = { id: string; label: string; note?: string };
-export type DiagramLink = { id: string; from: string; to: string; label?: string; kind: 'leads' | 'blocks' };
+export type DiagramPart = { id: string; label: string; note?: string; term?: string };
+export type DiagramLink = { id: string; from: string; to: string; label?: string; kind: 'leads' | 'blocks'; effect?: 'raises' | 'lowers' };
 export type DiagramWhatIf = { ask: string; name?: string; breaks: string[]; affects?: string[]; then: string };
 
 export type FlowDiagram = { kind: 'flow' | 'cycle'; parts: DiagramPart[]; links: DiagramLink[]; what_ifs: DiagramWhatIf[] };
@@ -100,7 +109,7 @@ export type CurveDiagram = {
   /** Let the student switch which area is shaded (a p-value's side follows H₁). */
   choose_side: boolean;
 };
-export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram;
+export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram | ModelDiagram | ProcessDiagram | MechanismDiagram;
 
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined);
 
@@ -131,7 +140,11 @@ function normalizeCurve(d: Record<string, unknown>): CurveDiagram | undefined {
 
 /** Turns what the generator wrote into something the app can draw, or `undefined`. */
 export function normalizeDiagram(raw: unknown): Diagram | undefined {
-  if (raw && typeof raw === 'object' && (raw as { kind?: unknown }).kind === 'curve') return normalizeCurve(raw as Record<string, unknown>);
+  const kind = raw && typeof raw === 'object' ? (raw as { kind?: unknown }).kind : undefined;
+  if (kind === 'curve') return normalizeCurve(raw as Record<string, unknown>);
+  if (kind === 'model') return normalizeModel(raw as Record<string, unknown>);
+  if (kind === 'process') return normalizeProcess(raw as Record<string, unknown>);
+  if (kind === 'mechanism') return normalizeMechanism(raw as Record<string, unknown>);
   const parsed = RawDiagramSchema.safeParse(raw);
   if (!parsed.success) return undefined;
   const d = parsed.data;
@@ -152,7 +165,7 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
   for (const p of d.parts ?? []) {
     if (seen.has(p.id)) continue;
     seen.add(p.id);
-    parts.push({ id: p.id, label: p.label, ...(p.note ? { note: p.note } : {}) });
+    parts.push({ id: p.id, label: p.label, ...(p.note ? { note: p.note } : {}), ...(p.term ? { term: p.term.trim().toLowerCase() } : {}) });
   }
   if (parts.length < 2) return undefined;
 
@@ -163,7 +176,7 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
     links = parts.map((p, i) => {
       const next = parts[(i + 1) % parts.length];
       const w = written.get(`${p.id}>${next.id}`);
-      return { id: w?.id ?? `${p.id}>${next.id}`, from: p.id, to: next.id, ...(w?.label ? { label: w.label } : {}), kind: w?.kind ?? 'leads' };
+      return { id: w?.id ?? `${p.id}>${next.id}`, from: p.id, to: next.id, ...(w?.label ? { label: w.label } : {}), kind: w?.kind ?? 'leads', ...(w?.effect ? { effect: w.effect } : {}) };
     });
   } else {
     const linkIds = new Set<string>();
@@ -173,7 +186,7 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
       const id = l.id ?? `${l.from}>${l.to}`;
       if (linkIds.has(id)) continue;
       linkIds.add(id);
-      links.push({ id, from: l.from, to: l.to, ...(l.label ? { label: l.label } : {}), kind: l.kind ?? 'leads' });
+      links.push({ id, from: l.from, to: l.to, ...(l.label ? { label: l.label } : {}), kind: l.kind ?? 'leads', ...(l.effect ? { effect: l.effect } : {}) });
     }
   }
 

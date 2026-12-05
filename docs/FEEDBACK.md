@@ -11,6 +11,17 @@ The entries before 2026-11-25 (late) were written afterwards, from the
 conversation, as the first examples of the habits this file is meant to
 stop.
 
+### 2026-12-04 · How figures are built: start from the goals, not from the examples' formats
+**Their words:** "like do we have it built inside the app and the json jsut has perametors … does the json like create an equation for the graph and things like sliders work like in desmos … those are just very very broad examples of the various ways we can go about this … how many different types of interactive diagrams can we make? how high in quality can they be? how well can they help a student learn …" Then: "dont just take my examples and make them your whole focus. im not technically knowledgable, i just have ideas … they are there to illustrate … look into things similar to it and stuff, not just spending my whole weekly usage on trying to make desmos style equations and sliders in the json lol"
+**Question or instruction:** Both: a question (how much thought went into the pipeline) and an instruction (design it properly, from the goals).
+**What went wrong:** Asked how the prompt, the file and the app fit together, I started building a proof of an equations-and-sliders scene language within minutes, which was one of their two spitballed examples. (habit: an example taken as the spec, the third time in this thread; and building before the thinking.)
+**What they are asking:** Design the whole path a figure takes (what the generator is told, what the file holds, what the app does with it) by first asking what figures must achieve: how many kinds, how good, how well they fit the course, how they make hard ideas intuitive, new ways to explore, new ways to practise and master. Survey widely, including approaches neither of us named, then pick, then prove only the finalists, cheaply.
+**Expectations, broken down:**
+- *"various ways we can go about this"*: means the options differ in kind (who holds the knowledge, when the AI works, what the file describes), not variants of one / checked by options that would each lead to a different app / not: params vs equations.
+- *"not spending my whole weekly usage"*: research and argument first, code only for finalists, no fan-out.
+**Rules and ripples:** memory [[owner-examples-are-seeds]] updated.
+**Status:** noted; researching.
+
 ### 2026-11-29 · Figures must serve every kind of course, not only concept-and-multiple-choice classes
 **Their words:** "think even organic chemistry. I want a lot of forethought to go into how arborous can work for organic chemistry … since we have been making it with only my concept learning multi choice exams only classes, im afraid arborous is biased towards being able to handle those types of classes … stats and math in general and maybe even coding … one of my friends is a cs major … he thinks it doesnt really apply to his types of classes … classes that are focused on different types of problem solving/questions the student has to learn to answer (multi choice vs a worked problem for example)"
 **Question or instruction:** Instruction.

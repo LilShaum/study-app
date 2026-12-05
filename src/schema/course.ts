@@ -190,7 +190,8 @@ export const GraphicItemSchema = z.looseObject({
    * the generator's Pass 1 already decides: `know` for a pathway, cycle or
    * structure the slide's text talks about, or a plot whose pattern is a
    * result the lecture relies on; `picture` for one that makes an idea
-   * concrete. A graphic is read, never scored, so `know` is what lets the
+   * concrete. A graphic is read, and only asked about through what its
+   * diagram states (lib/figures/questions), so `know` is what lets the
    * lecture check notice that nothing in the lecture asks about it.
    */
   purpose: z.enum(['know', 'picture']).optional().catch(undefined),
@@ -202,6 +203,20 @@ export const GraphicItemSchema = z.looseObject({
    * would leave the student nowhere to look.
    */
   where: narration(200),
+  /**
+   * Connections the lecture itself makes from this figure to others, by the
+   * shared names of their parts (a part's `term`, schema/diagram.ts): the
+   * slides say sympathetic activity raises blood pressure, and the steps are
+   * drawn on two figures. The app asks only these, never chains it could
+   * find on its own, since a chain of true steps can still reach a
+   * conclusion the lecture never makes (lib/figures/chains).
+   */
+  joins: z
+    .preprocess(
+      (v) => (Array.isArray(v) ? v.filter((j) => j && typeof j === 'object' && typeof j.from === 'string' && typeof j.to === 'string').slice(0, 4) : undefined),
+      z.array(z.looseObject({ from: z.string().max(60), to: z.string().max(60), says: z.string().max(300).optional().catch(undefined) })).optional(),
+    )
+    .catch(undefined),
 });
 
 export const StudyItemSchema = z.discriminatedUnion('type', [

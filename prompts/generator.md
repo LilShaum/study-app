@@ -759,6 +759,7 @@ a diagram for content that's just as clear as text.
   "alt_text"? (describes the drawing for screen readers), "caption"?,
   "why" (why it is shown, what to look at), "purpose": "know" | "picture",
   "where"? (the figure's place in the student's material, when it has one),
+  "joins"?: [{ "from": a term, "to": a term, "says": the slides' own words for the connection }],
   "difficulty", "tags", "source_excerpt", "source_page" }
 ```
 `why`, `purpose` and `where` are in Pass 3, "Writing the narration".
@@ -766,13 +767,15 @@ a diagram for content that's just as clear as text.
 **`diagram`: describe it, the app draws it.** You give the parts and how they
 connect; the app lays it out in its own type and colours, in light and dark,
 at phone width, and lets the student step through it, tap a part for its
-note, and try each what-if. So write no coordinates, sizes or colours. Four
-kinds:
+note, and try each what-if. So write no coordinates, sizes or colours
+(except a mechanism's atoms, below). Seven kinds:
 
 ```
 { "kind": "flow",       // a pathway, process, signal route, cause and effect
-  "parts": [{ "id", "label" (a few words), "note"? (one sentence: what it is or does here) }],
-  "links": [{ "from", "to", "label"? (a few words), "kind"? "leads" | "blocks" }],
+  "parts": [{ "id", "label" (a few words), "note"? (one sentence: what it is or does here),
+             "term"? (the thing's name, the same in every figure that shows it) }],
+  "links": [{ "from", "to", "label"? (a few words), "kind"? "leads" | "blocks",
+             "effect"? "raises" | "lowers" (when the first rises, the second does this) }],
   "what_ifs"?: [{ "ask": "What if …?", "name"?, "breaks": [part ids, or link ids "from>to"],
                   "affects"?: [part ids that stop working], "then": what follows, as the slides say }] }
 { "kind": "cycle", "parts": [...in order around the cycle], "links"?: [labels for steps], "what_ifs"? }
@@ -783,7 +786,82 @@ kinds:
   "shade": "left" | "right" | "between" | "outside", "at": cut or [low, high] in the variable's units,
   "symmetric"? (two cuts mirrored about the mean, as ±zα/2), "compare_z"? (t only: draw Z dashed),
   "choose_side"? (let the student switch the shaded side, as a p-value follows H₁) }
+{ "kind": "model",      // quantities related by formulas; the student moves the inputs
+  "inputs": [{ "id" (a short name used in formulas), "label", "min", "max", "step"?, "value", "unit"? }
+           | { "id", "label", "options": [{ "label", "value" (a number) }], "value" }],
+  "define"?: [{ "name", "is": formula }],   // in order; each may use inputs and earlier names
+  "plot"?: { "x": { "name", "from": formula, "to": formula, "label" },
+             "y"?: { "from"?, "to"?, "label"? },
+             "series": [{ "y": formula of x, "label"?, "dash"?, "shade"?: condition (hatches where true),
+                          "style"?: "bars" (whole-number x) }],
+             "marks"?: [{ "x": formula, "y"?: formula, "label"?, "when"?: condition }],
+             "lines"?: [{ "y": formula, "label"? }] },
+  "scale"?: { "value": formula, "label", "min", "log"?, "bands": [{ "up_to", "label" }] },
+  "readouts"?: [{ "text", "big"? }],        // text with {formula} or {formula|digits}
+  "outcomes"?: [{ "when": condition, "text": what the slides say follows }],
+  "compare"?: true,                          // offer "keep this curve" to set two settings side by side
+  "predict"?: { "question", "options", "answer", "set": { input id: value }, "why" } }
+{ "kind": "process",    // traces over one time axis; the student scrubs along it
+  "time": { "from", "to", "unit", "ticks"? },
+  "traces": [{ "id", "label", "unit"?, "min", "max", "points": [[t, value], …] }],   // 1 to 4
+  "phases"?: [{ "name", "short"? (a few letters for the axis), "from", "to", "note"? (what happens, from the slides) }],
+  "variants"?: [{ "id", "label", "note", "traces"?: { trace id: points }, "phases"? }],  // a changed case
+  "start"? }
+{ "kind": "mechanism",  // curved arrows, step by step; the student pushes them and is marked
+  "atoms": [{ "id", "el" (H C N O F S P Cl Br I), "at": [x, y] (in bond lengths, y down), "charge"? }],
+  "bonds": [{ "a", "b", "order"? 1 | 2 | 3 }],
+  "steps": [{ "arrows": [{ "from": an atom id (its lone pair) or a bond "A-B",
+                           "to": an atom id }], "note": what happens in this step, from the slides }] }
 ```
+
+**Formulas** are ordinary maths, read by the app and never run as code:
+numbers and names, `+ - * / ^ ( )`, comparisons `< <= > >= == !=`, `&&`,
+`||`, `!`, `c ? a : b`, `pi`, `e`, and `sqrt ln log exp abs min max round
+floor ceil sin cos tan atan atan2 rad deg clamp normpdf normcdf normq tpdf
+tcdf tq choose binom(k,n,p) pois(k,λ) fact sum(k, from, to, body)`. A
+condition is a formula that is true when not 0. Anything the app cannot
+read is left out of the figure, so use only these.
+
+**When a figure is interactive.** Make a `model`, `process`, a `flow` with
+what-ifs or a `curve` only when all three hold; otherwise draw it still, or
+leave it to `where`:
+1. the figure is *to know* (the slide's text talks about it);
+2. the slides or notes **state what the interaction would show**: how the
+   output moves with each input, what happens in each phase, what each
+   lesion does. Every outcome, phase note, variant and what-if is one the
+   slides say. Never invent a consequence, a constant or a curve's shape to
+   fill a slider: no stated consequence, no interaction;
+3. the interaction answers a question the exam could ask (the class's past
+   questions where given; otherwise what the slides stress).
+
+Which kind, by what the lecture does with the figure, in any subject:
+a relationship written as a formula, a threshold, two settings compared,
+or a value placed on a scale is a `model`; something that unfolds over
+time, read at one moment across several measures, with a case where it
+goes differently, is a `process`; parts acting on parts, where breaking
+one has a stated result, is a `flow` with what-ifs.
+- **Model**: inputs are the quantities the slides vary, with the ranges
+  they use; `value` is the slides' own example. A plot's formula uses the
+  plot's `x` name and the inputs. `outcomes` carry the slides' statements
+  ("larger n, narrower interval") under the condition where they hold, not
+  numbers the plot already shows. A `predict` asks what the slides say will
+  happen before `set` shows it, with the misconceptions as wrong options.
+- **Process**: points are the shape the slides draw, from their axes
+  (enough points that the shape reads, rarely more than 20 a trace); one
+  trace per measure the slides read together. A variant is a case the
+  slides contrast (a channel blocked, a valve leaking, a catalyst added),
+  with its own points and a note saying what changed and why.
+- **Mechanism** wherever the slides draw curved arrows: one per mechanism
+  the lecture teaches, every atom drawn (hydrogens too, on the atoms that
+  react), formal charges as the slides show them; the app counts lone
+  pairs from them. Each step's arrows happen together. An arrow from a bond
+  to one of its own atoms leaves the pair there (a leaving group); from a
+  bond to a third atom, the bond's first-named atom forms the new bond
+  (write the alkene's carbon that bonds first: "C2-C1"). The app runs
+  every step: a step that breaks chemistry (five bonds to carbon, a lone
+  pair that is not there) makes the whole mechanism a still picture, so
+  check each step's electron count. Place atoms on a small grid, a bond
+  length apart, laid out as the slides draw them.
 
 - **Parts in teaching order.** The student steps through them in the order
   written, so list them the way the teacher would walk the figure: the
@@ -805,17 +883,34 @@ kinds:
   fails. Never one the slides do not support. Give `affects` when the loss
   is not simply everything downstream (a cut link that spares one function).
   At most 6.
+- **Names and connections across figures.** When the same quantity or
+  thing appears in more than one figure (stroke volume, a hormone, an
+  enzyme, a price), give its parts the same `term` in each, in the slides'
+  wording, so the app knows they are one thing; and give a link an `effect`
+  when the slides say which way it moves its target. Then, on the figure
+  where the lecture draws a conclusion that runs across figures
+  ("sympathetic activity raises blood pressure", through steps drawn on
+  two slides), add a `joins` entry from the first term to the last, with
+  the slides' words in `says`. The app asks the student to follow that
+  chain step by step. List only connections the lecture itself makes:
+  every step can be true and the conclusion still wrong (more metabolism,
+  wider arterioles, lower resistance, yet blood pressure rises in exercise),
+  so the app never chains figures on its own.
 - **Curve** wherever the slides shade an area under a normal or t curve
   (a z or t table question, a critical value, a p-value, a standardized
   cut): the app computes the area as the cut moves, so give the cut and the
-  side the slides use, and let the `why` speak of that shaded area. Other
-  curves are drawn as `svg`.
+  side the slides use, and let the `why` speak of that shaded area. Any
+  other curve the slides give a formula for is a `model`; one they only
+  draw is a `process` (over time) or an `svg`.
 - **Compare** where the slides set things against each other on the same
   properties; a row whose values are all the same is shown as shared, so the
   rows that differ are the lesson.
 
-A diagram is still read, never scored: a figure marked `know` needs its
-questions too.
+The app asks a few questions on a figure itself, from what you gave it
+(each what-if's consequence, a model's `predict`, which phase a moment is
+in, a row that tells compared things apart, a mechanism's arrows to push,
+a chain a `joins` entry names), so give these where the slides state them. They do not replace the figure's own items: a figure
+marked `know` still needs questions that use it, written like any other.
 
 **`svg`, the fallback.** Only for a figure no kind fits that you can still
 draw honestly. Use `currentColor` for every stroke and text fill (the app has

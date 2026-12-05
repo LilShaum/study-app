@@ -301,9 +301,19 @@ card's "From your notes" line names its slide ("From your notes, slide
 12").
 
 A figure the generator marked as something to know that no question asks
-about is reported with the slides' findings: a diagram is read, never
-scored, so it is the one way the student learns it will not be tested
-(`untested-figures`).
+about is reported with the slides' findings (`untested-figures`). The app
+asks a few questions on a figure itself (lib/figures/questions: a
+what-if's consequence, a model's prediction, which phase a moment is in, a
+row that tells compared things apart), shown on the figure in Learn's
+Apply, Review, Practice and the test like any multiple choice, the figure
+still before the answer and alive in the asked case after; those do not
+stand in for the lecture's own questions on it. A mechanism is asked as
+arrows to push (lib/figures/mechanism checks what the arrows do, in any
+order, and explains a step that breaks chemistry), right only if every
+step was right first time; the practice test leaves it out, since it marks
+at the end. Where a figure's `joins` names a connection the lecture makes,
+the app finds its steps through the figures' shared `term`s and asks which
+way each goes (lib/figures/chains), never a chain the lecture did not list.
 
 **Working means.** Findings are plain, each says what to do, and none
 blocks studying. They are grouped by what they ask (`findingGroup`): to
@@ -1144,8 +1154,10 @@ measured against.
   what it shows, what to look at in it, and whether it is to know or just
   to picture it. A figure the app has no drawing of is still a plate: it
   says where the real one is in the student's own notes. A figure the
-  generator described as a `diagram` (flow, cycle, compare or curve; schema/
-  diagram.ts, docs/proposals/diagrams.md) is drawn by the app in the book's
+  generator described as a `diagram` (flow, cycle, compare, curve, model or
+  process; schema/diagram.ts and figureKinds.ts, docs/proposals/diagrams.md and
+  interactive.md; a model's formulas are read by lib/figures/expr.ts, never
+  run as code) is drawn by the app in the book's
   type, both themes, at the width given: "Step through it" walks its parts
   in the order written with each one's note, a tapped part shows its note,
   and each "What if …?" draws what is cut or damaged (dashed, in the error

@@ -1,0 +1,357 @@
+{
+ "schema_version": "1.0",
+ "metadata": {
+  "title": "Polar reactions (made up, for tests)",
+  "course_code": "CHEM 0"
+ },
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Substitution",
+   "order": 1,
+   "items": [
+    {
+     "id": "g_sn2",
+     "type": "graphic",
+     "title": "Hydroxide and bromomethane (SN2)",
+     "purpose": "know",
+     "why": "One step: the nucleophile arrives as the leaving group goes.",
+     "diagram": {
+      "kind": "mechanism",
+      "atoms": [
+       {
+        "id": "Ho",
+        "el": "H",
+        "at": [
+         0,
+         1
+        ]
+       },
+       {
+        "id": "O",
+        "el": "O",
+        "at": [
+         1,
+         1
+        ],
+        "charge": -1
+       },
+       {
+        "id": "C",
+        "el": "C",
+        "at": [
+         3,
+         1
+        ]
+       },
+       {
+        "id": "H1",
+        "el": "H",
+        "at": [
+         3,
+         0
+        ]
+       },
+       {
+        "id": "H2",
+        "el": "H",
+        "at": [
+         2.5,
+         2
+        ]
+       },
+       {
+        "id": "H3",
+        "el": "H",
+        "at": [
+         3.5,
+         2
+        ]
+       },
+       {
+        "id": "Br",
+        "el": "Br",
+        "at": [
+         5,
+         1
+        ]
+       }
+      ],
+      "bonds": [
+       {
+        "a": "Ho",
+        "b": "O"
+       },
+       {
+        "a": "C",
+        "b": "H1"
+       },
+       {
+        "a": "C",
+        "b": "H2"
+       },
+       {
+        "a": "C",
+        "b": "H3"
+       },
+       {
+        "a": "C",
+        "b": "Br"
+       }
+      ],
+      "steps": [
+       {
+        "arrows": [
+         {
+          "from": "O",
+          "to": "C"
+         },
+         {
+          "from": "C-Br",
+          "to": "Br"
+         }
+        ],
+        "note": "Hydroxide attacks carbon from the side opposite bromine as the C–Br bond breaks, in one step: bromide leaves with both electrons."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Acids and bases",
+   "order": 2,
+   "items": [
+    {
+     "id": "g_ab",
+     "type": "graphic",
+     "title": "Water takes a proton from HCl",
+     "purpose": "know",
+     "why": "Every acid–base reaction is two arrows: base to proton, bond to the conjugate base.",
+     "diagram": {
+      "kind": "mechanism",
+      "atoms": [
+       {
+        "id": "Ha",
+        "el": "H",
+        "at": [
+         0,
+         2
+        ]
+       },
+       {
+        "id": "O",
+        "el": "O",
+        "at": [
+         1,
+         1
+        ]
+       },
+       {
+        "id": "Hb",
+        "el": "H",
+        "at": [
+         2,
+         2
+        ]
+       },
+       {
+        "id": "H",
+        "el": "H",
+        "at": [
+         3,
+         1
+        ]
+       },
+       {
+        "id": "Cl",
+        "el": "Cl",
+        "at": [
+         4.2,
+         1
+        ]
+       }
+      ],
+      "bonds": [
+       {
+        "a": "Ha",
+        "b": "O"
+       },
+       {
+        "a": "Hb",
+        "b": "O"
+       },
+       {
+        "a": "H",
+        "b": "Cl"
+       }
+      ],
+      "steps": [
+       {
+        "arrows": [
+         {
+          "from": "O",
+          "to": "H"
+         },
+         {
+          "from": "H-Cl",
+          "to": "Cl"
+         }
+        ],
+        "note": "A lone pair on water takes the proton; the H–Cl electrons stay on chlorine, which leaves as chloride. Water becomes hydronium."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Addition to carbonyls",
+   "order": 3,
+   "items": [
+    {
+     "id": "g_co",
+     "type": "graphic",
+     "title": "Hydroxide adds to formaldehyde, then takes a proton",
+     "purpose": "know",
+     "why": "Addition, then protonation: two steps.",
+     "diagram": {
+      "kind": "mechanism",
+      "atoms": [
+       {
+        "id": "Hn",
+        "el": "H",
+        "at": [
+         0,
+         2
+        ]
+       },
+       {
+        "id": "N",
+        "el": "O",
+        "at": [
+         1,
+         2
+        ],
+        "charge": -1
+       },
+       {
+        "id": "C",
+        "el": "C",
+        "at": [
+         2.5,
+         2
+        ]
+       },
+       {
+        "id": "O",
+        "el": "O",
+        "at": [
+         2.5,
+         0.8
+        ]
+       },
+       {
+        "id": "Hc1",
+        "el": "H",
+        "at": [
+         3.5,
+         2.6
+        ]
+       },
+       {
+        "id": "Hc2",
+        "el": "H",
+        "at": [
+         2.5,
+         3.2
+        ]
+       },
+       {
+        "id": "Ow",
+        "el": "O",
+        "at": [
+         4.6,
+         0.8
+        ]
+       },
+       {
+        "id": "Hw1",
+        "el": "H",
+        "at": [
+         5.6,
+         0.8
+        ]
+       },
+       {
+        "id": "Hw2",
+        "el": "H",
+        "at": [
+         4.6,
+         -0.2
+        ]
+       }
+      ],
+      "bonds": [
+       {
+        "a": "Hn",
+        "b": "N"
+       },
+       {
+        "a": "C",
+        "b": "O",
+        "order": 2
+       },
+       {
+        "a": "C",
+        "b": "Hc1"
+       },
+       {
+        "a": "C",
+        "b": "Hc2"
+       },
+       {
+        "a": "Ow",
+        "b": "Hw1"
+       },
+       {
+        "a": "Ow",
+        "b": "Hw2"
+       }
+      ],
+      "steps": [
+       {
+        "arrows": [
+         {
+          "from": "N",
+          "to": "C"
+         },
+         {
+          "from": "C=O",
+          "to": "O"
+         }
+        ],
+        "note": "Hydroxide adds to the carbonyl carbon; to make room, the C=O pi electrons move onto oxygen, which now carries the negative charge."
+       },
+       {
+        "arrows": [
+         {
+          "from": "O",
+          "to": "Hw1"
+         },
+         {
+          "from": "Ow-Hw1",
+          "to": "Ow"
+         }
+        ],
+        "note": "The alkoxide takes a proton from water, giving the neutral product and hydroxide back."
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

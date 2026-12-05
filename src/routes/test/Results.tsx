@@ -1,6 +1,8 @@
 /**
  * A handed-in practice test: the score, by section, and every question marked.
  */
+import { isFigureMcq } from '@/lib/figures/questions';
+import { FigureQuestion } from '@/components/items/FigureQuestion';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useCoursesStore } from '@/store/courses';
 import { answeredRight, DONT_KNOW, isMulti, isProblem, isWritten, scoreTest, type TestAnswer, type TestQuestion } from '@/lib/sessions/practiceTest';
@@ -167,6 +169,11 @@ export function Results({
                 <>
                   {where}
                   <div className="prose-set mt-1 text-body text-text"><RichText text={q.item.question} /></div>
+                  {isFigureMcq(q.item) && (
+                    <div className="mt-3">
+                      <FigureQuestion figure={q.item.figure} revealed />
+                    </div>
+                  )}
                   <div className="mt-2 text-small text-error">
                     {typeof chose !== 'number' ? 'No answer' : chose === DONT_KNOW ? 'You didn’t know' : `✗ ${q.item.options[chose]}`}
                   </div>

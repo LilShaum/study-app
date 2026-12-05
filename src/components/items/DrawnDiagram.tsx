@@ -3,6 +3,9 @@ import type { CompareDiagram, Diagram, DiagramLink, DiagramPart, FlowDiagram } f
 import { asDecisionTree, boxEdgePoint, flowRows, isWaypoint, whatIfEffect, type WhatIfEffect } from '@/lib/lecture/diagram';
 import { TreeView } from './TreeView';
 import { CurveView } from './CurveView';
+import { ModelView } from './ModelView';
+import { ProcessView } from './ProcessView';
+import { MechanismFigure } from './MechanismFigure';
 
 /**
  * A diagram the app draws from the generator's description
@@ -23,14 +26,24 @@ import { CurveView } from './CurveView';
 
 type Box = { x: number; y: number; w: number; h: number };
 
-export function DrawnDiagram({ diagram, title, still = false }: { diagram: Diagram; title: string; still?: boolean }) {
+/**
+ * Where a figure opens when a question is asked on it (lib/figures/questions):
+ * a what-if already tried, a process stopped at a moment with its phases
+ * unnamed.
+ */
+export type DiagramFocus = { whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number> };
+
+export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
   if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;
+  if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'process') return <ProcessView diagram={diagram} title={title} still={still} at={focus?.at} hidePhases={focus?.hidePhases} />;
   const tree = asDecisionTree(diagram);
   if (tree) {
     return <TreeView diagram={diagram} tree={tree} title={title} still={still} />;
   }
-  return <FlowView diagram={diagram} title={title} still={still} />;
+  return <FlowView diagram={diagram} title={title} still={still} whatIf={focus?.whatIf} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -40,10 +53,10 @@ export function DrawnDiagram({ diagram, title, still = false }: { diagram: Diagr
 /** A cycle of this many parts or fewer is drawn as a ring; a longer one as a column that returns to its start. */
 const RING_MAX = 7;
 
-function FlowView({ diagram, title, still }: { diagram: FlowDiagram; title: string; still: boolean }) {
+function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; title: string; still: boolean; whatIf?: number }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState<number | null>(null);
-  const [whatIfAt, setWhatIfAt] = useState<number | null>(null);
+  const [whatIfAt, setWhatIfAt] = useState<number | null>(whatIf != null && diagram.what_ifs[whatIf] ? whatIf : null);
 
   const partsById = useMemo(() => new Map(diagram.parts.map((p) => [p.id, p])), [diagram.parts]);
   const effect = useMemo(
@@ -84,22 +97,21 @@ function FlowView({ diagram, title, still }: { diagram: FlowDiagram; title: stri
         linkState={(l) => linkState(l, effect, reached, still)}
       />
 
+      {effect && (
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-micro text-text-3" aria-hidden>
+          {/* Only the marks this case draws, named for what they mean. */}
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-5 border-t-2 border-dashed border-error" /> fails
+          </span>
+          {effect.affected.size > 0 && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-5 border-t-2 border-warning" /> affected
+            </span>
+          )}
+        </p>
+      )}
       {!still && (
         <>
-          {effect && (
-            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-micro text-text-3" aria-hidden>
-              {/* Only the marks this case draws, named for what they mean. */}
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block w-5 border-t-2 border-dashed border-error" /> fails
-              </span>
-              {effect.affected.size > 0 && (
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="inline-block w-5 border-t-2 border-warning" /> affected
-                </span>
-              )}
-            </p>
-          )}
-
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {stepping ? (
               <>
@@ -180,13 +192,14 @@ type PartState = 'rest' | 'current' | 'reached' | 'ahead' | 'broken' | 'affected
 type LinkStyle = 'rest' | 'on' | 'faint' | 'broken' | 'affected';
 
 function linkState(l: DiagramLink, effect: WhatIfEffect | null, reached: Set<string> | null, still: boolean): LinkStyle {
-  if (still) return 'rest';
+  // A still figure shows a case only when one is set (a question's answer), never a step.
   if (effect) {
     if (effect.brokenLinks.has(l.id)) return 'broken';
     if (effect.affected.has(l.to) && (effect.affected.has(l.from) || effect.brokenParts.has(l.from) || effect.brokenLinks.has(l.id))) return 'affected';
     if (effect.affected.has(l.from)) return 'affected';
     return 'rest';
   }
+  if (still) return 'rest';
   if (reached) return reached.has(l.from) && reached.has(l.to) ? 'on' : 'faint';
   return 'rest';
 }
@@ -208,7 +221,8 @@ function PartButton({ part, state, still, onTap }: { part: DiagramPart; state: P
     // read as a stock flowchart).
     'max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug ' +
     'transition-[color,border-color,opacity,box-shadow] duration-150 motion-reduce:transition-none ' +
-    PART_CLASS[state];
+    // Still, nothing can be tapped, so nothing is blue.
+    (still && state === 'rest' ? 'border-border-strong text-text' : PART_CLASS[state]);
   if (still) {
     return (
       <span data-part={part.id} className={cls}>
