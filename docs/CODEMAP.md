@@ -87,6 +87,7 @@ Dialogs, panels and pieces shared by several screens.
 One card per item type (multiple choice, flashcard, definition, problem...), plus the editor.
 
 - `AddItemButton.tsx`: A button on a section that lets the student add a blank item of a chosen type and edit it.
+- `ArrowsCard.tsx`: A mechanism asked in Learn, Review and Practice: the student pushes the arrows step by step and is marked as they go.
 - `ChainQuestion.tsx`: A question that joins figures (lib/figures/chains): before the answer it names the figures the steps are drawn on, so a student can picture them; after, it walks the chain one step at a time, each with its figure, and marks the step a wrong answer turned the wrong way.
 - `CurveView.tsx`: A normal or t curve with an area shaded under it, whose cutoffs the student moves (drag on the drawing, or the slider) and watches the area and its probability change: the picture behind every table question, so the table's numbers stop being numbers.
 - `DefinitionCard.tsx`: Shows a definition card to read, with its source note and related terms.
@@ -103,6 +104,8 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/sessions/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
 - `ItemRenderer.tsx`: Picks the right card for an item by its type.
 - `McqCard.tsx`: Shows a multiple choice question, shuffles the options, and marks the pick with its reasons.
+- `MechanismFigure.tsx`: A mechanism where it is read or browsed: stepped through with its arrows, and, where the figure is live, "Push the arrows yourself" to draw them.
+- `MechanismView.tsx`: A reaction mechanism as curved arrows (docs/proposals/figure-pipeline.md, decided 2026-12-05).
 - `ModelView.tsx`: A relationship between quantities, written by the generator in the safe maths language: the student moves the inputs and the plot, the numbers and what the slides say follows all move with them (docs/proposals/interactive.md, "Move the inputs", "Find the threshold", "Compare two settings", "Place it on a scale").
 - `MultiCard.tsx`: Shows a select-all-that-apply question, lets the student tick statements, and marks them.
 - `PreviewCard.tsx`: Shows a flashcard open, question and answer together, to read before it is asked in Learn.

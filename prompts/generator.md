@@ -767,8 +767,8 @@ a diagram for content that's just as clear as text.
 **`diagram`: describe it, the app draws it.** You give the parts and how they
 connect; the app lays it out in its own type and colours, in light and dark,
 at phone width, and lets the student step through it, tap a part for its
-note, and try each what-if. So write no coordinates, sizes or colours. Six
-kinds:
+note, and try each what-if. So write no coordinates, sizes or colours
+(except a mechanism's atoms, below). Seven kinds:
 
 ```
 { "kind": "flow",       // a pathway, process, signal route, cause and effect
@@ -807,6 +807,11 @@ kinds:
   "phases"?: [{ "name", "short"? (a few letters for the axis), "from", "to", "note"? (what happens, from the slides) }],
   "variants"?: [{ "id", "label", "note", "traces"?: { trace id: points }, "phases"? }],  // a changed case
   "start"? }
+{ "kind": "mechanism",  // curved arrows, step by step; the student pushes them and is marked
+  "atoms": [{ "id", "el" (H C N O F S P Cl Br I), "at": [x, y] (in bond lengths, y down), "charge"? }],
+  "bonds": [{ "a", "b", "order"? 1 | 2 | 3 }],
+  "steps": [{ "arrows": [{ "from": an atom id (its lone pair) or a bond "A-B",
+                           "to": an atom id }], "note": what happens in this step, from the slides }] }
 ```
 
 **Formulas** are ordinary maths, read by the app and never run as code:
@@ -846,6 +851,17 @@ one has a stated result, is a `flow` with what-ifs.
   trace per measure the slides read together. A variant is a case the
   slides contrast (a channel blocked, a valve leaking, a catalyst added),
   with its own points and a note saying what changed and why.
+- **Mechanism** wherever the slides draw curved arrows: one per mechanism
+  the lecture teaches, every atom drawn (hydrogens too, on the atoms that
+  react), formal charges as the slides show them; the app counts lone
+  pairs from them. Each step's arrows happen together. An arrow from a bond
+  to one of its own atoms leaves the pair there (a leaving group); from a
+  bond to a third atom, the bond's first-named atom forms the new bond
+  (write the alkene's carbon that bonds first: "C2-C1"). The app runs
+  every step: a step that breaks chemistry (five bonds to carbon, a lone
+  pair that is not there) makes the whole mechanism a still picture, so
+  check each step's electron count. Place atoms on a small grid, a bond
+  length apart, laid out as the slides draw them.
 
 - **Parts in teaching order.** The student steps through them in the order
   written, so list them the way the teacher would walk the figure: the
@@ -892,8 +908,8 @@ one has a stated result, is a `flow` with what-ifs.
 
 The app asks a few questions on a figure itself, from what you gave it
 (each what-if's consequence, a model's `predict`, which phase a moment is
-in, a row that tells compared things apart), so give these where the
-slides state them. They do not replace the figure's own items: a figure
+in, a row that tells compared things apart, a mechanism's arrows to push,
+a chain a `joins` entry names), so give these where the slides state them. They do not replace the figure's own items: a figure
 marked `know` still needs questions that use it, written like any other.
 
 **`svg`, the fallback.** Only for a figure no kind fits that you can still

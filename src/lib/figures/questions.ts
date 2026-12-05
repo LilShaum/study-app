@@ -24,7 +24,9 @@ export type FigureAsk =
   /** A process stopped at a moment, its phases unnamed: which phase is it? */
   | { kind: 'phase'; at: number }
   /** A comparison with one cell asked: which of the things has it? */
-  | { kind: 'compare'; row: number };
+  | { kind: 'compare'; row: number }
+  /** A mechanism: the student pushes the arrows, step by step, and the engine marks them. */
+  | { kind: 'arrows' };
 
 export type FigureMcq = McqItem & {
   /** The figure the question is asked on; never in a file, made each session. */
@@ -123,6 +125,11 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
       if (!opts) return;
       out.push({ ...base(g, diagram, { kind: 'compare', row }, `compare-${row}`), question: `${r.label}: “${r.values[col]}”. Which is it?`, ...opts });
     });
+  }
+
+  if (diagram.kind === 'mechanism') {
+    // Drawn, not chosen: the options are only there so every mode can treat it as a question.
+    out.push({ ...base(g, diagram, { kind: 'arrows' }, 'arrows'), question: `Push the arrows: ${g.title.replace(/[.]$/, '')}.`, options: ['Right', 'Not right'], correct_index: 0 });
   }
 
   return out.slice(0, PER_FIGURE);

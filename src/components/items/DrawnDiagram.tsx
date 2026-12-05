@@ -5,6 +5,7 @@ import { TreeView } from './TreeView';
 import { CurveView } from './CurveView';
 import { ModelView } from './ModelView';
 import { ProcessView } from './ProcessView';
+import { MechanismFigure } from './MechanismFigure';
 
 /**
  * A diagram the app draws from the generator's description
@@ -36,6 +37,7 @@ export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram
   if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;
+  if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'process') return <ProcessView diagram={diagram} title={title} still={still} at={focus?.at} hidePhases={focus?.hidePhases} />;
   const tree = asDecisionTree(diagram);
   if (tree) {

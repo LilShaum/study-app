@@ -192,7 +192,11 @@ const SECTIONS: HelpSection[] = [
         something over time, drag along it and read every trace at that moment, and switch to the
         case the slides contrast. Some figures ask you to predict first, then show you. A figure to
         know also comes back later as a question asked on the figure, in Learn, Review, Practice and
-        the practice test; once you answer, the figure plays the case you were asked about. A figure the app can't draw gives its point first and
+        the practice test; once you answer, the figure plays the case you were asked about. Where the
+        lecture connects figures across slides, you are asked to follow the chain step by step, and
+        shown where a wrong answer turned. A reaction mechanism lets you <strong>push the
+        arrows</strong>: tap where a pair of electrons starts, then where it goes, and each step is
+        checked as chemistry, so any correct order counts. A figure the app can't draw gives its point first and
         tells you where it is in your notes.
       </p>
     ),

@@ -26,14 +26,19 @@ const MAX_STEPS = 5;
 
 const norm = (t: string) => t.trim().toLowerCase();
 
-/** The shortest run of drawn links from one term to another, preferring fewer figures on a tie. */
+/**
+ * The run of drawn links from one term to another that crosses figures,
+ * shortest first: the lecture listed this connection because it spans
+ * slides, so a shortcut drawn inside one figure is not the chain it means.
+ */
 function findPath(edges: Edge[], from: string, to: string): Edge[] | null {
   let frontier: Edge[][] = edges.filter((e) => e.from === from).map((e) => [e]);
   for (let depth = 1; depth <= MAX_STEPS && frontier.length; depth++) {
-    const done = frontier.filter((p) => p[p.length - 1].to === to);
-    if (done.length) return done.sort((a, b) => new Set(a.map((e) => e.graphicId)).size - new Set(b.map((e) => e.graphicId)).size)[0];
+    const done = frontier.filter((p) => p[p.length - 1].to === to && new Set(p.map((e) => e.graphicId)).size >= 2);
+    if (done.length) return done[0];
     const next: Edge[][] = [];
     for (const p of frontier) {
+      if (p[p.length - 1].to === to) continue;
       const seen = new Set([from, ...p.map((e) => e.to)]);
       for (const e of edges) if (e.from === p[p.length - 1].to && !seen.has(e.to)) next.push([...p, e]);
     }
@@ -77,8 +82,7 @@ export function chainQuestions(course: Course): { sectionId: string; item: Chain
     const key = `${a.from}>${a.to}`;
     if (asked.has(key)) continue;
     const path = findPath(edges, a.from, a.to);
-    // A one-step chain is a single figure's own question; a join is worth asking when it crosses figures.
-    if (!path || path.length < 2 || new Set(path.map((e) => e.graphicId)).size < 2) continue;
+    if (!path) continue;
     asked.add(key);
     const terms = [a.from, ...path.map((e) => e.to)];
     const label = (t: string) => labels.get(t) ?? t;

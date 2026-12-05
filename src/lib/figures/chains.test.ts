@@ -50,3 +50,18 @@ describe('questions joining figures', () => {
     expect(chainQuestions(c)).toEqual([]);
   });
 });
+
+describe('a connection with a shortcut drawn inside one figure', () => {
+  it('follows the steps across figures, not the shortcut', () => {
+    const c = CourseSchema.parse({
+      schema_version: '1.0',
+      metadata: { title: 'Heart', course_code: 'T 1' },
+      sections: [
+        { id: 'a', title: 'A', items: [{ id: 'g1', type: 'graphic', title: 'Contractility', diagram: { kind: 'flow', parts: [P('s', 'Sympathetic', 'sympathetic'), P('f', 'Force', 'force'), P('v', 'Stroke volume', 'stroke volume')], links: [L('s', 'f', 'raises'), L('f', 'v', 'raises')] } }] },
+        { id: 'b', title: 'B', items: [{ id: 'g2', type: 'graphic', title: 'Pressure', joins: [{ from: 'sympathetic', to: 'pressure' }], diagram: { kind: 'flow', parts: [P('s', 'Sympathetic', 'sympathetic'), P('v', 'Stroke volume', 'stroke volume'), P('p', 'Pressure', 'pressure')], links: [L('s', 'v', 'raises'), L('v', 'p', 'raises')] } }] },
+      ],
+    }) as Course;
+    const [q] = chainQuestions(c);
+    expect(q.item.chain.steps.map((s) => s.to)).toEqual(['Force', 'Stroke volume', 'Pressure']);
+  });
+});
