@@ -87,6 +87,7 @@ Dialogs, panels and pieces shared by several screens.
 One card per item type (multiple choice, flashcard, definition, problem...), plus the editor.
 
 - `AddItemButton.tsx`: A button on a section that lets the student add a blank item of a chosen type and edit it.
+- `ChainQuestion.tsx`: A question that joins figures (lib/figures/chains): before the answer it names the figures the steps are drawn on, so a student can picture them; after, it walks the chain one step at a time, each with its figure, and marks the step a wrong answer turned the wrong way.
 - `CurveView.tsx`: A normal or t curve with an area shaded under it, whose cutoffs the student moves (drag on the drawing, or the slider) and watches the area and its probability change: the picture behind every table question, so the table's numbers stop being numbers.
 - `DefinitionCard.tsx`: Shows a definition card to read, with its source note and related terms.
 - `DifficultyBadge.tsx`: An item's difficulty as a coloured word.

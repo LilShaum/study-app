@@ -13,6 +13,8 @@ import { SourceNote } from './SourceNote';
 import { IdeaNote } from './IdeaNote';
 import { isFigureMcq } from '@/lib/figures/questions';
 import { FigureQuestion } from './FigureQuestion';
+import { isChainMcq } from '@/lib/figures/chains';
+import { ChainQuestion } from './ChainQuestion';
 import { RichText } from './RichText';
 
 interface McqCardProps {
@@ -51,6 +53,8 @@ export function McqCard({ item: written, onAnswered, onNext, onUnsure, keyboardE
   const options = item.options ?? [];
   /** A question asked on a figure (lib/figures/questions): the figure goes with it. */
   const figure = isFigureMcq(written) ? written.figure : null;
+  /** A question joining figures across slides (lib/figures/chains). */
+  const chain = isChainMcq(written) ? written.chain : null;
 
   /**
    * A `correct_index` that points outside the options — the fault the health
@@ -130,11 +134,12 @@ export function McqCard({ item: written, onAnswered, onNext, onUnsure, keyboardE
   return (
     <div className={FRAME[frame]}>
       <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-3">
-        {figure ? (figure.ask.kind === 'compare' ? 'From a diagram' : 'On a diagram') : 'Multiple Choice'}
+        {chain ? 'Across diagrams' : figure ? (figure.ask.kind === 'compare' ? 'From a diagram' : 'On a diagram') : 'Multiple Choice'}
         <DifficultyBadge difficulty={item.difficulty} />
       </div>
       <div className="prose-set mb-4 text-heading text-text"><RichText text={item.question} /></div>
       {figure && <FigureQuestion figure={figure} revealed={revealed} />}
+      {chain && <ChainQuestion chain={chain} revealed={revealed} right={options[item.correct_index] ?? ''} chosen={selected >= 0 ? options[selected] : undefined} />}
 
       <div
         role="radiogroup"

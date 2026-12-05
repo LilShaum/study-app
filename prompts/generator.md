@@ -759,6 +759,7 @@ a diagram for content that's just as clear as text.
   "alt_text"? (describes the drawing for screen readers), "caption"?,
   "why" (why it is shown, what to look at), "purpose": "know" | "picture",
   "where"? (the figure's place in the student's material, when it has one),
+  "joins"?: [{ "from": a term, "to": a term, "says": the slides' own words for the connection }],
   "difficulty", "tags", "source_excerpt", "source_page" }
 ```
 `why`, `purpose` and `where` are in Pass 3, "Writing the narration".
@@ -771,8 +772,10 @@ kinds:
 
 ```
 { "kind": "flow",       // a pathway, process, signal route, cause and effect
-  "parts": [{ "id", "label" (a few words), "note"? (one sentence: what it is or does here) }],
-  "links": [{ "from", "to", "label"? (a few words), "kind"? "leads" | "blocks" }],
+  "parts": [{ "id", "label" (a few words), "note"? (one sentence: what it is or does here),
+             "term"? (the thing's name, the same in every figure that shows it) }],
+  "links": [{ "from", "to", "label"? (a few words), "kind"? "leads" | "blocks",
+             "effect"? "raises" | "lowers" (when the first rises, the second does this) }],
   "what_ifs"?: [{ "ask": "What if …?", "name"?, "breaks": [part ids, or link ids "from>to"],
                   "affects"?: [part ids that stop working], "then": what follows, as the slides say }] }
 { "kind": "cycle", "parts": [...in order around the cycle], "links"?: [labels for steps], "what_ifs"? }
@@ -864,6 +867,19 @@ one has a stated result, is a `flow` with what-ifs.
   fails. Never one the slides do not support. Give `affects` when the loss
   is not simply everything downstream (a cut link that spares one function).
   At most 6.
+- **Names and connections across figures.** When the same quantity or
+  thing appears in more than one figure (stroke volume, a hormone, an
+  enzyme, a price), give its parts the same `term` in each, in the slides'
+  wording, so the app knows they are one thing; and give a link an `effect`
+  when the slides say which way it moves its target. Then, on the figure
+  where the lecture draws a conclusion that runs across figures
+  ("sympathetic activity raises blood pressure", through steps drawn on
+  two slides), add a `joins` entry from the first term to the last, with
+  the slides' words in `says`. The app asks the student to follow that
+  chain step by step. List only connections the lecture itself makes:
+  every step can be true and the conclusion still wrong (more metabolism,
+  wider arterioles, lower resistance, yet blood pressure rises in exercise),
+  so the app never chains figures on its own.
 - **Curve** wherever the slides shade an area under a normal or t curve
   (a z or t table question, a critical value, a p-value, a standardized
   cut): the app computes the area as the cut moves, so give the cut and the

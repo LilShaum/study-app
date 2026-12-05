@@ -7,6 +7,16 @@ student can use. Their examples (the app has the figure built in and the
 file only fills it in; the file writes equations and the app gives sliders)
 were seeds, so this starts from the goals instead.
 
+**Decided 2026-12-05 (owner, after talking it through):** build on
+today's figure kinds, each figure still chosen and made on purpose, and add
+(a) **shared names**: figures in a lecture name the same things the same
+way, so the app can ask questions that join slides, and (b) **checking
+engines** for organic chemistry and code. Section 6's first recommendation
+(one description of the lecture, many figures made from it) was dropped
+after two fair doubts from the owner: a plain description is thinner than
+today's figures, and many figures from one description would be samey
+filler that breaks the "only where it must" rule.
+
 ## 1. What a figure has to achieve
 
 The owner's list, and what each one asks of the design:
