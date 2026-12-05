@@ -26,8 +26,8 @@ const clone = (m: Molecule): Molecule => ({ atoms: m.atoms.map((a) => ({ ...a })
 const bondOf = (m: Molecule, a: string, b: string) => m.bonds.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
 const atom = (m: Molecule, id: string) => m.atoms.find((a) => a.id === id);
 
-export const bondOrderSum = (m: Molecule, id: string) => m.bonds.reduce((s, b) => s + (b.a === id || b.b === id ? b.order : 0), 0);
-export const electrons = (m: Molecule, id: string) => 2 * atom(m, id)!.lp + 2 * bondOrderSum(m, id);
+const bondOrderSum = (m: Molecule, id: string) => m.bonds.reduce((s, b) => s + (b.a === id || b.b === id ? b.order : 0), 0);
+const electrons = (m: Molecule, id: string) => 2 * atom(m, id)!.lp + 2 * bondOrderSum(m, id);
 export const charge = (m: Molecule, id: string) => {
   const a = atom(m, id)!;
   return (VALENCE[a.el] ?? 4) - 2 * a.lp - bondOrderSum(m, id);
