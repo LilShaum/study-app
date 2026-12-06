@@ -815,7 +815,7 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "readouts"?: [{ "text", "big"? }],        // text with {formula} or {formula|digits}
   "outcomes"?: [{ "when": condition, "text": what the slides say follows }],
   "compare"?: true,                          // offer "keep this curve" to set two settings side by side
-  "predict"?: { "question", "options", "answer", "set": { input id: value }, "why" } }
+  "predict"?: { "question", "options", "answer" (the right option, written out), "set": { input id: value }, "why" } }
 { "kind": "process",    // traces over one time axis; the student scrubs along it
   "time": { "from", "to", "unit", "ticks"? },
   "traces": [{ "id", "label", "unit"?, "min", "max", "points": [[t, value], …] }],   // 1 to 4
@@ -838,7 +838,7 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "means"? (what the pattern shows: the conclusion the lecture draws from it),
   "accounts"?: [{ "label" (a model, theory or hypothesis the lecture weighs against this result),
                   "fits": true | false, "because" (why, in the lecture's terms) }],
-  "predict"?: { "question", "options", "answer", "why" } }   // asked before the data appear
+  "predict"?: { "question", "options", "answer" (the right option, written out), "why" } }   // asked before the data appear
 ```
 
 **Formulas** are ordinary maths, read by the app and never run as code:
