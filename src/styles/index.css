@@ -359,6 +359,14 @@
     animation: reveal-wipe 220ms var(--ease-out) both;
   }
 
+  /* A row that can be held (to arrange): no text selection or link
+     preview popping up under the thumb while it is held. */
+  .holdable {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   /* A verdict arrives by a wipe from the top, growing where it stands rather
      than popping in (the owner's tips, 2026-12-06: reveal with a mask; grow
      the same element). Quick, since it follows every answer. */

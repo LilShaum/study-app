@@ -32,6 +32,9 @@ import { groupsOf, putAway, setClassOrder, setLectureOrder } from '@/lib/library
 import { NumberOrder } from '@/components/NumberOrder';
 import { removeLecture } from '@/lib/library/removeLecture';
 import { ArrangeList } from '@/components/ArrangeList';
+import { useLongPress } from '@/lib/ui/useLongPress';
+import { HoldHint } from '@/components/HoldHint';
+import { useHeldBefore } from '@/lib/ui/useHeldBefore';
 import { ArrangeSheet, type ArrangeTarget } from '@/components/ArrangeSheet';
 import { classOf, lectureName } from '@/lib/progress/classExams';
 
@@ -80,6 +83,11 @@ export function LibraryRoute() {
   );
   const awayIds = ordered.filter((id) => !ids.includes(id));
   const [arranging, setArranging] = useState(false);
+  const [heldBefore, markHeld] = useHeldBefore();
+  const holdToArrange = useLongPress(() => {
+    setArranging(true);
+    markHeld();
+  });
   const [editing, setEditing] = useState<ArrangeTarget | null>(null);
   const bookmarks = useResumeStore((s) => s.byCourse);
   // J and K through the lectures, / to search (a computer's keyboard).
@@ -266,12 +274,11 @@ export function LibraryRoute() {
             <Icon name="plus" size={13} />
             New lecture
           </button>
-          {/* Beside Upload and New lecture, where the library's own actions
-              are: it sat by Tags at first and the owner could not find it
-              (2026-11-30). Order, names, classes, putting away, removing. */}
+          {/* Arranging is held, not a button (the owner, 2026-12-06: "more
+              integrated and hidden away but still intuitive to find"): hold
+              a lecture. For a keyboard, this shows when tabbed to. */}
           {ordered.length > 1 && !arranging && (
-            <button type="button" className="press tap-safe" onClick={() => setArranging(true)}>
-              <Icon name="edit" size={13} />
+            <button type="button" className="press tap-safe sr-only focus:not-sr-only" onClick={() => setArranging(true)}>
               Arrange
             </button>
           )}
@@ -419,7 +426,8 @@ export function LibraryRoute() {
                         type="button"
                         onClick={() => toggleClass(code)}
                         aria-expanded={open}
-                        className="group tap-safe flex min-w-0 flex-1 items-baseline gap-3 pb-3 pt-5 text-left"
+                        {...holdToArrange}
+                        className="holdable group tap-safe flex min-w-0 flex-1 items-baseline gap-3 pb-3 pt-5 text-left"
                       >
                         <span className="mark w-3 text-text-3" aria-hidden="true">
                           {open ? '▾' : '▸'}
@@ -436,7 +444,7 @@ export function LibraryRoute() {
                     </li>
                   ),
                   open && <li key={id} className="group relative border-b border-border">
-                    <Link to={`/study/${id}`} data-list-item className="entry py-4 pr-8">
+                    <Link to={`/study/${id}`} data-list-item className="holdable entry py-4 pr-8" {...holdToArrange}>
                       <span className="entry-num mark text-right text-text-3">
                         {roman(numberIn(id))}
                       </span>
@@ -495,6 +503,7 @@ export function LibraryRoute() {
               })}
             </ul>
           )}
+          {ordered.length > 1 && !heldBefore && <HoldHint what="your library" />}
           {awayIds.length > 0 && !isFiltering && <PutAwayFold ids={awayIds} courses={courses} />}
     </>
   );

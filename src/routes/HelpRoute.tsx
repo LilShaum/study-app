@@ -328,8 +328,8 @@ const SECTIONS: HelpSection[] = [
     title: 'Arranging your library',
     body: (
       <p>
-        <strong>Arrange</strong> on the library page (and beside Lectures on a class page) puts your classes and
-        lectures in the order you want: drag a row by the dots on its left. The order is used everywhere, so
+        <strong>Hold a lecture or a class</strong> on the library (or a lecture on a class page), or right-click it on a
+        computer, to arrange: put your classes and lectures in the order you want: drag a row by the dots on its left. The order is used everywhere, so
         Today, the numbers and a class&rsquo;s practice follow it. When a class&rsquo;s lecture names carry numbers
         (Sets 10&ndash;12, Week 3), <strong>Put in order</strong> sorts them in one tap. <strong>Edit</strong> on a
         row renames it, moves a lecture to another class or a new one, or puts it away. Renaming a class to a code

@@ -19,6 +19,13 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-09',
+    items: [
+      'Hold a lecture or a class (or right-click it) to arrange your library; the Arrange button is gone.',
+      'After you answer, the glossary waits for you to open it, with the card\'s own terms at the top.',
+    ],
+  },
+  {
     date: '2026-12-08',
     items: [
       'A cleaner look: one solid button for the next step, other actions as underlined words, flashcard grades on one ruled line, answers that open in place.',

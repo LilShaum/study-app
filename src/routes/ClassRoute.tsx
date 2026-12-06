@@ -28,6 +28,9 @@ import { ArrangeSheet, type ArrangeTarget } from '@/components/ArrangeSheet';
 import { setLectureOrder, putAway } from '@/lib/library/arrange';
 import { useLibraryStore } from '@/store/library';
 import { NumberOrder } from '@/components/NumberOrder';
+import { useLongPress } from '@/lib/ui/useLongPress';
+import { HoldHint } from '@/components/HoldHint';
+import { useHeldBefore } from '@/lib/ui/useHeldBefore';
 
 /** How far into a lecture the student is: never opened, partway, every item answered once. */
 function studied(course: Course, progress: Record<string, ItemResult>): string {
@@ -99,6 +102,11 @@ export function ClassRoute() {
   const [adding, setAdding] = useState(false);
   const [evening, setEvening] = useState(false);
   const [arranging, setArranging] = useState(false);
+  const [heldBefore, markHeld] = useHeldBefore();
+  const holdToArrange = useLongPress(() => {
+    setArranging(true);
+    markHeld();
+  });
   const navigate = useNavigate();
   const [arrangeTarget, setArrangeTarget] = useState<ArrangeTarget | null>(null);
   const classAway = useLibraryStore((s) => s.putAway.includes(normalizeCourseCode(code) ?? code));
@@ -276,12 +284,13 @@ export function ClassRoute() {
       <section className="mt-8">
         <div className="mb-2 flex items-baseline justify-between gap-4">
           <h2 className="mark text-text-3">Lectures</h2>
-          {/* Order and names, here where the student meets them; the
-              library's Arrange does the same for every class at once. */}
+          {/* Order and names, here where the student meets them: held, not a
+              button (the owner, 2026-12-06). Done while arranging; for a
+              keyboard, Arrange shows when tabbed to. */}
           <button
             type="button"
             onClick={() => setArranging(!arranging)}
-            className={`press tap-safe ${arranging ? 'press-ink' : ''}`}
+            className={`press tap-safe ${arranging ? 'press-ink' : 'sr-only focus:not-sr-only'}`}
           >
             {arranging ? 'Done' : 'Arrange'}
           </button>
@@ -311,7 +320,7 @@ export function ClassRoute() {
             const items = course.sections.reduce((n, s) => n + s.items.length, 0);
             return (
               <li key={id} className="group border-b border-border">
-                <Link to={`/study/${id}`} data-list-item className={`entry py-3 pr-2 ${wide ? 'entry-stack' : ''}`}>
+                <Link to={`/study/${id}`} data-list-item className={`holdable entry py-3 pr-2 ${wide ? 'entry-stack' : ''}`} {...holdToArrange}>
                   <span className="entry-num mark text-right text-text-3">{roman(i + 1)}</span>
                   <LazyTree courseId={id} course={course} progress={progress} className="entry-art h-10 w-10 sm:h-12 sm:w-12" />
                   <span className="entry-body min-w-0">
@@ -334,6 +343,7 @@ export function ClassRoute() {
           })}
         </ul>
         )}
+        {!arranging && lectures.length > 1 && !heldBefore && <HoldHint what="this class" lecturesOnly />}
         {arranging && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => setArrangeTarget({ kind: 'class', code: normalizeCourseCode(code) ?? code })} className="press tap-safe">
