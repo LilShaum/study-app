@@ -283,13 +283,9 @@
      square, where rounding read as out of place. */
   .cue-card {
     border-radius: 18px;
-    border: 1px solid var(--color-border-light);
-    background-color: color-mix(in srgb, var(--color-bg) 70%, white);
-    box-shadow: 0 10px 24px -16px rgba(40, 35, 20, 0.45);
-  }
-  html[data-theme='dark'] .cue-card {
-    background-color: color-mix(in srgb, var(--color-bg) 93%, white);
-    box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.7);
+    border: 1px solid var(--held-edge);
+    background-color: var(--held-bg);
+    box-shadow: var(--held-shadow);
   }
   /* Its verdicts: soft keys side by side, when the card comes back written
      under each. The whole column is the button, so the target is tall. */
@@ -338,13 +334,8 @@
      (from look B, 2026-12-06). */
   .float-bar {
     border-radius: 22px;
-    border: 1px solid var(--color-border-light);
-    box-shadow: 0 10px 30px -12px rgba(40, 35, 20, 0.45);
-  }
-  html[data-theme='dark'] .float-bar {
-    /* The dark page's own border colour all but vanished on the curve. */
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+    border: 1px solid var(--held-edge);
+    box-shadow: var(--held-shadow);
   }
 
   /* Not yet possible (Check answer before a pick): an outline waiting to
@@ -355,6 +346,17 @@
     color: var(--color-text-3);
     background: none;
     box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  }
+
+  /* The answer you gave, once checked: filled across in its verdict's
+     colour, with an edge in full colour (before checking only the letter
+     is filled). Soft enough that a wrong pick is not a red slab. */
+  .picked-fill {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    background-color: color-mix(in srgb, currentColor 11%, transparent);
+    box-shadow: inset 3px 0 0 currentColor;
+    animation: reveal-wipe 220ms var(--ease-out) both;
   }
 
   /* A verdict arrives by a wipe from the top, growing where it stands rather

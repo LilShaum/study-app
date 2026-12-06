@@ -182,6 +182,10 @@ function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = fal
           } else if (isSelected) {
             stateClasses = 'border-text text-text';
           }
+          // Once checked, the answer you gave is filled across, in its
+          // verdict's colour (the owner, 2026-12-06: "letter filled before
+          // checking and whole answer filled after checking").
+          if (revealed && isSelected) stateClasses += ' picked-fill';
           // Once revealed a mark beside the letter says what the letter cannot:
           // this one is the answer, this one was yours and wrong. The letter
           // stays: the mark used to replace it, so "The answer is D" named a

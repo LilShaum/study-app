@@ -190,7 +190,7 @@ export function Taking({
                     aria-checked={picked}
                     disabled={shown}
                     onClick={() => onPick(k, true)}
-                    className={`flex w-full items-center gap-3 border-0 border-b px-1 py-3 text-left text-small transition-colors disabled:cursor-default ${tone}`}
+                    className={`flex w-full items-center gap-3 border-0 border-b px-1 py-3 text-left text-small transition-colors disabled:cursor-default ${tone}${shown && picked ? ' picked-fill' : ''}`}
                   >
                     <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors ${picked ? (shown ? (right ? 'border-success bg-success text-bg' : 'border-error bg-error text-bg') : 'border-text bg-text text-bg') : 'border-current'}`}>
                       {shown && right ? '✓' : pickedWrong ? '✗' : ('ABCDE'[i] ?? i + 1)}
