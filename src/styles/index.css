@@ -826,6 +826,12 @@
     transform-box: view-box;
     animation: leaf-bud 900ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
   }
+  /* In a sitting, a leaf earned by an answer unfurls where you can watch it:
+     longer, and eased so the growth is seen rather than a pop. */
+  .leaf-bud.leaf-bud-sitting {
+    animation-duration: 1300ms;
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+  }
   @keyframes leaf-bud {
     0% {
       opacity: 0;
