@@ -663,8 +663,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
           full ink says the same thing in the page's own voice. */}
       <div className="mb-4 h-px w-full bg-border-strong">
         <div
-          className="h-px bg-text transition-all"
-          style={{ width: `${((index + 1) / items.length) * 100}%` }}
+          className="h-px w-full origin-left bg-text transition-transform duration-200 ease-out"
+          style={{ transform: `scaleX(${(index + 1) / items.length})` }}
         />
       </div>
 

@@ -250,7 +250,7 @@ function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = fal
           </button>
         </div>
       ) : (
-        <div className="mt-4">
+        <div className="mt-4" aria-live="polite">
           {keyBroken ? (
             <div className="font-medium text-warning">
               This question&rsquo;s answer key points outside its {options.length} option

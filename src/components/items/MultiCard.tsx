@@ -152,7 +152,7 @@ export function MultiCard({ item: written, onAnswered, onUnsure, keyboardEnabled
           </button>
         </div>
       ) : (
-        <div className="mt-4">
+        <div className="mt-4" aria-live="polite">
           {keyBroken ? (
             <div className="font-medium text-warning">
               This question&rsquo;s key marks no statement true, or names one that isn&rsquo;t there, so it
