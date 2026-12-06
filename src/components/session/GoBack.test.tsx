@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import type { Course } from '@/schema/course';
 import { useCoursesStore } from '@/store/courses';
 import { useProgressStore } from '@/store/progress';
@@ -144,10 +144,11 @@ describe('the pause between steps', () => {
       </MemoryRouter>,
     );
     const pauseButton = () => screen.queryByRole('button', { name: /^Next (section|step)$/ });
-    for (let i = 0; i < 30 && !pauseButton(); i++) fireEvent.click(screen.getByRole('button', { name: 'Next →' }));
+    // The one way on each card: Start reading, Skip on a question waiting for its answer, else Next.
+    for (let i = 0; i < 30 && !pauseButton(); i++) fireEvent.click(screen.getAllByRole('button', { name: /^(Next →|Skip|Start reading)$/ })[0]!);
     expect(pauseButton()).toBeTruthy();
     const after = useSessionStore.getState().index;
-    fireEvent.click(screen.getByRole('button', { name: '← Back' }));
+    fireEvent.click(screen.getByRole('button', { name: '← Last card' }));
     expect(pauseButton()).toBeNull();
     expect(useSessionStore.getState().index).toBe(after - 1);
   });
@@ -197,5 +198,72 @@ describe('the end of a sitting on a computer', () => {
     const missed = screen.getByRole('region', { name: 'Still to get right' });
     expect(missed.textContent).toContain(card.question);
     Reflect.deleteProperty(window, 'matchMedia');
+  });
+});
+
+describe('one way forward on a screen (the owner, 2026-12-06: "the double next buttons")', () => {
+  it('says Skip while a question waits for its answer, and Next once it is answered', () => {
+    useCoursesStore.setState({ courses: { back: lecture } });
+    render(
+      <MemoryRouter initialEntries={['/session/back/quiz']}>
+        <Routes>
+          <Route path="/session/:id/:mode" element={<SessionRoute />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('button', { name: 'Next →' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeTruthy();
+    const id = useSessionStore.getState().current()!.id;
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(`${id} right`) }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Next/ })).toHaveLength(1);
+  });
+
+  it('a flashcard left with I don’t know has one Next, the card’s own, which counts the miss', () => {
+    const cards = {
+      schema_version: '1.0',
+      metadata: { title: 'Cards' },
+      sections: [{ id: 's1', title: 'One', items: [{ id: 'f1', type: 'flashcard', front: 'Front?', back: 'Back.', difficulty: 'easy' }, { id: 'f2', type: 'flashcard', front: 'Other?', back: 'Other.', difficulty: 'easy' }] }],
+    } as unknown as Course;
+    useCoursesStore.setState({ courses: { cards } });
+    render(
+      <MemoryRouter initialEntries={['/session/cards/flashcards']}>
+        <Routes>
+          <Route path="/session/:id/:mode" element={<SessionRoute />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getAllByRole('button', { name: 'I don’t know' })[0]!);
+    expect(screen.getAllByRole('button', { name: /^Next/ })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Flip back' })).toBeNull();
+  });
+
+  it('a pause left showing in one lecture does not open in the next', () => {
+    const two = (title: string) => ({
+      schema_version: '1.0',
+      metadata: { title },
+      sections: [1, 2].map((n) => ({ id: `s${n}`, title: `${title} ${n}`, items: [mcq(`${title}${n}a`, 'A?'), mcq(`${title}${n}b`, 'B?')] })),
+    }) as unknown as Course;
+    useCoursesStore.setState({ courses: { a: two('Alpha'), b: two('Beta') } });
+    let go: (to: string) => void = () => {};
+    function Nav() {
+      go = useNavigate();
+      return null;
+    }
+    render(
+      <MemoryRouter initialEntries={['/session/a/learn']}>
+        <Nav />
+        <Routes>
+          <Route path="/session/:id/:mode" element={<SessionRoute />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const pause = () => screen.queryByRole('button', { name: /^Next (section|step)$/ });
+    for (let i = 0; i < 30 && !pause(); i++) fireEvent.click(screen.getAllByRole('button', { name: /^(Next →|Skip|Start reading)$/ })[0]!);
+    expect(pause()).toBeTruthy();
+    act(() => go('/session/b/learn'));
+    expect(pause()).toBeNull();
+    expect(screen.queryByText(/Alpha/)).toBeNull();
   });
 });

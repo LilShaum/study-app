@@ -20,7 +20,6 @@ interface ProblemCardProps {
   /** A problem checked against its steps: graded by the steps ticked, then on to the next card. */
   onGot?: () => void;
   onMissed?: () => void;
-  onNext?: () => void;
   /** True only for the one card in a study session. */
   keyboardEnabled?: boolean;
   frame?: ItemFrame;
@@ -64,7 +63,6 @@ export function ProblemCard({
   onOverride,
   onGot,
   onMissed,
-  onNext,
   keyboardEnabled = false,
   frame = 'card',
   learning = false,
@@ -363,12 +361,7 @@ export function ProblemCard({
             </div>
           ) : (
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              {onNext && (
-                // Hidden on a phone, where the bar below has Next (see RecallCard).
-                <button type="button" onClick={onNext} className="press tap-safe hidden sm:inline-flex">
-                  Next
-                </button>
-              )}
+              
               {/* For when the checker is wrong: a right answer typed another way.
                   Not after help: that is not the checker's call. */}
               {!dontKnow && !(verdict?.right && hints > 0) && (

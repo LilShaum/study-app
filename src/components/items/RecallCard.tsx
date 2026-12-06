@@ -19,7 +19,6 @@ interface RecallCardProps {
   onOverride?: (correct: boolean) => void;
   /** The answer named a different term: its definition's id, to remember the pair. */
   onConfused?: (otherDefinitionId: string) => void;
-  onNext?: () => void;
   /** True only for the one card in a study session. */
   keyboardEnabled?: boolean;
   frame?: ItemFrame;
@@ -59,7 +58,6 @@ export function RecallCard({
   onAnswered,
   onOverride,
   onConfused,
-  onNext,
   keyboardEnabled = false,
   frame = 'card',
   learning = false,
@@ -202,13 +200,7 @@ export function RecallCard({
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            {onNext && (
-              // Hidden on a phone, where the Prev/Next bar below does the job
-              // (see McqCard). On a desktop it stays.
-              <button type="button" onClick={onNext} className="press tap-safe hidden sm:inline-flex">
-                Next
-              </button>
-            )}
+            
             {/* The fallback for when the grader is wrong. One tap either way,
                 and it can be flipped back; it corrects the attempt already
                 recorded rather than recording another. */}

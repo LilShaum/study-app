@@ -106,7 +106,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
             after a mis-tap. In the header, not on the answer face, which
             takes its height from the question side and has no room to
             spare. Turning back cannot hide what was seen. */}
-        {flipped && (
+        {flipped && !dontKnow && (
           <button type="button" onClick={() => setFlipped(false)} className="tap-safe ml-auto text-text-3 hover:text-text">
             Flip back
           </button>

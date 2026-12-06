@@ -1053,7 +1053,12 @@ its side, sits on a desk with room to look around: the page spreads out.
 
 - **A sitting on a phone** (2026-11-25): the whole screen, no running
   head; Prev, the glossary and Next in a bar at the bottom; the glossary a
-  sheet, greyed while a question waits. Once an answer is in, a swipe turns
+  sheet, greyed while a question waits. One way forward on a screen (the
+  owner, 2026-12-06: "the double next buttons"): where the card holds its
+  own way on (Start reading, Check, a flashcard's grades, the Next after
+  I don't know), the bar's button says Skip, quietly, or is absent on a
+  section's first page; it says Next only once the card is done. No card
+  has a Next of its own beside the bar's, at any width. Once an answer is in, a swipe turns
   the page: left on, right back; never on a waiting question, never a
   verdict (docs/proposals/swipes.md). One motion (the owner, 2026-11-25:
   "when you let go it just jumps"): the page stays under the finger 1:1,

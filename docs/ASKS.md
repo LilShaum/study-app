@@ -20,6 +20,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Iron out the UI after the recent changes** (2026-12-06: "I think some more ui/ux ironing out is probably left to do after all the changes. Like how I noticed the double next buttons"; and the ten interaction tips, `docs/FEEDBACK.md`). Fixes on claude/project-thread-t2vbk3. Open until merged and live.
 - **App icon on the page's paper** (2026-11-30: "i like the new leaf thing
   for the icon but the background is just white. if it was the paper
   texture like the background it would be much better"). In PR #21; the

@@ -23,8 +23,6 @@ interface McqCardProps {
   /** `picked`: the chosen option's index in the lecture file, whatever order it was shown in. */
   /** `sure`: false when Not sure was tapped before checking; absent for I don't know. */
   onAnswered?: (correct: boolean, picked?: number, sure?: boolean) => void;
-  /** Shows an inline "Next →" link after the answer is revealed. */
-  onNext?: () => void;
   /** Only true for the single card in a study session, never in Browse. */
   keyboardEnabled?: boolean;
   /** "I wasn't sure", tapped after checking (the owner, 2026-11-20). */
@@ -40,12 +38,12 @@ interface McqCardProps {
 export function McqCard(props: McqCardProps) {
   const w = props.item;
   if (isFigureMcq(w) && w.figure.ask.kind === 'arrows' && w.figure.diagram.kind === 'mechanism') {
-    return <ArrowsCard title={w.figure.title} question={w.question} diagram={w.figure.diagram} difficulty={w.difficulty} onAnswered={props.onAnswered} onNext={props.onNext} frame={props.frame} />;
+    return <ArrowsCard title={w.figure.title} question={w.question} diagram={w.figure.diagram} difficulty={w.difficulty} onAnswered={props.onAnswered} frame={props.frame} />;
   }
   return <ChoiceCard {...props} />;
 }
 
-function ChoiceCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabled = false, frame = 'card', learning = false, idea }: McqCardProps) {
+function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = false, frame = 'card', learning = false, idea }: McqCardProps) {
   // A new order at every showing, the key and notes following (lib/sessions/optionOrder).
   const [seed] = useState(() => Math.random().toString(36));
   const order = useMemo(() => orderForShowing(written.id, written.options ?? [], written.correct_index, seed), [written, seed]);
@@ -273,14 +271,7 @@ function ChoiceCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabl
           {/* The chain walked step by step under the verdict, so the verdict stays beside the options. */}
           {chain && <div className="mt-3"><ChainQuestion chain={chain} revealed right={options[item.correct_index] ?? ''} chosen={selected >= 0 ? options[selected] : undefined} /></div>}
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2 empty:hidden">
-            {onNext && (
-              // Desktop only. On a phone the Prev/Next bar sits just below and
-              // two Next buttons one above the other read as a mistake; on a
-              // desktop this one stays, beside the explanation you just read.
-              <button type="button" onClick={onNext} className="press tap-safe hidden sm:inline-flex">
-                Next
-              </button>
-            )}
+            
             {/* Not sure, after the answer too: a right guess is said to be one,
                 and its why opens, as Not sure before checking does. */}
             {!dontKnow && !keyBroken && (unsure ? (

@@ -141,10 +141,10 @@ export function MechanismView({ diagram, title }: { diagram: MechanismDiagram; t
         <span className="mark text-text-3">{done ? 'Product' : `Step ${step + 1} of ${last}`}</span>
         <span className="flex gap-4">
           <button type="button" disabled={step === 0} onClick={() => setStep(step - 1)} className="tap-safe text-small text-accent disabled:text-text-3">
-            ← Back
+            ← Step back
           </button>
           <button type="button" disabled={done} onClick={() => setStep(step + 1)} className="tap-safe text-small text-accent disabled:text-text-3">
-            Next →
+            {step + 1 < last ? 'Next step' : 'See the product'}
           </button>
         </span>
       </div>
