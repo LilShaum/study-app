@@ -248,14 +248,14 @@ function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = fal
             type="button"
             aria-pressed={unsure}
             onClick={() => setUnsure((u) => !u)}
-            className={`tap-safe text-small underline-offset-4 hover:underline ${unsure ? 'text-accent underline decoration-accent decoration-2' : 'text-text-3 hover:text-text'}`}
+            className={`press tap-safe ${unsure ? 'text-text decoration-2' : 'text-text-2'}`}
           >
             Not sure
           </button>
           <button
             type="button"
             onClick={giveUp}
-            className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+            className="press tap-safe text-text-2"
           >
             I don&rsquo;t know
           </button>
@@ -294,7 +294,7 @@ function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = fal
                   setUnsure(true);
                   onUnsure?.();
                 }}
-                className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+                className="press tap-safe text-text-2"
               >
                 I wasn&rsquo;t sure
               </button>

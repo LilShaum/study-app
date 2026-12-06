@@ -251,11 +251,11 @@ export function PushArrows({ diagram, title, onDone }: { diagram: MechanismDiagr
                 Check this step
               </button>
               {drawn.length > 0 && (
-                <button type="button" onClick={() => { setDrawn([]); setPick(null); }} className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+                <button type="button" onClick={() => { setDrawn([]); setPick(null); }} className="press tap-safe text-text-2">
                   Clear arrows
                 </button>
               )}
-              <button type="button" onClick={show} className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+              <button type="button" onClick={show} className="press tap-safe text-text-2">
                 {tries > 0 ? 'Show me' : 'I don’t know'}
               </button>
             </>

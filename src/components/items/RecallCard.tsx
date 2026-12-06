@@ -167,7 +167,7 @@ export function RecallCard({
         )}
       </form>
       {!verdict && (
-        <button type="button" onClick={giveUp} className="tap-safe mt-2 text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+        <button type="button" onClick={giveUp} className="press tap-safe mt-2 text-text-2">
           I don&rsquo;t know
         </button>
       )}

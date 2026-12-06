@@ -258,12 +258,12 @@ export function ProblemCard({
             <button
               type="button"
               onClick={() => setHints((h) => h + 1)}
-              className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+              className="press tap-safe text-text-2"
             >
               {hints === 0 ? 'Stuck? Show the first step' : 'Show the next step'}
             </button>
           )}
-          <button type="button" onClick={giveUp} className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+          <button type="button" onClick={giveUp} className="press tap-safe text-text-2">
             I don&rsquo;t know
           </button>
         </div>

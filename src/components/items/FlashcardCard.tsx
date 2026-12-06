@@ -152,7 +152,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
                 setDontKnow(true);
                 setFlipped(true);
               }}
-              className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+              className="press tap-safe text-text-2"
             >
               I don&rsquo;t know
             </button>
@@ -326,7 +326,7 @@ function WrittenCard({
                 setDontKnow(true);
                 setShown(true);
               }}
-              className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+              className="press tap-safe text-text-2"
             >
               I don&rsquo;t know
             </button>
