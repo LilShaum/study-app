@@ -6,6 +6,7 @@ import { CurveView } from './CurveView';
 import { ModelView } from './ModelView';
 import { ProcessView } from './ProcessView';
 import { MechanismFigure } from './MechanismFigure';
+import { ResultsView } from './ResultsView';
 
 /**
  * A diagram the app draws from the generator's description
@@ -31,13 +32,14 @@ type Box = { x: number; y: number; w: number; h: number };
  * a what-if already tried, a process stopped at a moment with its phases
  * unnamed.
  */
-export type DiagramFocus = { whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number> };
+export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number> };
 
 export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
   if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;
   if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'results') return <ResultsView diagram={diagram} title={title} still={still} hidden={focus?.hideData} grow={focus?.grow} />;
   if (diagram.kind === 'process') return <ProcessView diagram={diagram} title={title} still={still} at={focus?.at} hidePhases={focus?.hidePhases} />;
   const tree = asDecisionTree(diagram);
   if (tree) {

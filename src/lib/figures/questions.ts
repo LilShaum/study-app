@@ -1,5 +1,6 @@
 import type { GraphicItem, McqItem } from '@/schema/course';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
+import { supportedAccount } from './results';
 
 /**
  * Questions asked ON a figure, made by the app from the figure itself
@@ -26,7 +27,11 @@ export type FigureAsk =
   /** A comparison with one cell asked: which of the things has it? */
   | { kind: 'compare'; row: number }
   /** A mechanism: the student pushes the arrows, step by step, and the engine marks them. */
-  | { kind: 'arrows' };
+  | { kind: 'arrows' }
+  /** A study's results: predict the pattern before the data appear. */
+  | { kind: 'pattern' }
+  /** A study's results, data shown: which of the lecture's accounts do they support? */
+  | { kind: 'account' };
 
 export type FigureMcq = McqItem & {
   /** The figure the question is asked on; never in a file, made each session. */
@@ -130,6 +135,29 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
   if (diagram.kind === 'mechanism') {
     // Drawn, not chosen: the options are only there so every mode can treat it as a question.
     out.push({ ...base(g, diagram, { kind: 'arrows' }, 'arrows'), question: `Push the arrows: ${g.title.replace(/[.]$/, '')}.`, options: ['Right', 'Not right'], correct_index: 0 });
+  }
+
+  if (diagram.kind === 'results') {
+    // Predict, then see: the pattern the student commits to before the bars rise.
+    const p = diagram.predict;
+    if (p) {
+      const opts = withAnswer(p.answer, p.options.filter((o) => o !== p.answer));
+      if (opts) out.push({ ...base(g, diagram, { kind: 'pattern' }, 'pattern'), question: p.question, ...opts, ...(p.why ? { explanation: p.why } : {}) });
+    }
+    // Reading the data against the models: what the study guide calls a study's implications.
+    const fit = supportedAccount(diagram);
+    if (fit) {
+      const opts = withAnswer(fit.label, diagram.accounts.filter((a) => !a.fits).map((a) => a.label));
+      if (opts) {
+        out.push({
+          ...base(g, diagram, { kind: 'account' }, 'account'),
+          difficulty: 'hard',
+          question: 'Which account do these results support?',
+          ...opts,
+          ...(fit.because ? { explanation: fit.because } : {}),
+        });
+      }
+    }
   }
 
   return out.slice(0, PER_FIGURE);
