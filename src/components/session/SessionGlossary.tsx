@@ -24,15 +24,9 @@ function cardTexts(card: unknown): string[] {
  * the meaning of a word in front of you is beside it without a search. Only
  * ever shown once the card is answered or is for reading: the glossary is
  * shut while a question waits.
- *
- * `quiet`, for the margin where it is always in view (1280px up): only the
- * card's own terms, the whole list behind "All terms". The whole glossary
- * opening beside an answer you just missed was overwhelming (the owner,
- * 2026-12-06: "maybe like just the terms on the card at most").
  */
-export function SessionGlossary({ entries, card, quiet = false }: { entries: GlossaryEntry[]; card?: unknown; quiet?: boolean }) {
+export function SessionGlossary({ entries, card }: { entries: GlossaryEntry[]; card?: unknown }) {
   const [search, setSearch] = useState('');
-  const [all, setAll] = useState(false);
   const shown = useMemo(() => filterGlossary(entries, search), [entries, search]);
   const texts = useMemo(() => cardTexts(card), [card]);
   const onCard = useMemo(
@@ -41,8 +35,6 @@ export function SessionGlossary({ entries, card, quiet = false }: { entries: Glo
   );
   const here = new Set(onCard.map(({ item }) => item.id));
   const rest = shown.filter(({ item }) => !here.has(item.id));
-  // Quiet: the rest waits behind a word until asked for, or searched.
-  const restOpen = !quiet || all || !!search.trim();
 
   const entry = ({ item }: GlossaryEntry) => (
     <div key={item.id} className="border-b border-border py-2">
@@ -74,18 +66,8 @@ export function SessionGlossary({ entries, card, quiet = false }: { entries: Glo
             <dl className="border-t border-border">{onCard.map(entry)}</dl>
           </section>
         )}
-        {restOpen ? (
-          <>
-            {onCard.length > 0 && rest.length > 0 && <h3 className="mark mb-1 text-text-3">All terms</h3>}
-            <dl className="border-t border-border">{rest.map(entry)}</dl>
-          </>
-        ) : (
-          rest.length > 0 && (
-            <button type="button" onClick={() => setAll(true)} className="press tap-safe text-text-2">
-              All terms ({rest.length}) ▸
-            </button>
-          )
-        )}
+        {onCard.length > 0 && rest.length > 0 && <h3 className="mark mb-1 text-text-3">All terms</h3>}
+        <dl className="border-t border-border">{rest.map(entry)}</dl>
         {shown.length === 0 && <p className="py-3 text-text-3">No terms match.</p>}
       </div>
     </section>

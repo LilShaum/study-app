@@ -106,6 +106,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // spans several lectures, so it has none.
   const glossary = useMemo(() => (mixedClass ? [] : glossaryOf(course)), [course, mixedClass]);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  /** The card whose answered question had the margin's glossary opened (1280px up). */
+  const [marginGlossaryFor, setMarginGlossaryFor] = useState<string | null>(null);
   // Three columns from 1280px: the glossary then has its own margin, so the
   // button that swaps it in only exists below that (and is not drawn twice).
   const threeColumns = useMediaQuery('(min-width: 1280px)');
@@ -206,6 +208,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // Subscribed, so the step line's switch follows the section's choice.
   const sectionQuestionsFirst = useLearnStore((s) => (current ? s.startedQuestionsFirst(lectureOf(current, courseId), current._sectionId) : false));
   const questionUp = !pause && !!current && QUESTION_TYPES.has(current.type) && !answeredIndices.has(index);
+  const answeredQuestion = !pause && !!current && QUESTION_TYPES.has(current.type) && answeredIndices.has(index);
   /**
    * One way forward on a screen (the owner, 2026-12-06: "the double next
    * buttons"). Where the card holds its own way on (a section's Start
@@ -1055,9 +1058,22 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
                   <span className="sr-only">Shut while a question is asked. It opens after you answer.</span>
                 </p>
               </section>
+            ) : answeredQuestion && marginGlossaryFor !== current?.id ? (
+              // Answered: yours to open, not opened for you. The whole list
+              // arriving beside an answer just missed was overwhelming, and
+              // left nothing to choose (the owner, 2026-12-06: "you are
+              // allowed to open it and it opens with the related terms to
+              // the question at the top").
+              <section aria-label="Glossary" className="text-small">
+                <h2 className="mark mb-2 text-text-3">Glossary</h2>
+                <div className="border-t border-border pt-3">
+                  <button type="button" onClick={() => setMarginGlossaryFor(current?.id ?? null)} className="press tap-safe text-text-2">
+                    Open the glossary ▸
+                  </button>
+                </div>
+              </section>
             ) : (
-              // Keyed by card: each new card starts with only its own terms.
-              <SessionGlossary key={current?.id} entries={glossary} card={current} quiet />
+              <SessionGlossary entries={glossary} card={current} />
             )}
           </div>
         )}

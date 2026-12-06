@@ -41,19 +41,4 @@ describe('SessionGlossary', () => {
     expect(onCard.textContent).toContain('Sarcomere');
     expect(onCard.textContent).not.toContain('Troponin');
   });
-
-  it('quiet: shows only the card\'s terms until All terms is asked for (the owner, 2026-12-06)', () => {
-    const card = { id: 'q1', type: 'mcq', question: 'What does the sarcomere shorten by?', options: ['Sliding filaments', 'Growth'] };
-    render(<SessionGlossary entries={glossaryOf(course)} card={card} quiet />);
-    expect(screen.getByText('Sarcomere')).toBeTruthy();
-    expect(screen.queryByText('Troponin')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /All terms/ }));
-    expect(screen.getByText('Troponin')).toBeTruthy();
-  });
-
-  it('quiet: a search still reaches every term', () => {
-    render(<SessionGlossary entries={glossaryOf(course)} card={{ id: 'q', type: 'mcq', question: 'Sarcomere?' }} quiet />);
-    fireEvent.change(screen.getByPlaceholderText('Find a term'), { target: { value: 'calcium' } });
-    expect(screen.getByText('Troponin')).toBeTruthy();
-  });
 });
