@@ -117,6 +117,9 @@ describe('the glossary margin at 1280px and up', () => {
     const id = useSessionStore.getState().current()!.id;
     fireEvent.click(screen.getByRole('radio', { name: new RegExp(`${id} right`) }));
     fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    // Answered: only the card's own terms; the whole list waits behind a word (2026-12-06).
+    expect(screen.queryByText('Fatty sheath around an axon.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /All terms/ }));
     expect(screen.getByText('Fatty sheath around an axon.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Next →' }));
     expect(screen.queryByText('Fatty sheath around an axon.')).toBeNull();

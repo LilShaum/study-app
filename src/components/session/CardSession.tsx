@@ -1056,7 +1056,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
                 </p>
               </section>
             ) : (
-              <SessionGlossary entries={glossary} card={current} />
+              // Keyed by card: each new card starts with only its own terms.
+              <SessionGlossary key={current?.id} entries={glossary} card={current} quiet />
             )}
           </div>
         )}

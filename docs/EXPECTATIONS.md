@@ -1017,7 +1017,10 @@ its side, sits on a desk with room to look around: the page spreads out.
   of the left margin swaps it for the terms, "← This sitting" swaps back.
   Not in a sitting that mixes lectures. It is shut while a question is on
   screen and not yet answered, as the term asked would be in it; it says
-  so and why, and opens after the answer (the owner, 2026-11-17). Reading
+  so and why, and opens after the answer (the owner, 2026-11-17), with only
+  the terms on that card; the whole list waits behind "All terms" or a
+  search ("its overwhelming … just the terms on the card at most", the
+  owner, 2026-12-06). Reading
   cards and an answered card have it. The keys are one quiet line under
   the card on a screen with a keyboard, only the ones that work on this
   card now ("1-4 choose, Enter check" before an answer, "next" after);
