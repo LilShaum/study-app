@@ -115,6 +115,8 @@ export function ResultsView({ diagram, title, still, hidden = false, grow = fals
   const barW = groupW / series.length;
   const barX = (s: number, c: number) => cx(c) - groupW / 2 + s * barW;
   const digits = Math.min(2, Math.max(0, ...series.flatMap((s) => s.values).map((v) => (v == null || Number.isInteger(v) ? 0 : (String(v).split('.')[1]?.length ?? 0)))));
+  // Enough places that every tick reads as its own value (0.25, not 0.3).
+  const tickDigits = Math.max(0, ...scale.ticks.map((t) => (Number.isInteger(t) ? 0 : (String(t).split('.')[1]?.length ?? 0))));
   const many = series.length > 1;
   // Printed values only where the slide printed them, and only where they fit over their bar.
   const printValues = diagram.exact && (line ? series.length === 1 : barW >= 16);
@@ -171,7 +173,7 @@ export function ResultsView({ diagram, title, still, hidden = false, grow = fals
           <g key={t}>
             <line x1={L} x2={W - R} y1={Y(t)} y2={Y(t)} stroke="currentColor" strokeWidth={0.5} className="text-border" />
             <text x={L - 5} y={Y(t) + 3} textAnchor="end" className="fill-text-3 font-display text-[10px] tabular-nums">
-              {formatNumber(t, Math.abs(t) < 10 && !Number.isInteger(t) ? 1 : 0)}
+              {formatNumber(t, tickDigits)}
             </text>
           </g>
         ))}
