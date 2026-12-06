@@ -200,9 +200,9 @@ export function ClassRoute() {
             <li key={m.label} className="border-b border-border pb-3">
               <Link to={m.to} className="group tap-safe flex items-baseline gap-3 pt-3">
                 <span className="font-display text-body text-text group-hover:text-accent">{m.label}</span>
-                {/* The library's mark for a page to go to: these rows read as text without it. */}
+                {/* › marks a page to go to (▸ opens in place): these rows read as text without it. */}
                 <span aria-hidden="true" className="mark ml-auto text-text-3 group-hover:text-accent">
-                  ▸
+                  ›
                 </span>
               </Link>
               <span className="mt-0.5 block text-small text-text-3">{m.use}</span>

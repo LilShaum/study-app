@@ -23,8 +23,6 @@ interface McqCardProps {
   /** `picked`: the chosen option's index in the lecture file, whatever order it was shown in. */
   /** `sure`: false when Not sure was tapped before checking; absent for I don't know. */
   onAnswered?: (correct: boolean, picked?: number, sure?: boolean) => void;
-  /** Shows an inline "Next →" link after the answer is revealed. */
-  onNext?: () => void;
   /** Only true for the single card in a study session, never in Browse. */
   keyboardEnabled?: boolean;
   /** "I wasn't sure", tapped after checking (the owner, 2026-11-20). */
@@ -40,12 +38,23 @@ interface McqCardProps {
 export function McqCard(props: McqCardProps) {
   const w = props.item;
   if (isFigureMcq(w) && w.figure.ask.kind === 'arrows' && w.figure.diagram.kind === 'mechanism') {
-    return <ArrowsCard title={w.figure.title} question={w.question} diagram={w.figure.diagram} difficulty={w.difficulty} onAnswered={props.onAnswered} onNext={props.onNext} frame={props.frame} />;
+    return <ArrowsCard title={w.figure.title} question={w.question} diagram={w.figure.diagram} difficulty={w.difficulty} onAnswered={props.onAnswered} frame={props.frame} />;
   }
   return <ChoiceCard {...props} />;
 }
 
-function ChoiceCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabled = false, frame = 'card', learning = false, idea }: McqCardProps) {
+/**
+ * The letter of the option you picked is struck in ink (the ink and margin
+ * look, 2026-12-06): before checking, your choice; after, your choice in the
+ * colour of its verdict, and a right one settles once (pulse to confirm).
+ */
+function letterInk(revealed: boolean, picked: boolean, right: boolean): string {
+  if (!picked) return 'border-current';
+  if (!revealed) return 'border-text bg-text text-bg';
+  return right ? 'settle border-success bg-success text-bg' : 'border-error bg-error text-bg';
+}
+
+function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = false, frame = 'card', learning = false, idea }: McqCardProps) {
   // A new order at every showing, the key and notes following (lib/sessions/optionOrder).
   const [seed] = useState(() => Math.random().toString(36));
   const order = useMemo(() => orderForShowing(written.id, written.options ?? [], written.correct_index, seed), [written, seed]);
@@ -193,7 +202,7 @@ function ChoiceCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabl
                 className={`flex w-full items-center gap-3 border-0 border-b px-1 py-3 text-left text-small transition-colors disabled:cursor-default ${stateClasses}`}
               >
                 <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold"
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors ${letterInk(revealed && !keyBroken, isSelected, isCorrectOpt)}`}
                   aria-label={mark === '✓' ? `${letter}, the answer` : mark === '✗' ? `${letter}, your answer` : undefined}
                 >
                   {letter}
@@ -215,8 +224,8 @@ function ChoiceCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabl
                 <div
                   className={
                     chosenWrong
-                      ? 'mt-1.5 border-l-2 border-error py-0.5 pl-3 text-small text-text-2'
-                      : 'mt-1 pl-3 text-xs text-text-3'
+                      ? 'reveal mt-1.5 border-l-2 border-error py-0.5 pl-3 text-small text-text-2'
+                      : 'reveal mt-1 pl-3 text-xs text-text-3'
                   }
                 >
                   <span className={chosenWrong ? 'text-error' : 'text-text-2'}>
@@ -239,20 +248,20 @@ function ChoiceCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabl
             type="button"
             aria-pressed={unsure}
             onClick={() => setUnsure((u) => !u)}
-            className={`tap-safe text-small underline-offset-4 hover:underline ${unsure ? 'text-accent underline decoration-accent decoration-2' : 'text-text-3 hover:text-text'}`}
+            className={`press tap-safe ${unsure ? 'text-text decoration-2' : 'text-text-2'}`}
           >
             Not sure
           </button>
           <button
             type="button"
             onClick={giveUp}
-            className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+            className="press tap-safe text-text-2"
           >
             I don&rsquo;t know
           </button>
         </div>
       ) : (
-        <div className="mt-4">
+        <div className="reveal mt-4" aria-live="polite">
           {keyBroken ? (
             <div className="font-medium text-warning">
               This question&rsquo;s answer key points outside its {options.length} option
@@ -273,14 +282,7 @@ function ChoiceCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabl
           {/* The chain walked step by step under the verdict, so the verdict stays beside the options. */}
           {chain && <div className="mt-3"><ChainQuestion chain={chain} revealed right={options[item.correct_index] ?? ''} chosen={selected >= 0 ? options[selected] : undefined} /></div>}
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2 empty:hidden">
-            {onNext && (
-              // Desktop only. On a phone the Prev/Next bar sits just below and
-              // two Next buttons one above the other read as a mistake; on a
-              // desktop this one stays, beside the explanation you just read.
-              <button type="button" onClick={onNext} className="press tap-safe hidden sm:inline-flex">
-                Next
-              </button>
-            )}
+            
             {/* Not sure, after the answer too: a right guess is said to be one,
                 and its why opens, as Not sure before checking does. */}
             {!dontKnow && !keyBroken && (unsure ? (
@@ -292,7 +294,7 @@ function ChoiceCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabl
                   setUnsure(true);
                   onUnsure?.();
                 }}
-                className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+                className="press tap-safe text-text-2"
               >
                 I wasn&rsquo;t sure
               </button>

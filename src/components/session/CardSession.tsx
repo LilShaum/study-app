@@ -206,6 +206,15 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // Subscribed, so the step line's switch follows the section's choice.
   const sectionQuestionsFirst = useLearnStore((s) => (current ? s.startedQuestionsFirst(lectureOf(current, courseId), current._sectionId) : false));
   const questionUp = !pause && !!current && QUESTION_TYPES.has(current.type) && !answeredIndices.has(index);
+  /**
+   * One way forward on a screen (the owner, 2026-12-06: "the double next
+   * buttons"). Where the card holds its own way on (a section's Start
+   * reading, a question's Check, a flashcard's grades, the Next after I don't
+   * know), the bar's button would move on without counting anything, so it
+   * says what it does, Skip, quietly; Next is Next only once the card is done.
+   */
+  const forward: 'next' | 'skip' | 'none' = current?.type === 'slides' ? 'none' : questionUp ? 'skip' : 'next';
+  const forwardLabel = forward === 'skip' ? 'Skip' : hasNext ? 'Next →' : 'Finish';
   // Only once the answer is showing, never on a question still waiting for
   // one (a swipe can be an accident). A flipped flashcard takes its own
   // swipes, as its verdict.
@@ -639,10 +648,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
             {mode === 'adaptive' ? index + 1 : mode === 'learn' || mode === 'today' ? partCount(items, index, course) : `${index + 1} / ${items.length}`}
           </span>
         </span>
-        <div className="flex gap-3 text-sm">
-          <span className="text-success">✓ {score.got}</span>
-          <span className="text-error">✗ {score.missed}</span>
-        </div>
+        {/* No running score: a tally of ticks and crosses read as a game's
+            scoreboard (the fresh-eyes review, 2026-12-06). The end of the
+            sitting still says how it went. A twin of Back keeps the mode
+            centred. */}
+        <span aria-hidden="true" className="invisible text-sm">← Back</span>
       </div>
 
       {/* The bar alone. Its caption said "12 / 46" directly under a bar that
@@ -654,8 +664,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
           full ink says the same thing in the page's own voice. */}
       <div className="mb-4 h-px w-full bg-border-strong">
         <div
-          className="h-px bg-text transition-all"
-          style={{ width: `${((index + 1) / items.length) * 100}%` }}
+          className="h-px w-full origin-left bg-text transition-transform duration-200 ease-out"
+          style={{ transform: `scaleX(${(index + 1) / items.length})` }}
         />
       </div>
 
@@ -771,8 +781,9 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {/* Back to the card just answered (the owner, 2026-11-20: "an
                 option to go back beside next section and stop here"). */}
+            {/* "Last card", not "Back": the page's own ← Back, above, leaves the sitting. */}
             <button type="button" onClick={backFromPause} className="press tap-safe">
-              ← Back
+              ← Last card
             </button>
             <button type="button" onClick={() => {
               setPause(null);
@@ -851,8 +862,14 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
           <button type="button" disabled={!hasPrev} onClick={prev} className="press">
             ← Prev
           </button>
-          <button type="button" onClick={handleNext} className="press">
-            {hasNext ? 'Next →' : 'Finish'}
+          <button
+            type="button"
+            onClick={handleNext}
+            className={forward === 'skip' ? 'tap-safe text-small text-text-3 hover:text-text' : forward === 'none' ? 'invisible' : 'press press-ink'}
+            aria-hidden={forward === 'none' || undefined}
+            tabIndex={forward === 'none' ? -1 : undefined}
+          >
+            {forwardLabel}
           </button>
         </div>
       ) : (
@@ -870,14 +887,20 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
                   type="button"
                   onClick={() => setPhoneGlossary(true)}
                   disabled={questionUp}
-                  className="tap-safe flex flex-col items-center text-small text-text-2 disabled:text-text-3"
+                  className="tap-safe flex flex-col items-center justify-center text-small text-text-2 disabled:text-text-3"
                 >
                   Glossary
                   {questionUp && <span className="sr-only">, after you answer</span>}
                 </button>
               )}
-              <button type="button" onClick={handleNext} className="press tap-safe">
-                {hasNext ? 'Next →' : 'Finish'}
+              <button
+                type="button"
+                onClick={handleNext}
+                className={forward === 'skip' ? 'tap-safe min-w-[5.5rem] text-right text-small text-text-3' : forward === 'none' ? 'invisible min-w-[5.5rem]' : 'press press-ink tap-safe'}
+                aria-hidden={forward === 'none' || undefined}
+                tabIndex={forward === 'none' ? -1 : undefined}
+              >
+                {forwardLabel}
               </button>
             </div>
           </ThumbBar>
@@ -910,7 +933,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
               </button>
             </>
           ) : (
-            <button type="button" className="tap-safe text-text-3 underline-offset-4 hover:text-text hover:underline" onClick={() => setAsking(true)}>
+            <button type="button" className="press tap-safe text-text-3" onClick={() => setAsking(true)}>
               Not needed?
             </button>
           )}

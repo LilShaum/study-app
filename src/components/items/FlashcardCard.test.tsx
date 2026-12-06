@@ -51,7 +51,8 @@ describe('FlashcardCard, flip grades', () => {
   it('offers Got it, Hard and Missed it in that order, each saying when the card comes back', () => {
     render(<FlashcardCard item={card({ back: 'Mitochondria.' })} comesBack={{ got: 'on Friday', hard: 'tomorrow', missed: 'later today' }} />);
     flip();
-    const names = screen.getAllByRole('button').map((b) => b.textContent).filter((t) => /^(Got it|Hard|Missed it)$/.test(t ?? ''));
+    // The label is the cell's first text; when it comes back sits under it.
+    const names = screen.getAllByRole('button').map((b) => b.firstChild?.textContent).filter((t) => /^(Got it|Hard|Missed it)$/.test(t ?? ''));
     expect(names).toEqual(['Got it', 'Hard', 'Missed it']);
     expect(screen.getByRole('button', { name: 'Hard' }).getAttribute('aria-describedby')).toBeTruthy();
     expect(screen.getByText('tomorrow')).toBeTruthy();

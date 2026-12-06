@@ -20,6 +20,8 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Iron out the UI after the recent changes** (2026-12-06: "I think some more ui/ux ironing out is probably left to do after all the changes. Like how I noticed the double next buttons"; and the ten interaction tips, `docs/FEEDBACK.md`). Fixes on claude/project-thread-t2vbk3. Open until merged and live.
+  2026-12-06, widened: "I think we have a lot of half assed ui/ux elements for example the buttons are all rectangles … repetitive and over used or at least not refined". Three looks (A ink and margin, B soft paper, C herbarium) shown on https://claude.ai/artifact/4isXLq91Wx9NWS1dV2HWHo; build across the app once the owner picks. A fresh-eyes student review also found, for the parked "Learn reads like a lesson": about seven reading screens before Language's first question, a section count that grows with each miss, and no time for a whole lecture.
 - **App icon on the page's paper** (2026-11-30: "i like the new leaf thing
   for the icon but the background is just white. if it was the paper
   texture like the background it would be much better"). In PR #21; the

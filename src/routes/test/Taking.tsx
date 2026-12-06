@@ -176,7 +176,7 @@ export function Taking({
                     ? 'border-error text-error'
                     : 'border-border text-text-2'
                 : picked
-                  ? 'border-accent text-accent'
+                  ? 'border-text text-text font-semibold'
                   : 'border-border text-text hover:border-text-3';
               // As in a study session (McqCard): each wrong option's reason,
               // the one picked set to be read.
@@ -192,7 +192,7 @@ export function Taking({
                     onClick={() => onPick(k, true)}
                     className={`flex w-full items-center gap-3 border-0 border-b px-1 py-3 text-left text-small transition-colors disabled:cursor-default ${tone}`}
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold">
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors ${picked ? (shown ? (right ? 'border-success bg-success text-bg' : 'border-error bg-error text-bg') : 'border-text bg-text text-bg') : 'border-current'}`}>
                       {shown && right ? '✓' : pickedWrong ? '✗' : ('ABCDE'[i] ?? i + 1)}
                     </span>
                     <span><RichText text={opt} /></span>
@@ -220,7 +220,7 @@ export function Taking({
             type="button"
             aria-pressed={chosen === DONT_KNOW}
             onClick={() => onPick(DONT_KNOW, true)}
-            className={`tap-safe block text-small underline-offset-4 hover:underline ${chosen === DONT_KNOW ? 'text-accent underline decoration-accent decoration-2' : 'text-text-3 hover:text-text'}`}
+            className={`press tap-safe block ${chosen === DONT_KNOW ? 'text-text decoration-2' : 'text-text-2'}`}
           >
             I don&rsquo;t know
           </button>
@@ -229,7 +229,7 @@ export function Taking({
           type="button"
           aria-pressed={!!flagged[at]}
           onClick={onFlag}
-          className={`tap-safe ml-auto block text-small underline-offset-4 hover:underline ${flagged[at] ? 'text-accent underline decoration-accent decoration-2' : 'text-text-3 hover:text-text'}`}
+          className={`press tap-safe ml-auto block ${flagged[at] ? 'text-text decoration-2' : 'text-text-2'}`}
         >
           {flagged[at] ? 'Marked to come back to' : 'Mark to come back to'}
         </button>
@@ -256,7 +256,8 @@ export function Taking({
             Check
           </button>
         ) : (
-          <button type="button" onClick={onNext} className="press press-ink tap-safe">
+          // Skip is quiet and Next is ink, as in every sitting: one way forward that says what it does.
+          <button type="button" onClick={onNext} className={blank && !last ? 'tap-safe min-w-[5.5rem] text-right text-small text-text-3' : 'press press-ink tap-safe'}>
             {last ? (unmarked ? 'Finish and mark it' : 'See my score') : blank ? 'Skip' : 'Next'}
           </button>
         )}

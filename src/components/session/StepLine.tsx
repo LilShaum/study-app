@@ -55,7 +55,7 @@ export function StepLine({ item, questionsFirst, onSwitch }: { item: SessionItem
       <button
         type="button"
         onClick={onSwitch}
-        className="tap-safe ml-auto whitespace-nowrap text-text-3 underline-offset-4 hover:text-text hover:underline"
+        className="press tap-safe ml-auto whitespace-nowrap text-text-2"
       >
         {questionsFirst ? 'Read it here first' : 'Questions first'}
       </button>

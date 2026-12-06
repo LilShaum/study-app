@@ -577,7 +577,7 @@ export function CourseRoute() {
         <button
           type="button"
           onClick={() => setExamOpen(true)}
-          className="tap-safe mt-3 block text-left text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+          className="press tap-safe mt-3 block text-left text-text-2"
         >
           {examLine}
         </button>
