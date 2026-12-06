@@ -648,10 +648,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
             {mode === 'adaptive' ? index + 1 : mode === 'learn' || mode === 'today' ? partCount(items, index, course) : `${index + 1} / ${items.length}`}
           </span>
         </span>
-        <div className="flex gap-3 text-sm">
-          <span className="text-success">✓ {score.got}</span>
-          <span className="text-error">✗ {score.missed}</span>
-        </div>
+        {/* No running score: a tally of ticks and crosses read as a game's
+            scoreboard (the fresh-eyes review, 2026-12-06). The end of the
+            sitting still says how it went. A twin of Back keeps the mode
+            centred. */}
+        <span aria-hidden="true" className="invisible text-sm">← Back</span>
       </div>
 
       {/* The bar alone. Its caption said "12 / 46" directly under a bar that
@@ -932,7 +933,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
               </button>
             </>
           ) : (
-            <button type="button" className="tap-safe text-text-3 underline-offset-4 hover:text-text hover:underline" onClick={() => setAsking(true)}>
+            <button type="button" className="press tap-safe text-text-3" onClick={() => setAsking(true)}>
               Not needed?
             </button>
           )}

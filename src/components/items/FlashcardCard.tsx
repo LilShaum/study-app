@@ -132,7 +132,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
                   type="button"
                   tabIndex={flipped ? -1 : 0}
                   onClick={() => setHintShown(true)}
-                  className="tap-safe text-sm text-text-3 underline-offset-4 hover:text-text hover:underline"
+                  className="press tap-safe text-text-2"
                 >
                   Show a hint
                 </button>
@@ -294,7 +294,7 @@ function WrittenCard({
               <button
                 type="button"
                 onClick={() => setHintShown(true)}
-                className="tap-safe mt-3 text-sm text-text-3 underline-offset-4 hover:text-text hover:underline"
+                className="press tap-safe mt-3 text-text-2"
               >
                 Show a hint
               </button>

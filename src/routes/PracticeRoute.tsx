@@ -425,13 +425,13 @@ function PracticePage() {
   const fromBody = (
     <div className="space-y-3">
       <div className="flex gap-4 text-small">
-        <button type="button" onClick={() => setWhere(undefined)} className="tap-safe text-text-3 underline-offset-4 hover:text-text hover:underline">
+        <button type="button" onClick={() => setWhere(undefined)} className="press tap-safe text-text-2">
           Tick all
         </button>
         <button
           type="button"
           onClick={() => setWhere(Object.fromEntries(lectures.map(([l]) => [l, [] as string[]])))}
-          className="tap-safe text-text-3 underline-offset-4 hover:text-text hover:underline"
+          className="press tap-safe text-text-2"
         >
           Untick all
         </button>

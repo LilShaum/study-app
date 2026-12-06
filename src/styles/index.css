@@ -396,6 +396,23 @@
   .field::placeholder {
     color: var(--color-text-3);
   }
+  /* A menu on the rule, closed by the same ▾ the folds use, drawn in the
+     text's own ink (two half-squares in currentColor) rather than the
+     phone's grey chevron, which was the last stock control on the page. */
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 1.4em;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 0.55em) 55%,
+      calc(100% - 0.2em) 55%;
+    background-size: 0.35em 0.35em;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
 
   /* ---- the mark ----
      The small letterspaced capitals a book uses for everything that is not
