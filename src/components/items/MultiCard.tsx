@@ -152,7 +152,7 @@ export function MultiCard({ item: written, onAnswered, onUnsure, keyboardEnabled
           </button>
         </div>
       ) : (
-        <div className="mt-4" aria-live="polite">
+        <div className="reveal mt-4" aria-live="polite">
           {keyBroken ? (
             <div className="font-medium text-warning">
               This question&rsquo;s key marks no statement true, or names one that isn&rsquo;t there, so it
@@ -247,14 +247,14 @@ export function MultiStatements({
         const reason = marked && trueOnes ? reasons?.[i] || '' : '';
         /** A reason set to be read: the statements judged wrong. The rest are there to be glanced at. */
         const loud = (border: string, colour: string, lead: string) => (
-          <div className={`mt-1.5 border-l-2 ${border} py-0.5 pl-3 text-small text-text-2`}>
+          <div className={`reveal mt-1.5 border-l-2 ${border} py-0.5 pl-3 text-small text-text-2`}>
             <span className={colour}>{reason ? `${lead}: ` : lead}</span>
             {reason && <RichText text={reason} />}
           </div>
         );
         const quiet = (lead: string) =>
           reason ? (
-            <div className="mt-1 pl-3 text-xs text-text-3">
+            <div className="reveal mt-1 pl-3 text-xs text-text-3">
               <span className="text-text-2">{lead}: </span>
               <RichText text={reason} />
             </div>

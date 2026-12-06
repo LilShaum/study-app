@@ -92,13 +92,13 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
   }, keyboardEnabled);
 
   const grades = [
-    { label: 'Got it', tone: 'press-yes', when: comesBack?.got, act: () => grade(true) },
+    { label: 'Got it', tone: 'text-success', when: comesBack?.got, act: () => grade(true) },
     { label: 'Hard', tone: '', when: comesBack?.hard, act: () => grade(true, 'hard') },
-    { label: 'Missed it', tone: 'press-no', when: comesBack?.missed, act: () => grade(false) },
+    { label: 'Missed it', tone: 'text-error', when: comesBack?.missed, act: () => grade(false) },
   ];
 
   return (
-    <div className="paper-grain rounded-sm border border-border-light border-t-text-3 border-t-2 bg-surface p-5 shadow sm:p-6">
+    <div className="border-t-[3px] border-double border-text pb-1 pt-4">
       <div className="mark mb-4 flex items-center gap-2 border-b border-border-light pb-2 text-text-3">
         Flashcard
         <DifficultyBadge difficulty={item.difficulty} />
@@ -172,24 +172,25 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
                 </button>
               </div>
             ) : (
-              <div className="flex items-start justify-center gap-2">
+              // One ruled strip, three doors: the verdict and when the card comes back, in one cell each.
+              <div className="strip">
                 {grades.map((g, k) => (
-                  <div key={g.label} className="flex flex-col items-center gap-1">
-                    <button
-                      type="button"
-                      tabIndex={flipped ? 0 : -1}
-                      onClick={g.act}
-                      aria-describedby={g.when ? `${whenId}-${k}` : undefined}
-                      className={`press tap-safe ${g.tone}`}
-                    >
-                      {g.label}
-                    </button>
+                  <button
+                    key={g.label}
+                    type="button"
+                    tabIndex={flipped ? 0 : -1}
+                    onClick={g.act}
+                    aria-describedby={g.when ? `${whenId}-${k}` : undefined}
+                    className={`strip-cell ${g.tone}`}
+                  >
+                    {g.label}
                     {g.when && (
-                      <span id={`${whenId}-${k}`} className="text-xs text-text-3">
+                      // Read as the button's description, not its name.
+                      <span id={`${whenId}-${k}`} aria-hidden="true" className="strip-note">
                         {g.when}
                       </span>
                     )}
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -274,7 +275,7 @@ function WrittenCard({
   }, keyboardEnabled);
 
   return (
-    <div className="paper-grain rounded-sm border border-border-light border-t-text-3 border-t-2 bg-surface p-5 shadow sm:p-6">
+    <div className="border-t-[3px] border-double border-text pb-1 pt-4">
       <div className="mark mb-4 flex items-center gap-2 border-b border-border-light pb-2 text-text-3">
         Write the answer
         <DifficultyBadge difficulty={item.difficulty} />
@@ -370,11 +371,11 @@ function WrittenCard({
           ) : one ? (
             <>
               <p className="mt-4 font-display text-heading text-text"><RichText text={answer.points[0]} /></p>
-              <div className="mt-5 flex gap-2">
-                <button type="button" onClick={() => grade(true)} className="press press-yes tap-safe">
+              <div className="strip mt-5">
+                <button type="button" onClick={() => grade(true)} className="strip-cell text-success">
                   Got it
                 </button>
-                <button type="button" onClick={() => grade(false)} className="press press-no tap-safe">
+                <button type="button" onClick={() => grade(false)} className="strip-cell text-error">
                   Missed it
                 </button>
               </div>

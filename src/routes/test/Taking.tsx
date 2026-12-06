@@ -256,7 +256,8 @@ export function Taking({
             Check
           </button>
         ) : (
-          <button type="button" onClick={onNext} className="press press-ink tap-safe">
+          // Skip is quiet and Next is ink, as in every sitting: one way forward that says what it does.
+          <button type="button" onClick={onNext} className={blank && !last ? 'tap-safe min-w-[5.5rem] text-right text-small text-text-3' : 'press press-ink tap-safe'}>
             {last ? (unmarked ? 'Finish and mark it' : 'See my score') : blank ? 'Skip' : 'Next'}
           </button>
         )}

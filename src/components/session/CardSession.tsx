@@ -864,7 +864,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
           <button
             type="button"
             onClick={handleNext}
-            className={forward === 'skip' ? 'tap-safe text-small text-text-3 hover:text-text' : forward === 'none' ? 'invisible' : 'press'}
+            className={forward === 'skip' ? 'tap-safe text-small text-text-3 hover:text-text' : forward === 'none' ? 'invisible' : 'press press-ink'}
             aria-hidden={forward === 'none' || undefined}
             tabIndex={forward === 'none' ? -1 : undefined}
           >
@@ -895,7 +895,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
               <button
                 type="button"
                 onClick={handleNext}
-                className={forward === 'skip' ? 'tap-safe min-w-[5.5rem] text-right text-small text-text-3' : forward === 'none' ? 'invisible min-w-[5.5rem]' : 'press tap-safe'}
+                className={forward === 'skip' ? 'tap-safe min-w-[5.5rem] text-right text-small text-text-3' : forward === 'none' ? 'invisible min-w-[5.5rem]' : 'press press-ink tap-safe'}
                 aria-hidden={forward === 'none' || undefined}
                 tabIndex={forward === 'none' ? -1 : undefined}
               >

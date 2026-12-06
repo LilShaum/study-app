@@ -173,7 +173,7 @@ export function RecallCard({
       )}
 
       {verdict && (
-        <div className="mt-4" aria-live="polite">
+        <div className="reveal mt-4" aria-live="polite">
           {/* The verdict keeps its own colour when overruled: a green ✗ reads
               as a contradiction. What is counted shows in the answer line. */}
           <p className={`font-medium ${dontKnow ? 'text-text' : verdict.correct ? 'text-success' : 'text-error'}`}>

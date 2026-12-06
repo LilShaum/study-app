@@ -21,6 +21,7 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-08',
     items: [
+      'A cleaner look: one solid button for the thing to do next, other actions as underlined words, flashcard grades in one strip, and answers that open in place.',
       'One way forward on each card: the bar says Skip until you answer, and Next once you have, never two Next buttons at once.',
       'In lectures made from now, move a formula\'s inputs and watch its graph change, or drag along a process over time and read it at that moment.',
       'Diagrams come back as questions asked on the figure, in Learn, Review, Practice and the test, and play the case once you answer.',

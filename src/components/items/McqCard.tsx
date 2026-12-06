@@ -43,6 +43,17 @@ export function McqCard(props: McqCardProps) {
   return <ChoiceCard {...props} />;
 }
 
+/**
+ * The letter of the option you picked is struck in ink (the ink and margin
+ * look, 2026-12-06): before checking, your choice; after, your choice in the
+ * colour of its verdict, and a right one settles once (pulse to confirm).
+ */
+function letterInk(revealed: boolean, picked: boolean, right: boolean): string {
+  if (!picked) return 'border-current';
+  if (!revealed) return 'border-text bg-text text-bg';
+  return right ? 'settle border-success bg-success text-bg' : 'border-error bg-error text-bg';
+}
+
 function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = false, frame = 'card', learning = false, idea }: McqCardProps) {
   // A new order at every showing, the key and notes following (lib/sessions/optionOrder).
   const [seed] = useState(() => Math.random().toString(36));
@@ -191,7 +202,7 @@ function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = fal
                 className={`flex w-full items-center gap-3 border-0 border-b px-1 py-3 text-left text-small transition-colors disabled:cursor-default ${stateClasses}`}
               >
                 <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold"
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors ${letterInk(revealed && !keyBroken, isSelected, isCorrectOpt)}`}
                   aria-label={mark === '✓' ? `${letter}, the answer` : mark === '✗' ? `${letter}, your answer` : undefined}
                 >
                   {letter}
@@ -213,8 +224,8 @@ function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = fal
                 <div
                   className={
                     chosenWrong
-                      ? 'mt-1.5 border-l-2 border-error py-0.5 pl-3 text-small text-text-2'
-                      : 'mt-1 pl-3 text-xs text-text-3'
+                      ? 'reveal mt-1.5 border-l-2 border-error py-0.5 pl-3 text-small text-text-2'
+                      : 'reveal mt-1 pl-3 text-xs text-text-3'
                   }
                 >
                   <span className={chosenWrong ? 'text-error' : 'text-text-2'}>
@@ -250,7 +261,7 @@ function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = fal
           </button>
         </div>
       ) : (
-        <div className="mt-4" aria-live="polite">
+        <div className="reveal mt-4" aria-live="polite">
           {keyBroken ? (
             <div className="font-medium text-warning">
               This question&rsquo;s answer key points outside its {options.length} option
