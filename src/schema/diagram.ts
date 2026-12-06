@@ -4,6 +4,8 @@ import { normalizeModel, normalizeProcess, type ModelDiagram, type ProcessDiagra
 export type { ModelDiagram, ModelInput, ModelPlot, ProcessDiagram } from './figureKinds';
 import { normalizeMechanism, type MechanismDiagram } from '@/lib/figures/mechanism';
 export type { MechanismDiagram } from '@/lib/figures/mechanism';
+import { normalizeResults, type ResultsDiagram } from '@/lib/figures/results';
+export type { ResultsDiagram } from '@/lib/figures/results';
 
 /**
  * A diagram the generator describes and the app draws (docs/proposals/diagrams.md).
@@ -109,7 +111,7 @@ export type CurveDiagram = {
   /** Let the student switch which area is shaded (a p-value's side follows H₁). */
   choose_side: boolean;
 };
-export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram | ModelDiagram | ProcessDiagram | MechanismDiagram;
+export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram | ModelDiagram | ProcessDiagram | MechanismDiagram | ResultsDiagram;
 
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined);
 
@@ -145,6 +147,7 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
   if (kind === 'model') return normalizeModel(raw as Record<string, unknown>);
   if (kind === 'process') return normalizeProcess(raw as Record<string, unknown>);
   if (kind === 'mechanism') return normalizeMechanism(raw as Record<string, unknown>);
+  if (kind === 'results') return normalizeResults(raw as Record<string, unknown>);
   const parsed = RawDiagramSchema.safeParse(raw);
   if (!parsed.success) return undefined;
   const d = parsed.data;

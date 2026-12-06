@@ -28,6 +28,12 @@ export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure
     body = <DrawnDiagram key={String(revealed)} diagram={diagram} title={title} still focus={revealed ? { whatIf: ask.index } : undefined} />;
   } else if (ask.kind === 'phase') {
     body = <DrawnDiagram key={String(revealed)} diagram={diagram} title={title} still={!revealed} focus={{ at: ask.at, hidePhases: !revealed }} />;
+  } else if (ask.kind === 'pattern' && diagram.kind === 'results') {
+    // Before: the axes, conditions and method, no data. After: the data rise in, with what they mean.
+    body = <DrawnDiagram key={String(revealed)} diagram={revealed ? diagram : { ...diagram, finding: undefined, means: undefined, accounts: [] }} title={title} still={false} focus={revealed ? { grow: true, study: figure.study } : { hideData: true, study: figure.study }} />;
+  } else if (ask.kind === 'account' && diagram.kind === 'results') {
+    // The data are the evidence, so they are shown; what they mean, and which account fits, wait for the answer.
+    body = <DrawnDiagram key={String(revealed)} diagram={revealed ? diagram : { ...diagram, means: undefined, accounts: [] }} title={title} still={false} focus={{ study: figure.study }} />;
   } else if (ask.kind === 'compare' && revealed && diagram.kind === 'compare') {
     // Answered: only the row asked, across the things compared. The whole
     // table pushed the verdict a screen down (real-lecture check, 2026-12-04);

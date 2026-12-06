@@ -740,6 +740,38 @@
     }
   }
 
+  /* A study's results arriving after the student has predicted them: each
+     bar rises from the baseline, the next starting before the last has
+     finished, so the chart fills like a pour rather than a queue; a line
+     is wiped in left to right (lib/figures/results). The reduced-motion
+     block below neutralises both. */
+  .results-rise {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: results-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .results-rise--down {
+    transform-origin: 50% 0%;
+  }
+  @keyframes results-rise {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .results-wipe {
+    transform-box: fill-box;
+    transform-origin: 0% 50%;
+    animation: results-wipe 900ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  }
+  @keyframes results-wipe {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .results-dot {
+    animation: fr-in 300ms ease-out both;
+  }
+
   /* The arrival's shiver: each branch trembles about its own base, quick
      and dying away, the way a gust goes through a tree; the faded leaves
      come off with it. The trunk and the ground do not move. --amp is set
