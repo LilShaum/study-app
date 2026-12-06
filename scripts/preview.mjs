@@ -2,7 +2,7 @@
  * Builds a preview of the current branch that the owner can try on their own
  * phone before anything is merged, as a private claude.ai artifact.
  *
- *   node scripts/preview.mjs <outDir> [--fresh] [--all]
+ *   node scripts/preview.mjs <outDir> [--fresh] [--all] [--with=<file.study.json>]…
  *
  * Writes <outDir>/ with index.html and its assets, ready to publish with the
  * Artifact tool: `file_path: <outDir>/index.html`, and `files` mapping every
@@ -19,7 +19,9 @@
  * - a test lecture already in the library (scripts/__fixtures__, made up,
  *   never a student's) on first open, imported through the app's own file
  *   input so it is stored exactly as the app stores it. With --fresh, the
- *   library starts empty and the first run shows.
+ *   library starts empty and the first run shows. With --with=<file>, the
+ *   named lectures instead (the owner's own, from outside the repo, for a
+ *   look judged on real content; the preview is private to them).
  *
  * Why it exists: the owner can only judge feel (swipes, motion, layout on
  * their phone) by trying it (2026-11-25: "I can't give you an answer for
@@ -86,7 +88,10 @@ if (!fresh) {
   await p.goto(`http://127.0.0.1:${server.address().port}/`);
   // --all: every made-up test lecture, for trying anything that needs a
   // library of several classes (arranging, class pages).
-  const files = args.includes('--all')
+  const own = args.filter((a) => a.startsWith('--with=')).map((a) => path.resolve(a.slice(7)));
+  const files = own.length
+    ? own
+    : args.includes('--all')
     ? fs.readdirSync(path.dirname(FIXTURE)).filter((f) => f.endsWith('.study.json')).map((f) => path.join(path.dirname(FIXTURE), f))
     : [FIXTURE];
   for (const f of files) {

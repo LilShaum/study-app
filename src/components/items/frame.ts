@@ -18,8 +18,8 @@
  *
  * A flashcard used to keep a boxed card as its metaphor. Since the ink and
  * margin look (the owner, 2026-12-06: "the buttons are all rectangles"),
- * it is set like the rest: a double head rule over its two faces, no box,
- * its verdicts a ruled strip. It carries its own styling and does not come
+ * it is a rounded card lifted off the page, picked from look B (2026-12-06),
+ * its verdicts soft keys. It carries its own styling and does not come
  * through here.
  */
 export type ItemFrame = 'card' | 'sheet';

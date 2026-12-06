@@ -174,7 +174,7 @@
        the darkest mark on the screen, big enough for a thumb;
      - every other action is a word set in the margin: italic, underlined,
        no box (.press). It reads as something to tap without competing.
-     The verdicts on a cue card are a ruled strip (FlashcardCard), and a
+     The verdicts on a cue card are soft keys (FlashcardCard), and a
      third-rank action is a plain word (.press-quiet).
 
      Frequent actions barely move (the owner's tips, 2026-12-06: the more
@@ -229,7 +229,7 @@
     text-decoration: none;
     color: var(--color-bg);
     background: var(--color-text);
-    border-radius: 3px;
+    border-radius: 12px;
     transition:
       transform 120ms var(--ease-out),
       opacity 120ms ease;
@@ -243,7 +243,7 @@
   }
 
   /* The verdicts' ink, where they stand alone (a worked problem's Done).
-     On a cue card they sit in the ruled strip instead. */
+     On a cue card they are soft keys (.grade) instead. */
   .press-yes {
     color: var(--color-success);
     text-decoration-color: var(--color-success);
@@ -277,41 +277,72 @@
     text-decoration-color: currentColor;
   }
 
-  /* A strip of ruled cells, one choice each: the cue card's verdicts. One
-     object with three doors, not three boxes side by side. */
-  .strip {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
+  /* The cue card: the one rounded object in a sitting, a card you hold
+     rather than a page you read (the owner picked it from look B,
+     2026-12-06). Slightly lifted off the page; questions stay ruled and
+     square, where rounding read as out of place. */
+  .cue-card {
+    border-radius: 18px;
+    border: 1px solid var(--color-border-light);
+    background-color: color-mix(in srgb, var(--color-bg) 70%, white);
+    box-shadow: 0 10px 24px -16px rgba(40, 35, 20, 0.45);
+  }
+  html[data-theme='dark'] .cue-card {
+    background-color: color-mix(in srgb, var(--color-bg) 93%, white);
+    box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.7);
+  }
+  /* Its verdicts: soft keys side by side, when the card comes back written
+     under each. The whole column is the button, so the target is tall. */
+  .grades {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
     width: 100%;
-    border-block: 1px solid var(--color-border-strong);
   }
-  .strip > * + * {
-    border-left: 1px solid var(--color-border-strong);
-  }
-  .strip-cell {
+  .grade {
+    flex: 1 1 0;
+    max-width: 8.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 0.35em;
+    background: none;
+  }
+  .grade-pill {
+    display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 0.15em;
-    min-height: 64px;
-    padding: 0.55em 0.25em;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 14px;
+    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
     font-family: var(--font-display);
     font-size: var(--text-body);
     font-weight: 600;
-    color: var(--color-text);
-    background: none;
-    transition: background-color 120ms ease;
-  }
-  .strip-cell:active:not(:disabled) {
-    background: var(--color-border-light);
-  }
-  .strip-cell .strip-note {
     white-space: nowrap;
-    font-size: var(--text-xs);
-    font-weight: 400;
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 120ms ease;
+  }
+  .grade:active:not(:disabled) .grade-pill {
+    transform: scale(0.97);
+    background-color: color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+  .grade-note {
+    font-size: var(--text-micro);
     color: var(--color-text-3);
+    white-space: nowrap;
+  }
+
+  /* The bar at the thumb: a rounded tray floating just off the bottom edge
+     (from look B, 2026-12-06). */
+  .float-bar {
+    border-radius: 22px;
+    border: 1px solid var(--color-border-light);
+    box-shadow: 0 10px 30px -12px rgba(40, 35, 20, 0.45);
+  }
+  html[data-theme='dark'] .float-bar {
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
   }
 
   /* A verdict arrives by a wipe from the top, growing where it stands rather
@@ -554,6 +585,8 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
+    /* Square grain poked out past a rounded bar's corners in dark mode. */
+    border-radius: inherit;
     background-image: var(--paper-grain);
     /* Tiled rather than one filter pass over the whole document: a long
        course page is several thousand pixels tall, and rasterising one

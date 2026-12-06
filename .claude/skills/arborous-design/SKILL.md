@@ -23,14 +23,17 @@ reasoning; this is the working version.
   is underscored (`text-accent underline decoration-accent decoration-2
   underline-offset-4`), never filled. See `IndexLine` in `LibraryRoute.tsx`
   and the minute choices in `ExamDialog.tsx`.
-- **Buttons: ink and margin** (the owner chose it, 2026-12-06, after "the
-  buttons are all rectangles"). `press-ink` is a solid block of ink for the
-  one action that moves the student on; use one per screen. `press` is an
+- **Buttons: ink and margin, with two rounded held objects** (the owner,
+  2026-12-06: chose look A after "the buttons are all rectangles", then
+  liked look B's round bar and flashcard but not round answers: "they look
+  out of place"). `press-ink` is a solid ink block, softly rounded, for the
+  one action that moves the student on; one per screen. `press` is an
   underlined italic word with no box, for every other action. `press-quiet`
-  is a plain word. A set of verdicts or choices that belong together is one
-  ruled `strip` of `strip-cell`s (the flashcard grades), never boxes side by
-  side. Checkboxes are inked squares (global style). Text links are quiet
-  (`text-text-3 hover:text-text`).
+  is a plain word. The flashcard is a `cue-card` (rounded, lifted) with its
+  verdicts as `grade` soft keys; the thumb bar is a `float-bar`. Answer
+  options stay ruled and square, the picked letter filled with ink.
+  Checkboxes are inked squares (global style). Anything rounded that wears
+  `paper-grain` gets the grain clipped to its corners (done globally).
 - **Blue (the accent) means it can be tapped** (the owner, 2026-11-26: "the
   blue could indicate that they are a "hyperlink" like they are
   clickable … If they are static on touch then make them plain"). Links,

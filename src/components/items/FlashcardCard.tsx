@@ -98,7 +98,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
   ];
 
   return (
-    <div className="border-t-[3px] border-double border-text pb-1 pt-4">
+    <div className="paper-grain cue-card p-5 sm:p-6">
       <div className="mark mb-4 flex items-center gap-2 border-b border-border-light pb-2 text-text-3">
         Flashcard
         <DifficultyBadge difficulty={item.difficulty} />
@@ -172,8 +172,9 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
                 </button>
               </div>
             ) : (
-              // One ruled strip, three doors: the verdict and when the card comes back, in one cell each.
-              <div className="strip">
+              // Three soft keys on the card, each with when the card comes back under it
+              // (the owner liked the rounded card and its keys, 2026-12-06).
+              <div className="grades">
                 {grades.map((g, k) => (
                   <button
                     key={g.label}
@@ -181,12 +182,12 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
                     tabIndex={flipped ? 0 : -1}
                     onClick={g.act}
                     aria-describedby={g.when ? `${whenId}-${k}` : undefined}
-                    className={`strip-cell ${g.tone}`}
+                    className={`grade ${g.tone}`}
                   >
-                    {g.label}
+                    <span className="grade-pill">{g.label}</span>
                     {g.when && (
                       // Read as the button's description, not its name.
-                      <span id={`${whenId}-${k}`} aria-hidden="true" className="strip-note">
+                      <span id={`${whenId}-${k}`} aria-hidden="true" className="grade-note">
                         {g.when}
                       </span>
                     )}
@@ -275,7 +276,7 @@ function WrittenCard({
   }, keyboardEnabled);
 
   return (
-    <div className="border-t-[3px] border-double border-text pb-1 pt-4">
+    <div className="paper-grain cue-card p-5 sm:p-6">
       <div className="mark mb-4 flex items-center gap-2 border-b border-border-light pb-2 text-text-3">
         Write the answer
         <DifficultyBadge difficulty={item.difficulty} />
@@ -371,12 +372,12 @@ function WrittenCard({
           ) : one ? (
             <>
               <p className="mt-4 font-display text-heading text-text"><RichText text={answer.points[0]} /></p>
-              <div className="strip mt-5">
-                <button type="button" onClick={() => grade(true)} className="strip-cell text-success">
-                  Got it
+              <div className="grades mt-5">
+                <button type="button" onClick={() => grade(true)} className="grade text-success">
+                  <span className="grade-pill">Got it</span>
                 </button>
-                <button type="button" onClick={() => grade(false)} className="strip-cell text-error">
-                  Missed it
+                <button type="button" onClick={() => grade(false)} className="grade text-error">
+                  <span className="grade-pill">Missed it</span>
                 </button>
               </div>
             </>
