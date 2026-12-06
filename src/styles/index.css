@@ -342,7 +342,19 @@
     box-shadow: 0 10px 30px -12px rgba(40, 35, 20, 0.45);
   }
   html[data-theme='dark'] .float-bar {
+    /* The dark page's own border colour all but vanished on the curve. */
+    border-color: rgba(255, 255, 255, 0.1);
     box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Not yet possible (Check answer before a pick): an outline waiting to
+     be inked, not a grey slab that reads as broken (fresh-eyes review,
+     2026-12-06). */
+  .press-ink:disabled {
+    opacity: 1;
+    color: var(--color-text-3);
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--color-border-strong);
   }
 
   /* A verdict arrives by a wipe from the top, growing where it stands rather
