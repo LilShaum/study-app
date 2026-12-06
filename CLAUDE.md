@@ -135,6 +135,12 @@ this is the intent it serves.
   (aphasias, a stats slider, an action potential) stands for a class of
   figure; build the class, test it on other subjects, and make one only
   where the student must know the figure (`docs/proposals/interactive.md`).
+- **Interaction craft** (2026-12-06): "Pause to confirm success, don't
+  just say saved, make them actually feel it"; grow the same element
+  rather than swap it; crossfade with a blur; rubber-band past edges;
+  reveal with a mask; dim the rest; the more often something is used,
+  the less it animates; big and close beats tiny and far; fewer choices;
+  respond in under 400ms. Working rules in the `interface-craft` skill.
 - **Motion is realistic, not step by step** (2026-11-25): things overlap
   as they would in life ("very soon after it starts shaking the leaves
   should start falling and continuing to do so while the shake continues"),
@@ -279,6 +285,7 @@ Load these skills when the work matches; don't wait until halfway through:
 | Anything a student sees or feels, before showing the owner; or "it feels cheap / ugly / slop / unintuitive" | `taste-review` |
 | Any feedback, correction or expectation from the owner (screenshots, review-page notes, "you didn't listen") | `owner-feedback`, before replying or building |
 | Anything a student sees: screens, labels, toasts, Help, the tree | `arborous-design` and `app-making` |
+| Building or judging anything a student sees or feels: motion, loading, states, touch, type, answer feedback | `interface-craft` |
 | Scheduling, Review, Learn, Today, the memory model, any "will this help students" question | `simulate` |
 | Before shipping a code change | `code-review` |
 | Auth, sync, share links, rendering course diagrams, anything with user input | `security-review` |

@@ -20,6 +20,13 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Broad UI/UX craft knowledge, beyond the motion tips** (2026-12-06:
+  "How can we get some good Claude skills and tips like this on other
+  general ui/ux stuff that this doesn't cover", after sending ten motion
+  and interaction tips to "save for your next project"). The
+  `interface-craft` skill, wired into `taste-review` and `arborous-design`;
+  in a PR for the owner to merge. Applying it to the app's screens belongs
+  to the ironing-out work.
 - **App icon on the page's paper** (2026-11-30: "i like the new leaf thing
   for the icon but the background is just white. if it was the paper
   texture like the background it would be much better"). In PR #21; the
