@@ -60,8 +60,8 @@ const num = (v: unknown) => {
   return typeof n === "number" && Number.isFinite(n) ? n : undefined;
 };
 
-export const RESULTS_MAX_CONDITIONS = 8;
-export const RESULTS_MAX_SERIES = 4;
+const RESULTS_MAX_CONDITIONS = 8;
+const RESULTS_MAX_SERIES = 4;
 
 export function normalizeResults(
   d: Record<string, unknown>,
