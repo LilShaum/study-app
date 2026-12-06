@@ -20,6 +20,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Mechanism drawings without overlaps** (2026-12-06: "figuring out exactly how to place things so they don't over lap like the electrons with the molecules and bond lines"). Built: general placement and moved pieces drawn where they went; open until merged and live.
 - **App icon on the page's paper** (2026-11-30: "i like the new leaf thing
   for the icon but the background is just white. if it was the paper
   texture like the background it would be much better"). In PR #21; the
