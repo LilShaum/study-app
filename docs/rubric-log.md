@@ -5,6 +5,51 @@ the date, the prompt's commit, the source's profile, the measured scorecard,
 the judged scores with the ids of every 0, the time and size, and what it
 changed. Numbers and ids only: no lecture content, no slide text.
 
+## 2026-12-06 · PSYC test 3: three lectures with the results chart prompt, raw
+
+Source: three PSYC lectures. Two are the student's own notes (slides with
+handwriting, exported as one very tall page each, split here into one
+slide a page before generating, since a single tall page is shrunk past
+reading); one is a classmate's typed notes for a missed class. Studies on,
+study guide and Test 1 key pasted (the classmate's lecture also says so).
+Opus 5.5, PDFs read as page images, raw replies untouched. Prompt as on
+PR 27 (`1e21297` for the first two; the third adds the answer-index
+wording). Quotes looked up in OCR (tesseract), which cannot read
+handwriting, so "found word for word" undercounts the notes.
+
+| | Lecture A (own notes) | Lecture B (own notes) | Lecture C (classmate's notes) |
+|---|---|---|---|
+| Slides | 46 | 45 | 39 |
+| Time | 14 min | 20 min | 12 min |
+| Items / sections | 166 / 10 | 231 / 13 | 161 / 11 |
+| Figures (drawn) | 14 (11) | 23 (22) | 19 (17) |
+| Results charts | 2 | 2 | 6 |
+| Quotes found word for word (OCR) | 69% | 62% | 76% |
+| On the slide they name | 96% | 98% | 100% |
+| Slides accounted for | 46 of 46 | 45 of 45 | 39 of 39 |
+| "Pick the longest" right | 38% | 5% | 17% |
+| Easy / hard MCQs | 15% / 25% | 5% / 26% | 8% / 26% |
+| Sections with nothing beyond recall | 0 | 2 | 1 |
+| Outside the slides | 0 | 3 | 1 |
+| Lecture check: to fix | 1 (length-tell) | 0 | 0 |
+
+**Judged by eye:** every results chart checked against its slide: values
+read within a tick, gaps left as gaps, the finding and meaning match the
+slide text and notes. Hard MCQs join slides the way the study guide says
+the exam does ("which region is in both"), and the handwritten notes
+(including the teacher's "only the ones brought up later") are used. The
+classmate's lecture lists four places where the typed notes disagree with
+the slide and follows the slide.
+
+**Faults:** `predict.answer` written as an option's index (0) in A and B:
+the app now reads an index, the prompt asks for the text. Two charts in C
+flatten a second factor into eight or six conditions (bars thin on a
+phone, still readable). A's longest-option rate is one run's; B and C are
+well under chance.
+
+**Changed:** results kind and prompt (PR 27); answer-index leniency for
+results and model predictions.
+
 ## 2026-11-27 · Language, new prompt, raw (two runs)
 
 Source: PSYC Language, 25 slides with text, typed notes and a few marked
