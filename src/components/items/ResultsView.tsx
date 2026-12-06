@@ -27,7 +27,9 @@ const W = 340;
 const L = 34;
 const R = 6;
 const TOP = 10;
-const PLOT = 150;
+const PLOT_FULL = 140;
+/** Waiting for a prediction, the empty frame is kept short so the options stay on the first screen. */
+const PLOT_HIDDEN = 84;
 const LINE_H = 12;
 
 /** Breaks a condition's label into lines that fit its share of the axis. */
@@ -99,7 +101,23 @@ function Marker({ i, x, y, big = false }: { i: number; x: number; y: number; big
   return i < 2 ? <circle cx={x} cy={y} r={r} {...paint} /> : <rect x={x - r} y={y - r} width={2 * r} height={2 * r} {...paint} />;
 }
 
-export function ResultsView({ diagram, title, still, hidden = false, grow = false }: { diagram: ResultsDiagram; title: string; still: boolean; hidden?: boolean; grow?: boolean }) {
+export function ResultsView({
+  diagram,
+  title,
+  still,
+  hidden = false,
+  grow = false,
+  study,
+}: {
+  diagram: ResultsDiagram;
+  title: string;
+  still: boolean;
+  hidden?: boolean;
+  grow?: boolean;
+  /** The study's name as the lecture cites it, so the student knows what to call it in the exam. */
+  study?: string;
+}) {
+  const PLOT = hidden ? PLOT_HIDDEN : PLOT_FULL;
   const pid = useId().replace(/:/g, '');
   const { conditions, series, line } = diagram;
   const scale = resultsScale(diagram);
@@ -123,6 +141,12 @@ export function ResultsView({ diagram, title, still, hidden = false, grow = fals
 
   return (
     <div data-diagram role="group" aria-label={title} className="w-full">
+      {study && !still && !title.includes(study) && (
+        <p className="mb-1 text-small text-text">
+          <span className="mark mr-1.5 text-text-3">Study</span>
+          <span className="font-display font-semibold">{study}</span>
+        </p>
+      )}
       {diagram.method && !still && (
         <p className="mb-3 text-small text-text-2">
           <span className="mark mr-1.5 text-text-3">Method</span>
@@ -254,6 +278,8 @@ export function ResultsView({ diagram, title, still, hidden = false, grow = fals
           </text>
         ))}
       </svg>
+
+      {!hidden && !still && !diagram.exact && <p className="mt-1 text-[12px] text-text-3">Redrawn from the slide's chart: heights are approximate.</p>}
 
       {!hidden && (diagram.finding || diagram.means) && !still && (
         <div className="mt-3 border-l-2 border-border-strong pl-3">

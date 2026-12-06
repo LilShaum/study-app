@@ -935,11 +935,15 @@ one has a stated result, is a `flow` with what-ifs.
   conditions in the slide's order. The lesson is the pattern, so the
   `finding` names it (which group differs, in which condition, and where it
   does not: a dissociation or an interaction) and `means` gives what the
-  lecture took it to show. `accounts` only where the lecture itself weighs
+  lecture took it to show, saying more than the finding (what the region
+  does, which model it supports), never the finding again in other words. `accounts` only where the lecture itself weighs
   models against this result (one fits, the other does not, and why). A
   `predict` asks what the result will be before the data appear, with the
   other plausible patterns as wrong options (both groups differ, neither
-  does, the reverse), whenever the lecture states the result. The figure's
+  does, the reverse), whenever the lecture states the result; its `why`
+  says why the tempting wrong pattern is wrong, since the chart already
+  shows the right one. Tag the figure with the study (`study:`) like its
+  other items: the app names it above the chart. The figure's
   `why` gives the study's question, so question, method, result and meaning
   read in order. A results slide is often all picture and no text, and the
   class explained it: this is how a student who missed it still learns it.

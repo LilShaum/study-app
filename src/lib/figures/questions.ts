@@ -35,10 +35,16 @@ export type FigureAsk =
 
 export type FigureMcq = McqItem & {
   /** The figure the question is asked on; never in a file, made each session. */
-  figure: { graphicId: string; title: string; diagram: Diagram; why?: string; ask: FigureAsk };
+  figure: { graphicId: string; title: string; diagram: Diagram; why?: string; ask: FigureAsk; /** The study a results chart reports, from the figure's `study:` tag. */ study?: string };
 };
 
 export const isFigureMcq = (item: unknown): item is FigureMcq => !!item && typeof item === 'object' && 'figure' in item && (item as { type?: unknown }).type === 'mcq';
+
+/** The study a figure reports, as its `study:` tag names it. */
+export function studyOf(g: { tags?: string[] }): string | undefined {
+  const tag = g.tags?.find((t) => /^study:\s*\S/i.test(t));
+  return tag?.replace(/^study:\s*/i, '').trim();
+}
 
 /** At most this many questions from one figure: it is one figure, not a quiz on it. */
 const PER_FIGURE = 3;
@@ -54,7 +60,7 @@ function base(g: GraphicItem, diagram: Diagram, ask: FigureAsk, key: string) {
     ...(g.tags ? { tags: g.tags } : {}),
     ...(g.source_excerpt ? { source_excerpt: g.source_excerpt } : {}),
     ...(g.source_page ? { source_page: g.source_page } : {}),
-    figure: { graphicId: g.id, title: g.title, diagram, ask, ...(g.why ? { why: g.why } : {}) },
+    figure: { graphicId: g.id, title: g.title, diagram, ask, ...(g.why ? { why: g.why } : {}), ...(studyOf(g) ? { study: studyOf(g) } : {}) },
   };
 }
 
