@@ -57,6 +57,7 @@ Dialogs, panels and pieces shared by several screens.
 - `CourseHealthPanel.tsx`: Lists what the app's own check found wrong or weak in a lecture, grouped by what it asks of the student.
 - `CourseTree.tsx`: The drawing of a lecture as a tree, with a limb per section and its progress.
 - `ExamDialog.tsx`: The sheet for setting a lecture's exam date and daily study time.
+- `HoldHint.tsx`: The one line that says arranging is there, under the list, until the student has done it once (the owner, 2026-12-06: hidden away "but still intuitive to find").
 - `Icon.tsx`: ICONS — one hand, the same hand as the drawings.
 - `iconPaths.ts`: The icon set, as inline SVG markup in a 0 0 24 24 viewBox.
 - `KeepSafe.tsx`: Shows one quiet line on the library about backing up the student's work.
@@ -317,8 +318,10 @@ Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motio
 - `shuffle.ts`: Fisher–Yates shuffle.
 - `statusBarFallback.ts`: Room for the iPhone status bar when iOS will not say how much.
 - `useDialog.ts`: What every modal owes the person using it: Escape closes it, the page behind does not scroll while it is up, and focus goes back to whatever opened it when it closes.
+- `useHeldBefore.ts`: _no header yet_
 - `useKeyboardShortcuts.ts`: Binds a window-level keydown handler while `enabled`.
 - `useListKeys.ts`: The keyboard through a page's list, on a computer (docs/proposals/ design-update.md, "The keyboard for everything"): J and K move to the next and previous row, Enter opens the one with focus (it is a link or a button), and / goes to the page's search box.
+- `useLongPress.ts`: How long a press is held before it counts: long enough not to fire on a slow tap.
 - `useMediaQuery.ts`: Whether a media query matches, kept current as the window changes.
 - `useReportStage.ts`: Where a card that is answered in steps is: the question, the answer showing, or "I don't know".
 - `useSwipe.ts`: How far a finger must carry a card sideways, in pixels, to mean it.
