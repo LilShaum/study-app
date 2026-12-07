@@ -114,6 +114,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ProcessView.tsx`: A process over time: several traces on one time axis, read together at the moment the student drags to, with the phase named and what the lecture says happens in it (docs/proposals/interactive.md, "Scrub through time", "Change the history").
 - `RecallCard.tsx`: Shows a term's meaning and asks the student to type the word, graded against accepted forms.
 - `RelatedTerms.tsx`: A term's neighbours, to tell it apart from: the generator's `related_terms`, the terms the lecture sets beside it.
+- `ResultsView.tsx`: A study's results, redrawn from the slide's chart (lib/figures/results): one measure across conditions, a bar (or a point on a line) for each group, in the book's ink.
 - `RichText.tsx`: A fenced block: ``` (a language name and a line break after it, or not), the code, ```.
 - `SlidesCard.tsx`: Opens each Learn section with where it sits in the slides and what it builds to.
 - `SourceNote.tsx`: Shows the passage from the student's own notes that an item was made from.

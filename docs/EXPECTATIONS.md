@@ -1170,8 +1170,8 @@ measured against.
   what it shows, what to look at in it, and whether it is to know or just
   to picture it. A figure the app has no drawing of is still a plate: it
   says where the real one is in the student's own notes. A figure the
-  generator described as a `diagram` (flow, cycle, compare, curve, model or
-  process; schema/diagram.ts and figureKinds.ts, docs/proposals/diagrams.md and
+  generator described as a `diagram` (flow, cycle, compare, curve, model,
+  process, mechanism or results; schema/diagram.ts and figureKinds.ts, docs/proposals/diagrams.md and
   interactive.md; a model's formulas are read by lib/figures/expr.ts, never
   run as code) is drawn by the app in the book's
   type, both themes, at the width given: "Step through it" walks its parts
@@ -1190,7 +1190,16 @@ measured against.
   normal or t curve with an area hatched under it: dragging on it, or the
   slider, moves the cut and the probability above updates (z to two
   places, t to three, x as written, with the z it standardizes to);
-  `choose_side` lets the student switch tails. A figure with no drawing
+  `choose_side` lets the student switch tails. A `results` chart
+  (lib/figures/results.ts) redraws a study's bar or line chart from the
+  values read off the slide: groups told apart by solid, hatched, open or
+  dotted bars (never colour), values printed only when the slide printed
+  them, then the method above and the finding, what it means and the
+  models it fits or does not below: question, method, result, meaning, as
+  the PSYC study guide asks a study to be known (2026-12-06). Asked on, it
+  hides the data until the student predicts the pattern, then the bars
+  rise one after another, overlapping; or it shows the data and asks which
+  account they support. A figure with no drawing
   leads with the first sentence of its `why` (its point) and folds the
   rest under "What the picture on slide N shows". Diagrams is a row among
   the ways to study on the lecture page (the fresh-eyes test, 2026-11-27,

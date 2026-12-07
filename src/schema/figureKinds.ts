@@ -176,7 +176,8 @@ export function normalizeModel(d: Record<string, unknown>): ModelDiagram | undef
   const pr = obj(d.predict);
   const question = str(pr.question, 200);
   const options = arr(pr.options).map((o) => str(o, 120)).filter((o): o is string => !!o).slice(0, 5);
-  const answer = str(pr.answer, 120);
+  // The right option, written out; an index into the options is read too (a real lecture, 2026-12-06).
+  const answer = typeof pr.answer === 'number' && Number.isInteger(pr.answer) ? options[pr.answer] : str(pr.answer, 120);
   const set: Record<string, number> = {};
   for (const [k, v] of Object.entries(obj(pr.set ?? (pr.param ? { [String(pr.param)]: pr.to } : {})))) {
     const input = inputs.find((i) => i.id === k);
