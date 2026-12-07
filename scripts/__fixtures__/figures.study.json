@@ -8,9 +8,9 @@
   "tags": [
    "test"
   ],
-  "total_items": 10,
+  "total_items": 13,
   "item_counts": {
-   "graphic": 10
+   "graphic": 13
   }
  },
  "sections": [
@@ -1135,6 +1135,162 @@
      }
     }
    ]
+  },
+  {
+   "id": "s6",
+   "title": "Study results",
+   "items": [
+    {
+     "id": "g_res_diss",
+     "type": "graphic",
+     "title": "Noticing an error against fixing it, after frontal damage",
+     "why": "The study asked whether the region that flags an error is also the one that corrects it.",
+     "purpose": "know",
+     "difficulty": "medium",
+     "source_page": 6,
+     "diagram": {
+      "kind": "results",
+      "measure": {
+       "label": "Slowing after an error",
+       "unit": "%",
+       "higher": "more careful"
+      },
+      "conditions": [
+       "Reporting the error",
+       "Correcting the error"
+      ],
+      "series": [
+       {
+        "label": "Controls",
+        "values": [
+         18,
+         22
+        ]
+       },
+       {
+        "label": "Patients",
+        "values": [
+         17,
+         4
+        ]
+       }
+      ],
+      "method": "Patients with frontal damage and matched controls did a speeded task; after each error they either reported it or corrected it.",
+      "finding": "Patients reported their errors as often as controls but barely slowed to correct them.",
+      "means": "Detecting an error and acting on it come apart: the damaged region is needed to act.",
+      "accounts": [
+       {
+        "label": "The region detects errors",
+        "fits": false,
+        "because": "Reporting was intact, so detection survived the damage."
+       },
+       {
+        "label": "The region adjusts behaviour after errors",
+        "fits": true,
+        "because": "Only the correction was lost."
+       }
+      ],
+      "predict": {
+       "question": "How will the patients compare with controls?",
+       "options": [
+        "Worse at both",
+        "Worse only at correcting",
+        "Worse only at reporting",
+        "No different"
+       ],
+       "answer": "Worse only at correcting",
+       "why": "Reporting needs detection; correcting needs the adjustment the region makes."
+      }
+     }
+    },
+    {
+     "id": "g_res_days",
+     "type": "graphic",
+     "title": "A motor skill over three days, without new memories",
+     "why": "Errors on a tracing task, ten trials a day, in a patient who could not remember the earlier days.",
+     "purpose": "know",
+     "difficulty": "medium",
+     "source_page": 7,
+     "diagram": {
+      "kind": "results",
+      "measure": {
+       "label": "Errors per trial"
+      },
+      "line": true,
+      "conditions": [
+       "Day 1 start",
+       "Day 1 end",
+       "Day 2 start",
+       "Day 2 end",
+       "Day 3 start",
+       "Day 3 end"
+      ],
+      "series": [
+       {
+        "label": "Patient",
+        "values": [
+         30,
+         12,
+         11,
+         5,
+         4,
+         2
+        ]
+       }
+      ],
+      "finding": "Each day began near where the last ended, though the patient did not remember practising.",
+      "means": "Skill learning survives without the memory of learning it."
+     }
+    },
+    {
+     "id": "g_res_three",
+     "type": "graphic",
+     "title": "Seedling height under three light colours",
+     "why": "Which colour of light drives growth?",
+     "purpose": "know",
+     "difficulty": "medium",
+     "source_page": 8,
+     "diagram": {
+      "kind": "results",
+      "measure": {
+       "label": "Height after 14 days",
+       "unit": "cm"
+      },
+      "exact": true,
+      "conditions": [
+       "Week 1",
+       "Week 2"
+      ],
+      "series": [
+       {
+        "label": "Blue",
+        "values": [
+         3.1,
+         7.4
+        ]
+       },
+       {
+        "label": "Red",
+        "values": [
+         2.8,
+         6.9
+        ]
+       },
+       {
+        "label": "Green",
+        "values": [
+         1.2,
+         2.0
+        ]
+       }
+      ],
+      "finding": "Blue and red light grew seedlings about equally; green barely did.",
+      "means": "Green light is mostly reflected, not used."
+     }
+    }
+   ],
+   "description": "Bars and lines from experiments",
+   "order": 6
   }
  ]
 }
