@@ -21,6 +21,8 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-09',
     items: [
+      'A cleaner look: one solid button for the next step, other actions as underlined words, flashcards on a soft rounded card, answers that open in place.',
+      'One way forward on each card (Skip until you answer, then Next), and no running tally of ticks and crosses at the top.',
       'Hold a lecture or a class to arrange your library (on a computer, drag or right-click it); the Arrange button is gone.',
       'After you answer, the glossary waits for you to open it, with the card\'s own terms at the top.',
     ],
@@ -28,8 +30,6 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-08',
     items: [
-      'A cleaner look: one solid button for the next step, other actions as underlined words, flashcard grades on one ruled line, answers that open in place.',
-      'One way forward on each card (Skip until you answer, then Next), and no running tally of ticks and crosses at the top.',
       'In lectures made from now, move a formula\'s inputs and watch its graph change, or drag along a process over time and read it at that moment.',
       'Diagrams come back as questions asked on the figure, in Learn, Review, Practice and the test, and play the case once you answer.',
       'Where a lecture links figures across slides, follow the chain step by step; in a mechanism, push the arrows and each step is checked.',
