@@ -11,6 +11,26 @@ The entries before 2026-11-25 (late) were written afterwards, from the
 conversation, as the first examples of the habits this file is meant to
 stop.
 
+### 2026-12-07 · Drag-through-time graphs: a strip and scale per line hid the change
+**Their words:** "im really confused what the thinking if at all was behind making the y axis like this. this is probably the most retarded and unclear and uninsightful way to make this graph" (screenshots: Hedden & Gabrieli brain volume 20 to 80; white and gray matter 7 to 19).
+**Question or instruction:** a correction; the fix is the instruction.
+**What went wrong:** every measure got its own stacked strip with its own two-number scale (taken from padded file ranges), so lines looked flat, levels could not be compared, and the tick numbers of neighbouring strips read as one broken axis; the x unit overlapped the last tick. Built to draw any number of traces without collisions, never judged on what a student must see (habit: correct but not insightful; checked layout, not meaning).
+**What they are asking:** a graph of several measures over time that shows at a glance which changes, by how much, compared with which, for any lecture.
+**Expectations, broken down:**
+- *clear / insightful*: means the takeaway (white matter rises, gray falls; prefrontal shrinks most, visual cortex least) is visible in seconds, with the size of each change written on it / checked by before-and-after on the two real figures plus every other timeline in the lectures, and a fresh-eyes reviewer stating the takeaway / not: bigger strips or nicer tick numbers on the same per-line design.
+**Rules and ripples:** EXPECTATIONS (Diagrams) updated; lib/figures/processLayout.ts with tests; What's new line.
+**Status:** built (PR 25).
+
+### 2026-12-06 · Push the arrows: things overlap; what is live versus the gallery
+**Their words:** "I like the ochem but that seems to be the only kind in what just went live, and even the ochem things still need slight work for figuring out exactly how to place things so they don't over lap like the electrons with the molecules and bond lines. Also the 25 things are good but I have already seen those and that's not went live right?"
+**Question or instruction:** both. Two questions (is ochem the only new kind? are the gallery's 25 live?) and one instruction (fix the overlaps).
+**What went wrong:** lone pairs, charges and arrow ends sat at fixed spots (four sides, upper right, above the target), so on any molecule not laid out like the samples they landed on bonds, letters and each other. Checked only on the three samples (habit: tuned to the examples, not to every molecule the generator may write). The reply on going live also did not say which figure kinds came with it, so the owner could not tell.
+**What they are asking:** every mechanism drawing reads cleanly: no dot, sign, letter, bond or arrow touching another, for any molecule; and a plain list of which gallery figures are in the app.
+**Expectations, broken down:**
+- *don't overlap*: means no two marks touch at phone size or zoomed / checked by a geometry test with its own measuring, on the samples, on molecules written for the test and on all of them turned to 24 angles, plus screenshots light and dark and a fresh-eyes review / not: nudging the three samples' coordinates.
+**Rules and ripples:** placement lives in lib/figures/mechanismLayout.ts; settle() in mechanism.ts draws moved pieces where they went. What's new line added.
+**Status:** built (PR after #23).
+
 ### 2026-12-04 · How figures are built: start from the goals, not from the examples' formats
 **Their words:** "like do we have it built inside the app and the json jsut has perametors … does the json like create an equation for the graph and things like sliders work like in desmos … those are just very very broad examples of the various ways we can go about this … how many different types of interactive diagrams can we make? how high in quality can they be? how well can they help a student learn …" Then: "dont just take my examples and make them your whole focus. im not technically knowledgable, i just have ideas … they are there to illustrate … look into things similar to it and stuff, not just spending my whole weekly usage on trying to make desmos style equations and sliders in the json lol"
 **Question or instruction:** Both: a question (how much thought went into the pipeline) and an instruction (design it properly, from the goals).

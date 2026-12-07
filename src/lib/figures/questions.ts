@@ -1,6 +1,8 @@
 import type { GraphicItem, McqItem } from '@/schema/course';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
+import { canRebuild, rebuildBlanks, sketchProcess, sketchResults } from './modes';
+import { asDecisionTree } from '@/lib/lecture/diagram';
 
 /**
  * Questions asked ON a figure, made by the app from the figure itself
@@ -31,7 +33,13 @@ export type FigureAsk =
   /** A study's results: predict the pattern before the data appear. */
   | { kind: 'pattern' }
   /** A study's results, data shown: which of the lecture's accounts do they support? */
-  | { kind: 'account' };
+  | { kind: 'account' }
+  /** A pathway with its parts' names lifted off, to put back (lib/figures/modes). */
+  | { kind: 'rebuild'; blanks: string[] }
+  /** A graph over time or a study's bars, hidden, to sketch before the real ones are drawn (lib/figures/modes). */
+  | { kind: 'sketch'; at: number }
+  /** A question the generator wrote about a figure (`on_figure`): the figure shown as it is. */
+  | { kind: 'shown' };
 
 export type FigureMcq = McqItem & {
   /** The figure the question is asked on; never in a file, made each session. */
@@ -104,6 +112,11 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
     });
   }
 
+  if ((diagram.kind === 'flow' || diagram.kind === 'cycle') && !asDecisionTree(diagram) && canRebuild(diagram)) {
+    // Done on the figure, not chosen: the options only let every mode treat it as a question.
+    out.push({ ...base(g, diagram, { kind: 'rebuild', blanks: rebuildBlanks(diagram) }, 'rebuild'), question: 'Put the names back in place.', options: ['Right', 'Not right'], correct_index: 0 });
+  }
+
   if (diagram.kind === 'process') {
     const names = [...new Set(diagram.phases.map((p) => p.name))];
     if (names.length >= 3) {
@@ -123,6 +136,12 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
         });
       }
     }
+  }
+
+  if (diagram.kind === 'process') {
+    sketchProcess(diagram).forEach((plan, at) =>
+      out.push({ ...base(g, diagram, { kind: 'sketch', at }, `sketch-${at}`), question: `Sketch “${plan.name}” over time, then see the real line.`, options: ['Right', 'Not right'], correct_index: 0 }),
+    );
   }
 
   if (diagram.kind === 'compare' && diagram.columns.length >= 2) {
@@ -149,6 +168,12 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
     if (p) {
       const opts = withAnswer(p.answer, p.options.filter((o) => o !== p.answer));
       if (opts) out.push({ ...base(g, diagram, { kind: 'pattern' }, 'pattern'), question: p.question, ...opts, ...(p.why ? { explanation: p.why } : {}) });
+    } else {
+      // No prediction written: the student sets the results themselves, which asks the same and more.
+      sketchResults(diagram).forEach((plan, at) => {
+        const question = plan.shape === 'line' ? `Sketch “${plan.name}” from ${diagram.conditions[0]} to ${diagram.conditions[diagram.conditions.length - 1]}, then see the real line.` : 'Set the bars as you expect the results, then see the real ones.';
+        out.push({ ...base(g, diagram, { kind: 'sketch', at }, `sketch-${at}`), question, options: ['Right', 'Not right'], correct_index: 0 });
+      });
     }
     // Reading the data against the models: what the study guide calls a study's implications.
     const fit = supportedAccount(diagram);
@@ -167,4 +192,24 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
   }
 
   return out.slice(0, PER_FIGURE);
+}
+
+/**
+ * A question the generator wrote about a figure, with that figure set above
+ * it (`on_figure`). Only a question to choose from, and only a figure the
+ * app draws: a slide's own picture is pointed to by its source, not drawn.
+ */
+export function withItsFigure<T extends { type: string; id: string; on_figure?: string }>(item: T, graphics: Map<string, GraphicItem>): T | FigureMcq {
+  if (item.type !== 'mcq' || !item.on_figure || isFigureMcq(item)) return item;
+  const g = graphics.get(item.on_figure);
+  const diagram = g && normalizeDiagram(g.diagram);
+  if (!g || !diagram) return item;
+  return { ...(item as unknown as McqItem), figure: { graphicId: g.id, title: g.title, diagram, ask: { kind: 'shown' }, ...(studyOf(g) ? { study: studyOf(g) } : {}) } };
+}
+
+/** Every drawn figure in a course, by id, for `withItsFigure`. */
+export function graphicsOf(course: { sections: { items: { type: string }[] }[] }): Map<string, GraphicItem> {
+  const out = new Map<string, GraphicItem>();
+  for (const s of course.sections) for (const i of s.items) if (i.type === 'graphic') out.set((i as GraphicItem).id, i as GraphicItem);
+  return out;
 }

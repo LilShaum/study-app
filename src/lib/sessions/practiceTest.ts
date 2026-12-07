@@ -3,7 +3,7 @@
  * Also marks written and checked-problem answers.
  */
 import type { Course, FlashcardItem, McqItem, MultiItem, ProblemItem, StudyItem } from '@/schema/course';
-import { figureQuestions, isFigureMcq } from '../figures/questions';
+import { figureQuestions, graphicsOf, isFigureMcq, withItsFigure } from '../figures/questions';
 import { chainQuestions } from '../figures/chains';
 import { answerPoints, isWrittenExample, writtenFromExample } from '../grading/answerPoints';
 import { answerKind, checkAnswer, writtenFromProblem } from '../grading/problemAnswer';
@@ -98,14 +98,15 @@ export function testPool(scopes: TestScope[]): TestQuestion[] {
   const out: TestQuestion[] = [];
   for (const { courseId, course, covers, only } of scopes) {
     const joins = chainQuestions(course);
+    const graphics = graphicsOf(course);
     for (const section of sortedSections(course)) {
       if (covers !== 'all' && !covers.includes(section.id)) continue;
       // A figure to know is asked on, as in every other mode (lib/figures/questions),
       // and a connection the lecture makes across figures after its section (lib/figures/chains).
-      const asked = [...section.items.flatMap((i): StudyItem[] => (i.type === 'graphic' ? figureQuestions(i) : [i])), ...joins.filter((j) => j.sectionId === section.id).map((j) => j.item)];
+      const asked = [...section.items.flatMap((i): StudyItem[] => (i.type === 'graphic' ? figureQuestions(i) : [withItsFigure(i, graphics) as StudyItem])), ...joins.filter((j) => j.sectionId === section.id).map((j) => j.item)];
       for (const item of asked) {
-        // A mechanism is drawn and marked step by step; the test marks at the end, so it is practised in the other modes.
-        if (isFigureMcq(item) && item.figure.ask.kind === 'arrows') continue;
+        // Done on the figure and marked as it goes (arrows, rebuild, sketch); the test marks at the end, so these are practised in the other modes.
+        if (isFigureMcq(item) && ['arrows', 'rebuild', 'sketch'].includes(item.figure.ask.kind)) continue;
         if (item.set_aside || (only && !only.has(item.id))) continue;
         // A problem of any difficulty: an easy one is still worked, never recognised.
         if (item.type === 'problem') {

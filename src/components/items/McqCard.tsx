@@ -17,6 +17,7 @@ import { isChainMcq } from '@/lib/figures/chains';
 import { ChainQuestion } from './ChainQuestion';
 import { RichText } from './RichText';
 import { ArrowsCard } from './ArrowsCard';
+import { FigureTaskCard } from './FigureTaskCard';
 
 interface McqCardProps {
   item: McqItem;
@@ -41,6 +42,9 @@ export function McqCard(props: McqCardProps) {
   const w = props.item;
   if (isFigureMcq(w) && w.figure.ask.kind === 'arrows' && w.figure.diagram.kind === 'mechanism') {
     return <ArrowsCard title={w.figure.title} question={w.question} diagram={w.figure.diagram} difficulty={w.difficulty} onAnswered={props.onAnswered} onNext={props.onNext} frame={props.frame} />;
+  }
+  if (isFigureMcq(w) && (w.figure.ask.kind === 'rebuild' || w.figure.ask.kind === 'sketch')) {
+    return <FigureTaskCard figure={w.figure} question={w.question} difficulty={w.difficulty} onAnswered={props.onAnswered} onNext={props.onNext} frame={props.frame} />;
   }
   return <ChoiceCard {...props} />;
 }

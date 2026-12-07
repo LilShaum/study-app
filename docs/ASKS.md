@@ -20,6 +20,8 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Graphs over time that show the change** (2026-12-07: "the most … unclear and uninsightful way to make this graph"). Built in PR 25: shared scale, change from the start, named line ends; open until merged and live.
+- **Mechanism drawings without overlaps** (2026-12-06: "figuring out exactly how to place things so they don't over lap like the electrons with the molecules and bond lines"). Built: general placement and moved pieces drawn where they went; open until merged and live.
 - **App icon on the page's paper** (2026-11-30: "i like the new leaf thing
   for the icon but the background is just white. if it was the paper
   texture like the background it would be much better"). In PR #21; the
