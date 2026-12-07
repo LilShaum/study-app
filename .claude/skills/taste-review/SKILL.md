@@ -1,6 +1,6 @@
 ---
 name: taste-review
-description: Judges an Arborous screen, flow or motion the way a real student would meet it, for human taste rather than technical correctness, with a fresh-eyes reviewer who never saw the code or the reasoning. Catches what screenshots-by-the-builder miss: feels tacked on or "vibe coded", too much to read, the next step unclear, friction for a student with ADHD, a feature nobody would find, motion that looks mechanical, content a student could not trust. Use BEFORE showing the owner anything a student sees or feels (a screen, a redesign, the first run, the tree, motion, a review page), after the build and the screenshots, and whenever the owner says something feels cheap, ugly, slop, unintuitive, cluttered or "not elegant". Use with arborous-design (the house style) and scope-check (the size).
+description: Judges an Arborous screen, flow or motion the way a real student would meet it, for human taste rather than technical correctness, with a fresh-eyes reviewer who never saw the code or the reasoning. Catches what screenshots-by-the-builder miss: feels tacked on or "vibe coded", too much to read, the next step unclear, friction for a student with ADHD, a feature nobody would find, motion that looks mechanical, content a student could not trust. Use BEFORE showing the owner anything a student sees or feels (a screen, a redesign, the first run, the tree, motion, a review page), after the build and the screenshots, and whenever the owner says something feels cheap, ugly, slop, unintuitive, cluttered or "not elegant". Use with arborous-design (the house style), interface-craft (how good interfaces behave) and scope-check (the size).
 ---
 
 # Taste review: would a student like using this?
@@ -105,6 +105,16 @@ whether the code is right.
   realistic").
 - Both themes look designed, not one inverted from the other: check the
   dark paper zoomed for specks, flat patches and lost grain.
+
+**Craft (the `interface-craft` skill)**
+- Walk the sections of `interface-craft` that the screens touch: motion
+  (§1), speed (§2), confirming success (§3), the states nobody screenshots
+  (§4), choices and targets (§5), touch (§6), type (§7), accessibility
+  (§8), dark (§9), study screens (§10), words (§11). Each miss goes on the
+  list below as Felt, Seen or Fine print like any other finding.
+- Look at motion frame by frame (or slowed 2 to 5 times): does the eye's
+  point of focus ever jump, blink or wait? Does a frequent action animate
+  more than a rare one?
 
 **Can it be found and understood**
 - Every control looks like what it does: a row that scrolls looks

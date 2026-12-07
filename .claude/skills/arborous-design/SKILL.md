@@ -1,6 +1,6 @@
 ---
 name: arborous-design
-description: Arborous's design language and how to check a UI change against it — the book/herbarium look, the copy rules, phone-first layout, both themes. Use before changing anything a student sees in Arborous (a screen, a component, a label, a toast, Help text, an icon, the tree, a diagram style), when adding a feature that needs UI, and before shipping any UI change. Load it together with the general app-making skill; where they differ, this one wins for Arborous.
+description: Arborous's design language and how to check a UI change against it — the book/herbarium look, the copy rules, phone-first layout, both themes. Use before changing anything a student sees in Arborous (a screen, a component, a label, a toast, Help text, an icon, the tree, a diagram style), when adding a feature that needs UI, and before shipping any UI change. Load it together with the general app-making skill and interface-craft (how good interfaces behave: motion, speed, states, touch, type, answer feedback); where they differ, this one wins for Arborous.
 ---
 
 # Arborous design
@@ -50,7 +50,9 @@ reasoning; this is the working version.
   deterministic per course. Vary continuous traits; never named species (they
   were tried and could not be told apart).
 - **Motion** is small and means something (leaves falling and budding), and
-  everything respects `prefers-reduced-motion`.
+  everything respects `prefers-reduced-motion`. Timing, curves and the
+  owner's motion rules (grow in place, blur crossfade, rubber band, dim
+  the rest) are in `interface-craft` §1.
 - **Icons** are hand-set paths in `src/components/iconPaths.ts`, same stroke
   weights as the drawing. No icon library.
 
@@ -176,6 +178,8 @@ before anything is redrawn.
    `localStorage` keys `arborous:courses` and `arborous:onboarding` =
    `{"state":{"onboarded":true}}`).
 4. `node scripts/contrast-report.mjs` if a colour or token changed.
+   Walk the touched screens against the sections of `interface-craft`
+   that apply (motion, speed, states, touch, type, dark, study screens).
 5. Look at hidden and resting states zoomed in, in dark mode as well as
    light: dark paper shows specks (a hidden label's dot, a stroke's round
    cap) that light paper hides (the owner found them, 2026-11-25).
