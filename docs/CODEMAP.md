@@ -48,8 +48,8 @@ One component per screen (the hash route it serves is in src/router.tsx).
 Dialogs, panels and pieces shared by several screens.
 
 - `AddToCourseDialog.tsx`: What More practice can make: questions, not reading.
-- `ArrangeList.tsx`: A ruled list the student puts in order by dragging each row's grip, with a "more" button on each row for everything else (rename, move, put away).
 - `ArrangeSheet.tsx`: What can be done to one lecture or one class while arranging: rename it, move a lecture to another class, put it away or bring it back, remove a lecture.
+- `ArrangeTree.tsx`: The library, arranged: one list in which each class heads its lectures, the way the library shows them (the owner, 2026-12-06, on the old view of two kinds of row each with its own grip and EDIT: "feels broken and weird … are these supposed to all be movable?").
 - `Backup.tsx`: The buttons that save everything to a backup file and restore from one.
 - `ClassEvenOutDialog.tsx`: Even out the answers (lib/prompts/evenOptions.ts) for every lecture of a class in one prompt and one reply.
 - `ClassExamDialog.tsx`: The sheet for adding or changing a class exam and which lectures it covers.
@@ -57,6 +57,7 @@ Dialogs, panels and pieces shared by several screens.
 - `CourseHealthPanel.tsx`: Lists what the app's own check found wrong or weak in a lecture, grouped by what it asks of the student.
 - `CourseTree.tsx`: The drawing of a lecture as a tree, with a limb per section and its progress.
 - `ExamDialog.tsx`: The sheet for setting a lecture's exam date and daily study time.
+- `HoldHint.tsx`: The one line, on a phone, that says a lecture can be picked up: under the list until the student has done it once (the owner, 2026-12-06: hidden away "but still intuitive to find"; press and hold, then drag).
 - `Icon.tsx`: ICONS — one hand, the same hand as the drawings.
 - `iconPaths.ts`: The icon set, as inline SVG markup in a 0 0 24 24 viewBox.
 - `KeepSafe.tsx`: Shows one quiet line on the library about backing up the student's work.
@@ -98,6 +99,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FigureQuestion.tsx`: The figure a question is asked on (lib/figures/questions), above its options.
+- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph or a study's bars first.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
@@ -111,9 +113,12 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `PreviewCard.tsx`: Shows a flashcard open, question and answer together, to read before it is asked in Learn.
 - `ProblemCard.tsx`: The card for a problem: the student enters an answer, it is checked, and the steps are shown.
 - `ProcessView.tsx`: A process over time: several traces on one time axis, read together at the moment the student drags to, with the phase named and what the lecture says happens in it (docs/proposals/interactive.md, "Scrub through time", "Change the history").
+- `RebuildView.tsx`: Rebuild a pathway (lib/figures/modes): some parts' names are lifted off and set out below; the student puts each back where it belongs, with the arrows, and what travels along them, as the clues.
 - `RecallCard.tsx`: Shows a term's meaning and asks the student to type the word, graded against accepted forms.
 - `RelatedTerms.tsx`: A term's neighbours, to tell it apart from: the generator's `related_terms`, the terms the lecture sets beside it.
+- `ResultsView.tsx`: A study's results, redrawn from the slide's chart (lib/figures/results): one measure across conditions, a bar (or a point on a line) for each group, in the book's ink.
 - `RichText.tsx`: A fenced block: ``` (a language name and a line break after it, or not), the code, ```.
+- `SketchView.tsx`: Sketch it first (lib/figures/modes): a graph over time with one measure hidden, or a study's bars hidden.
 - `SlidesCard.tsx`: Opens each Learn section with where it sits in the slides and what it builds to.
 - `SourceNote.tsx`: Shows the passage from the student's own notes that an item was made from.
 - `TreeView.tsx`: A tree set down the page instead of across it, since a tree spreads sideways faster than a phone is wide (eight ends in three questions).
@@ -310,6 +315,7 @@ Keeping and moving data: storage, backup, sync and share links, push, the app ve
 Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motion, plurals, shuffling.
 
 - `crashGuard.ts`: A page that crashes on opening must not crash every time the app opens.
+- `followPointer.ts`: Follows one press until it lets go, wherever its element goes.
 - `motion.ts`: Whether the reader has asked for less movement.
 - `plural.ts`: "1 card", "3 cards"; pass `pluralWord` where adding "s" is wrong.
 - `qrPath.ts`: One SVG path for a QR code: every dark module, offset by the quiet zone.
@@ -317,8 +323,10 @@ Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motio
 - `shuffle.ts`: Fisher–Yates shuffle.
 - `statusBarFallback.ts`: Room for the iPhone status bar when iOS will not say how much.
 - `useDialog.ts`: What every modal owes the person using it: Escape closes it, the page behind does not scroll while it is up, and focus goes back to whatever opened it when it closes.
+- `useHeldBefore.ts`: _no header yet_
 - `useKeyboardShortcuts.ts`: Binds a window-level keydown handler while `enabled`.
 - `useListKeys.ts`: The keyboard through a page's list, on a computer (docs/proposals/ design-update.md, "The keyboard for everything"): J and K move to the next and previous row, Enter opens the one with focus (it is a link or a button), and / goes to the page's search box.
+- `useLongPress.ts`: How long a press is held before it counts: long enough not to fire on a slow tap.
 - `useMediaQuery.ts`: Whether a media query matches, kept current as the window changes.
 - `useReportStage.ts`: Where a card that is answered in steps is: the question, the answer showing, or "I don't know".
 - `useSwipe.ts`: How far a finger must carry a card sideways, in pixels, to mean it.
@@ -375,6 +383,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `diagrams-row.md`: Diagrams on a phone: the row of sections
 - `diagrams.md`: Diagrams, end to end: how, when and why they are made, and how they teach
 - `ecosystem.md`: The ways to study, as one system
+- `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
 - `first-run-flow.md`: The first run: one lesson per page
 - `first-run-general.md`: The first run without a made-up lecture

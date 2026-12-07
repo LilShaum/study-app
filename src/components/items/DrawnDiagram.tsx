@@ -1,11 +1,12 @@
 import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompareDiagram, Diagram, DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
-import { asDecisionTree, boxEdgePoint, flowRows, isWaypoint, whatIfEffect, type WhatIfEffect } from '@/lib/lecture/diagram';
+import { asDecisionTree, boxEdgePoint, drawsAsRing, flowRows, isWaypoint, whatIfEffect, type WhatIfEffect } from '@/lib/lecture/diagram';
 import { TreeView } from './TreeView';
 import { CurveView } from './CurveView';
 import { ModelView } from './ModelView';
 import { ProcessView } from './ProcessView';
 import { MechanismFigure } from './MechanismFigure';
+import { ResultsView } from './ResultsView';
 
 /**
  * A diagram the app draws from the generator's description
@@ -31,13 +32,14 @@ type Box = { x: number; y: number; w: number; h: number };
  * a what-if already tried, a process stopped at a moment with its phases
  * unnamed.
  */
-export type DiagramFocus = { whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number> };
+export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number> };
 
 export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
   if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;
   if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'results') return <ResultsView diagram={diagram} title={title} still={still} hidden={focus?.hideData} grow={focus?.grow} study={focus?.study} />;
   if (diagram.kind === 'process') return <ProcessView diagram={diagram} title={title} still={still} at={focus?.at} hidePhases={focus?.hidePhases} />;
   const tree = asDecisionTree(diagram);
   if (tree) {
@@ -50,8 +52,6 @@ export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram
 /* Flow and cycle                                                      */
 /* ------------------------------------------------------------------ */
 
-/** A cycle of this many parts or fewer is drawn as a ring; a longer one as a column that returns to its start. */
-const RING_MAX = 7;
 
 function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; title: string; still: boolean; whatIf?: number }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -63,7 +63,7 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
     () => (whatIfAt == null ? null : whatIfEffect(diagram, diagram.what_ifs[whatIfAt])),
     [diagram, whatIfAt],
   );
-  const ring = diagram.kind === 'cycle' && diagram.parts.length <= RING_MAX;
+  const ring = drawsAsRing(diagram);
 
   const stepping = step != null;
   const current = stepping ? diagram.parts[step] : selected ? partsById.get(selected) : undefined;
@@ -189,7 +189,7 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
 }
 
 type PartState = 'rest' | 'current' | 'reached' | 'ahead' | 'broken' | 'affected';
-type LinkStyle = 'rest' | 'on' | 'faint' | 'broken' | 'affected';
+export type LinkStyle = 'rest' | 'on' | 'faint' | 'broken' | 'affected';
 
 function linkState(l: DiagramLink, effect: WhatIfEffect | null, reached: Set<string> | null, still: boolean): LinkStyle {
   // A still figure shows a case only when one is set (a question's answer), never a step.
@@ -250,13 +250,14 @@ function Note({ heading, tone, children }: { heading: string; tone?: 'what-if'; 
  * Lays the parts out (rows down the page, or a ring), measures where each
  * landed, and draws the links between the measured boxes.
  */
-function Measured({
+export function Measured({
   parts,
   links,
   ring,
   diagram,
   renderPart,
   linkState: styleOf,
+  version,
 }: {
   parts: DiagramPart[];
   links: DiagramLink[];
@@ -264,6 +265,8 @@ function Measured({
   diagram: FlowDiagram;
   renderPart: (p: DiagramPart) => ReactNode;
   linkState: (l: DiagramLink) => LinkStyle;
+  /** Changes whenever the parts' contents do, so they are measured again (a pathway being rebuilt). */
+  version?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Record<string, Box>>({});
@@ -298,7 +301,7 @@ function Measured({
     // Fraunces arriving late changes every label's width.
     void document.fonts?.ready.then(() => measure());
     return () => ro.disconnect();
-  }, [measure, parts, ring]);
+  }, [measure, parts, ring, version]);
 
   // A ring's radius follows the width it is given, so once the width is
   // known the parts move and must be measured again where they landed.

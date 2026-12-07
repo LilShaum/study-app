@@ -6,6 +6,7 @@ import { purposeLabel } from '@/lib/lecture/figurePurpose';
 import { FRAME, type ItemFrame } from './frame';
 import { RichText } from './RichText';
 import { DrawnDiagram } from './DrawnDiagram';
+import { studyOf } from '@/lib/figures/questions';
 import { SourceNote } from './SourceNote';
 
 /**
@@ -99,7 +100,7 @@ export function GraphicCard({
 
       {diagram ? (
         <div className="mt-4">
-          <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} />
+          <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} focus={diagram.kind === 'results' ? { study: studyOf(item) } : undefined} />
         </div>
       ) : svg ? (
         <div

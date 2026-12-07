@@ -23,8 +23,17 @@ reasoning; this is the working version.
   is underscored (`text-accent underline decoration-accent decoration-2
   underline-offset-4`), never filled. See `IndexLine` in `LibraryRoute.tsx`
   and the minute choices in `ExamDialog.tsx`.
-- **Buttons.** `press` with its ink underline; `press-ink` for the one main
-  action on a screen. Text links are quiet (`text-text-3 hover:text-text`).
+- **Buttons: ink and margin, with two rounded held objects** (the owner,
+  2026-12-06: chose look A after "the buttons are all rectangles", then
+  liked look B's round bar and flashcard but not round answers: "they look
+  out of place"). `press-ink` is a solid ink block, softly rounded, for the
+  one action that moves the student on; one per screen. `press` is an
+  underlined italic word with no box, for every other action. `press-quiet`
+  is a plain word. The flashcard is a `cue-card` (rounded, lifted) with its
+  verdicts as `grade` soft keys; the thumb bar is a `float-bar`. Answer
+  options stay ruled and square, the picked letter filled with ink.
+  Checkboxes are inked squares (global style). Anything rounded that wears
+  `paper-grain` gets the grain clipped to its corners (done globally).
 - **Blue (the accent) means it can be tapped** (the owner, 2026-11-26: "the
   blue could indicate that they are a "hyperlink" like they are
   clickable … If they are static on touch then make them plain"). Links,
@@ -129,6 +138,25 @@ screen, not that one:
   Anything that opens can close. Anything destructive has Undo (a toast with
   an action), never a browser `confirm`.
 - Every screen sets a tab title (`useTabTitle` in `RootLayout.tsx`).
+
+## How it responds (the owner, 2026-12-06)
+
+- **One way forward on a screen.** Two controls that do one job, or one
+  label for two jobs (a card's Next and the bar's Next; the page's ← Back
+  and a pause's ← Back), read as a mistake. Before adding a button, look at
+  everything else on that screen at every width. A button that moves on
+  without counting anything says so (Skip), quietly.
+- **Hick's law:** every extra choice slows a student down. Cut, fold or
+  decide for them before adding.
+- **Fitts's law:** big and close beats tiny and far. The action used most
+  sits in thumb reach at the bottom, at least 44px.
+- **Doherty threshold:** a tap answers in under 400 ms, visibly.
+- **Stage the focus:** when one thing matters (a verdict, a sheet), the
+  rest steps back. If everything is loud, nothing is.
+- **Grow, don't swap:** an element that opens grows from where it was, so
+  the eye keeps it; a success is felt (a short settle), not only a word.
+- **Frequency of use:** the more often something is used (Next, Check, a
+  flashcard grade), the less it animates. Motion is for rare moments.
 
 ## Feedback from the owner
 

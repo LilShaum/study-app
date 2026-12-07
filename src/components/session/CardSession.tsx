@@ -106,6 +106,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // spans several lectures, so it has none.
   const glossary = useMemo(() => (mixedClass ? [] : glossaryOf(course)), [course, mixedClass]);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  /** The card whose answered question had the margin's glossary opened (1280px up). */
+  // The margin glossary is the student's to open, on every card, and stays
+  // open once they have opened it (the owner, 2026-12-06: closed until they
+  // open it, never opened for them).
+  const [marginOpen, setMarginOpen] = useState(false);
   // Three columns from 1280px: the glossary then has its own margin, so the
   // button that swaps it in only exists below that (and is not drawn twice).
   const threeColumns = useMediaQuery('(min-width: 1280px)');
@@ -136,6 +141,61 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   const storeCourseId = useSessionStore((s) => s.courseId);
   const storeMode = useSessionStore((s) => s.mode);
   const answeredIndices = useSessionStore((s) => s.answeredIndices);
+  // Flashcards mode as a deck: the cards still to come (the one showing
+  // included), and those already gone to done. A card sent to the back is
+  // still to go.
+  const deck = useMemo(() => {
+    if (mode !== 'flashcards') return { done: 0, toGo: 0 };
+    const all = new Set(items.map((i) => i.id)).size;
+    const toGo = new Set(items.slice(index + (answeredIndices.has(index) ? 1 : 0)).map((i) => i.id)).size;
+    return { done: all - toGo, toGo };
+  }, [mode, items, index, answeredIndices]);
+  /** The card graded, flying off as the next comes up (Flashcards mode). */
+  const sendOff = (got: boolean) => {
+    if (mode !== 'flashcards' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = document.querySelector<HTMLElement>('[data-deck-top] .cue-card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const ghost = card.cloneNode(true) as HTMLElement;
+    ghost.removeAttribute('id');
+    ghost.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    ghost.setAttribute('aria-hidden', 'true');
+    Object.assign(ghost.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', zIndex: '30', pointerEvents: 'none' });
+    document.body.appendChild(ghost);
+    const ease = 'cubic-bezier(.55,0,.3,1)';
+    if (got) {
+      // Into the count of done cards at the top.
+      const t = document.querySelector('[data-deck-done]')?.getBoundingClientRect();
+      const dx = t ? t.left + t.width / 2 - (r.left + r.width / 2) : 0;
+      const dy = t ? t.top + t.height / 2 - (r.top + r.height / 2) : -r.height;
+      ghost
+        .animate(
+          [
+            { transform: 'none', opacity: 1 },
+            { transform: `translate(${dx * 0.55}px, ${dy * 0.55}px) scale(.5) rotate(-2deg)`, opacity: 1, offset: 0.55 },
+            { transform: `translate(${dx}px, ${dy}px) scale(.06) rotate(-4deg)`, opacity: 0 },
+          ],
+          { duration: 440, easing: ease, fill: 'forwards' },
+        )
+        .finished.finally(() => ghost.remove());
+    } else {
+      // Lifted off the top, then slid under the deck: to the back.
+      const lift = ghost.animate([{ transform: 'none' }, { transform: 'translateY(-14px) scale(1.01)' }], { duration: 170, easing: 'cubic-bezier(.2,0,.2,1)', fill: 'forwards' });
+      lift.finished
+        .then(() => {
+          ghost.style.zIndex = '-1';
+          return ghost.animate(
+            [
+              { transform: 'translateY(-14px) scale(1.01)', opacity: 1 },
+              { transform: 'translateY(14px) scale(.91)', opacity: 1, offset: 0.8 },
+              { transform: 'translateY(14px) scale(.91)', opacity: 0 },
+            ],
+            { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' },
+          ).finished;
+        })
+        .finally(() => ghost.remove());
+    }
+  };
   const score = useSessionStore((s) => s.score);
   const current = useSessionStore((s) => s.current());
   const written = current?.type === 'flashcard' ? answerPoints(current) : null;
@@ -206,6 +266,15 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   // Subscribed, so the step line's switch follows the section's choice.
   const sectionQuestionsFirst = useLearnStore((s) => (current ? s.startedQuestionsFirst(lectureOf(current, courseId), current._sectionId) : false));
   const questionUp = !pause && !!current && QUESTION_TYPES.has(current.type) && !answeredIndices.has(index);
+  /**
+   * One way forward on a screen (the owner, 2026-12-06: "the double next
+   * buttons"). Where the card holds its own way on (a section's Start
+   * reading, a question's Check, a flashcard's grades, the Next after I don't
+   * know), the bar's button would move on without counting anything, so it
+   * says what it does, Skip, quietly; Next is Next only once the card is done.
+   */
+  const forward: 'next' | 'skip' | 'none' = current?.type === 'slides' ? 'none' : questionUp ? 'skip' : 'next';
+  const forwardLabel = forward === 'skip' ? 'Skip' : hasNext ? 'Next →' : 'Finish';
   // Only once the answer is showing, never on a question still waiting for
   // one (a swipe can be an accident). A flipped flashcard takes its own
   // swipes, as its verdict.
@@ -636,13 +705,31 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
                 1 · 3 of 9"), which is what the lecture page promised; the
                 bar under it keeps the whole sitting. 1 of 57 across it read
                 as a broken promise (the fresh-eyes review, 2026-11-27). */}
-            {mode === 'adaptive' ? index + 1 : mode === 'learn' || mode === 'today' ? partCount(items, index, course) : `${index + 1} / ${items.length}`}
+            {mode === 'flashcards' ? (
+              // A deck: how many are done and how many still to go, the
+              // card that is got flying into the first (the owner, 2026-12-06).
+              <>
+                Done{' '}
+                <span key={deck.done} data-deck-done className={deck.done ? 'deck-count-bump text-text' : 'text-text'}>
+                  {deck.done}
+                </span>
+                {' · '}
+                {deck.toGo} to go
+              </>
+            ) : mode === 'adaptive' ? (
+              index + 1
+            ) : mode === 'learn' || mode === 'today' ? (
+              partCount(items, index, course)
+            ) : (
+              `${index + 1} / ${items.length}`
+            )}
           </span>
         </span>
-        <div className="flex gap-3 text-sm">
-          <span className="text-success">✓ {score.got}</span>
-          <span className="text-error">✗ {score.missed}</span>
-        </div>
+        {/* No running score: a tally of ticks and crosses read as a game's
+            scoreboard (the fresh-eyes review, 2026-12-06). The end of the
+            sitting still says how it went. A twin of Back keeps the mode
+            centred. */}
+        <span aria-hidden="true" className="invisible text-sm">← Back</span>
       </div>
 
       {/* The bar alone. Its caption said "12 / 46" directly under a bar that
@@ -654,8 +741,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
           full ink says the same thing in the page's own voice. */}
       <div className="mb-4 h-px w-full bg-border-strong">
         <div
-          className="h-px bg-text transition-all"
-          style={{ width: `${((index + 1) / items.length) * 100}%` }}
+          className="h-px w-full origin-left bg-text transition-transform duration-200 ease-out"
+          style={{ transform: `scaleX(${(index + 1) / items.length})` }}
         />
       </div>
 
@@ -771,8 +858,9 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {/* Back to the card just answered (the owner, 2026-11-20: "an
                 option to go back beside next section and stop here"). */}
+            {/* "Last card", not "Back": the page's own ← Back, above, leaves the sitting. */}
             <button type="button" onClick={backFromPause} className="press tap-safe">
-              ← Back
+              ← Last card
             </button>
             <button type="button" onClick={() => {
               setPause(null);
@@ -803,7 +891,12 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
         if (!here && (!answeredIndices.has(n) || Math.abs(n - index) > KEEP_NEAR)) return null;
         const lecture = lectureFor(it);
         return (
-          <div key={cardUid(it)} hidden={!here || !!pause}>
+          <div
+            key={cardUid(it)}
+            hidden={!here || !!pause}
+            data-deck-top={here && mode === 'flashcards' ? '' : undefined}
+            className={here && mode === 'flashcards' ? `deck-rise ${deck.toGo > 2 ? 'deck-under-2' : deck.toGo > 1 ? 'deck-under-1' : ''}` : undefined}
+          >
             <ItemRenderer
               item={it}
               courseId={lectureOf(it, courseId)}
@@ -821,12 +914,14 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
               // Grading a flashcard also advances it, as the vanilla app did —
               // otherwise the card just flips back and looks like nothing happened.
               onGot={(grade) => {
+                sendOff(grade !== 'hard');
                 record(true, grade);
                 handleNext();
               }}
               comesBack={comesBackFor(it, lectureOf(it, courseId), lecture?.course, mode)}
               idea={ideaFor(it, lecture?.course)}
               onMissed={() => {
+                sendOff(false);
                 record(false);
                 handleNext();
               }}
@@ -851,8 +946,14 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
           <button type="button" disabled={!hasPrev} onClick={prev} className="press">
             ← Prev
           </button>
-          <button type="button" onClick={handleNext} className="press">
-            {hasNext ? 'Next →' : 'Finish'}
+          <button
+            type="button"
+            onClick={handleNext}
+            className={forward === 'skip' ? 'tap-safe text-small text-text-3 hover:text-text' : forward === 'none' ? 'invisible' : 'press press-ink'}
+            aria-hidden={forward === 'none' || undefined}
+            tabIndex={forward === 'none' ? -1 : undefined}
+          >
+            {forwardLabel}
           </button>
         </div>
       ) : (
@@ -870,14 +971,20 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
                   type="button"
                   onClick={() => setPhoneGlossary(true)}
                   disabled={questionUp}
-                  className="tap-safe flex flex-col items-center text-small text-text-2 disabled:text-text-3"
+                  className="tap-safe flex flex-col items-center justify-center text-small text-text-2 disabled:text-text-3"
                 >
                   Glossary
                   {questionUp && <span className="sr-only">, after you answer</span>}
                 </button>
               )}
-              <button type="button" onClick={handleNext} className="press tap-safe">
-                {hasNext ? 'Next →' : 'Finish'}
+              <button
+                type="button"
+                onClick={handleNext}
+                className={forward === 'skip' ? 'tap-safe min-w-[5.5rem] text-right text-small text-text-3' : forward === 'none' ? 'invisible min-w-[5.5rem]' : 'press press-ink tap-safe'}
+                aria-hidden={forward === 'none' || undefined}
+                tabIndex={forward === 'none' ? -1 : undefined}
+              >
+                {forwardLabel}
               </button>
             </div>
           </ThumbBar>
@@ -910,7 +1017,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
               </button>
             </>
           ) : (
-            <button type="button" className="tap-safe text-text-3 underline-offset-4 hover:text-text hover:underline" onClick={() => setAsking(true)}>
+            <button type="button" className="press tap-safe text-text-3" onClick={() => setAsking(true)}>
               Not needed?
             </button>
           )}
@@ -1032,8 +1139,27 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
                   <span className="sr-only">Shut while a question is asked. It opens after you answer.</span>
                 </p>
               </section>
+            ) : !marginOpen ? (
+              // Shut until opened, on reading cards too. The whole list
+              // arriving beside an answer just missed, or beside the opening
+              // of a lecture, was overwhelming and left nothing to choose
+              // (the owner, 2026-12-06: "you are allowed to open it and it
+              // opens with the related terms to the question at the top").
+              <section aria-label="Glossary" className="text-small">
+                <h2 className="mark mb-2 text-text-3">Glossary</h2>
+                <div className="border-t border-border pt-3">
+                  <button type="button" onClick={() => setMarginOpen(true)} className="press tap-safe text-text-2">
+                    Open the glossary ▸
+                  </button>
+                </div>
+              </section>
             ) : (
-              <SessionGlossary entries={glossary} card={current} />
+              <>
+                <button type="button" onClick={() => setMarginOpen(false)} className="press tap-safe float-right text-small text-text-3">
+                  Close
+                </button>
+                <SessionGlossary entries={glossary} card={current} />
+              </>
             )}
           </div>
         )}

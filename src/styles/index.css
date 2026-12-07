@@ -163,121 +163,321 @@
     }
   }
 
-  /* ---- the press ----
-     A control here is a piece of type, not a painted rectangle.
+  /* ---- the press: ink and margin (the owner chose it, 2026-12-06) ----
+     "The buttons are all rectangles … repetitive and over used." Every
+     action used to be the same hairline box with a rule under it, so a
+     screen of five actions was five equal boxes and nothing said which one
+     mattered.
 
-     A filled accent pill is the loudest tell that a page was assembled from
-     a framework's defaults, and it is also wrong for the material: nothing
-     on a printed page is a filled blue pill. What a page has is type struck
-     into the sheet, sitting in a shallow well with the ink caught at the
-     bottom of the impression.
+     Now there are two kinds, as on a printed page:
+     - the one action that moves you on is a solid block of ink (.press-ink),
+       the darkest mark on the screen, big enough for a thumb;
+     - every other action is a word set in the margin: italic, underlined,
+       no box (.press). It reads as something to tap without competing.
+     The verdicts on a cue card are soft keys (FlashcardCard), and a
+     third-rank action is a plain word (.press-quiet).
 
-     So the face is letterspaced small caps and the box is a hairline with a
-     rule beneath it — the shadow a letter casts in the paper it was pressed
-     into. The depth is a box-shadow rather than a thicker border because a
-     shadow costs no layout: pressing sinks the face by exactly that depth
-     and collapses the shadow, so the control bottoms out under the finger
-     without nudging its neighbours. */
+     Frequent actions barely move (the owner's tips, 2026-12-06: the more
+     you use it, the less it animates): a press is a 120ms settle, nothing
+     travels. */
   .press {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.45em;
-    padding: 0.42em 0.9em;
+    gap: 0.4em;
+    padding: 0.35em 0.15em;
     font-family: var(--font-display);
-    font-size: var(--text-micro);
+    font-size: var(--text-small);
+    font-style: italic;
     font-weight: 500;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
-    color: var(--color-text-2);
+    letter-spacing: 0.005em;
+    color: var(--color-text);
     background: none;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 1px;
-    box-shadow: 0 2px 0 0 var(--color-border-strong);
+    border: 0;
+    border-radius: 0;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
     transition:
       color 120ms ease,
-      border-color 120ms ease,
-      box-shadow 70ms ease,
-      transform 70ms ease;
+      text-decoration-color 120ms ease,
+      opacity 120ms ease;
   }
   .press:hover:not(:disabled) {
-    color: var(--color-text);
-    border-color: var(--color-text-3);
-    box-shadow: 0 2px 0 0 var(--color-text-3);
+    text-decoration-color: var(--color-text);
   }
   .press:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 0 0 0 var(--color-text-3);
+    opacity: 0.6;
   }
   .press:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
     cursor: not-allowed;
   }
 
-  /* The one struck hardest. Emphasis without a fill is what a printed form
-     does: full ink in the face and in the rule, and a deeper impression —
-     so the primary action is the darkest mark on the page rather than the
-     only coloured one. */
+  /* The one struck hardest: a solid block of ink with the paper showing
+     through as the letters. Small caps and air, so it reads as the one
+     thing to do on the screen; 48px tall, wide enough to hit with a thumb. */
   .press-ink {
-    color: var(--color-text);
+    min-height: 48px;
+    padding: 0.85em 1.6em;
+    font-size: var(--text-micro);
+    font-style: normal;
     font-weight: 600;
-    border-color: var(--color-text);
-    box-shadow: 0 3px 0 0 var(--color-text);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-bg);
+    background: var(--color-text);
+    border-radius: 12px;
+    transition:
+      transform 120ms var(--ease-out),
+      opacity 120ms ease;
   }
   .press-ink:hover:not(:disabled) {
-    border-color: var(--color-text);
-    box-shadow: 0 3px 0 0 var(--color-text);
+    opacity: 0.88;
   }
   .press-ink:active:not(:disabled) {
-    transform: translateY(3px);
-    box-shadow: 0 0 0 0 var(--color-text);
+    opacity: 1;
+    transform: scale(0.97);
   }
 
-  /* The two verdicts on a cue card. The colour is the ink and the rule,
-     never a fill: a solid green and a solid red button side by side is the
-     one place left in the app that looked like a web form, and on a page
-     this pale a pair of painted blocks is the loudest thing on the screen
-     by a wide margin. */
+  /* The verdicts' ink, where they stand alone (a worked problem's Done).
+     On a cue card they are soft keys (.grade) instead. */
   .press-yes {
     color: var(--color-success);
-    border-color: var(--color-success);
-    box-shadow: 0 2px 0 0 var(--color-success);
-  }
-  .press-yes:hover:not(:disabled) {
-    color: var(--color-success-hover);
-    border-color: var(--color-success-hover);
-    box-shadow: 0 2px 0 0 var(--color-success-hover);
+    text-decoration-color: var(--color-success);
   }
   .press-no {
     color: var(--color-error);
-    border-color: var(--color-error);
-    box-shadow: 0 2px 0 0 var(--color-error);
+    text-decoration-color: var(--color-error);
+  }
+  .press-yes:hover:not(:disabled) {
+    color: var(--color-success-hover);
+    text-decoration-color: var(--color-success-hover);
   }
   .press-no:hover:not(:disabled) {
     color: var(--color-error-hover);
-    border-color: var(--color-error-hover);
-    box-shadow: 0 2px 0 0 var(--color-error-hover);
+    text-decoration-color: var(--color-error-hover);
   }
-  .press-yes:active:not(:disabled),
-  .press-no:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 0 0 0 currentColor;
+  /* An ink block keeps its block when it is also a verdict. */
+  .press-ink.press-yes {
+    color: var(--color-bg);
+    background: var(--color-success);
   }
 
-  /* A word that acts, with no box at all — for the third-rank actions that
-     would otherwise crowd a page with rules. */
+  /* A word that acts and nothing more: no underline until it is pointed at. */
   .press-quiet {
-    box-shadow: none;
-    border-color: transparent;
-    padding-inline: 0.2em;
+    font-style: normal;
+    color: var(--color-text-2);
+    text-decoration-color: transparent;
   }
   .press-quiet:hover:not(:disabled) {
-    box-shadow: 0 1px 0 0 currentColor;
-    border-color: transparent;
+    color: var(--color-text);
+    text-decoration-color: currentColor;
   }
-  .press-quiet:active:not(:disabled) {
-    transform: translateY(1px);
-    box-shadow: none;
+
+  /* The cue card: the one rounded object in a sitting, a card you hold
+     rather than a page you read (the owner picked it from look B,
+     2026-12-06). Slightly lifted off the page; questions stay ruled and
+     square, where rounding read as out of place. */
+  .cue-card {
+    border-radius: 18px;
+    border: 1px solid var(--held-edge);
+    background-color: var(--held-bg);
+    box-shadow: var(--held-shadow);
+  }
+  /* Its verdicts: soft keys side by side, when the card comes back written
+     under each. The whole column is the button, so the target is tall. */
+  .grades {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .grade {
+    flex: 1 1 0;
+    max-width: 8.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35em;
+    background: none;
+  }
+  .grade-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 14px;
+    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+    font-family: var(--font-display);
+    font-size: var(--text-body);
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 120ms ease;
+  }
+  .grade:active:not(:disabled) .grade-pill {
+    transform: scale(0.97);
+    background-color: color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+  .grade-note {
+    font-size: var(--text-micro);
+    color: var(--color-text-3);
+    white-space: nowrap;
+  }
+  /* The key pressed fills with its colour for a moment and the others
+     fade: the grade is felt before the card moves on (the owner picked it,
+     2026-12-06). */
+  .grades.is-graded .grade:not(.is-pressed) .grade-pill,
+  .grades.is-graded .grade:not(.is-pressed) .grade-note {
+    opacity: 0.25;
+    transition: opacity 120ms ease;
+  }
+  .grade.is-pressed .grade-pill {
+    color: var(--color-bg);
+    background-color: var(--color-text);
+  }
+  .grade.is-pressed.text-success .grade-pill {
+    background-color: var(--color-success);
+  }
+  .grade.is-pressed.text-error .grade-pill {
+    background-color: var(--color-error);
+  }
+  /* Flashcards mode is a deck: the cards still to go show as edges under
+     the one on top, one or two as the deck thins (the owner approved the
+     deck, 2026-12-06). Drawn as shadows, so they are always the top card's
+     size and no gap can open between them. */
+  .deck-under-1 .cue-card {
+    box-shadow:
+      0 7px 0 -5px var(--held-bg),
+      0 7px 0 -4px var(--held-edge-solid),
+      var(--held-shadow);
+  }
+  .deck-under-2 .cue-card {
+    box-shadow:
+      0 7px 0 -5px var(--held-bg),
+      0 7px 0 -4px var(--held-edge-solid),
+      0 14px 0 -10px var(--held-bg),
+      0 14px 0 -9px var(--held-edge-solid),
+      var(--held-shadow);
+  }
+  /* The next card comes up off the deck as the last one leaves. */
+  .deck-rise .cue-card {
+    animation: deck-rise 340ms var(--ease-out);
+  }
+  @keyframes deck-rise {
+    from {
+      transform: translateY(7px) scale(0.97);
+    }
+  }
+  .deck-count-bump {
+    display: inline-block;
+    animation: deck-bump 320ms var(--ease-out);
+  }
+  @keyframes deck-bump {
+    40% {
+      transform: translateY(-3px) scale(1.25);
+    }
+  }
+
+  /* The bar at the thumb: a rounded tray floating just off the bottom edge
+     (from look B, 2026-12-06). */
+  .float-bar {
+    border-radius: 22px;
+    border: 1px solid var(--held-edge);
+    box-shadow: var(--held-shadow);
+  }
+
+  /* Not yet possible (Check answer before a pick): an outline waiting to
+     be inked, not a grey slab that reads as broken (fresh-eyes review,
+     2026-12-06). */
+  .press-ink:disabled {
+    opacity: 1;
+    color: var(--color-text-3);
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  }
+
+  /* The answer you gave, once checked: filled across in its verdict's
+     colour, with an edge in full colour (before checking only the letter
+     is filled). Soft enough that a wrong pick is not a red slab. */
+  .picked-fill {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    background-color: color-mix(in srgb, currentColor 11%, transparent);
+    box-shadow: inset 3px 0 0 currentColor;
+    animation: reveal-wipe 220ms var(--ease-out) both;
+  }
+
+  /* A row that can be held (to arrange): no text selection or link
+     preview popping up under the thumb while it is held. */
+  .holdable {
+    position: relative;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* A verdict arrives by a wipe from the top, growing where it stands rather
+     than popping in (the owner's tips, 2026-12-06: reveal with a mask; grow
+     the same element). Quick, since it follows every answer. */
+  .reveal {
+    animation: reveal-wipe 220ms var(--ease-out) both;
+  }
+  @keyframes reveal-wipe {
+    from {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0.4;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+  /* A right answer is felt, not only said: its letter settles once. */
+  .settle {
+    animation: settle 260ms var(--ease-out);
+  }
+  @keyframes settle {
+    40% {
+      transform: scale(1.18);
+    }
+  }
+
+  /* Checkboxes in the page's ink: a square struck with a heavy tick, not the
+     phone's blue default (the one control left in the browser's own style). */
+  input[type='checkbox'] {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    border: 1.5px solid var(--color-text);
+    border-radius: 2px;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type='checkbox']::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--color-text);
+    clip-path: polygon(14% 52%, 0 66%, 40% 100%, 100% 18%, 86% 4%, 38% 70%);
+    transform: scale(0);
+    transition: transform 120ms var(--ease-out);
+  }
+  input[type='checkbox']:checked::before {
+    transform: scale(1);
+  }
+  input[type='checkbox']:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 
   /* ---- ruled fields ----
@@ -302,6 +502,23 @@
   }
   .field::placeholder {
     color: var(--color-text-3);
+  }
+  /* A menu on the rule, closed by the same ▾ the folds use, drawn in the
+     text's own ink (two half-squares in currentColor) rather than the
+     phone's grey chevron, which was the last stock control on the page. */
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 1.4em;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 0.55em) 55%,
+      calc(100% - 0.2em) 55%;
+    background-size: 0.35em 0.35em;
+    background-repeat: no-repeat;
+    cursor: pointer;
   }
 
   /* ---- the mark ----
@@ -444,6 +661,8 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
+    /* Square grain poked out past a rounded bar's corners in dark mode. */
+    border-radius: inherit;
     background-image: var(--paper-grain);
     /* Tiled rather than one filter pass over the whole document: a long
        course page is several thousand pixels tall, and rasterising one
@@ -661,6 +880,12 @@
     transform-box: view-box;
     animation: leaf-bud 900ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
   }
+  /* In a sitting, a leaf earned by an answer unfurls where you can watch it:
+     longer, and eased so the growth is seen rather than a pop. */
+  .leaf-bud.leaf-bud-sitting {
+    animation-duration: 1300ms;
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+  }
   @keyframes leaf-bud {
     0% {
       opacity: 0;
@@ -738,6 +963,38 @@
       opacity: 0;
       transform: translateY(8px);
     }
+  }
+
+  /* A study's results arriving after the student has predicted them: each
+     bar rises from the baseline, the next starting before the last has
+     finished, so the chart fills like a pour rather than a queue; a line
+     is wiped in left to right (lib/figures/results). The reduced-motion
+     block below neutralises both. */
+  .results-rise {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: results-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .results-rise--down {
+    transform-origin: 50% 0%;
+  }
+  @keyframes results-rise {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .results-wipe {
+    transform-box: fill-box;
+    transform-origin: 0% 50%;
+    animation: results-wipe 900ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  }
+  @keyframes results-wipe {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .results-dot {
+    animation: fr-in 300ms ease-out both;
   }
 
   /* The arrival's shiver: each branch trembles about its own base, quick
@@ -907,7 +1164,8 @@
     position: relative;
     display: grid;
     transform-style: preserve-3d;
-    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+    /* Turned on most cards, so quick (frequency of use, 2026-12-06). */
+    transition: transform 0.36s var(--ease-in-out);
   }
   .flip-card.is-flipped {
     transform: rotateY(180deg);

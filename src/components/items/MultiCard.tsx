@@ -17,8 +17,6 @@ interface MultiCardProps {
   item: MultiItem;
   /** `sure`: false when Not sure was tapped before checking; absent for I don't know. No pick is passed: there are several. */
   onAnswered?: (correct: boolean, picked?: number, sure?: boolean) => void;
-  /** Shows an inline "Next" after the answer is revealed. */
-  onNext?: () => void;
   /** Only true for the single card in a study session, never in Browse. */
   keyboardEnabled?: boolean;
   /** "I wasn't sure", tapped after checking (the owner, 2026-11-20). */
@@ -39,7 +37,7 @@ interface MultiCardProps {
  * and its reason, and how many of them were judged right, so a near miss
  * reads as one.
  */
-export function MultiCard({ item: written, onAnswered, onNext, onUnsure, keyboardEnabled = false, frame = 'card', learning = false, idea }: MultiCardProps) {
+export function MultiCard({ item: written, onAnswered, onUnsure, keyboardEnabled = false, frame = 'card', learning = false, idea }: MultiCardProps) {
   // A new order at every showing, the key and reasons following (lib/sessions/optionOrder).
   const [seed] = useState(() => Math.random().toString(36));
   const order = useMemo(
@@ -141,20 +139,20 @@ export function MultiCard({ item: written, onAnswered, onNext, onUnsure, keyboar
             type="button"
             aria-pressed={unsure}
             onClick={() => setUnsure((u) => !u)}
-            className={`tap-safe text-small underline-offset-4 hover:underline ${unsure ? 'text-accent underline decoration-accent decoration-2' : 'text-text-3 hover:text-text'}`}
+            className={`press tap-safe ${unsure ? 'text-text decoration-2' : 'text-text-2'}`}
           >
             Not sure
           </button>
           <button
             type="button"
             onClick={giveUp}
-            className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+            className="press tap-safe text-text-2"
           >
             I don&rsquo;t know
           </button>
         </div>
       ) : (
-        <div className="mt-4">
+        <div className="reveal mt-4" aria-live="polite">
           {keyBroken ? (
             <div className="font-medium text-warning">
               This question&rsquo;s key marks no statement true, or names one that isn&rsquo;t there, so it
@@ -173,12 +171,7 @@ export function MultiCard({ item: written, onAnswered, onNext, onUnsure, keyboar
           )}
           {item.explanation && <div className="mt-1 text-sm text-text-2"><RichText text={item.explanation} /></div>}
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2 empty:hidden">
-            {onNext && (
-              // Desktop only, as McqCard: on a phone the Prev/Next bar sits just below.
-              <button type="button" onClick={onNext} className="press tap-safe hidden sm:inline-flex">
-                Next
-              </button>
-            )}
+            
             {/* Not sure, after the answer too: a right guess is said to be one,
                 and its why opens, as Not sure before checking does. */}
             {!dontKnow && !keyBroken && (unsure ? (
@@ -190,7 +183,7 @@ export function MultiCard({ item: written, onAnswered, onNext, onUnsure, keyboar
                   setUnsure(true);
                   onUnsure?.();
                 }}
-                className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+                className="press tap-safe text-text-2"
               >
                 I wasn&rsquo;t sure
               </button>
@@ -254,14 +247,14 @@ export function MultiStatements({
         const reason = marked && trueOnes ? reasons?.[i] || '' : '';
         /** A reason set to be read: the statements judged wrong. The rest are there to be glanced at. */
         const loud = (border: string, colour: string, lead: string) => (
-          <div className={`mt-1.5 border-l-2 ${border} py-0.5 pl-3 text-small text-text-2`}>
+          <div className={`reveal mt-1.5 border-l-2 ${border} py-0.5 pl-3 text-small text-text-2`}>
             <span className={colour}>{reason ? `${lead}: ` : lead}</span>
             {reason && <RichText text={reason} />}
           </div>
         );
         const quiet = (lead: string) =>
           reason ? (
-            <div className="mt-1 pl-3 text-xs text-text-3">
+            <div className="reveal mt-1 pl-3 text-xs text-text-3">
               <span className="text-text-2">{lead}: </span>
               <RichText text={reason} />
             </div>

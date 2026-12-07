@@ -170,10 +170,99 @@ export function normalizeMechanism(d: Record<string, unknown>): MechanismDiagram
     if (!arrows.length) return undefined;
     const r = applyStep(stages[stages.length - 1], arrows);
     if (!r.ok) return undefined;
-    stages.push(r.molecule);
+    stages.push(settle(stages[stages.length - 1], r.molecule));
     steps.push({ arrows, ...(str(s.note, 300) ? { note: str(s.note, 300) } : {}) });
   }
   return steps.length ? { kind: 'mechanism', stages, steps } : undefined;
+}
+
+/**
+ * Pieces that moved in a step are drawn where they went. The file places
+ * atoms once, so without this a proton taken across the page would stay
+ * put and its new bond would be a long line through whatever lies between,
+ * and a leaving group would sit where its bond was, reading as still
+ * attached. So, for each bond made in the step, the smaller of the two
+ * pieces it joined moves (as a whole, unturned) until the bond is one bond
+ * length; a single atom also swings to its new partner's clearest side. For
+ * each bond broken, the smaller piece moves out along the old bond until it
+ * is clearly apart. A move that would land on another atom is not made.
+ */
+function pieceOf(m: Molecule, id: string): Set<string> {
+  const seen = new Set([id]);
+  const todo = [id];
+  while (todo.length) {
+    const x = todo.pop()!;
+    for (const b of m.bonds) {
+      const o = b.a === x ? b.b : b.b === x ? b.a : null;
+      if (o && !seen.has(o)) {
+        seen.add(o);
+        todo.push(o);
+      }
+    }
+  }
+  return seen;
+}
+
+function settle(prev: Molecule, next: Molecule): Molecule {
+  const m = clone(next);
+  const fits = (moved: Set<string>, dx: number, dy: number) =>
+    m.atoms.every((o) => moved.has(o.id) || [...moved].every((id) => { const a = atom(m, id)!; return Math.hypot(a.x + dx - o.x, a.y + dy - o.y) >= 0.75; }));
+  const move = (moved: Set<string>, dx: number, dy: number) => {
+    for (const id of moved) {
+      const a = atom(m, id)!;
+      a.x += dx;
+      a.y += dy;
+    }
+  };
+  // Bonds made: bring the smaller piece in.
+  for (const b of m.bonds.filter((b) => !bondOf(prev, b.a, b.b))) {
+    const A = atom(m, b.a)!;
+    const B = atom(m, b.b)!;
+    const len = Math.hypot(A.x - B.x, A.y - B.y);
+    if (len <= 1.3) continue;
+    const without: Molecule = { atoms: m.atoms, bonds: m.bonds.filter((x) => x !== b) };
+    const pa = pieceOf(without, b.a);
+    const pb = pieceOf(without, b.b);
+    if (pa.has(b.b)) continue; // a ring closing: nothing can move freely
+    const [moved, mover, anchor] = pa.size <= pb.size ? [pa, A, B] : [pb, B, A];
+    if (moved.size === 1) {
+      // A lone atom: one bond length from its partner, on the partner's clearest side, leaning the way it came.
+      const came = Math.atan2(mover.y - anchor.y, mover.x - anchor.x);
+      let best = { score: -Infinity, x: mover.x, y: mover.y };
+      for (let k = 0; k < 24; k++) {
+        const ang = (k * Math.PI) / 12;
+        const x = anchor.x + Math.cos(ang);
+        const y = anchor.y + Math.sin(ang);
+        const room = Math.min(...m.atoms.filter((o) => o.id !== mover.id && o.id !== anchor.id).map((o) => Math.hypot(o.x - x, o.y - y)), 3);
+        const turn = Math.abs(((ang - came + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+        const score = Math.min(room, 1.4) - turn * 0.15;
+        if (score > best.score) best = { score, x, y };
+      }
+      mover.x = best.x;
+      mover.y = best.y;
+      continue;
+    }
+    const k = (len - 1) / len;
+    const dx = (anchor.x - mover.x) * k;
+    const dy = (anchor.y - mover.y) * k;
+    if (fits(moved, dx, dy)) move(moved, dx, dy);
+  }
+  // Bonds broken: a piece left touching-close moves out, so it does not read as still bonded.
+  for (const b of prev.bonds.filter((b) => !bondOf(m, b.a, b.b))) {
+    const pa = pieceOf(m, b.a);
+    if (pa.has(b.b)) continue;
+    const pb = pieceOf(m, b.b);
+    const A = atom(m, b.a)!;
+    const B = atom(m, b.b)!;
+    const len = Math.hypot(A.x - B.x, A.y - B.y) || 1;
+    if (len >= 1.6) continue;
+    const [moved, mover, anchor] = pa.size <= pb.size ? [pa, A, B] : [pb, B, A];
+    const k = (1.7 - len) / len;
+    const dx = (mover.x - anchor.x) * k;
+    const dy = (mover.y - anchor.y) * k;
+    if (fits(moved, dx, dy)) move(moved, dx, dy);
+  }
+  return m;
 }
 
 /** The same arrows, in any order: what a student drew does what the lecture's step does. */

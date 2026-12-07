@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import type { ProcessDiagram } from '@/schema/diagram';
+import type { ProcessTrace } from '@/schema/figureKinds';
 import { formatNumber } from '@/lib/figures/expr';
+import { drawn, panels, spreadLabels, valueAt, wrap } from '@/lib/figures/processLayout';
 import { RichText } from './RichText';
 
 /**
@@ -10,23 +12,26 @@ import { RichText } from './RichText';
  * time", "Change the history"). The cardiac cycle's pressures and valves,
  * an action potential and its currents, a reaction's concentrations, a
  * projectile's height and speed: any subject, as traces and phases.
+ *
+ * Measures are drawn against each other, not each in its own strip: one
+ * scale for the same unit, change from the start where their sizes differ,
+ * a panel each only for different units (lib/figures/processLayout.ts has
+ * the reasoning). Each line is named at its end, where the eye arrives.
  */
 
-const W = 340;
-const L = 44;
-const R = 10;
-const TOP = 24;
+const W = 360;
+const L = 38;
+const GUTTER = 108; // names at the lines' ends
+const PR = W - GUTTER;
+const TOP = 30;
+const GAP = 30;
+const LABEL_CH = 14; // at 11px, what fits beside a line's dash
+const LINE_H = 12;
+const DASH = ['', '6 4', '1.5 3', '9 3 2 3'];
 
-function interp(pts: [number, number][], x: number): number {
-  if (x <= pts[0][0]) return pts[0][1];
-  for (let i = 1; i < pts.length; i++) {
-    if (x <= pts[i][0]) {
-      const [a, b] = [pts[i - 1], pts[i]];
-      return b[0] === a[0] ? b[1] : a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
-    }
-  }
-  return pts[pts.length - 1][1];
-}
+/** Decimals a trace's values need: the lecture's, or as many as its data has (up to 2). */
+const decimals = (tr: ProcessTrace) => tr.digits || Math.min(2, Math.max(0, ...tr.points.map((p) => (String(p[1]).split('.')[1] ?? '').length)));
+const signed = (pct: number) => `${Math.round(pct) > 0 ? '+' : Math.round(pct) < 0 ? '−' : '±'}${Math.abs(Math.round(pct))}%`;
 
 export function ProcessView({
   diagram,
@@ -52,20 +57,23 @@ export function ProcessView({
   const variant = diagram.variants.find((v) => v.id === variantId);
   const traces = diagram.traces.map((tr) => ({ ...tr, points: variant?.traces[tr.id] ?? tr.points }));
   const phases = variant?.phases ?? diagram.phases;
-  // Each row: its label, then its plot, then a gap, so one row's ticks never meet the next's.
-  const plotH = traces.length > 2 ? 44 : 56;
-  const rowH = 16 + plotH + 12;
-  const H = TOP + traces.length * rowH + 14;
-  const X = (x: number) => L + ((x - time.from) / (time.to - time.from)) * (W - L - R);
+  const groups = panels(traces, time.from, time.unit);
+  const heights = groups.map((g) => (g.traces.length > 1 ? 168 : groups.length === 1 ? 150 : 76));
+  const tops = heights.map((_, i) => TOP + heights.slice(0, i).reduce((a, b) => a + b + GAP, 0));
+  const plotBottom = tops[tops.length - 1] + heights[heights.length - 1];
+  const H = plotBottom + (time.unit ? 36 : 22);
+  const X = (x: number) => L + ((x - time.from) / (time.to - time.from)) * (PR - L);
   const phase = phases.find((p) => t >= p.from && t < p.to) ?? (t >= time.to && phases.length ? phases[phases.length - 1] : undefined);
 
   const scrub = (clientX: number) => {
     const r = svgRef.current!.getBoundingClientRect();
     const px = ((clientX - r.left) / r.width) * W;
-    setT(Math.max(time.from, Math.min(time.to, time.from + ((px - L) / (W - L - R)) * (time.to - time.from))));
+    setT(Math.max(time.from, Math.min(time.to, time.from + ((px - L) / (PR - L)) * (time.to - time.from))));
   };
   const step = (time.to - time.from) / 200;
-  const digits = step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(step)));
+  // The time read out to about a twentieth of the span: "16.0 years", not "16.00".
+  const shown = (time.to - time.from) / 20;
+  const digits = shown >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(shown)));
 
   return (
     <div data-diagram role="group" aria-label={title} className="w-full">
@@ -114,46 +122,103 @@ export function ProcessView({
           const fits = !hidePhases && (label.length * 6 <= x1 - x0 || on);
           return (
             <g key={i}>
-              {i > 0 && <line x1={x0} x2={x0} y1={TOP - 6} y2={H - 22} stroke="currentColor" strokeWidth={0.75} strokeDasharray="2 3" className="text-text-3" />}
+              {i > 0 && <line x1={x0} x2={x0} y1={TOP - 12} y2={plotBottom} stroke="currentColor" strokeWidth={0.75} strokeDasharray="2 3" className="text-text-3" />}
               {fits && (
-                <text x={Math.min(W - R - 2, Math.max(L + 2, (x0 + x1) / 2))} y={12} textAnchor="middle" className={'font-display text-[11px] ' + (on ? 'fill-text font-semibold' : 'fill-text-3')}>
+                <text x={Math.min(PR - 2, Math.max(L + 2, (x0 + x1) / 2))} y={12} textAnchor="middle" className={'font-display text-[11px] ' + (on ? 'fill-text font-semibold' : 'fill-text-3')}>
                   {label}
                 </text>
               )}
             </g>
           );
         })}
-        {traces.map((tr, k) => {
-          const y0 = TOP + k * rowH + 16;
-          const y1 = y0 + plotH;
-          const Y = (v: number) => y1 - ((v - tr.min) / (tr.max - tr.min)) * (y1 - y0);
-          const v = interp(tr.points, t);
+        {groups.map((g, gi) => {
+          const y0 = tops[gi];
+          const y1 = y0 + heights[gi];
+          const Y = (v: number) => y1 - ((v - g.lo) / (g.hi - g.lo)) * (y1 - y0);
+          const tickDigits = Math.max(0, -Math.floor(Math.log10(Math.abs((g.ticks[1] ?? g.hi) - g.ticks[0]) || 1)));
+          const many = g.traces.length > 1;
+          const ends = g.traces.map((tr) => Y(drawn(g, tr, tr.points[tr.points.length - 1][1], time.from)));
+          const names = g.traces.map((tr) => {
+            const last = drawn(g, tr, tr.points[tr.points.length - 1][1], time.from);
+            // How much each changed, on its name, so the comparison needs no arithmetic.
+            const first = tr.points[0][1];
+            const end = tr.points[tr.points.length - 1][1];
+            const diff = end - first;
+            const by =
+              g.mode === 'change'
+                ? signed(last - 100)
+                : many && Math.abs(diff) >= (g.hi - g.lo) / 100
+                  ? `${diff > 0 ? '+' : '−'}${formatNumber(Math.abs(diff), decimals(tr))}${tr.unit ? ` ${tr.unit}` : ''}`
+                  : '';
+            return wrap(by ? `${tr.label} ${by}` : tr.label, many ? LABEL_CH : LABEL_CH + 3);
+          });
+          const spots = spreadLabels(ends, names.map((n) => n.length * LINE_H), y0 - 8, y1 + 8);
+          const nameX = PR + (many ? 26 : 8);
           return (
-            <g key={tr.id}>
-              {/* The ends, and zero where it falls inside: a resting −70 read against −90 alone looked like −90. */}
-              {[tr.min, ...(tr.min < 0 && tr.max > 0 && Y(0) - Y(tr.max) > 16 && Y(tr.min) - Y(0) > 16 ? [0] : []), tr.max].map((g) => (
-                <text key={g} x={L - 6} y={Y(g) + 3} textAnchor="end" className="fill-text-3 font-display text-[10px] tabular-nums">
-                  {formatNumber(g, tr.digits)}
-                </text>
-              ))}
-              <path d={tr.points.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('')} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" />
-              <text x={L} y={y0 - 6} className="fill-text-2 font-display text-[11px] italic" paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
-                {tr.label}
-                {tr.unit ? ` (${tr.unit})` : ''}
+            <g key={gi}>
+              <text x={4} y={y0 - 12} className="fill-text-3 font-display text-[10.5px] italic">
+                {g.unitLabel}
               </text>
-              <circle cx={X(t)} cy={Y(v)} r={3.25} fill="currentColor" />
+              {g.ticks.map((v) => {
+                const base = g.mode === 'change' && v === 100;
+                return (
+                  <g key={v}>
+                    <line x1={L} x2={PR} y1={Y(v)} y2={Y(v)} stroke="currentColor" strokeWidth={base ? 1 : 0.5} strokeDasharray={base ? '' : '2 3'} className={base ? 'text-text-2' : 'text-text-3'} />
+                    {/* The lowest number of the last panel would sit under the time handle. */}
+                    {!(gi === groups.length - 1 && Math.abs(Y(v) - plotBottom) < 1 && !still) && (
+                      <text x={L - 5} y={Y(v) + 3.5} textAnchor="end" className="fill-text-3 font-display text-[10px] tabular-nums">
+                        {formatNumber(v, tickDigits)}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+              {g.traces.map((tr, k) => {
+                const v = drawn(g, tr, valueAt(tr.points, t), time.from);
+                const endX = X(tr.points[tr.points.length - 1][0]);
+                // The name's first line sits level with the line's end, or as near as the other names allow.
+                const nameY = spots[k] - ((names[k].length - 1) * LINE_H) / 2;
+                return (
+                  <g key={tr.id}>
+                    <path
+                      d={tr.points.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(drawn(g, tr, p[1], time.from)).toFixed(1)}`).join('')}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                      strokeDasharray={many ? DASH[k % DASH.length] : ''}
+                      strokeLinejoin="round"
+                      strokeLinecap={many && k ? 'butt' : 'round'}
+                    />
+                    {Math.abs(nameY - ends[k]) > 10 && <line x1={endX + 3} y1={ends[k]} x2={PR + 6} y2={nameY} stroke="currentColor" strokeWidth={0.6} className="text-text-3" />}
+                    {/* The line's own dash beside its name, so the two match at a glance. */}
+                    {many && <line x1={PR + 8} x2={PR + 22} y1={nameY} y2={nameY} stroke="currentColor" strokeWidth={1.8} strokeDasharray={DASH[k % DASH.length]} />}
+                    <text x={nameX} y={nameY + 3.5} className="fill-text font-display text-[11px]">
+                      {names[k].map((line, i) => (
+                        <tspan key={i} x={nameX} dy={i ? LINE_H : 0}>
+                          {line}
+                        </tspan>
+                      ))}
+                    </text>
+                    <circle cx={X(t)} cy={Y(v)} r={3.25} fill="currentColor" />
+                  </g>
+                );
+              })}
             </g>
           );
         })}
-        <line x1={X(t)} x2={X(t)} y1={TOP - 8} y2={H - 22} stroke="currentColor" strokeWidth={1.25} className="text-accent" />
-        <line x1={L} x2={W - R} y1={H - 22} y2={H - 22} stroke="currentColor" />
-        {time.ticks.map((g, i, all) => (
-          <text key={g} x={X(g)} y={H - 8} textAnchor={i === all.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'} className="fill-text-3 font-display text-[10px] tabular-nums">
+        <line x1={X(t)} x2={X(t)} y1={TOP - 12} y2={plotBottom} stroke="currentColor" strokeWidth={1.25} className="text-accent" />
+        <line x1={L} x2={PR} y1={plotBottom} y2={plotBottom} stroke="currentColor" />
+        {time.ticks.filter((g, i, all) => i === 0 || X(g) - X(all[i - 1]) >= 22).map((g) => (
+          <text key={g} x={X(g)} y={plotBottom + 14} textAnchor="middle" className="fill-text-3 font-display text-[10px] tabular-nums">
             {formatNumber(g, Number.isInteger(g) ? 0 : 2)}
-            {i === all.length - 1 && time.unit ? ` ${time.unit}` : ''}
           </text>
         ))}
-        {!still && <path d={`M${X(t) - 6},${H - 22} l6,-8 l6,8 Z`} fill="currentColor" className="text-accent" />}
+        {time.unit && (
+          <text x={(L + PR) / 2} y={plotBottom + 30} textAnchor="middle" className="fill-text-3 font-display text-[10.5px] italic">
+            {time.unit}
+          </text>
+        )}
+        {!still && <path d={`M${X(t) - 6},${plotBottom} l6,-8 l6,8 Z`} fill="currentColor" className="text-accent" />}
       </svg>
 
       {!still && (
@@ -177,9 +242,26 @@ export function ProcessView({
             <RichText text={phase.note} />
           </p>
         )}
-        <p className="mt-1 text-small tabular-nums text-text-2">
-          {traces.map((tr) => `${tr.label} ${formatNumber(interp(tr.points, t), tr.digits)}${tr.unit ? ` ${tr.unit}` : ''}`).join(' · ')}
-        </p>
+        <ul className={'mt-1 text-small tabular-nums text-text-2 ' + (traces.length > 2 ? '' : 'flex flex-wrap gap-x-3')}>
+          {groups.flatMap((g) =>
+            g.traces.map((tr) => {
+              const v = valueAt(tr.points, t);
+              const first = valueAt(tr.points, time.from);
+              const change =
+                t > time.from && g.mode === 'change'
+                  ? ` (${signed(drawn(g, tr, v, time.from) - 100)} since ${formatNumber(time.from, 0)})`
+                  : t > time.from && g.mode === 'shared' && Math.abs(v - first) >= (g.hi - g.lo) / 100
+                    ? ` (${v > first ? '+' : '−'}${formatNumber(Math.abs(v - first), decimals(tr))} since ${formatNumber(time.from, 0)})`
+                    : '';
+              return (
+                <li key={tr.id}>
+                  {tr.label} <span className="text-text">{formatNumber(v, decimals(tr))}{tr.unit ? ` ${tr.unit}` : ''}</span>
+                  {change}
+                </li>
+              );
+            }),
+          )}
+        </ul>
         {variant?.note && <p className="mt-2 border-l-2 border-border-strong pl-3 text-small text-text">{variant.note}</p>}
       </div>
     </div>

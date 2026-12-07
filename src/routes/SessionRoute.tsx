@@ -86,9 +86,10 @@ export function SessionRoute() {
   return mode === 'browse' ? (
     <BrowseSession courseId={id} course={course} />
   ) : (
-    // Keyed by kind, study and mixing, so a link that changes only those starts the session again.
+    // Keyed by lecture, mode, section, kind, study and mixing, so a link that changes any of them starts
+    // the session again (a pause left showing in one lecture was opening in the next).
     <CardSession
-      key={`${kind ?? 'all'}|${study ?? ''}|${mixed ? 'mix' : ''}|${rawPractice ?? ''}|${min ?? ''}`}
+      key={`${id}|${mode}|${scoped ?? ''}|${kind ?? 'all'}|${study ?? ''}|${mixed ? 'mix' : ''}|${rawPractice ?? ''}|${min ?? ''}`}
       courseId={id}
       course={course}
       mode={mode}

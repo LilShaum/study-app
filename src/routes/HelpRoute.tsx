@@ -192,7 +192,11 @@ const SECTIONS: HelpSection[] = [
         something over time, drag along it and read every trace at that moment, and switch to the
         case the slides contrast. Some figures ask you to predict first, then show you. A figure to
         know also comes back later as a question asked on the figure, in Learn, Review, Practice and
-        the practice test; once you answer, the figure plays the case you were asked about. Where the
+        the practice test; once you answer, the figure plays the case you were asked about. A pathway
+        also comes back with some names lifted off: tap a name, then its place, and the ones put
+        wrong are marked with what that place receives and sends. A graph over time, or a study's
+        results, comes back hidden: drag where you think each point or bar goes, and the real ones
+        are drawn over yours. Where the
         lecture connects figures across slides, you are asked to follow the chain step by step, and
         shown where a wrong answer turned. A reaction mechanism lets you <strong>push the
         arrows</strong>: tap where a pair of electrons starts, then where it goes, and each step is
@@ -240,7 +244,9 @@ const SECTIONS: HelpSection[] = [
         <p className="mt-2">
           A flashcard you mark yourself: <strong>Got it</strong>, <strong>Hard</strong> or <strong>Missed it</strong>.
           Hard is right, but only just, or after a long think: it comes back sooner than Got it. Under each is when the
-          card would come back. Be strict with Got it: a near miss called Got it waits too long and fades.
+          card would come back. Be strict with Got it: a near miss called Got it waits too long and fades. In
+          Flashcards mode the cards are a deck: Got it takes one out, Hard and Missed it put it at the back, and it
+          comes round again until you get it.
         </p>
         <p className="mt-2">
           <strong>Select all that apply</strong>: tick every statement that is true, then Check answer. It never
@@ -328,11 +334,12 @@ const SECTIONS: HelpSection[] = [
     title: 'Arranging your library',
     body: (
       <p>
-        <strong>Arrange</strong> on the library page (and beside Lectures on a class page) puts your classes and
-        lectures in the order you want: drag a row by the dots on its left. The order is used everywhere, so
+        On a computer, <strong>Arrange</strong> on the library or a class page; on a phone, <strong>hold a lecture or a
+        class</strong> and drag it. In the list each class heads its lectures: drag a lecture by its dots, under another
+        class to move it there, or a class by its dots to move it with its lectures. The order is used everywhere, so
         Today, the numbers and a class&rsquo;s practice follow it. When a class&rsquo;s lecture names carry numbers
-        (Sets 10&ndash;12, Week 3), <strong>Put in order</strong> sorts them in one tap. <strong>Edit</strong> on a
-        row renames it, moves a lecture to another class or a new one, or puts it away. Renaming a class to a code
+        (Sets 10&ndash;12, Week 3), <strong>Put in order</strong> sorts them in one tap. Tapping a
+        name renames it, moves a lecture to another class or a new one, or puts it away. Renaming a class to a code
         another class has joins the two. A class or lecture put away leaves Today, reminders and the list, and
         waits under <strong>Put away</strong> at the foot of the library, with its progress, until you bring it
         back. Every change can be undone from the message it shows, and nothing you arrange touches your progress.

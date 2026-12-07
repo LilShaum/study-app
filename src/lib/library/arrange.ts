@@ -181,3 +181,31 @@ export function numberOrder(courses: Record<string, Course>, ids: string[], code
 export function applyNumberOrder(ids: string[], code: string | null): void {
   withUndo(`${code ?? 'Lectures'} put in number order.`, () => setLectureOrder(ids));
 }
+
+/**
+ * Puts a lecture where it was dropped: into `code`'s class (or out of any
+ * with null), with the lectures in `order`. A move to another class says so,
+ * with Undo; a new place in the same class is quiet, the list shows it.
+ */
+export function placeLecture(id: string, code: string | null, order: string[]): void {
+  const courses = useCoursesStore.getState().courses;
+  const course = courses[id];
+  if (!course) return;
+  // Every lecture keeps a place: any the list did not show stays at the end.
+  const all = [...order.filter((i) => courses[i]), ...Object.keys(courses).filter((i) => !order.includes(i))];
+  if (code === classOf(course)) {
+    useCoursesStore.getState().reorder(all);
+    useLibraryStore.getState().touch();
+    return;
+  }
+  const name = course.metadata.title;
+  withUndo(code ? `"${name}" moved to ${code}.` : `"${name}" no longer in a class.`, () => {
+    const { course_code: _old, ...rest } = course.metadata;
+    void _old;
+    const moved = { ...course, metadata: code ? { ...rest, course_code: code } : rest };
+    const next: Record<string, Course> = {};
+    for (const i of all) next[i] = i === id ? moved : courses[i];
+    useCoursesStore.setState({ courses: next });
+    useLibraryStore.getState().touch();
+  });
+}

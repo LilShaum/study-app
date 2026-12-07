@@ -1,0 +1,65 @@
+import { useState } from 'react';
+import type { McqItem } from '@/schema/course';
+import type { FigureMcq } from '@/lib/figures/questions';
+import { sketchProcess, sketchResults } from '@/lib/figures/modes';
+import { DifficultyBadge } from './DifficultyBadge';
+import { FRAME, type ItemFrame } from './frame';
+import { RebuildView } from './RebuildView';
+import { SketchView } from './SketchView';
+
+/**
+ * A figure's own modes that are done on the figure, not picked from options
+ * (lib/figures/modes): rebuild a pathway, sketch a graph or a study's bars
+ * first. Like the arrows (ArrowsCard), it counts as right only when all of
+ * it was, so Review brings back a figure that was half known.
+ */
+export function FigureTaskCard({
+  figure,
+  question,
+  difficulty,
+  onAnswered,
+  onNext,
+  frame = 'card',
+}: {
+  figure: FigureMcq['figure'];
+  question: string;
+  difficulty?: McqItem['difficulty'];
+  onAnswered?: (correct: boolean, picked?: number, sure?: boolean) => void;
+  onNext?: () => void;
+  frame?: ItemFrame;
+}) {
+  const [result, setResult] = useState<boolean | null>(null);
+  const { diagram, ask, title } = figure;
+  const done = (right: boolean) => {
+    setResult(right);
+    onAnswered?.(right, right ? 0 : 1, true);
+  };
+  let body: React.ReactNode = null;
+  if (ask.kind === 'rebuild' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
+    body = <RebuildView diagram={diagram} title={title} blanks={ask.blanks} onDone={done} />;
+  } else if (ask.kind === 'sketch') {
+    const plan = (diagram.kind === 'process' ? sketchProcess(diagram) : diagram.kind === 'results' ? sketchResults(diagram) : [])[ask.at];
+    const after = diagram.kind === 'results' ? (diagram.finding ?? figure.why) : figure.why;
+    if (plan) body = <SketchView plan={plan} onDone={done} after={after} />;
+  }
+  if (!body) return null;
+  return (
+    <div className={FRAME[frame]}>
+      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-3">
+        On a diagram
+        <DifficultyBadge difficulty={difficulty} />
+      </div>
+      <div className="prose-set mb-1 text-heading text-text">{question}</div>
+      {/* The figure's name, unless the question already says it. */}
+      {!question.includes(title.replace(/[.]$/, '')) ? <p className="mb-4 text-small text-text-3">{title}</p> : <div className="mb-4" />}
+      {body}
+      {result !== null && onNext && (
+        <div className="mt-3">
+          <button type="button" onClick={onNext} className="press tap-safe hidden sm:inline-flex">
+            Next
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

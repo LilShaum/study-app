@@ -159,9 +159,9 @@ describe('generatorSpec: the studies passages, chosen', () => {
 
   it('teaches each study in depth only when asked', () => {
     expect(on).toMatch(/One labelled exception: a cited study the slides show but do not explain/);
-    expect(on).toMatch(/Teach the\s+finding, how the experiment showed it/);
+    expect(on).toMatch(/the question it asked, its method/);
     expect(off).not.toMatch(/One labelled exception/);
-    expect(off).not.toMatch(/how the experiment showed it/);
+    expect(off).not.toMatch(/the question it asked, its method/);
     expect(off).toMatch(/No facts come from outside the source, studies included/);
     expect(off).toMatch(/evidence for\s+the point it supports/);
   });

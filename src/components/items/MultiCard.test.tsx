@@ -127,17 +127,14 @@ describe('MultiCard', () => {
 
   it('ticks with the number keys and checks with Enter; a second Enter does not move on (the owner, 2026-11-20)', () => {
     const onAnswered = vi.fn();
-    const onNext = vi.fn();
-    render(<MultiCard item={item()} onAnswered={onAnswered} onNext={onNext} keyboardEnabled />);
+    render(<MultiCard item={item()} onAnswered={onAnswered} keyboardEnabled />);
     const shown = screen.getAllByRole('checkbox').map((b) => b.textContent!.trim());
     for (const text of ['alpha', 'beta']) fireEvent.keyDown(window, { key: String(shown.indexOf(text) + 1) });
     expect(statement('alpha').getAttribute('aria-checked')).toBe('true');
     expect(statement('beta').getAttribute('aria-checked')).toBe('true');
     fireEvent.keyDown(window, { key: 'Enter' });
     expect(onAnswered).toHaveBeenCalledWith(true, undefined, true);
-    expect(onNext).not.toHaveBeenCalled();
     fireEvent.keyDown(window, { key: 'Enter' });
-    expect(onNext).not.toHaveBeenCalled();
   });
 
   it("takes I wasn't sure after checking, opening the why", () => {

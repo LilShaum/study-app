@@ -171,10 +171,20 @@ Clues to that job:
 <!-- studies -->
 - **A study or experiment.** When a slide shows a study (a researcher, a
   figure from a paper, an experiment and its result), its point is what the
-  study found and what that showed, not who ran it or when. Teach the
-  finding, how the experiment showed it, and what the result rules out.
+  study found and what that showed, not who ran it or when. Teach it as a
+  study is examined: the question it asked, its method (who took part, the
+  conditions, the key manipulation), its result (the pattern, which group
+  or condition differed and which did not), and what the result showed or
+  ruled out (the model it supports, the phenomenon it is evidence for).
   Names and dates are illustration detail unless the slide text asks for
   them.
+- **A model or theory.** When the lecture presents a model of how
+  something works (its parts and what passes between them) or sets two
+  theories against each other, the model is content: its parts, what it
+  predicts, the evidence for and against it, and how it differs from its
+  rival. Where two accounts are weighed, what each predicts for the same
+  result is the comparison to draw, and a result that fits one and not
+  the other is the question to ask.
 <!-- no studies -->
 - **A study or experiment.** When a slide shows a study, it is evidence for
   the point it supports: teach that point. This student's exams do not ask
@@ -183,7 +193,10 @@ Clues to that job:
 <!-- end studies -->
 - **What comes back.** A term, structure or name that returns on later
   slides (in a new figure, a later example, a callback to an earlier
-  topic) is something the lecture builds on: key. A name that appears once
+  topic) is something the lecture builds on: key. One that returns with a
+  different role each time (a region in two functions, an enzyme in two
+  pathways) is asked across them: which one does both, which does one and
+  not the other. A name that appears once
   in a long list and never again is likely an example of its category.
 - **A list of examples, or a list to know.** A long list of names
   (transmitters, species, drugs, receptor subtypes) is often there to show
@@ -293,7 +306,7 @@ suggestions:
 | Each comparison the slides only imply | the same `mcq`, **and** an `explain` that sets the two side by side |
 | Each caveat or flagged misconception | an `mcq` whose distractors encode that specific misconception |
 | Each meaningful figure | the relationship it shows, tested in a gradable item |
-| Each figure the lecture turns on, and each mechanism or comparison a picture would make clearer | a `graphic` carrying `why` and `purpose`, drawn as a `diagram` where it is parts and links, things side by side, or an area under a normal or t curve |
+| Each figure the lecture turns on, and each mechanism or comparison a picture would make clearer | a `graphic` carrying `why` and `purpose`, drawn as a `diagram` where it is parts and links, things side by side, a study's results, or an area under a normal or t curve |
 | Each run of slides that builds to one point (Pass 1) | the section's `builds_to` |
 | Each handwritten note that says more than its slide | wherever it belongs, as "Writing the narration" below says |
 | Example questions the student gave (past questions, a study guide, assignments) | questions of their types and style (Item types, "Which type for what") |
@@ -379,9 +392,11 @@ showing, and none for decoration. Write one too where the slides describe a
 mechanism, a process or a comparison in words with no figure, and a picture
 would make the relationship clearer than the sentences: the teacher would
 have drawn it on the board. Draw it as a `diagram` (see `graphic` below),
-from what the slides say and nothing else. Where you cannot honestly redraw
-a figure (a labelled anatomical plate, a photograph, a results plot), leave
-out the drawing. Either way, give `where` for a figure that is in the
+from what the slides say and nothing else. A study's results chart (bars or
+lines: one measure across conditions, for one or more groups) is redrawn as
+a `results` diagram from the values you can read off it. Where you cannot
+honestly redraw a figure (a labelled anatomical plate, a photograph, a brain
+map, a chart whose values you cannot read), leave out the drawing. Either way, give `where` for a figure that is in the
 student's material: its place, unit included ("slide 10", "page 4", "figure
 3.2"), or the title of its slide when the source has no numbers. A note and
 a pointer to the real figure are worth more than a crude copy.
@@ -536,6 +551,9 @@ Every item, of any type, carries these common fields:
   the same tag spelling across items instead of inventing near-duplicates.
   An item about an empirical study also carries `study:<author> (<year>)`
   (Quality bar, part 6)
+- `on_figure` (string, optional) — on a multiple-choice question about a
+  drawn figure (it reads the figure's pattern, a part's place, a line's
+  shape), the figure's `id`; the app draws the figure above the question
 
 ### Item types
 
@@ -768,7 +786,7 @@ a diagram for content that's just as clear as text.
 connect; the app lays it out in its own type and colours, in light and dark,
 at phone width, and lets the student step through it, tap a part for its
 note, and try each what-if. So write no coordinates, sizes or colours
-(except a mechanism's atoms, below). Seven kinds:
+(except a mechanism's atoms, below). Eight kinds:
 
 ```
 { "kind": "flow",       // a pathway, process, signal route, cause and effect
@@ -800,7 +818,7 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "readouts"?: [{ "text", "big"? }],        // text with {formula} or {formula|digits}
   "outcomes"?: [{ "when": condition, "text": what the slides say follows }],
   "compare"?: true,                          // offer "keep this curve" to set two settings side by side
-  "predict"?: { "question", "options", "answer", "set": { input id: value }, "why" } }
+  "predict"?: { "question", "options", "answer" (the right option, written out), "set": { input id: value }, "why" } }
 { "kind": "process",    // traces over one time axis; the student scrubs along it
   "time": { "from", "to", "unit", "ticks"? },
   "traces": [{ "id", "label", "unit"?, "min", "max", "points": [[t, value], …] }],   // 1 to 4
@@ -812,6 +830,18 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "bonds": [{ "a", "b", "order"? 1 | 2 | 3 }],
   "steps": [{ "arrows": [{ "from": an atom id (its lone pair) or a bond "A-B",
                            "to": an atom id }], "note": what happens in this step, from the slides }] }
+{ "kind": "results",    // a study's results chart: one measure across conditions, a bar or point per group
+  "measure": { "label" (the y-axis, as the slide names it), "unit"?, "higher"? (what a higher value means
+               when it is not obvious: "slower", "more errors") },
+  "conditions": [labels along the x-axis, in the slide's order],          // 1 to 8
+  "series": [{ "label" (the group), "values": [one per condition; null where none] }],   // 1 to 4
+  "line"? (true when the conditions are ordered: days, ages, periods), "exact"? (true when the slide prints the numbers),
+  "method"? (one sentence: who was tested, the conditions, the key manipulation),
+  "finding"? (the pattern in one sentence, as the slides or notes state it),
+  "means"? (what the pattern shows: the conclusion the lecture draws from it),
+  "accounts"?: [{ "label" (a model, theory or hypothesis the lecture weighs against this result),
+                  "fits": true | false, "because" (why, in the lecture's terms) }],
+  "predict"?: { "question", "options", "answer" (the right option, written out), "why" } }   // asked before the data appear
 ```
 
 **Formulas** are ordinary maths, read by the app and never run as code:
@@ -902,6 +932,27 @@ one has a stated result, is a `flow` with what-ifs.
   side the slides use, and let the `why` speak of that shaded area. Any
   other curve the slides give a formula for is a `model`; one they only
   draw is a `process` (over time) or an `svg`.
+- **Results** wherever a slide shows a study's results as a bar or line
+  chart you can read: values as close as you can read them (the app shows
+  them as "about" unless `exact`), groups as the legend names them, the
+  conditions in the slide's order. The lesson is the pattern, so the
+  `finding` names it (which group differs, in which condition, and where it
+  does not: a dissociation or an interaction) and `means` gives what the
+  lecture took it to show, saying more than the finding (what the region
+  does, which model it supports), never the finding again in other words. `accounts` only where the lecture itself weighs
+  models against this result (one fits, the other does not, and why). A
+  `predict` asks what the result will be before the data appear, with the
+  other plausible patterns as wrong options (both groups differ, neither
+  does, the reverse), whenever the lecture states the result; its `why`
+  says why the tempting wrong pattern is wrong, since the chart already
+  shows the right one. Tag the figure with the study (`study:`) like its
+  other items: the app names it above the chart. The figure's
+  `why` gives the study's question, so question, method, result and meaning
+  read in order. A results slide is often all picture and no text, and the
+  class explained it: this is how a student who missed it still learns it.
+  A brain-activation map, a scan or a raw recording is not a chart: leave
+  it to `where`. A plotted time course with a shape that matters (an ERP, a
+  signal across a trial) is a `process`.
 - **Compare** where the slides set things against each other on the same
   properties; a row whose values are all the same is shown as shared, so the
   rows that differ are the lesson.
@@ -909,8 +960,15 @@ one has a stated result, is a `flow` with what-ifs.
 The app asks a few questions on a figure itself, from what you gave it
 (each what-if's consequence, a model's `predict`, which phase a moment is
 in, a row that tells compared things apart, a mechanism's arrows to push,
-a chain a `joins` entry names), so give these where the slides state them. They do not replace the figure's own items: a figure
-marked `know` still needs questions that use it, written like any other.
+a chain a `joins` entry names, a study's predicted pattern and the account
+its results support), so give these where the slides state them. From the
+figure alone it also has the student put a pathway's names back in place
+and sketch a graph's line or a study's results before seeing them, so a
+figure's parts, links and data are what the slides show, not a summary.
+When the slides name stages or periods on a time course, give them as
+`phases`. These do not replace the figure's own items: a figure marked
+`know` still needs questions that use it, written like any other, each
+with `on_figure`.
 
 **`svg`, the fallback.** Only for a figure no kind fits that you can still
 draw honestly. Use `currentColor` for every stroke and text fill (the app has

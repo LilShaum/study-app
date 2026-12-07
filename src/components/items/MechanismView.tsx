@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { applyStep, charge, sameStep, type Arrow, type MechanismDiagram, type Molecule } from '@/lib/figures/mechanism';
+import { applyStep, sameStep, type Arrow, type MechanismDiagram, type Molecule } from '@/lib/figures/mechanism';
+import { frame, placeMolecule } from '@/lib/figures/mechanismLayout';
 import { RichText } from './RichText';
 
 /**
@@ -12,29 +13,16 @@ import { RichText } from './RichText';
  * five pairs") rather than only saying no.
  */
 
-const U = 46; // one bond length
-const PAD = 30;
-
 type Pick = { lp: string } | { bond: [string, string] } | null;
 
-function layout(stages: Molecule[]) {
-  const all = stages.flatMap((m) => m.atoms);
-  const xs = all.map((a) => a.x);
-  const ys = all.map((a) => a.y);
-  const x0 = Math.min(...xs);
-  const y0 = Math.min(...ys);
-  return {
-    w: (Math.max(...xs) - x0) * U + PAD * 2,
-    h: (Math.max(...ys) - y0) * U + PAD * 2 + 14,
-    X: (x: number) => (x - x0) * U + PAD,
-    Y: (y: number) => (y - y0) * U + PAD + 14,
-  };
-}
+/** One frame for all of a mechanism's stages (with the lecture's arrows), so the drawing holds still as it steps. */
+const viewBoxOf = (d: MechanismDiagram) => frame(d.stages.map((m, i) => placeMolecule(m, d.steps[i]?.arrows ?? [], d.stages[i + 1])));
 
 function MoleculeSvg({
   mol,
   arrows,
-  box,
+  next,
+  viewBox,
   pick,
   onAtom,
   onBond,
@@ -42,87 +30,62 @@ function MoleculeSvg({
 }: {
   mol: Molecule;
   arrows: Arrow[];
-  box: ReturnType<typeof layout>;
+  next?: Molecule;
+  viewBox: string;
   pick?: Pick;
   onAtom?: (id: string) => void;
   onBond?: (a: string, b: string) => void;
   title: string;
 }) {
-  const at = (id: string) => mol.atoms.find((a) => a.id === id)!;
-  const P = (id: string) => ({ x: box.X(at(id).x), y: box.Y(at(id).y) });
+  const g = placeMolecule(mol, arrows, next ?? (arrows.length ? (() => { const r = applyStep(mol, arrows); return r.ok ? r.molecule : undefined; })() : undefined));
   const tappable = !!onAtom;
-  const arrowD = (ar: Arrow, k: number) => {
-    const s = 'lp' in ar.from ? { ...P(ar.from.lp), y: P(ar.from.lp).y - 12 } : (() => { const p = P(ar.from.bond[0]); const q = P(ar.from.bond[1]); return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; })();
-    const t = 'atom' in ar.to ? P(ar.to.atom) : P(ar.to.lp);
-    const e = { x: t.x, y: t.y - 14 };
-    const lift = 30 + k * 8;
-    return `M${s.x.toFixed(1)},${s.y.toFixed(1)} Q${((s.x + e.x) / 2).toFixed(1)},${(Math.min(s.y, e.y) - lift).toFixed(1)} ${e.x.toFixed(1)},${e.y.toFixed(1)}`;
-  };
+  const width = Number(viewBox.split(' ')[2]);
   return (
-    <svg viewBox={`0 0 ${box.w} ${box.h}`} className="mx-auto block w-full max-w-[420px] select-none overflow-visible text-text" role="img" aria-label={title}>
+    <svg viewBox={viewBox} style={{ maxWidth: Math.min(420, width * 1.15) }} className="mx-auto block w-full select-none overflow-visible text-text" role="img" aria-label={title}>
       <defs>
         <marker id="mech-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M1,1 L9,5 L1,9" fill="none" stroke="var(--color-accent)" strokeWidth="1.6" />
         </marker>
       </defs>
-      {mol.bonds.map((b) => {
-        const p = P(b.a);
-        const q = P(b.b);
-        const dx = q.x - p.x;
-        const dy = q.y - p.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = -dy / len;
-        const ny = dx / len;
-        // Lines stop short of the letters, as a chemist draws them.
-        const cut = 12 / len;
+      {g.bonds.map((b) => {
         const on = !!pick && 'bond' in pick && pick.bond.includes(b.a) && pick.bond.includes(b.b);
+        const p = g.atoms.find((a) => a.id === b.a)!;
+        const q = g.atoms.find((a) => a.id === b.b)!;
         return (
           <g key={`${b.a}-${b.b}`}>
-            {Array.from({ length: b.order }, (_, k) => {
-              const off = (k - (b.order - 1) / 2) * 4.5;
-              return <line key={k} x1={p.x + dx * cut + nx * off} y1={p.y + dy * cut + ny * off} x2={q.x - dx * cut + nx * off} y2={q.y - dy * cut + ny * off} stroke="currentColor" strokeWidth={on ? 2.6 : 1.4} className={on ? 'text-accent' : ''} />;
-            })}
+            {b.lines.map(([s, e], k) => (
+              <line key={k} x1={s.x} y1={s.y} x2={e.x} y2={e.y} stroke="currentColor" strokeWidth={on ? 2.6 : 1.4} className={on ? 'text-accent' : ''} />
+            ))}
             {tappable && (
               <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="transparent" strokeWidth={16} pointerEvents="stroke" className="cursor-pointer" onClick={() => onBond?.(b.a, b.b)}>
-                <title>{`${at(b.a).el}–${at(b.b).el} bond`}</title>
+                <title>{`${p.el}–${q.el} bond`}</title>
               </line>
             )}
           </g>
         );
       })}
-      {mol.atoms.map((a) => {
-        const { x, y } = P(a.id);
-        const q = charge(mol, a.id);
+      {g.atoms.map((a) => {
         const on = !!pick && 'lp' in pick && pick.lp === a.id;
-        // Lone pairs above, below, left, right: the sides away from the atom's bonds first.
-        const bonded = mol.bonds.filter((b) => b.a === a.id || b.b === a.id).map((b) => P(b.a === a.id ? b.b : b.a));
-        const sides = ([[0, -1], [0, 1], [-1, 0], [1, 0]] as const)
-          .map((d) => ({ d, crowd: bonded.reduce((s, o) => s + Math.max(0, ((o.x - x) * d[0] + (o.y - y) * d[1]) / Math.hypot(o.x - x, o.y - y)), 0) }))
-          .sort((m, n) => m.crowd - n.crowd)
-          .map((s) => s.d);
         return (
           <g key={a.id} onClick={tappable ? () => onAtom?.(a.id) : undefined} className={tappable ? 'cursor-pointer' : ''}>
-            {tappable && <circle cx={x} cy={y} r={20} fill="transparent" />}
-            <text x={x} y={y + 5} textAnchor="middle" className={'font-display text-[15px] ' + (on ? 'fill-accent font-semibold' : 'fill-text')}>
+            {tappable && <circle cx={a.x} cy={a.y} r={20} fill="transparent" />}
+            <text x={a.x} y={a.y + 5} textAnchor="middle" className={'font-display text-[15px] ' + (on ? 'fill-accent font-semibold' : 'fill-text')}>
               {a.el}
             </text>
-            {q !== 0 && (
-              <text x={x + 10} y={y - 6} className="fill-text font-display text-[13px] font-semibold">
-                {Math.abs(q) > 1 ? Math.abs(q) : ''}
-                {q > 0 ? '+' : '−'}
+            {a.chargeAt && (
+              <text x={a.chargeAt.x} y={a.chargeAt.y + 4.5} textAnchor="middle" className="fill-text font-display text-[13px] font-semibold">
+                {Math.abs(a.charge) > 1 ? Math.abs(a.charge) : ''}
+                {a.charge > 0 ? '+' : '−'}
               </text>
             )}
-            {Array.from({ length: a.lp }, (_, k) => {
-              const [ux, uy] = sides[k % 4];
-              const cx = x + ux * 15;
-              const cy = y + uy * 15 + (uy === 0 ? -1 : 0);
-              return [-2.6, 2.6].map((s) => <circle key={`${k}${s}`} cx={cx + (uy ? s : 0)} cy={cy + (ux ? s : 0)} r={1.5} className={on ? 'fill-accent' : 'fill-text'} />);
-            })}
+            {a.lp.map((l, k) =>
+              [-2.6, 2.6].map((s) => <circle key={`${k}${s}`} cx={l.x - l.uy * s} cy={l.y + l.ux * s} r={1.5} className={on ? 'fill-accent' : 'fill-text'} />),
+            )}
           </g>
         );
       })}
-      {arrows.map((ar, k) => (
-        <path key={k} d={arrowD(ar, k)} fill="none" stroke="var(--color-accent)" strokeWidth={1.6} markerEnd="url(#mech-head)" />
+      {g.arrows.map((ar, k) => (
+        <path key={k} d={ar.d} fill="none" stroke="var(--color-accent)" strokeWidth={1.6} markerEnd="url(#mech-head)" />
       ))}
     </svg>
   );
@@ -131,20 +94,20 @@ function MoleculeSvg({
 /** Reading: each step's molecule with its arrows, stepped through. */
 export function MechanismView({ diagram, title }: { diagram: MechanismDiagram; title: string }) {
   const [step, setStep] = useState(0);
-  const box = layout(diagram.stages);
+  const viewBox = viewBoxOf(diagram);
   const last = diagram.steps.length;
   const done = step >= last;
   return (
     <div data-diagram className="w-full">
-      <MoleculeSvg mol={diagram.stages[step]} arrows={done ? [] : diagram.steps[step].arrows} box={box} title={title} />
+      <MoleculeSvg mol={diagram.stages[step]} next={diagram.stages[step + 1]} arrows={done ? [] : diagram.steps[step].arrows} viewBox={viewBox} title={title} />
       <div className="mt-2 flex items-baseline justify-between gap-3">
         <span className="mark text-text-3">{done ? 'Product' : `Step ${step + 1} of ${last}`}</span>
         <span className="flex gap-4">
           <button type="button" disabled={step === 0} onClick={() => setStep(step - 1)} className="tap-safe text-small text-accent disabled:text-text-3">
-            ← Back
+            ← Step back
           </button>
           <button type="button" disabled={done} onClick={() => setStep(step + 1)} className="tap-safe text-small text-accent disabled:text-text-3">
-            Next →
+            {step + 1 < last ? 'Next step' : 'See the product'}
           </button>
         </span>
       </div>
@@ -168,7 +131,7 @@ export function PushArrows({ diagram, title, onDone }: { diagram: MechanismDiagr
   const [missed, setMissed] = useState(false);
   const [tries, setTries] = useState(0);
   const [msg, setMsg] = useState<{ text: string; tone: '' | 'good' | 'bad' }>({ text: 'Tap where a pair of electrons starts (a lone pair or a bond), then where it goes.', tone: '' });
-  const box = layout(diagram.stages);
+  const viewBox = viewBoxOf(diagram);
   const last = diagram.steps.length;
   const finished = step >= last;
   const mol = diagram.stages[step];
@@ -234,7 +197,7 @@ export function PushArrows({ diagram, title, onDone }: { diagram: MechanismDiagr
   const shown = drawn === diagram.steps[step]?.arrows;
   return (
     <div data-diagram className="w-full">
-      <MoleculeSvg mol={mol} arrows={drawn} box={box} pick={pick} onAtom={finished || shown ? undefined : onAtom} onBond={finished || shown ? undefined : onBond} title={title} />
+      <MoleculeSvg mol={mol} arrows={drawn} viewBox={viewBox} pick={pick} onAtom={finished || shown ? undefined : onAtom} onBond={finished || shown ? undefined : onBond} title={title} />
       <p className="mark mt-2 text-text-3">{finished ? 'Product' : `Step ${step + 1} of ${last}`}</p>
       <p aria-live="polite" className={'mt-1 min-h-[2.75em] text-small ' + (msg.tone === 'good' ? 'text-success' : msg.tone === 'bad' ? 'text-error' : 'text-text-2')}>
         <RichText text={msg.text} />
@@ -251,11 +214,11 @@ export function PushArrows({ diagram, title, onDone }: { diagram: MechanismDiagr
                 Check this step
               </button>
               {drawn.length > 0 && (
-                <button type="button" onClick={() => { setDrawn([]); setPick(null); }} className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+                <button type="button" onClick={() => { setDrawn([]); setPick(null); }} className="press tap-safe text-text-2">
                   Clear arrows
                 </button>
               )}
-              <button type="button" onClick={show} className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+              <button type="button" onClick={show} className="press tap-safe text-text-2">
                 {tries > 0 ? 'Show me' : 'I don’t know'}
               </button>
             </>

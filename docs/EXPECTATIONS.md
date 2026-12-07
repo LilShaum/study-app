@@ -697,6 +697,20 @@ most of what a near miss called Got it costs (sim/FINDINGS.md,
 2026-11-03). A Hard is logged with the answer, to check on real answers.
 I don't know shows the answer and counts as a miss.
 
+In **Flashcards mode** the sitting is a deck (the owner approved it on a
+try page, 2026-12-06, after the first version mixed right and wrong in one
+pile). Got it takes the card out: it flies into "Done n" at the top, and
+its note says when Review brings it back. Hard and Missed it send it to the
+back of the deck, and it comes round again this sitting until Got it, with
+no limit, as a real deck does; their notes say "again this round". Each
+note speaks of one clock only. The cards still to go show as one or two
+edges under the top card, drawn as shadows so they are always its size.
+The pressed key fills with its colour for a moment, in every mode; only
+Flashcards mode moves the card, since elsewhere a flashcard sits between
+other kinds of question and there is no deck. A second right answer
+minutes later adds next to nothing to the memory model, so the repeats do
+not over-schedule. Checked by store/session.test.ts (the deck test).
+
 **Working means.** In Learn, Today, Review and Practice alike; a card with
 numbered points is a written answer, not a flip card; the three labels
 differ on a card's first answer.
@@ -795,7 +809,22 @@ names they want, so what Today starts with and how lectures are numbered
 match how the class was taught (the owner, 2026-11-29: "edit the order of
 lectures and edit the order of courses and various QOL things like this").
 
-**How it works.** Arrange on the library (and on a class page's Lectures)
+**How it works.** Holding a lecture or class on the library (a lecture on a
+class page), or a right click, turns the list into rows (the owner,
+2026-12-06: the Arrange button should be "more integrated and hidden away
+but still intuitive to find", not in a menu; a line under the list says so
+until it has been used once; Arrange shows for a keyboard on focus). Then,
+after trying both on a PC: "arrange button to access rearranging on pc and
+press and hold then drag on mobile". So a computer has the Arrange button,
+and a mouse never holds; on a phone a held lecture or class opens the
+arranging list already under the finger, and the same press drags it
+(lib/ui/followPointer keeps following it as the list changes under it).
+The arranging list (components/ArrangeTree) is one list in which each
+class heads its lectures: a lecture's dots drag it anywhere, under another
+class too, which moves it there; a class's dots move it with its lectures;
+tapping a name opens rename, move and put away. It replaced two kinds of
+row each with its own grip and EDIT, which the owner found "broken and
+weird". It
 turns the list into rows with a grip to drag and Edit. The lecture order is
 the courses record's own order (store/courses `reorder`), so every list
 that walks it follows: library, class page, Today, practice, exams, numbers.
@@ -1012,13 +1041,19 @@ its side, sits on a desk with room to look around: the page spreads out.
   the left, the title and ways to work on the right (2026-09-26); a
   sitting has a margin each side from 1280px (P4, 2026-11-25): the tree
   large on the left with where you are, the sitting's parts and the score
-  (`SessionRail`), the lecture's glossary always on the right, the card
+  (`SessionRail`: the part you are in and its step, the next three parts
+  by name, the rest as a count; it used to list every step of every
+  section, twenty-five rows cut off mid-name, 2026-12-06), the lecture's
+  glossary on the right, the card
   between. Below 1280px the glossary has no margin: "Glossary" at the top
   of the left margin swaps it for the terms, "← This sitting" swaps back.
   Not in a sitting that mixes lectures. It is shut while a question is on
   screen and not yet answered, as the term asked would be in it; it says
-  so and why, and opens after the answer (the owner, 2026-11-17). Reading
-  cards and an answered card have it. The keys are one quiet line under
+  so and why. Otherwise it is the student's to open ("Open the glossary"),
+  on reading cards too, with the card's own terms at the top, and stays open
+  once opened until Close; it never opens itself, beside a missed answer or
+  the opening of a lecture ("its overwhelming … you are allowed to open
+  it", the owner, 2026-12-06). The keys are one quiet line under
   the card on a screen with a keyboard, only the ones that work on this
   card now ("1-4 choose, Enter check" before an answer, "next" after);
   "?" lists them all, Escape closes that before it leaves. On a phone a
@@ -1053,7 +1088,12 @@ its side, sits on a desk with room to look around: the page spreads out.
 
 - **A sitting on a phone** (2026-11-25): the whole screen, no running
   head; Prev, the glossary and Next in a bar at the bottom; the glossary a
-  sheet, greyed while a question waits. Once an answer is in, a swipe turns
+  sheet, greyed while a question waits. One way forward on a screen (the
+  owner, 2026-12-06: "the double next buttons"): where the card holds its
+  own way on (Start reading, Check, a flashcard's grades, the Next after
+  I don't know), the bar's button says Skip, quietly, or is absent on a
+  section's first page; it says Next only once the card is done. No card
+  has a Next of its own beside the bar's, at any width. Once an answer is in, a swipe turns
   the page: left on, right back; never on a waiting question, never a
   verdict (docs/proposals/swipes.md). One motion (the owner, 2026-11-25:
   "when you let go it just jumps"): the page stays under the finger 1:1,
@@ -1154,8 +1194,8 @@ measured against.
   what it shows, what to look at in it, and whether it is to know or just
   to picture it. A figure the app has no drawing of is still a plate: it
   says where the real one is in the student's own notes. A figure the
-  generator described as a `diagram` (flow, cycle, compare, curve, model or
-  process; schema/diagram.ts and figureKinds.ts, docs/proposals/diagrams.md and
+  generator described as a `diagram` (flow, cycle, compare, curve, model,
+  process, mechanism or results; schema/diagram.ts and figureKinds.ts, docs/proposals/diagrams.md and
   interactive.md; a model's formulas are read by lib/figures/expr.ts, never
   run as code) is drawn by the app in the book's
   type, both themes, at the width given: "Step through it" walks its parts
@@ -1168,13 +1208,38 @@ measured against.
   (one start, every part reached one way, every part that goes on
   branching) is set down the page as an outline; a key of questions with
   answers ("Fluent?" yes / no) can also be walked one question at a time.
+  A process (measures over one time axis) draws its measures against each
+  other so the change is plain: the same unit on one scale fitted to the
+  data with round numbers; same-unit measures of very different sizes as
+  % of their value at the start, from one 100% line; a panel each only for
+  different units. Each line is named at its end with how much it changed,
+  and the reading below lists each value and its change since the start
+  (lib/figures/processLayout.ts; the owner, 2026-12-07).
+  A figure's own modes (lib/figures/modes.ts, docs/proposals/figure-modes.md;
+  the owner, 2026-12-07: "high yield", never interactive for show): a
+  pathway that splits, joins or names what travels is rebuilt (its names
+  lifted off, put back, each wrong place marked with what it receives and
+  sends); a graph over time, or a study's results with no written
+  prediction, is sketched first and the real ones drawn over, marked on
+  each rise and fall, never on exact values, with nothing on screen that
+  gives the shape away. Both come back like any question, except in the
+  practice test. A question with `on_figure` shows that figure above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a
   normal or t curve with an area hatched under it: dragging on it, or the
   slider, moves the cut and the probability above updates (z to two
   places, t to three, x as written, with the z it standardizes to);
-  `choose_side` lets the student switch tails. A figure with no drawing
+  `choose_side` lets the student switch tails. A `results` chart
+  (lib/figures/results.ts) redraws a study's bar or line chart from the
+  values read off the slide: groups told apart by solid, hatched, open or
+  dotted bars (never colour), values printed only when the slide printed
+  them, then the method above and the finding, what it means and the
+  models it fits or does not below: question, method, result, meaning, as
+  the PSYC study guide asks a study to be known (2026-12-06). Asked on, it
+  hides the data until the student predicts the pattern, then the bars
+  rise one after another, overlapping; or it shows the data and asks which
+  account they support. A figure with no drawing
   leads with the first sentence of its `why` (its point) and folds the
   rest under "What the picture on slide N shows". Diagrams is a row among
   the ways to study on the lecture page (the fresh-eyes test, 2026-11-27,
