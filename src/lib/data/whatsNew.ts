@@ -19,6 +19,13 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-09',
+    items: [
+      'Pathways come back with names to put back in place; graphs and study results, to sketch before the real ones are drawn over yours.',
+      'A question about a figure now shows the figure, in lectures made from now.',
+    ],
+  },
+  {
     date: '2026-12-08',
     items: [
       'In lectures made from now, move a formula\'s inputs and watch its graph change, or drag along a process over time and read it at that moment.',

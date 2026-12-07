@@ -35,6 +35,9 @@ const itemBase = {
   // session, plan and count, and put back from the lecture's Set aside list.
   // "wrong" also goes to the Fix prompt. Dropped from shared copies.
   set_aside: z.object({ reason: z.enum(['not-needed', 'wrong']), at: z.number() }).optional(),
+  // The figure (a graphic's id) a question is about, drawn above it when
+  // asked: "which pattern of change…" means nothing without the graph.
+  on_figure: z.preprocess((v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 120) : undefined), z.string().optional()),
 };
 
 export const McqItemSchema = z.looseObject({

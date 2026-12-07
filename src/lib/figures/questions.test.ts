@@ -20,7 +20,7 @@ describe('questions asked on a figure', () => {
   });
 
   it('asks each what-if of a system with the others as wrong options', () => {
-    const qs = figureQuestions(byId('g_money'));
+    const qs = figureQuestions(byId('g_money')).filter((q) => q.figure.ask.kind === 'whatif');
     expect(qs).toHaveLength(2);
     expect(qs[0].question).toBe('If banks stop lending, what follows?');
     for (const q of qs) {
@@ -31,7 +31,7 @@ describe('questions asked on a figure', () => {
   });
 
   it('asks which phase a process is in, at a moment inside that phase', () => {
-    const qs = figureQuestions(byId('g_ap'));
+    const qs = figureQuestions(byId('g_ap')).filter((q) => q.figure.ask.kind === 'phase');
     expect(qs.length).toBeGreaterThanOrEqual(1);
     for (const q of qs) {
       const ask = q.figure.ask;
@@ -40,7 +40,7 @@ describe('questions asked on a figure', () => {
       expect(q.options[q.correct_index]).toBe(phase.name);
     }
     // Two phases are too few to ask between.
-    expect(figureQuestions(byId('g_rx'))).toHaveLength(0);
+    expect(figureQuestions(byId('g_rx')).filter((q) => q.figure.ask.kind === 'phase')).toHaveLength(0);
   });
 
   it('asks a comparison only on rows that tell the things apart', () => {
@@ -68,5 +68,18 @@ describe('questions asked on a figure', () => {
     expect(quiz.some((i) => i.id === ids[0])).toBe(true);
     const pool = testPool([{ courseId: 'c', course, covers: 'all' }]);
     expect(pool.some((q) => q.item.id === ids[0])).toBe(true);
+  });
+});
+
+describe('a question written about a figure', () => {
+  it('is shown with that figure, and left alone when the figure is not drawn', async () => {
+    const { withItsFigure } = await import('./questions');
+    const g = { id: 'g1', type: 'graphic', title: 'A graph', diagram: { kind: 'compare', columns: [{ label: 'A' }, { label: 'B' }], rows: [{ label: 'x', values: ['1', '2'] }] } } as never;
+    const graphics = new Map([['g1', g]]);
+    const q = { id: 'q', type: 'mcq', question: 'Which?', options: ['a', 'b'], correct_index: 0, on_figure: 'g1' };
+    const shown = withItsFigure(q, graphics) as { figure?: { ask: { kind: string }; graphicId: string } };
+    expect(shown.figure?.ask.kind).toBe('shown');
+    expect(shown.figure?.graphicId).toBe('g1');
+    expect(withItsFigure({ ...q, on_figure: 'missing' }, graphics)).toEqual({ ...q, on_figure: 'missing' });
   });
 });

@@ -1175,6 +1175,15 @@ measured against.
   different units. Each line is named at its end with how much it changed,
   and the reading below lists each value and its change since the start
   (lib/figures/processLayout.ts; the owner, 2026-12-07).
+  A figure's own modes (lib/figures/modes.ts, docs/proposals/figure-modes.md;
+  the owner, 2026-12-07: "high yield", never interactive for show): a
+  pathway that splits, joins or names what travels is rebuilt (its names
+  lifted off, put back, each wrong place marked with what it receives and
+  sends); a graph over time, or a study's results with no written
+  prediction, is sketched first and the real ones drawn over, marked on
+  each rise and fall, never on exact values, with nothing on screen that
+  gives the shape away. Both come back like any question, except in the
+  practice test. A question with `on_figure` shows that figure above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a
