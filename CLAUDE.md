@@ -136,6 +136,10 @@ this is the intent it serves.
   (aphasias, a stats slider, an action potential) stands for a class of
   figure; build the class, test it on other subjects, and make one only
   where the student must know the figure (`docs/proposals/interactive.md`).
+- **Which figures are drawn** (2026-12-07): only the most illustrative,
+  the ones many concepts rest on or the slides clearly stress, and only
+  where the app draws them well; the rest point to the slide. Drawing every
+  figure is not the aim.
 - **Interaction craft** (2026-12-06): "Pause to confirm success, don't
   just say saved, make them actually feel it"; grow the same element
   rather than swap it; crossfade with a blur; rubber-band past edges;

@@ -391,8 +391,16 @@ Write a `graphic` for each figure the lecture turns on, once, at its first
 showing, and none for decoration. Write one too where the slides describe a
 mechanism, a process or a comparison in words with no figure, and a picture
 would make the relationship clearer than the sentences: the teacher would
-have drawn it on the board. Draw it as a `diagram` (see `graphic` below),
-from what the slides say and nothing else. A study's results chart (bars or
+have drawn it on the board.
+
+**Which to draw.** Draw a figure as a `diagram` (see `graphic` below) only
+when it is worth the student's time and the app can draw it well: it is
+central to understanding several of the lecture's ideas, or the slides
+clearly stress it (the bullets walk through it, a summary returns to it,
+the exam would draw it). The aim is the few most illustrative figures, not
+every one on the slides. Any other figure the lecture turns on keeps its
+`graphic` with `why` and `where` and no drawing, so the student is pointed
+to the slide. Draw from what the slides say and nothing else. A study's results chart (bars or
 lines: one measure across conditions, for one or more groups) is redrawn as
 a `results` diagram from the values you can read off it. Where you cannot
 honestly redraw a figure (a labelled anatomical plate, a photograph, a brain
