@@ -28,6 +28,13 @@ export function comesBackFor(item: SessionItem, lectureId: string, lecture: Cour
     const at = nextDueAt(answered(was, got, now, grade), now, examAt);
     return at == null ? '' : inWords(at - now);
   };
+  // A deck: Got it takes the card out until its day; Hard and Missed it send
+  // it to the back of this deck (the owner, 2026-12-06). Each note speaks of
+  // one clock only.
+  if (mode === 'flashcards') {
+    const day = when(true);
+    return { got: day ? `back ${day}` : '', hard: 'again this round', missed: 'again this round' };
+  }
   const requeues = (mode === 'learn' || (mode === 'today' && item._step !== undefined)) && (item._again ?? 0) < AGAIN_MAX;
   return { got: when(true), hard: when(true, 'hard'), missed: requeues ? 'again this sitting' : when(false) };
 }

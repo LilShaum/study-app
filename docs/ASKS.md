@@ -20,6 +20,17 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Broad UI/UX craft knowledge, beyond the motion tips** (2026-12-06:
+  "How can we get some good Claude skills and tips like this on other
+  general ui/ux stuff that this doesn't cover", after sending ten motion
+  and interaction tips to "save for your next project"). The
+  `interface-craft` skill, wired into `taste-review` and `arborous-design`;
+  in a PR for the owner to merge. Applying it to the app's screens belongs
+  to the ironing-out work.
+- **Iron out the UI after the recent changes** (2026-12-06: "I think some more ui/ux ironing out is probably left to do after all the changes. Like how I noticed the double next buttons"; and the ten interaction tips, `docs/FEEDBACK.md`). Fixes on claude/project-thread-t2vbk3. Open until merged and live.
+  2026-12-06, widened: "I think we have a lot of half assed ui/ux elements for example the buttons are all rectangles … repetitive and over used or at least not refined". Three looks (A ink and margin, B soft paper, C herbarium) shown on https://claude.ai/artifact/4isXLq91Wx9NWS1dV2HWHo; build across the app once the owner picks. A fresh-eyes student review also found, for the parked "Learn reads like a lesson": about seven reading screens before Language's first question, a section count that grows with each miss, and no time for a whole lecture.
+  2026-12-06, revised: a mix (A ink base and filled picked letter, B round bar and rounded flashcard made more paper-like, square answers), shown on every state in both themes (`docs/FEEDBACK.md`).
+  2026-12-06, later: picks made (letter filled before checking, whole answer after; rounded button; soft card; index-card lines maybe elsewhere). New asks the same evening: arrange by holding, not a button ("integrated and hidden away but still intuitive to find … obviously not hidden away in a settings menue"), built; the glossary not opening itself after a wrong answer ("you are allowed to open it"), built; Got it / Missed it "less dull" (ideas on https://claude.ai/artifact/VqHXtJ8fySgpJ93ZWX6mhc, awaiting pick); leaves growing on a right answer ("would make the app feel more alive"), found leaves arrive in clumps, not one per answer.
 - **Graphs over time that show the change** (2026-12-07: "the most … unclear and uninsightful way to make this graph"). Built in PR 25: shared scale, change from the start, named line ends; open until merged and live.
 - **Mechanism drawings without overlaps** (2026-12-06: "figuring out exactly how to place things so they don't over lap like the electrons with the molecules and bond lines"). Built: general placement and moved pieces drawn where they went; open until merged and live.
 - **App icon on the page's paper** (2026-11-30: "i like the new leaf thing
@@ -625,6 +636,8 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   simulator, the three-cards-per-term limit, weighting by importance.
 
 ## Done
+
+- **Enter checks, Enter again moves on** (2026-12-07: "when u type a definition in, pressing enter makes it check the answer, and then pressing enter again takes you to the next question rather than having to press right arrow"). Every question type; replaces 2026-11-20's "Enter only checks" with a 350ms and key-repeat guard. Live 2026-12-07.
 
 - **Back goes where you came from** (2026-11-29). PR #17, live 2026-11-29.
 

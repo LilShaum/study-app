@@ -873,3 +873,35 @@ describe('session store: Today sized to the time picked', () => {
     expect(short).toBeLessThan(long);
   });
 });
+
+describe('Flashcards mode is a deck (the owner, 2026-12-06)', () => {
+  const card = (id: string) => ({ id, type: 'flashcard', front: `${id}?`, back: `${id}.` }) as StudyItem;
+  const deckCourse = {
+    schema_version: '1.0',
+    metadata: { title: 'Deck' },
+    sections: [{ id: 's1', title: 'One', items: [card('c1'), card('c2'), card('c3')] }],
+  } as Course;
+
+  it('Got it takes a card out; Hard and Missed it send it to the back, again and again, until Got it', () => {
+    const s = useSessionStore.getState();
+    s.init('deck', deckCourse, 'flashcards');
+    const ids = () => useSessionStore.getState().items.map((i) => i.id);
+    const first = ids()[0];
+    useSessionStore.getState().record(false);
+    expect(ids()).toHaveLength(4);
+    expect(ids()[3]).toBe(first);
+    useSessionStore.setState({ index: 1 });
+    const second = ids()[1];
+    useSessionStore.getState().record(true, 'hard');
+    expect(ids()).toHaveLength(5);
+    expect(ids()[4]).toBe(second);
+    useSessionStore.setState({ index: 2 });
+    useSessionStore.getState().record(true);
+    expect(ids()).toHaveLength(5);
+    // The card missed comes round, is missed again, and goes to the back again.
+    useSessionStore.setState({ index: 3 });
+    useSessionStore.getState().record(false);
+    expect(ids()).toHaveLength(6);
+    expect(ids()[5]).toBe(first);
+  });
+});

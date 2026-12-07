@@ -1,6 +1,6 @@
 ---
 name: arborous-design
-description: Arborous's design language and how to check a UI change against it — the book/herbarium look, the copy rules, phone-first layout, both themes. Use before changing anything a student sees in Arborous (a screen, a component, a label, a toast, Help text, an icon, the tree, a diagram style), when adding a feature that needs UI, and before shipping any UI change. Load it together with the general app-making skill; where they differ, this one wins for Arborous.
+description: Arborous's design language and how to check a UI change against it — the book/herbarium look, the copy rules, phone-first layout, both themes. Use before changing anything a student sees in Arborous (a screen, a component, a label, a toast, Help text, an icon, the tree, a diagram style), when adding a feature that needs UI, and before shipping any UI change. Load it together with the general app-making skill and interface-craft (how good interfaces behave: motion, speed, states, touch, type, answer feedback); where they differ, this one wins for Arborous.
 ---
 
 # Arborous design
@@ -23,8 +23,17 @@ reasoning; this is the working version.
   is underscored (`text-accent underline decoration-accent decoration-2
   underline-offset-4`), never filled. See `IndexLine` in `LibraryRoute.tsx`
   and the minute choices in `ExamDialog.tsx`.
-- **Buttons.** `press` with its ink underline; `press-ink` for the one main
-  action on a screen. Text links are quiet (`text-text-3 hover:text-text`).
+- **Buttons: ink and margin, with two rounded held objects** (the owner,
+  2026-12-06: chose look A after "the buttons are all rectangles", then
+  liked look B's round bar and flashcard but not round answers: "they look
+  out of place"). `press-ink` is a solid ink block, softly rounded, for the
+  one action that moves the student on; one per screen. `press` is an
+  underlined italic word with no box, for every other action. `press-quiet`
+  is a plain word. The flashcard is a `cue-card` (rounded, lifted) with its
+  verdicts as `grade` soft keys; the thumb bar is a `float-bar`. Answer
+  options stay ruled and square, the picked letter filled with ink.
+  Checkboxes are inked squares (global style). Anything rounded that wears
+  `paper-grain` gets the grain clipped to its corners (done globally).
 - **Blue (the accent) means it can be tapped** (the owner, 2026-11-26: "the
   blue could indicate that they are a "hyperlink" like they are
   clickable … If they are static on touch then make them plain"). Links,
@@ -41,7 +50,9 @@ reasoning; this is the working version.
   deterministic per course. Vary continuous traits; never named species (they
   were tried and could not be told apart).
 - **Motion** is small and means something (leaves falling and budding), and
-  everything respects `prefers-reduced-motion`.
+  everything respects `prefers-reduced-motion`. Timing, curves and the
+  owner's motion rules (grow in place, blur crossfade, rubber band, dim
+  the rest) are in `interface-craft` §1.
 - **Icons** are hand-set paths in `src/components/iconPaths.ts`, same stroke
   weights as the drawing. No icon library.
 
@@ -128,6 +139,25 @@ screen, not that one:
   an action), never a browser `confirm`.
 - Every screen sets a tab title (`useTabTitle` in `RootLayout.tsx`).
 
+## How it responds (the owner, 2026-12-06)
+
+- **One way forward on a screen.** Two controls that do one job, or one
+  label for two jobs (a card's Next and the bar's Next; the page's ← Back
+  and a pause's ← Back), read as a mistake. Before adding a button, look at
+  everything else on that screen at every width. A button that moves on
+  without counting anything says so (Skip), quietly.
+- **Hick's law:** every extra choice slows a student down. Cut, fold or
+  decide for them before adding.
+- **Fitts's law:** big and close beats tiny and far. The action used most
+  sits in thumb reach at the bottom, at least 44px.
+- **Doherty threshold:** a tap answers in under 400 ms, visibly.
+- **Stage the focus:** when one thing matters (a verdict, a sheet), the
+  rest steps back. If everything is loud, nothing is.
+- **Grow, don't swap:** an element that opens grows from where it was, so
+  the eye keeps it; a success is felt (a short settle), not only a word.
+- **Frequency of use:** the more often something is used (Next, Check, a
+  flashcard grade), the less it animates. Motion is for rare moments.
+
 ## Feedback from the owner
 
 When the owner comments on something a student sees, take it in with the
@@ -148,6 +178,8 @@ before anything is redrawn.
    `localStorage` keys `arborous:courses` and `arborous:onboarding` =
    `{"state":{"onboarded":true}}`).
 4. `node scripts/contrast-report.mjs` if a colour or token changed.
+   Walk the touched screens against the sections of `interface-craft`
+   that apply (motion, speed, states, touch, type, dark, study screens).
 5. Look at hidden and resting states zoomed in, in dark mode as well as
    light: dark paper shows specks (a hidden label's dot, a stroke's round
    cap) that light paper hides (the owner found them, 2026-11-25).

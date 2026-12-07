@@ -130,6 +130,8 @@ export function keysFor(
 ): KeyHint[] {
   if (!current || pause) return [];
   const next: KeyHint = { keys: ['→'], label: 'next' };
+  /** Once a question is answered, Enter moves on as well as the arrow. */
+  const onward: KeyHint = { keys: ['Enter', '→'], label: 'next' };
   const pick = (list: KeyHint[], ...first: string[]) => list.filter((h) => first.includes(h.keys[0]));
   /** The number keys run to the card's own count, not the list's. */
   const upTo = (list: KeyHint[], n: number) =>
@@ -138,7 +140,7 @@ export function keysFor(
   switch (current.type) {
     case 'mcq':
     case 'multi':
-      return answeredNow ? [next] : pick(hints, '1', 'Enter');
+      return answeredNow ? [onward] : pick(hints, '1', 'Enter');
     case 'flashcard':
       if (written) {
         if (stage === 'front') return pick(WRITTEN_HINTS, 'Space');
@@ -148,11 +150,12 @@ export function keysFor(
       if (stage === 'front') return pick(KEY_HINTS.flashcards, 'Space');
       return stage === 'dont' ? [enterNext] : pick(KEY_HINTS.flashcards, 'G', 'H', 'M');
     case 'problem':
-      if (answeredNow) return [next];
+      if (answeredNow) return [onward];
       if (answerKind(current) !== 'self') return [{ keys: ['Enter'], label: 'check' }];
       if (stage === 'front') return pick(STEPS_HINTS, 'Space');
       return stage === 'dont' ? [{ keys: ['Enter'], label: 'done' }] : upTo(pick(STEPS_HINTS, '1', 'Enter'), current.steps?.length ?? 1);
     case 'recall':
+      return [answeredNow ? onward : { keys: ['Enter'], label: 'check' }];
     case 'slides':
       return [next];
     default:

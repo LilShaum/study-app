@@ -35,6 +35,11 @@
    ============================================================ */
 
 :root {
+  /* ---- motion: one voice (interface-craft, references/motion.md) ----
+     Arrive with ease-out; move or grow on screen with ease-in-out. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
   /* ---- the paper ----
      These values were set when the app was a bright card floating on a
      tinted backdrop: `bg` was the backdrop, so it was the DARKEST light
@@ -55,6 +60,14 @@
   --color-surface: #fbf9f3;
   --color-surface-raised: #fffefa;
   --color-surface-sunken: #e6e3d7;
+     /* The held objects (the cue card, the thumb bar): a sheet lifted off
+     the page. Tokens, so a dark mode from the system setting gets them too
+     (a selector on data-theme alone left the card a grey slab there). */
+  --held-bg: color-mix(in srgb, var(--color-bg) 70%, white);
+  --held-edge: var(--color-border-light);
+  /* The deck's edges under a card: drawn behind it, so opaque. */
+  --held-edge-solid: var(--color-border-light);
+  --held-shadow: 0 10px 24px -16px rgba(40, 35, 20, 0.45);
 
   /* The plate for a QR code. The same in both themes on purpose: a code
      scans as dark marks on light paper, and inverted codes fail on many
@@ -129,7 +142,10 @@
   --text-micro: 0.75rem;
 
   /* Paper is cut, not rounded off. Tight radii read as a trimmed edge;
-     the pill shapes a default UI kit reaches for read as plastic. */
+     the pill shapes a default UI kit reaches for read as plastic. Two held
+     objects are the exception, rounded on purpose (the owner, 2026-12-06):
+     the cue card and the bar at the thumb, with the solid action inside
+     it (.cue-card, .float-bar, .press-ink). Questions stay square. */
   --radius: 4px;
   --radius-sm: 3px;
   --radius-lg: 6px;
@@ -199,6 +215,11 @@
     --color-surface: #23221e;
     --color-surface-raised: #2c2b26;
     --color-surface-sunken: #121110;
+    --held-bg: color-mix(in srgb, var(--color-bg) 93%, white);
+    --held-edge: rgba(255, 255, 255, 0.1);
+  --held-edge-solid: color-mix(in srgb, var(--color-bg) 82%, white);
+    --held-edge-solid: color-mix(in srgb, var(--color-bg) 82%, white);
+    --held-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.75);
 
     --color-border: #3b3933;
     --color-ink-dim: #5f5c55;
@@ -260,6 +281,9 @@
   --color-surface: #23221e;
   --color-surface-raised: #2c2b26;
   --color-surface-sunken: #121110;
+  --held-bg: color-mix(in srgb, var(--color-bg) 93%, white);
+  --held-edge: rgba(255, 255, 255, 0.1);
+  --held-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.75);
 
   --color-border: #3b3933;
   --color-ink-dim: #5f5c55;

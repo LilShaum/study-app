@@ -19,7 +19,6 @@ interface RecallCardProps {
   onOverride?: (correct: boolean) => void;
   /** The answer named a different term: its definition's id, to remember the pair. */
   onConfused?: (otherDefinitionId: string) => void;
-  onNext?: () => void;
   /** True only for the one card in a study session. */
   keyboardEnabled?: boolean;
   frame?: ItemFrame;
@@ -59,7 +58,6 @@ export function RecallCard({
   onAnswered,
   onOverride,
   onConfused,
-  onNext,
   keyboardEnabled = false,
   frame = 'card',
   learning = false,
@@ -82,9 +80,8 @@ export function RecallCard({
   }, [keyboardEnabled]);
 
   // Once graded, focus leaves the answer line, which puts a phone's keyboard
-  // away so the verdict can be read. Not onto Next: Enter checks and never
-  // moves on, so a second press cannot skip the feedback (the owner,
-  // 2026-11-20: "that way you don't accidentally go next"). → moves on.
+  // away so the verdict can be read, and leaves Enter to CardSession, where
+  // a second press moves on (not one made within a moment of the check).
   useEffect(() => {
     if (!verdict || !keyboardEnabled) return;
     inputRef.current?.blur();
@@ -169,13 +166,13 @@ export function RecallCard({
         )}
       </form>
       {!verdict && (
-        <button type="button" onClick={giveUp} className="tap-safe mt-2 text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+        <button type="button" onClick={giveUp} className="press tap-safe mt-2 text-text-2">
           I don&rsquo;t know
         </button>
       )}
 
       {verdict && (
-        <div className="mt-4" aria-live="polite">
+        <div className="reveal mt-4" aria-live="polite">
           {/* The verdict keeps its own colour when overruled: a green ✗ reads
               as a contradiction. What is counted shows in the answer line. */}
           <p className={`font-medium ${dontKnow ? 'text-text' : verdict.correct ? 'text-success' : 'text-error'}`}>
@@ -202,13 +199,7 @@ export function RecallCard({
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            {onNext && (
-              // Hidden on a phone, where the Prev/Next bar below does the job
-              // (see McqCard). On a desktop it stays.
-              <button type="button" onClick={onNext} className="press tap-safe hidden sm:inline-flex">
-                Next
-              </button>
-            )}
+            
             {/* The fallback for when the grader is wrong. One tap either way,
                 and it can be flipped back; it corrects the attempt already
                 recorded rather than recording another. */}

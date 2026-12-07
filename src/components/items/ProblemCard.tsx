@@ -20,7 +20,6 @@ interface ProblemCardProps {
   /** A problem checked against its steps: graded by the steps ticked, then on to the next card. */
   onGot?: () => void;
   onMissed?: () => void;
-  onNext?: () => void;
   /** True only for the one card in a study session. */
   keyboardEnabled?: boolean;
   frame?: ItemFrame;
@@ -64,7 +63,6 @@ export function ProblemCard({
   onOverride,
   onGot,
   onMissed,
-  onNext,
   keyboardEnabled = false,
   frame = 'card',
   learning = false,
@@ -101,7 +99,7 @@ export function ProblemCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyboardEnabled, kind]);
 
-  // Once checked, focus leaves the answer line; Enter never moves on (see RecallCard).
+  // Once checked, focus leaves the answer line, so Enter again moves on (see RecallCard).
   useEffect(() => {
     if ((verdict === null && !dontKnow) || !keyboardEnabled) return;
     inputRef.current?.blur();
@@ -260,12 +258,12 @@ export function ProblemCard({
             <button
               type="button"
               onClick={() => setHints((h) => h + 1)}
-              className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+              className="press tap-safe text-text-2"
             >
               {hints === 0 ? 'Stuck? Show the first step' : 'Show the next step'}
             </button>
           )}
-          <button type="button" onClick={giveUp} className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+          <button type="button" onClick={giveUp} className="press tap-safe text-text-2">
             I don&rsquo;t know
           </button>
         </div>
@@ -363,12 +361,7 @@ export function ProblemCard({
             </div>
           ) : (
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              {onNext && (
-                // Hidden on a phone, where the bar below has Next (see RecallCard).
-                <button type="button" onClick={onNext} className="press tap-safe hidden sm:inline-flex">
-                  Next
-                </button>
-              )}
+              
               {/* For when the checker is wrong: a right answer typed another way.
                   Not after help: that is not the checker's call. */}
               {!dontKnow && !(verdict?.right && hints > 0) && (

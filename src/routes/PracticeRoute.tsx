@@ -4,6 +4,7 @@ import { useCoursesStore } from '@/store/courses';
 import { EMPTY_PROGRESS, useProgressStore, type ItemResult } from '@/store/progress';
 import { sortedSections } from '@/lib/lecture/sortedSections';
 import { testPool } from '@/lib/sessions/practiceTest';
+import { kindOfQuestion } from './test/kinds';
 import { classOf, lectureName, lecturesOf } from '@/lib/progress/classExams';
 import { onlyStudies, studiesIn } from '@/lib/lecture/studies';
 import { choiceLink, examSoon } from '@/lib/sessions/practice';
@@ -206,7 +207,10 @@ function PracticePage() {
 
   const test = useMemo(() => {
     const scopes = lectures.map(([courseId, c]) => ({ courseId, course: c, covers: 'all' as const }));
-    return { count: testPool(scopes).length, to: id ? `/study/${id}/test` : `/class/${encodeURIComponent(code ?? '')}/test` };
+    // The count a new test starts with: its setup ticks multiple choice alone where there is any.
+    const pool = testPool(scopes);
+    const choice = pool.filter((q) => kindOfQuestion(q) === 'mcq').length;
+    return { count: choice || pool.length, to: id ? `/study/${id}/test` : `/class/${encodeURIComponent(code ?? '')}/test` };
   }, [lectures, id, code]);
 
   if (!id && !code) return <Navigate to="/" replace />;
@@ -421,18 +425,21 @@ function PracticePage() {
   const fromBody = (
     <div className="space-y-3">
       <div className="flex gap-4 text-small">
-        <button type="button" onClick={() => setWhere(undefined)} className="tap-safe text-text-3 underline-offset-4 hover:text-text hover:underline">
+        <button type="button" onClick={() => setWhere(undefined)} className="press tap-safe text-text-2">
           Tick all
         </button>
         <button
           type="button"
           onClick={() => setWhere(Object.fromEntries(lectures.map(([l]) => [l, [] as string[]])))}
-          className="tap-safe text-text-3 underline-offset-4 hover:text-text hover:underline"
+          className="press tap-safe text-text-2"
         >
           Untick all
         </button>
       </div>
-      <div className={wide ? 'columns-2 gap-x-8 [&>fieldset]:mb-3 [&>fieldset]:break-inside-avoid' : 'space-y-3'}>
+      {/* One column: in the wide layout this sits in a side column, and two
+          columns of section names there broke words mid-way ("Psycholinguisti
+          c"), 2026-12-06. */}
+      <div className="space-y-3">
         {lectures.map(([lid, c], li) => (
           <fieldset key={lid}>
             {!id && (
@@ -443,7 +450,7 @@ function PracticePage() {
                 </label>
               </legend>
             )}
-            <div className={id ? (wide ? 'columns-2 gap-x-8' : '') : 'pl-5'}>
+            <div className={id ? '' : 'pl-5'}>
               {sectionsOf(lid).map((s, si) => {
                 const k = counts.find((x) => x.lid === lid)?.bySection.get(s.id) ?? 0;
                 return (

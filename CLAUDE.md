@@ -50,6 +50,7 @@ and add a line here whenever the owner says how something should be
 (dated, short). `docs/EXPECTATIONS.md` has each feature's working detail;
 this is the intent it serves.
 
+- **Thinking out loud is feedback, never the spec** (2026-12-06: "when I brain storm with you or think things through or give you questions or issues that would arise given a certain path, its not instructions, its me giving you my feedback and concerns and for you to go back to the drawing board with them"). A scenario they walk through ("what happens on the third miss in Learn?") is a problem with that path: answer it and redesign, and never build the scenario. An example stands for the common thread behind it. When unsure which they mean, ask with a decision card before building.
 - **Every way to study has one clear use**, a reason to pick it over the
   others. Two modes that do the same job are a gap (2026-10-21).
 - **Today:** like Duolingo in how easy it is: open it anywhere, on a bus,
@@ -139,6 +140,12 @@ this is the intent it serves.
   the ones many concepts rest on or the slides clearly stress, and only
   where the app draws them well; the rest point to the slide. Drawing every
   figure is not the aim.
+- **Interaction craft** (2026-12-06): "Pause to confirm success, don't
+  just say saved, make them actually feel it"; grow the same element
+  rather than swap it; crossfade with a blur; rubber-band past edges;
+  reveal with a mask; dim the rest; the more often something is used,
+  the less it animates; big and close beats tiny and far; fewer choices;
+  respond in under 400ms. Working rules in the `interface-craft` skill.
 - **Motion is realistic, not step by step** (2026-11-25): things overlap
   as they would in life ("very soon after it starts shaking the leaves
   should start falling and continuing to do so while the shake continues"),
@@ -283,6 +290,7 @@ Load these skills when the work matches; don't wait until halfway through:
 | Anything a student sees or feels, before showing the owner; or "it feels cheap / ugly / slop / unintuitive" | `taste-review` |
 | Any feedback, correction or expectation from the owner (screenshots, review-page notes, "you didn't listen") | `owner-feedback`, before replying or building |
 | Anything a student sees: screens, labels, toasts, Help, the tree | `arborous-design` and `app-making` |
+| Building or judging anything a student sees or feels: motion, loading, states, touch, type, answer feedback | `interface-craft` |
 | Scheduling, Review, Learn, Today, the memory model, any "will this help students" question | `simulate` |
 | Before shipping a code change | `code-review` |
 | Auth, sync, share links, rendering course diagrams, anything with user input | `security-review` |
