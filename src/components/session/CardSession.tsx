@@ -2,7 +2,7 @@
  * The study screen for every mode but Browse: one card at a time, its keys, the glossary beside it, pauses between Learn steps.
  */
 import { partCount } from '@/lib/sessions/partCount';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { sessionHome, type SessionFrom } from '@/lib/sessions/sessionHome';
 import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
@@ -46,6 +46,9 @@ import { comesBackFor, ideaFor, Pause, shortName } from './cardHelpers';
 import { StepLine } from './StepLine';
 
 /** The cards that ask: while one is unanswered the glossary stays shut. */
+/** How soon after a check a second Enter may move on: a double tap is not a decision. */
+const ENTER_GAP_MS = 350;
+
 const QUESTION_TYPES = new Set<SessionItem['type']>(['mcq', 'multi', 'flashcard', 'recall', 'problem']);
 
 /** How far back (and ahead, after Prev) answered cards stay as they were left. */
@@ -286,6 +289,12 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     onRight: hasPrev ? () => prev() : undefined,
     at: index,
   });
+  // When the card on screen was answered, so Enter can wait a moment before it moves on.
+  const answeredAt = useRef({ index: -1, at: 0 });
+  const answeredHere = answeredIndices.has(index);
+  useEffect(() => {
+    if (answeredHere && answeredAt.current.index !== index) answeredAt.current = { index, at: Date.now() };
+  }, [answeredHere, index]);
   const keysNow = keysFor(current, hints, written, stages[index] ?? 'front', answeredIndices.has(index), !!pause);
 
   /** A sitting picked up again carries on its count: its end said "1 correct, 100%" after a night of answers. */
@@ -617,12 +626,25 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
         }
         return;
       }
+      // Inside a drawn diagram the keys belong to its own buttons (a step, a part, a what-if).
+      if (document.activeElement?.closest('[data-diagram]')) return;
+      // Enter checks, and Enter again moves on, so a sitting runs without the
+      // mouse (the owner, 2026-12-07). Only on an answer already showing: a
+      // held key's repeats and a second press within a moment of the check
+      // are ignored, so a double tap cannot skip the feedback. A focused
+      // button or link keeps its own Enter.
+      if (e.key === 'Enter' && current && QUESTION_TYPES.has(current.type) && answeredIndices.has(index)) {
+        const el = document.activeElement;
+        const ownEnter = el && el !== document.body && !el.closest('[role="radiogroup"]') && el.closest('button, a, summary, [role="button"], input, textarea, select');
+        if (ownEnter || e.repeat || Date.now() - answeredAt.current.at < ENTER_GAP_MS) return;
+        e.preventDefault();
+        handleNext();
+        return;
+      }
       // Inside the MCQ radiogroup, arrows move the selection instead — the
       // card's own handler owns them there.
       const inRadioGroup = document.activeElement?.closest('[role="radiogroup"]');
       if (inRadioGroup) return;
-      // Inside a drawn diagram the keys belong to its own buttons (a step, a part, a what-if).
-      if (document.activeElement?.closest('[data-diagram]')) return;
 
       if (e.key === 'ArrowRight') {
         e.preventDefault();

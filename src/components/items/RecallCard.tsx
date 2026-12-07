@@ -80,9 +80,8 @@ export function RecallCard({
   }, [keyboardEnabled]);
 
   // Once graded, focus leaves the answer line, which puts a phone's keyboard
-  // away so the verdict can be read. Not onto Next: Enter checks and never
-  // moves on, so a second press cannot skip the feedback (the owner,
-  // 2026-11-20: "that way you don't accidentally go next"). → moves on.
+  // away so the verdict can be read, and leaves Enter to CardSession, where
+  // a second press moves on (not one made within a moment of the check).
   useEffect(() => {
     if (!verdict || !keyboardEnabled) return;
     inputRef.current?.blur();

@@ -31,6 +31,7 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-09',
     items: [
+      'Enter checks your answer, and Enter again goes to the next question, so you can study without the mouse.',
       'Pathways come back with names to put back in place; graphs and study results, to sketch before the real ones are drawn over yours.',
       'A question about a figure now shows the figure, in lectures made from now.',
     ],

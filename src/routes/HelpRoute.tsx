@@ -75,7 +75,7 @@ const MODE_ROWS: { name: string; what: string; scored: boolean }[] = [
 const SHORTCUTS: { keys: string; what: string }[] = [
   { keys: '1 – 4', what: 'Choose an option' },
   { keys: '1 – 6', what: 'Tick a statement, in Select all that apply' },
-  { keys: 'Enter', what: 'Check your answer (it never moves on, so a second press cannot skip the feedback)' },
+  { keys: 'Enter', what: 'Check your answer, or turn a flashcard over; Enter again moves on once you have read the feedback' },
   { keys: '→ / ←', what: 'Next or previous item' },
   { keys: 'Space', what: 'Flip a flashcard' },
   { keys: 'G / H / M', what: 'Mark a flashcard got it, hard (right, but it took effort: it comes back sooner) or missed it' },

@@ -99,7 +99,7 @@ export function ProblemCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyboardEnabled, kind]);
 
-  // Once checked, focus leaves the answer line; Enter never moves on (see RecallCard).
+  // Once checked, focus leaves the answer line, so Enter again moves on (see RecallCard).
   useEffect(() => {
     if ((verdict === null && !dontKnow) || !keyboardEnabled) return;
     inputRef.current?.blur();

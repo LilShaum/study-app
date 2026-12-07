@@ -375,8 +375,11 @@ due is starved; new material is reached; the plan follows the exam.
 **Goal.** The first time through a section: teach it in small steps so it
 sticks.
 
-Enter checks an answer and never moves on, so a second press cannot skip
-the feedback; → moves on (the owner, 2026-11-20). The pause between steps
+Enter checks an answer (or turns a flashcard over), and Enter again moves
+on, so a sitting runs on the keyboard alone (the owner, 2026-12-07, which
+replaces 2026-11-20's "Enter only checks"). A held key's repeats and a
+second press within 350ms of the check are ignored, so a double tap cannot
+skip the feedback; a focused button keeps its own Enter; → moves on too. The pause between steps
 and sections has ← Back, to the card that ended the step, beside Next and
 Stop here (the owner, 2026-11-20).
 

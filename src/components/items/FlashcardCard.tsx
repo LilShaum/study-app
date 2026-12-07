@@ -82,6 +82,12 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
       setFlipped((f) => !f);
       return;
     }
+    // Enter turns it over too, so Enter alone carries a sitting: it never turns it back.
+    if (e.key === 'Enter' && !flipped && !e.repeat) {
+      e.preventDefault();
+      setFlipped(true);
+      return;
+    }
     if (!flipped) return;
     if (dontKnow) {
       if (e.key === 'Enter') {
@@ -260,7 +266,7 @@ function WrittenCard({
   // number ticks that point, Enter is Done.
   useKeyboardShortcuts((e) => {
     if (!shown) {
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || (e.key === 'Enter' && !e.repeat)) {
         e.preventDefault();
         setShown(true);
       }
