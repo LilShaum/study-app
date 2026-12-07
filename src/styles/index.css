@@ -329,6 +329,60 @@
     color: var(--color-text-3);
     white-space: nowrap;
   }
+  /* The key pressed fills with its colour for a moment and the others
+     fade: the grade is felt before the card moves on (the owner picked it,
+     2026-12-06). */
+  .grades.is-graded .grade:not(.is-pressed) .grade-pill,
+  .grades.is-graded .grade:not(.is-pressed) .grade-note {
+    opacity: 0.25;
+    transition: opacity 120ms ease;
+  }
+  .grade.is-pressed .grade-pill {
+    color: var(--color-bg);
+    background-color: var(--color-text);
+  }
+  .grade.is-pressed.text-success .grade-pill {
+    background-color: var(--color-success);
+  }
+  .grade.is-pressed.text-error .grade-pill {
+    background-color: var(--color-error);
+  }
+  /* Flashcards mode is a deck: the cards still to go show as edges under
+     the one on top, one or two as the deck thins (the owner approved the
+     deck, 2026-12-06). Drawn as shadows, so they are always the top card's
+     size and no gap can open between them. */
+  .deck-under-1 .cue-card {
+    box-shadow:
+      0 7px 0 -5px var(--held-bg),
+      0 7px 0 -4px var(--held-edge-solid),
+      var(--held-shadow);
+  }
+  .deck-under-2 .cue-card {
+    box-shadow:
+      0 7px 0 -5px var(--held-bg),
+      0 7px 0 -4px var(--held-edge-solid),
+      0 14px 0 -10px var(--held-bg),
+      0 14px 0 -9px var(--held-edge-solid),
+      var(--held-shadow);
+  }
+  /* The next card comes up off the deck as the last one leaves. */
+  .deck-rise .cue-card {
+    animation: deck-rise 340ms var(--ease-out);
+  }
+  @keyframes deck-rise {
+    from {
+      transform: translateY(7px) scale(0.97);
+    }
+  }
+  .deck-count-bump {
+    display: inline-block;
+    animation: deck-bump 320ms var(--ease-out);
+  }
+  @keyframes deck-bump {
+    40% {
+      transform: translateY(-3px) scale(1.25);
+    }
+  }
 
   /* The bar at the thumb: a rounded tray floating just off the bottom edge
      (from look B, 2026-12-06). */
@@ -367,40 +421,6 @@
     -webkit-user-select: none;
     user-select: none;
   }
-  /* With a mouse, a grip shows beside the row under the pointer: the sign
-     on a computer that a thing can be picked up and moved (drag it, hold
-     it, or right-click it). A finger has the line under the list instead. */
-  @media (hover: hover) and (pointer: fine) {
-    .holdable::after {
-      content: '⠿';
-      position: absolute;
-      left: -1.35rem;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.95rem;
-      line-height: 1;
-      color: var(--color-text-3);
-      opacity: 0;
-      transition: opacity 150ms ease;
-      pointer-events: none;
-    }
-    .holdable:hover::after {
-      opacity: 0.8;
-    }
-  }
-  /* The line that says how to arrange, worded for the hand in use. */
-  .on-mouse {
-    display: none;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .on-mouse {
-      display: inline;
-    }
-    .on-touch {
-      display: none;
-    }
-  }
-
   /* A verdict arrives by a wipe from the top, growing where it stands rather
      than popping in (the owner's tips, 2026-12-06: reveal with a mask; grow
      the same element). Quick, since it follows every answer. */

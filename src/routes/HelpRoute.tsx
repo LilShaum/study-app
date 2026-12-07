@@ -240,7 +240,9 @@ const SECTIONS: HelpSection[] = [
         <p className="mt-2">
           A flashcard you mark yourself: <strong>Got it</strong>, <strong>Hard</strong> or <strong>Missed it</strong>.
           Hard is right, but only just, or after a long think: it comes back sooner than Got it. Under each is when the
-          card would come back. Be strict with Got it: a near miss called Got it waits too long and fades.
+          card would come back. Be strict with Got it: a near miss called Got it waits too long and fades. In
+          Flashcards mode the cards are a deck: Got it takes one out, Hard and Missed it put it at the back, and it
+          comes round again until you get it.
         </p>
         <p className="mt-2">
           <strong>Select all that apply</strong>: tick every statement that is true, then Check answer. It never
@@ -328,11 +330,12 @@ const SECTIONS: HelpSection[] = [
     title: 'Arranging your library',
     body: (
       <p>
-        <strong>Hold a lecture or a class</strong> on the library (or a lecture on a class page), or on a computer drag
-        it or right-click it, to arrange: put your classes and lectures in the order you want: drag a row by the dots on its left. The order is used everywhere, so
+        On a computer, <strong>Arrange</strong> on the library or a class page; on a phone, <strong>hold a lecture or a
+        class</strong> and drag it. In the list each class heads its lectures: drag a lecture by its dots, under another
+        class to move it there, or a class by its dots to move it with its lectures. The order is used everywhere, so
         Today, the numbers and a class&rsquo;s practice follow it. When a class&rsquo;s lecture names carry numbers
-        (Sets 10&ndash;12, Week 3), <strong>Put in order</strong> sorts them in one tap. <strong>Edit</strong> on a
-        row renames it, moves a lecture to another class or a new one, or puts it away. Renaming a class to a code
+        (Sets 10&ndash;12, Week 3), <strong>Put in order</strong> sorts them in one tap. Tapping a
+        name renames it, moves a lecture to another class or a new one, or puts it away. Renaming a class to a code
         another class has joins the two. A class or lecture put away leaves Today, reminders and the list, and
         waits under <strong>Put away</strong> at the foot of the library, with its progress, until you bring it
         back. Every change can be undone from the message it shows, and nothing you arrange touches your progress.

@@ -65,6 +65,8 @@
      (a selector on data-theme alone left the card a grey slab there). */
   --held-bg: color-mix(in srgb, var(--color-bg) 70%, white);
   --held-edge: var(--color-border-light);
+  /* The deck's edges under a card: drawn behind it, so opaque. */
+  --held-edge-solid: var(--color-border-light);
   --held-shadow: 0 10px 24px -16px rgba(40, 35, 20, 0.45);
 
   /* The plate for a QR code. The same in both themes on purpose: a code
@@ -215,6 +217,8 @@
     --color-surface-sunken: #121110;
     --held-bg: color-mix(in srgb, var(--color-bg) 93%, white);
     --held-edge: rgba(255, 255, 255, 0.1);
+  --held-edge-solid: color-mix(in srgb, var(--color-bg) 82%, white);
+    --held-edge-solid: color-mix(in srgb, var(--color-bg) 82%, white);
     --held-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.75);
 
     --color-border: #3b3933;

@@ -48,8 +48,8 @@ One component per screen (the hash route it serves is in src/router.tsx).
 Dialogs, panels and pieces shared by several screens.
 
 - `AddToCourseDialog.tsx`: What More practice can make: questions, not reading.
-- `ArrangeList.tsx`: A ruled list the student puts in order by dragging each row's grip, with a "more" button on each row for everything else (rename, move, put away).
 - `ArrangeSheet.tsx`: What can be done to one lecture or one class while arranging: rename it, move a lecture to another class, put it away or bring it back, remove a lecture.
+- `ArrangeTree.tsx`: The library, arranged: one list in which each class heads its lectures, the way the library shows them (the owner, 2026-12-06, on the old view of two kinds of row each with its own grip and EDIT: "feels broken and weird … are these supposed to all be movable?").
 - `Backup.tsx`: The buttons that save everything to a backup file and restore from one.
 - `ClassEvenOutDialog.tsx`: Even out the answers (lib/prompts/evenOptions.ts) for every lecture of a class in one prompt and one reply.
 - `ClassExamDialog.tsx`: The sheet for adding or changing a class exam and which lectures it covers.
@@ -57,7 +57,7 @@ Dialogs, panels and pieces shared by several screens.
 - `CourseHealthPanel.tsx`: Lists what the app's own check found wrong or weak in a lecture, grouped by what it asks of the student.
 - `CourseTree.tsx`: The drawing of a lecture as a tree, with a limb per section and its progress.
 - `ExamDialog.tsx`: The sheet for setting a lecture's exam date and daily study time.
-- `HoldHint.tsx`: The one line that says arranging is there, under the list, until the student has done it once (the owner, 2026-12-06: hidden away "but still intuitive to find").
+- `HoldHint.tsx`: The one line, on a phone, that says a lecture can be picked up: under the list until the student has done it once (the owner, 2026-12-06: hidden away "but still intuitive to find"; press and hold, then drag).
 - `Icon.tsx`: ICONS — one hand, the same hand as the drawings.
 - `iconPaths.ts`: The icon set, as inline SVG markup in a 0 0 24 24 viewBox.
 - `KeepSafe.tsx`: Shows one quiet line on the library about backing up the student's work.
@@ -312,6 +312,7 @@ Keeping and moving data: storage, backup, sync and share links, push, the app ve
 Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motion, plurals, shuffling.
 
 - `crashGuard.ts`: A page that crashes on opening must not crash every time the app opens.
+- `followPointer.ts`: Follows one press until it lets go, wherever its element goes.
 - `motion.ts`: Whether the reader has asked for less movement.
 - `plural.ts`: "1 card", "3 cards"; pass `pluralWord` where adding "s" is wrong.
 - `qrPath.ts`: One SVG path for a QR code: every dark module, offset by the quiet zone.

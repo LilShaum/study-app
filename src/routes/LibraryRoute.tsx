@@ -26,13 +26,13 @@ import { todaySuggestions } from '@/lib/scheduling/todaySuggestions';
 import { roman } from '@/lib/lecture/roman';
 import { toastNotesFromAI } from '@/lib/lecture/notesFromAI';
 import { ThumbBar } from '@/components/ThumbBar';
-import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
+import { useMediaQuery, WIDE, FINE_POINTER } from '@/lib/ui/useMediaQuery';
 import { useLibraryStore, isPutAway } from '@/store/library';
-import { groupsOf, putAway, setClassOrder, setLectureOrder } from '@/lib/library/arrange';
+import { groupsOf, numberOrder, putAway } from '@/lib/library/arrange';
 import { NumberOrder } from '@/components/NumberOrder';
 import { removeLecture } from '@/lib/library/removeLecture';
-import { ArrangeList } from '@/components/ArrangeList';
-import { useLongPress } from '@/lib/ui/useLongPress';
+import { ArrangeTree } from '@/components/ArrangeTree';
+import { useLongPress, type Held } from '@/lib/ui/useLongPress';
 import { HoldHint } from '@/components/HoldHint';
 import { useHeldBefore } from '@/lib/ui/useHeldBefore';
 import { ArrangeSheet, type ArrangeTarget } from '@/components/ArrangeSheet';
@@ -84,10 +84,17 @@ export function LibraryRoute() {
   const awayIds = ordered.filter((id) => !ids.includes(id));
   const [arranging, setArranging] = useState(false);
   const [heldBefore, markHeld] = useHeldBefore();
-  const holdToArrange = useLongPress(() => {
+  // On a phone, a held lecture or class is picked up and follows the finger
+  // into the arranging list; on a computer, the Arrange button (the owner,
+  // 2026-12-06).
+  const [pickUp, setPickUp] = useState<{ key: string; held: Held } | null>(null);
+  const holdToArrange = useLongPress((held) => {
+    const key = (held.origin as Element).closest?.('[data-arrange-key]')?.getAttribute('data-arrange-key');
+    setPickUp(key ? { key, held } : null);
     setArranging(true);
     markHeld();
   });
+  const mouse = useMediaQuery(FINE_POINTER);
   const [editing, setEditing] = useState<ArrangeTarget | null>(null);
   const bookmarks = useResumeStore((s) => s.byCourse);
   // J and K through the lectures, / to search (a computer's keyboard).
@@ -274,11 +281,12 @@ export function LibraryRoute() {
             <Icon name="plus" size={13} />
             New lecture
           </button>
-          {/* Arranging is held, not a button (the owner, 2026-12-06: "more
-              integrated and hidden away but still intuitive to find"): hold
-              a lecture. For a keyboard, this shows when tabbed to. */}
+          {/* On a computer, Arrange is a button, as it was; on a phone a
+              lecture is held and dragged instead (the owner, 2026-12-06:
+              "arrange button to access rearranging on pc and press and hold
+              then drag on mobile"). For a keyboard it shows when tabbed to. */}
           {ordered.length > 1 && !arranging && (
-            <button type="button" className="press tap-safe sr-only focus:not-sr-only" onClick={() => setArranging(true)}>
+            <button type="button" className={`press tap-safe ${mouse ? '' : 'sr-only focus:not-sr-only'}`} onClick={() => setArranging(true)}>
               Arrange
             </button>
           )}
@@ -337,6 +345,8 @@ export function LibraryRoute() {
       courses={courses}
       onEdit={setEditing}
       onDone={() => setArranging(false)}
+      pickUp={pickUp}
+      onPicked={() => setPickUp(null)}
     />
   ) : (
     <>
@@ -427,6 +437,7 @@ export function LibraryRoute() {
                         onClick={() => toggleClass(code)}
                         aria-expanded={open}
                         {...holdToArrange}
+                        data-arrange-key={`class:${code}`}
                         className="holdable group tap-safe flex min-w-0 flex-1 items-baseline gap-3 pb-3 pt-5 text-left"
                       >
                         <span className="mark w-3 text-text-3" aria-hidden="true">
@@ -444,7 +455,7 @@ export function LibraryRoute() {
                     </li>
                   ),
                   open && <li key={id} className="group relative border-b border-border">
-                    <Link to={`/study/${id}`} data-list-item className="holdable entry py-4 pr-8" {...holdToArrange}>
+                    <Link to={`/study/${id}`} data-list-item data-arrange-key={id} className="holdable entry py-4 pr-8" {...holdToArrange}>
                       <span className="entry-num mark text-right text-text-3">
                         {roman(numberIn(id))}
                       </span>
@@ -503,7 +514,7 @@ export function LibraryRoute() {
               })}
             </ul>
           )}
-          {ordered.length > 1 && !heldBefore && <HoldHint what="your library" />}
+          {ordered.length > 1 && !heldBefore && !mouse && <HoldHint />}
           {awayIds.length > 0 && !isFiltering && <PutAwayFold ids={awayIds} courses={courses} />}
     </>
   );
@@ -682,74 +693,37 @@ function ArrangeLibrary({
   courses,
   onEdit,
   onDone,
+  pickUp,
+  onPicked,
 }: {
   groups: ReturnType<typeof groupsOf>;
   putAwayKeys: readonly string[];
   courses: Record<string, Course>;
   onEdit: (t: ArrangeTarget) => void;
   onDone: () => void;
+  pickUp: { key: string; held: Held } | null;
+  onPicked: () => void;
 }) {
-  const classes = groups.filter((g) => g.code);
-  const loose = groups.filter((g) => !g.code);
-  const away = (id: string, code: string | null) => isPutAway(putAwayKeys, id, code);
-  const lectureRows = (ids: string[], code: string | null) =>
-    ids.map((id, i) => ({
-      key: id,
-      label: courses[id].metadata.title,
-      content: (
-        <span className="flex items-baseline gap-3">
-          <span className="mark w-6 shrink-0 text-right text-text-3">{roman(i + 1)}</span>
-          <span className={`min-w-0 font-display text-body font-semibold leading-snug ${away(id, code) ? 'text-text-3' : 'text-text'}`}>
-            {code ? lectureName(courses[id].metadata.title, code) : courses[id].metadata.title}
-            {putAwayKeys.includes(`lecture:${id}`) && <span className="mark ml-2 font-normal text-text-3">put away</span>}
-          </span>
-        </span>
-      ),
-    }));
-
+  const sortable = groups.filter((g) => g.code && numberOrder(courses, g.ids, g.code));
   return (
     <div>
-      <div className="mb-5 flex items-baseline justify-between gap-4 border-b-2 border-border-strong pb-3">
+      <div className="mb-3 flex items-baseline justify-between gap-4 border-b-2 border-border-strong pb-3">
         <h2 className="font-display text-heading font-semibold text-text">Arrange</h2>
         <button type="button" onClick={onDone} className="press press-ink tap-safe">
           Done
         </button>
       </div>
-      {classes.length > 0 && (
-        <ArrangeList
-          rows={classes.map((g) => ({
-            key: g.key,
-            label: g.code!,
-            content: (
-              <span className="flex items-baseline gap-3">
-                <span className={`mark ${putAwayKeys.includes(g.code!) ? 'text-text-3' : 'text-text'}`}>{g.code}</span>
-                <span className="text-small text-text-3">
-                  {g.ids.length} lecture{g.ids.length === 1 ? '' : 's'}
-                  {putAwayKeys.includes(g.code!) && ' · put away'}
-                </span>
-              </span>
-            ),
-            below: (
-              <div className="border-t border-border">
-                <NumberOrder courses={courses} ids={g.ids} code={g.code} className="py-2 pl-[3.25rem]" />
-                <ArrangeList nested rows={lectureRows(g.ids, g.code)} onReorder={setLectureOrder} onMore={(id) => onEdit({ kind: 'lecture', id })} />
-              </div>
-            ),
-          }))}
-          onReorder={setClassOrder}
-          onMore={(code) => onEdit({ kind: 'class', code })}
-        />
-      )}
-      {loose.length > 0 && (
-        <div className="mt-8">
-          <h3 className="mark mb-2 text-text-3">Not in a class</h3>
-          <ArrangeList
-            rows={lectureRows(loose.flatMap((g) => g.ids), null)}
-            onReorder={(keys) => useCoursesStore.getState().reorder([...Object.keys(courses).filter((i) => !keys.includes(i)), ...keys])}
-            onMore={(id) => onEdit({ kind: 'lecture', id })}
-          />
+      <p className="mb-4 text-small text-text-3">
+        Drag a lecture by its dots to move it, under another class too. A class&rsquo;s dots move it with its
+        lectures. Tap a name to rename it, move it or put it away.
+      </p>
+      <ArrangeTree groups={groups} courses={courses} putAwayKeys={putAwayKeys} headings onEdit={onEdit} pickUp={pickUp} onPicked={onPicked} />
+      {sortable.map((g) => (
+        <div key={g.key} className="mt-3 flex items-baseline gap-2">
+          <span className="mark text-text-3">{g.code}</span>
+          <NumberOrder courses={courses} ids={g.ids} code={g.code} />
         </div>
-      )}
+      ))}
     </div>
   );
 }

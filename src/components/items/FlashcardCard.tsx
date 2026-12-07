@@ -55,12 +55,23 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
   const whenId = useId();
   useReportStage(!flipped ? 'front' : dontKnow ? 'dont' : 'back', onStage);
 
-  const grade = (got: boolean, how?: Grade) => {
+  /** The key just pressed, filled for a moment before the card moves on. */
+  const [pressed, setPressed] = useState<number | null>(null);
+  const settle = (got: boolean, how?: Grade) => {
+    setPressed(null);
     setFlipped(false);
     setHintShown(false);
     setDontKnow(false);
     if (got) onGot?.(how);
     else onMissed?.();
+  };
+  const grade = (got: boolean, how?: Grade) => {
+    if (pressed !== null) return;
+    const key = !got ? 2 : how === 'hard' ? 1 : 0;
+    // At once where nothing would be seen: reduced motion, or no screen to show it.
+    if (dontKnow || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return settle(got, how);
+    setPressed(key);
+    window.setTimeout(() => settle(got, how), 140);
   };
 
   // Space flips; G/H/M grade once the answer is showing (grading blind would
@@ -174,7 +185,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
             ) : (
               // Three soft keys on the card, each with when the card comes back under it
               // (the owner liked the rounded card and its keys, 2026-12-06).
-              <div className="grades">
+              <div className={`grades ${pressed !== null ? 'is-graded' : ''}`}>
                 {grades.map((g, k) => (
                   <button
                     key={g.label}
@@ -182,7 +193,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
                     tabIndex={flipped ? 0 : -1}
                     onClick={g.act}
                     aria-describedby={g.when ? `${whenId}-${k}` : undefined}
-                    className={`grade ${g.tone}`}
+                    className={`grade ${g.tone} ${pressed === k ? 'is-pressed' : ''}`}
                   >
                     <span className="grade-pill">{g.label}</span>
                     {g.when && (

@@ -1,27 +1,30 @@
 import { useCallback, useRef, type DragEvent, type MouseEvent, type PointerEvent } from 'react';
 
 /** How long a press is held before it counts: long enough not to fire on a slow tap. */
-export const HOLD_MS = 480;
+export const HOLD_MS = 450;
+
+/** Where the press was when the hold took, so what it picked up can follow it. */
+export interface Held {
+  clientY: number;
+  pointerId: number | null;
+  /** The element the press began on: a touch keeps reporting to it. */
+  origin: EventTarget;
+}
 
 /**
- * Hold to act on something that a tap opens (the owner, 2026-12-06: arrange
- * lectures by holding one, "integrated and hidden away but still intuitive
- * to find"). A hold of HOLD_MS that has not moved (a scroll moves) calls
- * `onHold`, and the click it would end in is swallowed, so the lecture does
- * not open as well. A right click or the menu key, and a long press on
- * Android (both arrive as `contextmenu`), do the same. With a mouse, pressing
- * and dragging the row does it too: on a computer that is how a thing is
- * picked up to move, and a still hold is not what a hand on a mouse tries
- * first (the owner, 2026-12-06, on a PC: "I tried it every way I intuitively
- * thought and it didnt work"). A touch that moves is a scroll, so not there.
- * The browser's own link drag is stopped, or it would take the press over.
- * Spread the result on the element a tap opens.
+ * Hold to pick up something a tap opens, on a phone (the owner, 2026-12-06:
+ * "press and hold and then be able to drag" on a phone; on a computer the
+ * Arrange button, as before). A finger held still for HOLD_MS calls `onHold`
+ * and the click it would end in is swallowed, so the lecture does not open
+ * as well. A finger that moves first is scrolling. A mouse is left alone:
+ * no hold, and a right click is the browser's own. Android's long press
+ * arrives as `contextmenu` from a touch, and counts.
  */
-export function useLongPress(onHold: () => void) {
+export function useLongPress(onHold: (held: Held) => void) {
   const timer = useRef<number | null>(null);
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef<{ x: number; y: number; id: number; origin: EventTarget } | null>(null);
   const fired = useRef(false);
-  const mouse = useRef(false);
+  const touchy = useRef(false);
 
   const clear = useCallback(() => {
     if (timer.current !== null) window.clearTimeout(timer.current);
@@ -30,40 +33,38 @@ export function useLongPress(onHold: () => void) {
   }, []);
 
   const hold = useCallback(() => {
+    const s = start.current;
+    if (!s) return;
     fired.current = true;
     clear();
     // A small tick where a phone allows it: the hold took.
     navigator.vibrate?.(8);
-    onHold();
+    onHold({ clientY: s.y, pointerId: s.id, origin: s.origin });
   }, [clear, onHold]);
 
   return {
     onPointerDown: (e: PointerEvent) => {
-      // The main mouse button only; a touch or a pen counts whatever it reports.
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      touchy.current = e.pointerType !== 'mouse';
       fired.current = false;
-      mouse.current = e.pointerType === 'mouse';
-      start.current = { x: e.clientX, y: e.clientY };
+      if (!touchy.current) return;
+      start.current = { x: e.clientX, y: e.clientY, id: e.pointerId, origin: e.target };
       timer.current = window.setTimeout(hold, HOLD_MS);
     },
     onPointerMove: (e: PointerEvent) => {
       const s = start.current;
-      if (!s) return;
-      const moved = Math.hypot(e.clientX - s.x, e.clientY - s.y);
-      // A mouse dragging the row picks it up; a slip of a few pixels in a
-      // click does not. A finger that moves is scrolling.
-      if (mouse.current) {
-        if (moved > 12) hold();
-      } else if (moved > 8) clear();
+      if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 8) clear();
     },
-    onDragStart: (e: DragEvent) => e.preventDefault(),
     onPointerUp: clear,
     onPointerCancel: clear,
-    // A mouse still pressed as it leaves the row is dragging it off.
-    onPointerLeave: () => (mouse.current && start.current ? hold() : clear()),
     onContextMenu: (e: MouseEvent) => {
+      // A right click with a mouse: the browser's menu, as anywhere.
+      if (!touchy.current) return;
       e.preventDefault();
-      if (!fired.current) hold();
+      if (!fired.current && start.current) hold();
+    },
+    // No link preview dragged out of the row under a finger.
+    onDragStart: (e: DragEvent) => {
+      if (touchy.current) e.preventDefault();
     },
     onClickCapture: (e: MouseEvent) => {
       if (fired.current) {

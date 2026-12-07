@@ -23,8 +23,9 @@ export const WHATS_NEW: Change[] = [
     items: [
       'A cleaner look: one solid button for the next step, other actions as underlined words, flashcards on a soft rounded card, answers that open in place.',
       'One way forward on each card (Skip until you answer, then Next), and no running tally of ticks and crosses at the top.',
-      'Hold a lecture or a class to arrange your library (on a computer, drag or right-click it); the Arrange button is gone.',
-      'After you answer, the glossary waits for you to open it, with the card\'s own terms at the top.',
+      'Flashcards mode is a deck: Got it takes a card out, Hard and Missed it send it to the back until you get it.',
+      'Arrange: one list, classes over their lectures; drag a lecture under another class to move it. On a phone, hold one and drag.',
+      'The glossary stays closed until you open it, with the card\'s own terms at the top.',
     ],
   },
   {

@@ -48,30 +48,30 @@ describe('useLongPress (hold a lecture to arrange, the owner 2026-12-06)', () =>
     expect(onHold).not.toHaveBeenCalled();
   });
 
-  it('a right click arranges too, without the browser menu', () => {
-    const onHold = vi.fn();
-    render(<Row onHold={onHold} onOpen={() => {}} />);
-    const ev = fireEvent.contextMenu(screen.getByRole('button'));
-    expect(onHold).toHaveBeenCalledTimes(1);
-    expect(ev).toBe(false);
-  });
-
-  it('with a mouse, dragging the row picks it up; a small slip in a click still opens', () => {
+  it('a mouse never holds, and its right click is the browser\'s own (a computer has the Arrange button)', () => {
+    vi.useFakeTimers();
     const onHold = vi.fn();
     const onOpen = vi.fn();
     render(<Row onHold={onHold} onOpen={onOpen} />);
     const b = screen.getByRole('button');
     fireEvent.pointerDown(b, { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(b, { pointerType: 'mouse', clientX: 14, clientY: 13 });
+    vi.advanceTimersByTime(HOLD_MS + 10);
+    fireEvent.pointerMove(b, { pointerType: 'mouse', clientX: 10, clientY: 60 });
     fireEvent.pointerUp(b);
     fireEvent.click(b);
-    expect(onOpen).toHaveBeenCalledTimes(1);
+    const ev = fireEvent.contextMenu(b);
     expect(onHold).not.toHaveBeenCalled();
-    fireEvent.pointerDown(b, { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(b, { pointerType: 'mouse', clientX: 10, clientY: 40 });
-    fireEvent.pointerUp(b);
-    fireEvent.click(b);
-    expect(onHold).toHaveBeenCalledTimes(1);
     expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(ev).toBe(true);
+  });
+
+  it('a hold says where the finger was, so what it picked up can follow it', () => {
+    vi.useFakeTimers();
+    const onHold = vi.fn();
+    render(<Row onHold={onHold} onOpen={() => {}} />);
+    const b = screen.getByRole('button');
+    fireEvent.pointerDown(b, { button: 0, pointerType: 'touch', clientX: 10, clientY: 42 });
+    vi.advanceTimersByTime(HOLD_MS + 10);
+    expect(onHold).toHaveBeenCalledWith(expect.objectContaining({ clientY: 42, origin: b }));
   });
 });
