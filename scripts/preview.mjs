@@ -2,7 +2,7 @@
  * Builds a preview of the current branch that the owner can try on their own
  * phone before anything is merged, as a private claude.ai artifact.
  *
- *   node scripts/preview.mjs <outDir> [--fresh] [--all] [--with=<file.study.json>]…
+ *   node scripts/preview.mjs <outDir> [--fresh] [--all] [--course=<file.study.json> ...]
  *
  * Writes <outDir>/ with index.html and its assets, ready to publish with the
  * Artifact tool: `file_path: <outDir>/index.html`, and `files` mapping every
@@ -88,12 +88,14 @@ if (!fresh) {
   await p.goto(`http://127.0.0.1:${server.address().port}/`);
   // --all: every made-up test lecture, for trying anything that needs a
   // library of several classes (arranging, class pages).
-  const own = args.filter((a) => a.startsWith('--with=')).map((a) => path.resolve(a.slice(7)));
+  // --course=<file>: a lecture from outside the repo (the student's own, for a
+  // private preview only; course content never goes in the repo).
+  const own = args.filter((a) => a.startsWith('--course=')).map((a) => path.resolve(a.slice('--course='.length)));
   const files = own.length
     ? own
     : args.includes('--all')
-    ? fs.readdirSync(path.dirname(FIXTURE)).filter((f) => f.endsWith('.study.json')).map((f) => path.join(path.dirname(FIXTURE), f))
-    : [FIXTURE];
+      ? fs.readdirSync(path.dirname(FIXTURE)).filter((f) => f.endsWith('.study.json')).map((f) => path.join(path.dirname(FIXTURE), f))
+      : [FIXTURE];
   for (const f of files) {
     await p.locator('input[type=file]').first().setInputFiles(f);
     await p.waitForTimeout(400);

@@ -90,7 +90,7 @@ export function ItemRenderer({
       );
     case 'mcq':
       return (
-        <McqCard item={item} onAnswered={onAnswered} onUnsure={onUnsure} keyboardEnabled={keyboardEnabled} frame={frame} learning={learning} idea={idea} />
+        <McqCard item={item} onAnswered={onAnswered} onNext={onNext} onUnsure={onUnsure} keyboardEnabled={keyboardEnabled} frame={frame} learning={learning} idea={idea} />
       );
     case 'multi':
       return (

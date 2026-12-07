@@ -14,7 +14,10 @@ export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure
   const { diagram, ask, title } = figure;
   let body: React.ReactNode = null;
 
-  if (ask.kind === 'predict' && diagram.kind === 'model') {
+  if (ask.kind === 'shown') {
+    // A question written about the figure: the figure as the lecture drew it, to read from.
+    body = <DrawnDiagram diagram={diagram} title={title} still focus={{ study: figure.study }} />;
+  } else if (ask.kind === 'predict' && diagram.kind === 'model') {
     const played: ModelDiagram = revealed && diagram.predict
       ? { ...diagram, predict: undefined, inputs: diagram.inputs.map((i) => (i.id in diagram.predict!.set ? { ...i, value: diagram.predict!.set[i.id] } : i)) }
       : { ...diagram, predict: undefined, outcomes: [] };

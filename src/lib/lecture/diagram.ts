@@ -214,3 +214,7 @@ export function asDecisionTree(diagram: FlowDiagram): DecisionTree | undefined {
   if (seen.size !== ids.length) return undefined;
   return { root: roots[0], branches, decision };
 }
+
+/** A cycle of this many parts or fewer is drawn as a ring; a longer one as a column that returns to its start. */
+const RING_MAX = 7;
+export const drawsAsRing = (d: FlowDiagram) => d.kind === 'cycle' && d.parts.length <= RING_MAX;

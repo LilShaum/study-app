@@ -551,6 +551,9 @@ Every item, of any type, carries these common fields:
   the same tag spelling across items instead of inventing near-duplicates.
   An item about an empirical study also carries `study:<author> (<year>)`
   (Quality bar, part 6)
+- `on_figure` (string, optional) — on a multiple-choice question about a
+  drawn figure (it reads the figure's pattern, a part's place, a line's
+  shape), the figure's `id`; the app draws the figure above the question
 
 ### Item types
 
@@ -958,8 +961,14 @@ The app asks a few questions on a figure itself, from what you gave it
 (each what-if's consequence, a model's `predict`, which phase a moment is
 in, a row that tells compared things apart, a mechanism's arrows to push,
 a chain a `joins` entry names, a study's predicted pattern and the account
-its results support), so give these where the slides state them. They do not replace the figure's own items: a figure
-marked `know` still needs questions that use it, written like any other.
+its results support), so give these where the slides state them. From the
+figure alone it also has the student put a pathway's names back in place
+and sketch a graph's line or a study's results before seeing them, so a
+figure's parts, links and data are what the slides show, not a summary.
+When the slides name stages or periods on a time course, give them as
+`phases`. These do not replace the figure's own items: a figure marked
+`know` still needs questions that use it, written like any other, each
+with `on_figure`.
 
 **`svg`, the fallback.** Only for a figure no kind fits that you can still
 draw honestly. Use `currentColor` for every stroke and text fill (the app has

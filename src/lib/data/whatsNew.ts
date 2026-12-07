@@ -19,7 +19,7 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
-    date: '2026-12-09',
+    date: '2026-12-10',
     items: [
       'A cleaner look: one solid button for the next step, other actions as underlined words, flashcards on a soft rounded card, answers that open in place.',
       'One way forward on each card (Skip until you answer, then Next), and no running tally of ticks and crosses at the top.',
@@ -29,11 +29,19 @@ export const WHATS_NEW: Change[] = [
     ],
   },
   {
+    date: '2026-12-09',
+    items: [
+      'Pathways come back with names to put back in place; graphs and study results, to sketch before the real ones are drawn over yours.',
+      'A question about a figure now shows the figure, in lectures made from now.',
+    ],
+  },
+  {
     date: '2026-12-08',
     items: [
       'In lectures made from now, move a formula\'s inputs and watch its graph change, or drag along a process over time and read it at that moment.',
       'Diagrams come back as questions asked on the figure, in Learn, Review, Practice and the test, and play the case once you answer.',
       'Where a lecture links figures across slides, follow the chain step by step; in a mechanism, push the arrows and each step is checked.',
+      'Graphs over time put their lines on one scale, each named with how much it changed; mechanism drawings no longer overlap.',
       'In lectures made from now, a study\'s results chart is redrawn with what it found and means; predict the pattern before the bars appear.',
     ],
   },

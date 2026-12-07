@@ -99,6 +99,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FigureQuestion.tsx`: The figure a question is asked on (lib/figures/questions), above its options.
+- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph or a study's bars first.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
@@ -112,10 +113,12 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `PreviewCard.tsx`: Shows a flashcard open, question and answer together, to read before it is asked in Learn.
 - `ProblemCard.tsx`: The card for a problem: the student enters an answer, it is checked, and the steps are shown.
 - `ProcessView.tsx`: A process over time: several traces on one time axis, read together at the moment the student drags to, with the phase named and what the lecture says happens in it (docs/proposals/interactive.md, "Scrub through time", "Change the history").
+- `RebuildView.tsx`: Rebuild a pathway (lib/figures/modes): some parts' names are lifted off and set out below; the student puts each back where it belongs, with the arrows, and what travels along them, as the clues.
 - `RecallCard.tsx`: Shows a term's meaning and asks the student to type the word, graded against accepted forms.
 - `RelatedTerms.tsx`: A term's neighbours, to tell it apart from: the generator's `related_terms`, the terms the lecture sets beside it.
 - `ResultsView.tsx`: A study's results, redrawn from the slide's chart (lib/figures/results): one measure across conditions, a bar (or a point on a line) for each group, in the book's ink.
 - `RichText.tsx`: A fenced block: ``` (a language name and a line break after it, or not), the code, ```.
+- `SketchView.tsx`: Sketch it first (lib/figures/modes): a graph over time with one measure hidden, or a study's bars hidden.
 - `SlidesCard.tsx`: Opens each Learn section with where it sits in the slides and what it builds to.
 - `SourceNote.tsx`: Shows the passage from the student's own notes that an item was made from.
 - `TreeView.tsx`: A tree set down the page instead of across it, since a tree spreads sideways faster than a phone is wide (eight ends in three questions).
@@ -380,6 +383,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `diagrams-row.md`: Diagrams on a phone: the row of sections
 - `diagrams.md`: Diagrams, end to end: how, when and why they are made, and how they teach
 - `ecosystem.md`: The ways to study, as one system
+- `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
 - `first-run-flow.md`: The first run: one lesson per page
 - `first-run-general.md`: The first run without a made-up lecture
