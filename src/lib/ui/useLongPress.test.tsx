@@ -55,4 +55,23 @@ describe('useLongPress (hold a lecture to arrange, the owner 2026-12-06)', () =>
     expect(onHold).toHaveBeenCalledTimes(1);
     expect(ev).toBe(false);
   });
+
+  it('with a mouse, dragging the row picks it up; a small slip in a click still opens', () => {
+    const onHold = vi.fn();
+    const onOpen = vi.fn();
+    render(<Row onHold={onHold} onOpen={onOpen} />);
+    const b = screen.getByRole('button');
+    fireEvent.pointerDown(b, { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(b, { pointerType: 'mouse', clientX: 14, clientY: 13 });
+    fireEvent.pointerUp(b);
+    fireEvent.click(b);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onHold).not.toHaveBeenCalled();
+    fireEvent.pointerDown(b, { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(b, { pointerType: 'mouse', clientX: 10, clientY: 40 });
+    fireEvent.pointerUp(b);
+    fireEvent.click(b);
+    expect(onHold).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
 });

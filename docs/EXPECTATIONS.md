@@ -799,7 +799,11 @@ lectures and edit the order of courses and various QOL things like this").
 class page), or a right click, turns the list into rows (the owner,
 2026-12-06: the Arrange button should be "more integrated and hidden away
 but still intuitive to find", not in a menu; a line under the list says so
-until it has been used once; Arrange shows for a keyboard on focus). It
+until it has been used once; Arrange shows for a keyboard on focus). With a
+mouse, dragging the row does it too, and a grip shows beside the row under
+the pointer: on a PC the owner tried "every way I intuitively thought" and a
+still hold was not among them (a drag cancelled it, and a slip of the hand
+over 8px did too). It
 turns the list into rows with a grip to drag and Edit. The lecture order is
 the courses record's own order (store/courses `reorder`), so every list
 that walks it follows: library, class page, Today, practice, exams, numbers.

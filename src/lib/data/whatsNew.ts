@@ -21,7 +21,7 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-09',
     items: [
-      'Hold a lecture or a class (or right-click it) to arrange your library; the Arrange button is gone.',
+      'Hold a lecture or a class to arrange your library (on a computer, drag or right-click it); the Arrange button is gone.',
       'After you answer, the glossary waits for you to open it, with the card\'s own terms at the top.',
     ],
   },

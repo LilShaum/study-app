@@ -362,9 +362,43 @@
   /* A row that can be held (to arrange): no text selection or link
      preview popping up under the thumb while it is held. */
   .holdable {
+    position: relative;
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
+  }
+  /* With a mouse, a grip shows beside the row under the pointer: the sign
+     on a computer that a thing can be picked up and moved (drag it, hold
+     it, or right-click it). A finger has the line under the list instead. */
+  @media (hover: hover) and (pointer: fine) {
+    .holdable::after {
+      content: '⠿';
+      position: absolute;
+      left: -1.35rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95rem;
+      line-height: 1;
+      color: var(--color-text-3);
+      opacity: 0;
+      transition: opacity 150ms ease;
+      pointer-events: none;
+    }
+    .holdable:hover::after {
+      opacity: 0.8;
+    }
+  }
+  /* The line that says how to arrange, worded for the hand in use. */
+  .on-mouse {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .on-mouse {
+      display: inline;
+    }
+    .on-touch {
+      display: none;
+    }
   }
 
   /* A verdict arrives by a wipe from the top, growing where it stands rather
