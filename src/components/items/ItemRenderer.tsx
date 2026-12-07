@@ -94,7 +94,7 @@ export function ItemRenderer({
       );
     case 'multi':
       return (
-        <MultiCard item={item} onAnswered={onAnswered} onNext={onNext} onUnsure={onUnsure} keyboardEnabled={keyboardEnabled} frame={frame} learning={learning} idea={idea} />
+        <MultiCard item={item} onAnswered={onAnswered} onUnsure={onUnsure} keyboardEnabled={keyboardEnabled} frame={frame} learning={learning} idea={idea} />
       );
     case 'flashcard':
       return (
@@ -134,7 +134,7 @@ export function ItemRenderer({
           onOverride={onOverride}
           onGot={onGot}
           onMissed={onMissed}
-          onNext={onNext}
+
           keyboardEnabled={keyboardEnabled}
           frame={frame}
           learning={learning}
@@ -148,7 +148,7 @@ export function ItemRenderer({
           onAnswered={onAnswered}
           onOverride={onOverride}
           onConfused={onConfused}
-          onNext={onNext}
+
           keyboardEnabled={keyboardEnabled}
           frame={frame}
           learning={learning}

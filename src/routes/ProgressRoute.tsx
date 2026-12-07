@@ -141,10 +141,10 @@ export function ProgressRoute() {
             they will show up here.
           </p>
           <Link
-            to={`/study/${id}`}
+            to={`/session/${id}/learn`}
             className="press press-ink mt-4"
           >
-            Back to lecture
+            Start learning
           </Link>
         </div>
       </div>

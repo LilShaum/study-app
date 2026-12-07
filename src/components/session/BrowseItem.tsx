@@ -57,7 +57,7 @@ export function BrowseItem({ courseId, sectionId, item }: { courseId: string; se
           <span>Set aside{item.set_aside.reason === 'wrong' ? ' as wrong' : ', not on my exam'}: out of study.</span>
           <button
             type="button"
-            className="tap-safe shrink-0 text-text-3 underline-offset-4 hover:text-text hover:underline"
+            className="press tap-safe shrink-0 text-text-2"
             onClick={() => useCoursesStore.getState().setAside(courseId, sectionId, item.id, null)}
           >
             Put back

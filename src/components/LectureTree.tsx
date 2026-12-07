@@ -89,14 +89,14 @@ export function LectureTree({
                 onClick={() => onOpenSection(named.id)}
                 className="mark tap-safe inline-flex shrink-0 items-center text-accent hover:underline"
               >
-                Open ▸
+                Open ›
               </button>
             ) : (
               <Link
                 to={`/study/${courseId}/section/${encodeURIComponent(named.id)}`}
                 className="mark tap-safe inline-flex shrink-0 items-center text-accent hover:underline"
               >
-                Open ▸
+                Open ›
               </Link>
             )}
           </span>

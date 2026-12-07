@@ -16,7 +16,8 @@ export function ThumbBar({ children }: { children: ReactNode }) {
     const el = ref.current;
     if (!el) return;
     const root = document.documentElement;
-    const set = () => root.style.setProperty('--pinned-bottom', `${el.offsetHeight}px`);
+    // The bar floats a little above the edge: count the gap under it too.
+    const set = () => root.style.setProperty('--pinned-bottom', `${Math.max(el.offsetHeight, window.innerHeight - el.getBoundingClientRect().top)}px`);
     set();
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(set) : null;
     observer?.observe(el);
@@ -28,7 +29,7 @@ export function ThumbBar({ children }: { children: ReactNode }) {
   return (
     <div
       ref={ref}
-      className="fixed inset-x-0 bottom-0 z-40 paper-grain border-t border-border-strong bg-bg px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 wide:hidden"
+      className="float-bar paper-grain fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 bg-bg px-4 py-2.5 wide:hidden"
     >
       <div className="mx-auto max-w-[44rem]">{children}</div>
     </div>

@@ -16,9 +16,11 @@
  * it ever needed; the fill and the shadow were the part that came from
  * somewhere else.
  *
- * A flashcard is the one exception and keeps a card, because a flashcard
- * is physically a card and the box is the metaphor rather than chrome
- * around it. It carries its own styling and does not come through here.
+ * A flashcard used to keep a boxed card as its metaphor. Since the ink and
+ * margin look (the owner, 2026-12-06: "the buttons are all rectangles"),
+ * it is a rounded card lifted off the page, picked from look B (2026-12-06),
+ * its verdicts soft keys. It carries its own styling and does not come
+ * through here.
  */
 export type ItemFrame = 'card' | 'sheet';
 

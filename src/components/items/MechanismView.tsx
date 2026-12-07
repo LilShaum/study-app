@@ -104,10 +104,10 @@ export function MechanismView({ diagram, title }: { diagram: MechanismDiagram; t
         <span className="mark text-text-3">{done ? 'Product' : `Step ${step + 1} of ${last}`}</span>
         <span className="flex gap-4">
           <button type="button" disabled={step === 0} onClick={() => setStep(step - 1)} className="tap-safe text-small text-accent disabled:text-text-3">
-            ← Back
+            ← Step back
           </button>
           <button type="button" disabled={done} onClick={() => setStep(step + 1)} className="tap-safe text-small text-accent disabled:text-text-3">
-            Next →
+            {step + 1 < last ? 'Next step' : 'See the product'}
           </button>
         </span>
       </div>
@@ -214,11 +214,11 @@ export function PushArrows({ diagram, title, onDone }: { diagram: MechanismDiagr
                 Check this step
               </button>
               {drawn.length > 0 && (
-                <button type="button" onClick={() => { setDrawn([]); setPick(null); }} className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+                <button type="button" onClick={() => { setDrawn([]); setPick(null); }} className="press tap-safe text-text-2">
                   Clear arrows
                 </button>
               )}
-              <button type="button" onClick={show} className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline">
+              <button type="button" onClick={show} className="press tap-safe text-text-2">
                 {tries > 0 ? 'Show me' : 'I don’t know'}
               </button>
             </>

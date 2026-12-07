@@ -50,6 +50,7 @@ and add a line here whenever the owner says how something should be
 (dated, short). `docs/EXPECTATIONS.md` has each feature's working detail;
 this is the intent it serves.
 
+- **Thinking out loud is feedback, never the spec** (2026-12-06: "when I brain storm with you or think things through or give you questions or issues that would arise given a certain path, its not instructions, its me giving you my feedback and concerns and for you to go back to the drawing board with them"). A scenario they walk through ("what happens on the third miss in Learn?") is a problem with that path: answer it and redesign, and never build the scenario. An example stands for the common thread behind it. When unsure which they mean, ask with a decision card before building.
 - **Every way to study has one clear use**, a reason to pick it over the
   others. Two modes that do the same job are a gap (2026-10-21).
 - **Today:** like Duolingo in how easy it is: open it anywhere, on a bus,

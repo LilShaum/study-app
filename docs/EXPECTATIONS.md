@@ -697,6 +697,20 @@ most of what a near miss called Got it costs (sim/FINDINGS.md,
 2026-11-03). A Hard is logged with the answer, to check on real answers.
 I don't know shows the answer and counts as a miss.
 
+In **Flashcards mode** the sitting is a deck (the owner approved it on a
+try page, 2026-12-06, after the first version mixed right and wrong in one
+pile). Got it takes the card out: it flies into "Done n" at the top, and
+its note says when Review brings it back. Hard and Missed it send it to the
+back of the deck, and it comes round again this sitting until Got it, with
+no limit, as a real deck does; their notes say "again this round". Each
+note speaks of one clock only. The cards still to go show as one or two
+edges under the top card, drawn as shadows so they are always its size.
+The pressed key fills with its colour for a moment, in every mode; only
+Flashcards mode moves the card, since elsewhere a flashcard sits between
+other kinds of question and there is no deck. A second right answer
+minutes later adds next to nothing to the memory model, so the repeats do
+not over-schedule. Checked by store/session.test.ts (the deck test).
+
 **Working means.** In Learn, Today, Review and Practice alike; a card with
 numbered points is a written answer, not a flip card; the three labels
 differ on a card's first answer.
@@ -795,7 +809,22 @@ names they want, so what Today starts with and how lectures are numbered
 match how the class was taught (the owner, 2026-11-29: "edit the order of
 lectures and edit the order of courses and various QOL things like this").
 
-**How it works.** Arrange on the library (and on a class page's Lectures)
+**How it works.** Holding a lecture or class on the library (a lecture on a
+class page), or a right click, turns the list into rows (the owner,
+2026-12-06: the Arrange button should be "more integrated and hidden away
+but still intuitive to find", not in a menu; a line under the list says so
+until it has been used once; Arrange shows for a keyboard on focus). Then,
+after trying both on a PC: "arrange button to access rearranging on pc and
+press and hold then drag on mobile". So a computer has the Arrange button,
+and a mouse never holds; on a phone a held lecture or class opens the
+arranging list already under the finger, and the same press drags it
+(lib/ui/followPointer keeps following it as the list changes under it).
+The arranging list (components/ArrangeTree) is one list in which each
+class heads its lectures: a lecture's dots drag it anywhere, under another
+class too, which moves it there; a class's dots move it with its lectures;
+tapping a name opens rename, move and put away. It replaced two kinds of
+row each with its own grip and EDIT, which the owner found "broken and
+weird". It
 turns the list into rows with a grip to drag and Edit. The lecture order is
 the courses record's own order (store/courses `reorder`), so every list
 that walks it follows: library, class page, Today, practice, exams, numbers.
@@ -1012,13 +1041,19 @@ its side, sits on a desk with room to look around: the page spreads out.
   the left, the title and ways to work on the right (2026-09-26); a
   sitting has a margin each side from 1280px (P4, 2026-11-25): the tree
   large on the left with where you are, the sitting's parts and the score
-  (`SessionRail`), the lecture's glossary always on the right, the card
+  (`SessionRail`: the part you are in and its step, the next three parts
+  by name, the rest as a count; it used to list every step of every
+  section, twenty-five rows cut off mid-name, 2026-12-06), the lecture's
+  glossary on the right, the card
   between. Below 1280px the glossary has no margin: "Glossary" at the top
   of the left margin swaps it for the terms, "← This sitting" swaps back.
   Not in a sitting that mixes lectures. It is shut while a question is on
   screen and not yet answered, as the term asked would be in it; it says
-  so and why, and opens after the answer (the owner, 2026-11-17). Reading
-  cards and an answered card have it. The keys are one quiet line under
+  so and why. Otherwise it is the student's to open ("Open the glossary"),
+  on reading cards too, with the card's own terms at the top, and stays open
+  once opened until Close; it never opens itself, beside a missed answer or
+  the opening of a lecture ("its overwhelming … you are allowed to open
+  it", the owner, 2026-12-06). The keys are one quiet line under
   the card on a screen with a keyboard, only the ones that work on this
   card now ("1-4 choose, Enter check" before an answer, "next" after);
   "?" lists them all, Escape closes that before it leaves. On a phone a
@@ -1053,7 +1088,12 @@ its side, sits on a desk with room to look around: the page spreads out.
 
 - **A sitting on a phone** (2026-11-25): the whole screen, no running
   head; Prev, the glossary and Next in a bar at the bottom; the glossary a
-  sheet, greyed while a question waits. Once an answer is in, a swipe turns
+  sheet, greyed while a question waits. One way forward on a screen (the
+  owner, 2026-12-06: "the double next buttons"): where the card holds its
+  own way on (Start reading, Check, a flashcard's grades, the Next after
+  I don't know), the bar's button says Skip, quietly, or is absent on a
+  section's first page; it says Next only once the card is done. No card
+  has a Next of its own beside the bar's, at any width. Once an answer is in, a swipe turns
   the page: left on, right back; never on a waiting question, never a
   verdict (docs/proposals/swipes.md). One motion (the owner, 2026-11-25:
   "when you let go it just jumps"): the page stays under the finger 1:1,

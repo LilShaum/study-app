@@ -519,12 +519,22 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
         : s.score,
     }));
     recordAnswer(lectureOf(item, courseId), item, got, got || grade === 'firm' ? grade : undefined, sure);
-    if (!got) get().requeue(index);
+    // In Flashcards mode a Hard goes to the back of the deck too (the owner, 2026-12-06).
+    if (!got || (grade === 'hard' && state.mode === 'flashcards')) get().requeue(index);
   },
 
   requeue: (index) => {
     const { mode, items } = get();
     const item = items[index];
+    // Flashcards mode is a deck (the owner, 2026-12-06): a card not yet got
+    // goes to the back and comes round again this sitting, until Got it.
+    // The memory model is not fooled by the repeat: a second right answer
+    // minutes later adds next to nothing (lib/scheduling/memory nextStability).
+    if (mode === 'flashcards') {
+      if (!item || item.type !== 'flashcard') return;
+      set({ items: [...items, { ...item, _again: (item._again ?? 0) + 1 }] });
+      return;
+    }
     // The adaptive quiz re-asks a miss a few cards on too (docs/proposals/zen.md).
     const learning = mode === 'learn' || mode === 'adaptive' || (mode === 'today' && item?._step !== undefined);
     if (!learning || !item || !isGradable(item) || (item._again ?? 0) >= AGAIN_MAX) return;

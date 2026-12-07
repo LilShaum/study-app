@@ -55,12 +55,23 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
   const whenId = useId();
   useReportStage(!flipped ? 'front' : dontKnow ? 'dont' : 'back', onStage);
 
-  const grade = (got: boolean, how?: Grade) => {
+  /** The key just pressed, filled for a moment before the card moves on. */
+  const [pressed, setPressed] = useState<number | null>(null);
+  const settle = (got: boolean, how?: Grade) => {
+    setPressed(null);
     setFlipped(false);
     setHintShown(false);
     setDontKnow(false);
     if (got) onGot?.(how);
     else onMissed?.();
+  };
+  const grade = (got: boolean, how?: Grade) => {
+    if (pressed !== null) return;
+    const key = !got ? 2 : how === 'hard' ? 1 : 0;
+    // At once where nothing would be seen: reduced motion, or no screen to show it.
+    if (dontKnow || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return settle(got, how);
+    setPressed(key);
+    window.setTimeout(() => settle(got, how), 140);
   };
 
   // Space flips; G/H/M grade once the answer is showing (grading blind would
@@ -92,13 +103,13 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
   }, keyboardEnabled);
 
   const grades = [
-    { label: 'Got it', tone: 'press-yes', when: comesBack?.got, act: () => grade(true) },
+    { label: 'Got it', tone: 'text-success', when: comesBack?.got, act: () => grade(true) },
     { label: 'Hard', tone: '', when: comesBack?.hard, act: () => grade(true, 'hard') },
-    { label: 'Missed it', tone: 'press-no', when: comesBack?.missed, act: () => grade(false) },
+    { label: 'Missed it', tone: 'text-error', when: comesBack?.missed, act: () => grade(false) },
   ];
 
   return (
-    <div className="paper-grain rounded-sm border border-border-light border-t-text-3 border-t-2 bg-surface p-5 shadow sm:p-6">
+    <div className="paper-grain cue-card p-5 sm:p-6">
       <div className="mark mb-4 flex items-center gap-2 border-b border-border-light pb-2 text-text-3">
         Flashcard
         <DifficultyBadge difficulty={item.difficulty} />
@@ -106,7 +117,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
             after a mis-tap. In the header, not on the answer face, which
             takes its height from the question side and has no room to
             spare. Turning back cannot hide what was seen. */}
-        {flipped && (
+        {flipped && !dontKnow && (
           <button type="button" onClick={() => setFlipped(false)} className="tap-safe ml-auto text-text-3 hover:text-text">
             Flip back
           </button>
@@ -132,7 +143,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
                   type="button"
                   tabIndex={flipped ? -1 : 0}
                   onClick={() => setHintShown(true)}
-                  className="tap-safe text-sm text-text-3 underline-offset-4 hover:text-text hover:underline"
+                  className="press tap-safe text-text-2"
                 >
                   Show a hint
                 </button>
@@ -152,7 +163,7 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
                 setDontKnow(true);
                 setFlipped(true);
               }}
-              className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+              className="press tap-safe text-text-2"
             >
               I don&rsquo;t know
             </button>
@@ -172,24 +183,26 @@ function FlipCard({ item, onGot, onMissed, comesBack, keyboardEnabled = false, l
                 </button>
               </div>
             ) : (
-              <div className="flex items-start justify-center gap-2">
+              // Three soft keys on the card, each with when the card comes back under it
+              // (the owner liked the rounded card and its keys, 2026-12-06).
+              <div className={`grades ${pressed !== null ? 'is-graded' : ''}`}>
                 {grades.map((g, k) => (
-                  <div key={g.label} className="flex flex-col items-center gap-1">
-                    <button
-                      type="button"
-                      tabIndex={flipped ? 0 : -1}
-                      onClick={g.act}
-                      aria-describedby={g.when ? `${whenId}-${k}` : undefined}
-                      className={`press tap-safe ${g.tone}`}
-                    >
-                      {g.label}
-                    </button>
+                  <button
+                    key={g.label}
+                    type="button"
+                    tabIndex={flipped ? 0 : -1}
+                    onClick={g.act}
+                    aria-describedby={g.when ? `${whenId}-${k}` : undefined}
+                    className={`grade ${g.tone} ${pressed === k ? 'is-pressed' : ''}`}
+                  >
+                    <span className="grade-pill">{g.label}</span>
                     {g.when && (
-                      <span id={`${whenId}-${k}`} className="text-xs text-text-3">
+                      // Read as the button's description, not its name.
+                      <span id={`${whenId}-${k}`} aria-hidden="true" className="grade-note">
                         {g.when}
                       </span>
                     )}
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -274,7 +287,7 @@ function WrittenCard({
   }, keyboardEnabled);
 
   return (
-    <div className="paper-grain rounded-sm border border-border-light border-t-text-3 border-t-2 bg-surface p-5 shadow sm:p-6">
+    <div className="paper-grain cue-card p-5 sm:p-6">
       <div className="mark mb-4 flex items-center gap-2 border-b border-border-light pb-2 text-text-3">
         Write the answer
         <DifficultyBadge difficulty={item.difficulty} />
@@ -293,7 +306,7 @@ function WrittenCard({
               <button
                 type="button"
                 onClick={() => setHintShown(true)}
-                className="tap-safe mt-3 text-sm text-text-3 underline-offset-4 hover:text-text hover:underline"
+                className="press tap-safe mt-3 text-text-2"
               >
                 Show a hint
               </button>
@@ -325,7 +338,7 @@ function WrittenCard({
                 setDontKnow(true);
                 setShown(true);
               }}
-              className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+              className="press tap-safe text-text-2"
             >
               I don&rsquo;t know
             </button>
@@ -370,12 +383,12 @@ function WrittenCard({
           ) : one ? (
             <>
               <p className="mt-4 font-display text-heading text-text"><RichText text={answer.points[0]} /></p>
-              <div className="mt-5 flex gap-2">
-                <button type="button" onClick={() => grade(true)} className="press press-yes tap-safe">
-                  Got it
+              <div className="grades mt-5">
+                <button type="button" onClick={() => grade(true)} className="grade text-success">
+                  <span className="grade-pill">Got it</span>
                 </button>
-                <button type="button" onClick={() => grade(false)} className="press press-no tap-safe">
-                  Missed it
+                <button type="button" onClick={() => grade(false)} className="grade text-error">
+                  <span className="grade-pill">Missed it</span>
                 </button>
               </div>
             </>

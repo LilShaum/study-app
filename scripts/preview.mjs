@@ -19,7 +19,9 @@
  * - a test lecture already in the library (scripts/__fixtures__, made up,
  *   never a student's) on first open, imported through the app's own file
  *   input so it is stored exactly as the app stores it. With --fresh, the
- *   library starts empty and the first run shows.
+ *   library starts empty and the first run shows. With --with=<file>, the
+ *   named lectures instead (the owner's own, from outside the repo, for a
+ *   look judged on real content; the preview is private to them).
  *
  * Why it exists: the owner can only judge feel (swipes, motion, layout on
  * their phone) by trying it (2026-11-25: "I can't give you an answer for

@@ -19,6 +19,16 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-10',
+    items: [
+      'A cleaner look: one solid button for the next step, other actions as underlined words, flashcards on a soft rounded card, answers that open in place.',
+      'One way forward on each card (Skip until you answer, then Next), and no running tally of ticks and crosses at the top.',
+      'Flashcards mode is a deck: Got it takes a card out, Hard and Missed it send it to the back until you get it.',
+      'Arrange: one list, classes over their lectures; drag a lecture under another class to move it. On a phone, hold one and drag.',
+      'The glossary stays closed until you open it, with the card\'s own terms at the top.',
+    ],
+  },
+  {
     date: '2026-12-09',
     items: [
       'Pathways come back with names to put back in place; graphs and study results, to sketch before the real ones are drawn over yours.',

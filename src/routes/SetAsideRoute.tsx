@@ -100,7 +100,7 @@ export function SetAsideRoute() {
             </h2>
             <button
               type="button"
-              className="tap-safe text-small text-text-3 underline-offset-4 hover:text-text hover:underline"
+              className="press tap-safe text-text-2"
               onClick={() => putBack(rows)}
             >
               Put all back

@@ -22,12 +22,15 @@ import { classToRework } from '@/lib/prompts/evenOptions';
 import { Icon } from '@/components/Icon';
 import { useListKeys } from '@/lib/ui/useListKeys';
 import { ThumbBar } from '@/components/ThumbBar';
-import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
-import { ArrangeList } from '@/components/ArrangeList';
+import { useMediaQuery, WIDE, FINE_POINTER } from '@/lib/ui/useMediaQuery';
+import { ArrangeTree } from '@/components/ArrangeTree';
 import { ArrangeSheet, type ArrangeTarget } from '@/components/ArrangeSheet';
-import { setLectureOrder, putAway } from '@/lib/library/arrange';
+import { putAway } from '@/lib/library/arrange';
 import { useLibraryStore } from '@/store/library';
 import { NumberOrder } from '@/components/NumberOrder';
+import { useLongPress, type Held } from '@/lib/ui/useLongPress';
+import { HoldHint } from '@/components/HoldHint';
+import { useHeldBefore } from '@/lib/ui/useHeldBefore';
 
 /** How far into a lecture the student is: never opened, partway, every item answered once. */
 function studied(course: Course, progress: Record<string, ItemResult>): string {
@@ -99,9 +102,21 @@ export function ClassRoute() {
   const [adding, setAdding] = useState(false);
   const [evening, setEvening] = useState(false);
   const [arranging, setArranging] = useState(false);
+  const [heldBefore, markHeld] = useHeldBefore();
+  // A held lecture follows the finger into the arranging list (a phone); a
+  // computer has the Arrange button (the owner, 2026-12-06).
+  const [pickUp, setPickUp] = useState<{ key: string; held: Held } | null>(null);
+  const holdToArrange = useLongPress((held) => {
+    const key = (held.origin as Element).closest?.('[data-arrange-key]')?.getAttribute('data-arrange-key');
+    setPickUp(key ? { key, held } : null);
+    setArranging(true);
+    markHeld();
+  });
+  const mouse = useMediaQuery(FINE_POINTER);
   const navigate = useNavigate();
   const [arrangeTarget, setArrangeTarget] = useState<ArrangeTarget | null>(null);
   const classAway = useLibraryStore((s) => s.putAway.includes(normalizeCourseCode(code) ?? code));
+  const putAwayKeys = useLibraryStore((s) => s.putAway);
   const wide = useMediaQuery(WIDE);
   // The thumb bar carries Today's Start only while the page's own Start is out
   // of view, so a phone never shows the same button twice.
@@ -200,9 +215,9 @@ export function ClassRoute() {
             <li key={m.label} className="border-b border-border pb-3">
               <Link to={m.to} className="group tap-safe flex items-baseline gap-3 pt-3">
                 <span className="font-display text-body text-text group-hover:text-accent">{m.label}</span>
-                {/* The library's mark for a page to go to: these rows read as text without it. */}
+                {/* › marks a page to go to (▸ opens in place): these rows read as text without it. */}
                 <span aria-hidden="true" className="mark ml-auto text-text-3 group-hover:text-accent">
-                  ▸
+                  ›
                 </span>
               </Link>
               <span className="mt-0.5 block text-small text-text-3">{m.use}</span>
@@ -276,33 +291,27 @@ export function ClassRoute() {
       <section className="mt-8">
         <div className="mb-2 flex items-baseline justify-between gap-4">
           <h2 className="mark text-text-3">Lectures</h2>
-          {/* Order and names, here where the student meets them; the
-              library's Arrange does the same for every class at once. */}
+          {/* Order and names, here where the student meets them: a button on
+              a computer, a held lecture on a phone (the owner, 2026-12-06).
+              Done while arranging; for a keyboard it shows when tabbed to. */}
           <button
             type="button"
             onClick={() => setArranging(!arranging)}
-            className={`press tap-safe ${arranging ? 'press-ink' : ''}`}
+            className={`press tap-safe ${arranging ? 'press-ink' : mouse && lectures.length > 1 ? '' : 'sr-only focus:not-sr-only'}`}
           >
             {arranging ? 'Done' : 'Arrange'}
           </button>
         </div>
         <NumberOrder courses={courses} ids={lectures.map(([id]) => id)} code={normalizeCourseCode(code) ?? code} className="mb-2" />
         {arranging ? (
-          <ArrangeList
-            rows={lectures.map(([id, course], i) => ({
-              key: id,
-              label: course.metadata.title,
-              content: (
-                <span className="flex items-baseline gap-3">
-                  <span className="mark w-6 shrink-0 text-right text-text-3">{roman(i + 1)}</span>
-                  <span className="min-w-0 font-display text-body font-semibold leading-snug text-text">
-                    {lectureName(course.metadata.title, code)}
-                  </span>
-                </span>
-              ),
-            }))}
-            onReorder={setLectureOrder}
-            onMore={(id) => setArrangeTarget({ kind: 'lecture', id })}
+          <ArrangeTree
+            groups={[{ key: code, code: normalizeCourseCode(code) ?? code, ids: lectures.map(([id]) => id) }]}
+            courses={courses}
+            putAwayKeys={putAwayKeys}
+            headings={false}
+            onEdit={setArrangeTarget}
+            pickUp={pickUp}
+            onPicked={() => setPickUp(null)}
           />
         ) : (
         <ul className="border-t border-border">
@@ -311,7 +320,7 @@ export function ClassRoute() {
             const items = course.sections.reduce((n, s) => n + s.items.length, 0);
             return (
               <li key={id} className="group border-b border-border">
-                <Link to={`/study/${id}`} data-list-item className={`entry py-3 pr-2 ${wide ? 'entry-stack' : ''}`}>
+                <Link to={`/study/${id}`} data-list-item data-arrange-key={id} className={`holdable entry py-3 pr-2 ${wide ? 'entry-stack' : ''}`} {...holdToArrange}>
                   <span className="entry-num mark text-right text-text-3">{roman(i + 1)}</span>
                   <LazyTree courseId={id} course={course} progress={progress} className="entry-art h-10 w-10 sm:h-12 sm:w-12" />
                   <span className="entry-body min-w-0">
@@ -334,6 +343,7 @@ export function ClassRoute() {
           })}
         </ul>
         )}
+        {!arranging && lectures.length > 1 && !heldBefore && !mouse && <HoldHint />}
         {arranging && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => setArrangeTarget({ kind: 'class', code: normalizeCourseCode(code) ?? code })} className="press tap-safe">

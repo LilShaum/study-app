@@ -787,15 +787,27 @@ export function CourseTree({
   const [buds, setBuds] = useState<Map<string, Motion>>(() => new Map());
   if (growOnly && lastTree !== tree) {
     const was = new Set(lastTree.limbs.filter((l) => l.leafKey && l.solid && !l.fallen).map((l) => l.leafKey!));
-    const next = new Map<string, Motion>();
-    const fresh = tree.limbs.filter((l) => l.leafKey && l.solid && !l.fallen && !was.has(l.leafKey));
-    fresh.slice(0, MAX_MOVING).forEach((l) => {
+    // Kept, not replaced: a leaf still waiting its turn keeps its bud, so a
+    // later answer does not make it pop in.
+    const next = new Map<string, Motion>(buds);
+    const fresh = tree.limbs
+      .filter((l) => l.leafKey && l.solid && !l.fallen && !was.has(l.leafKey))
+      .slice(0, MAX_MOVING)
+      // Out from the branch: nearest the wood first.
+      .sort((a, b) => clumpOf(a.leafKey!) - clumpOf(b.leafKey!) || leafHash(a.leafKey!) - leafHash(b.leafKey!));
+    // One after another, each overlapping the last, rather than a clump at
+    // once: the leaves a measure earns used to arrive a dozen together and
+    // read as appearing, not growing (the owner, 2026-12-06: "you see the
+    // leaves growing … rather than them just appearing suddenly"). The whole
+    // run is held to a few seconds however many there are.
+    const gap = Math.min(420, 5000 / Math.max(1, fresh.length));
+    fresh.forEach((l, k) => {
       const at = startOf(l.d);
       next.set(l.leafKey!, {
-        className: 'leaf-bud',
+        className: 'leaf-bud leaf-bud-sitting',
         style: {
           transformOrigin: at ? `${at[0]}px ${at[1]}px` : 'center',
-          animationDelay: `${clumpOf(l.leafKey!) * 90 + (leafHash(l.leafKey!) % 200)}ms`,
+          animationDelay: `${Math.round(k * gap + (leafHash(l.leafKey!) % 80))}ms`,
         },
       });
     });
