@@ -436,7 +436,10 @@ function PracticePage() {
           Untick all
         </button>
       </div>
-      <div className={wide ? 'columns-2 gap-x-8 [&>fieldset]:mb-3 [&>fieldset]:break-inside-avoid' : 'space-y-3'}>
+      {/* One column: in the wide layout this sits in a side column, and two
+          columns of section names there broke words mid-way ("Psycholinguisti
+          c"), 2026-12-06. */}
+      <div className="space-y-3">
         {lectures.map(([lid, c], li) => (
           <fieldset key={lid}>
             {!id && (
@@ -447,7 +450,7 @@ function PracticePage() {
                 </label>
               </legend>
             )}
-            <div className={id ? (wide ? 'columns-2 gap-x-8' : '') : 'pl-5'}>
+            <div className={id ? '' : 'pl-5'}>
               {sectionsOf(lid).map((s, si) => {
                 const k = counts.find((x) => x.lid === lid)?.bySection.get(s.id) ?? 0;
                 return (
