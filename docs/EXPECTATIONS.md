@@ -1168,6 +1168,13 @@ measured against.
   (one start, every part reached one way, every part that goes on
   branching) is set down the page as an outline; a key of questions with
   answers ("Fluent?" yes / no) can also be walked one question at a time.
+  A process (measures over one time axis) draws its measures against each
+  other so the change is plain: the same unit on one scale fitted to the
+  data with round numbers; same-unit measures of very different sizes as
+  % of their value at the start, from one 100% line; a panel each only for
+  different units. Each line is named at its end with how much it changed,
+  and the reading below lists each value and its change since the start
+  (lib/figures/processLayout.ts; the owner, 2026-12-07).
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a

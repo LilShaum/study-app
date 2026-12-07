@@ -24,7 +24,7 @@ export const WHATS_NEW: Change[] = [
       'In lectures made from now, move a formula\'s inputs and watch its graph change, or drag along a process over time and read it at that moment.',
       'Diagrams come back as questions asked on the figure, in Learn, Review, Practice and the test, and play the case once you answer.',
       'Where a lecture links figures across slides, follow the chain step by step; in a mechanism, push the arrows and each step is checked.',
-      'Mechanism drawings keep every dot, charge and arrow clear of the rest, and arrows end where the electrons go.',
+      'Graphs over time put their lines on one scale, each named with how much it changed; mechanism drawings no longer overlap.',
       'In lectures made from now, a study\'s results chart is redrawn with what it found and means; predict the pattern before the bars appear.',
     ],
   },
