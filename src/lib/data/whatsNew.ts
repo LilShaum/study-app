@@ -23,6 +23,7 @@ export const WHATS_NEW: Change[] = [
     items: [
       'Pathways come back with names to put back in place; graphs and study results, to sketch before the real ones are drawn over yours.',
       'A question about a figure now shows the figure, in lectures made from now.',
+      'New lectures draw only their most illustrative figures, the ones many ideas rest on; the rest point you to the slide.',
     ],
   },
   {
