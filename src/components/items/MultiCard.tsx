@@ -104,8 +104,8 @@ export function MultiCard({ item: written, onAnswered, onUnsure, keyboardEnabled
         check();
       }
     }
-    // Enter only checks: once checked it does nothing, so a second press
-    // cannot skip the feedback (the owner, 2026-11-20). → moves on.
+    // Enter checks here; once checked, Enter again moves on (CardSession's
+    // keys, which ignore a second press made within a moment of the check).
   }, keyboardEnabled);
 
   const right = key ? statementsRight(key, picked, options.length) : 0;

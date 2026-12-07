@@ -637,6 +637,8 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Done
 
+- **Enter checks, Enter again moves on** (2026-12-07: "when u type a definition in, pressing enter makes it check the answer, and then pressing enter again takes you to the next question rather than having to press right arrow"). Every question type; replaces 2026-11-20's "Enter only checks" with a 350ms and key-repeat guard. Live 2026-12-07.
+
 - **Back goes where you came from** (2026-11-29). PR #17, live 2026-11-29.
 
 - **A first run without repeats, and a tree that keeps up** (2026-11-27:
