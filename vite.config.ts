@@ -35,18 +35,30 @@ function siteUrl(raw: string | undefined): string {
  * start_url and scope are what an installed app opens and stays inside.
  */
 function siteAddress(): Plugin {
+  const FILLED = ['404.html', 'manifest.webmanifest'];
+  const fill = (text: string) => text.replaceAll('__BASE__', BASE);
   let outDir = 'dist';
   return {
     name: 'site-address',
-    apply: 'build',
     configResolved(config) {
       outDir = config.build.outDir;
     },
-    transformIndexHtml: (html) => html.replaceAll('__SITE__', SITE),
+    // 'pre': before Vite reads the page, or the dev server takes the token
+    // for a relative path and puts the base in front of it.
+    transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('__SITE__', SITE) },
+    // The dev server serves public/ as-is: fill the same two files there.
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const name = FILLED.find((n) => req.url?.split('?')[0] === `${BASE}${n}`);
+        if (!name) return next();
+        res.setHeader('Content-Type', name.endsWith('.html') ? 'text/html' : 'application/manifest+json');
+        res.end(fill(readFileSync(new URL(`./public/${name}`, import.meta.url), 'utf8')));
+      });
+    },
     writeBundle() {
-      for (const name of ['404.html', 'manifest.webmanifest']) {
+      for (const name of FILLED) {
         const file = `${outDir}/${name}`;
-        if (existsSync(file)) writeFileSync(file, readFileSync(file, 'utf8').replaceAll('__BASE__', BASE));
+        if (existsSync(file)) writeFileSync(file, fill(readFileSync(file, 'utf8')));
       }
     },
   };
