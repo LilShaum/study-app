@@ -62,7 +62,7 @@ function groups(all: Pathway[]): Pathway[][] {
 }
 
 /** The joined figure: one part per structure, each pathway on its own links. Null when it would be too big to read. */
-export function joinPathways(group: Pathway[]): FlowDiagram | null {
+function joinPathways(group: Pathway[]): FlowDiagram | null {
   const parts = new Map<string, DiagramPart>();
   const links = new Map<string, DiagramLink>();
   const idOf = (pw: Pathway, p: DiagramPart) => (p.term ? `t:${norm(p.term)}` : `${pw.g.id}:${p.id}`);
