@@ -45,6 +45,22 @@ export function SketchView({ plan, onDone, after }: { plan: SketchPlan; onDone: 
   const yOf = (v: number) => T + (1 - (v - view.lo) / (view.hi - view.lo)) * (H - T - B);
   const vOf = (y: number) => plan.lo + (1 - (y - T) / (H - T - B)) * (plan.hi - plan.lo);
   const xt = (t: number) => L + ((t - x0) / (x1 - x0 || 1)) * (W - L - R);
+  // Times close together would print on top of each other ("3.53.7" on a
+  // phone): a label is left off when it would touch the one before it, and
+  // the last time is always shown, since the end of the line is a place to aim for.
+  const labelled = new Set<number>();
+  if (line) {
+    const half = (i: number) => (plan.points[i].label.length * 6 + 6) / 2;
+    let last = -1;
+    for (let i = 0; i < n; i++) {
+      if (last >= 0 && xOf(i) - half(i) < xOf(last) + half(last)) {
+        if (i !== n - 1) continue;
+        labelled.delete(last);
+      }
+      labelled.add(i);
+      last = i;
+    }
+  }
 
   const toSvg = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -124,7 +140,7 @@ export function SketchView({ plan, onDone, after }: { plan: SketchPlan; onDone: 
           </g>
         ))}
         {plan.points.map((p, i) =>
-          line ? (
+          line && labelled.has(i) ? (
             <text key={i} x={xOf(i)} y={H - B + 15} textAnchor="middle" className="fill-text-3" fontSize={10}>
               {p.label}
             </text>

@@ -151,14 +151,14 @@ function spread(pts: [number, number][], n: number): [number, number][] {
   return out;
 }
 
-type Line = { label: string; unit?: string; points: [number, number][] };
+type Line = { label: string; unit?: string; points: [number, number][]; min?: number; max?: number };
 
 /**
  * A graph over time, a measure hidden to sketch: see `pickLines`. Needs a
  * shape worth drawing: three points or more and a real change somewhere.
  */
 export function sketchProcess(d: ProcessDiagram): SketchPlan[] {
-  const lines = d.traces.map((t) => ({ label: t.label, unit: t.unit, points: t.points }));
+  const lines = d.traces.map((t) => ({ label: t.label, unit: t.unit, points: t.points, min: t.min, max: t.max }));
   return pickLines(lines).flatMap((i) => lineSketch(lines, i) ?? []);
 }
 
@@ -234,7 +234,13 @@ function lineSketch(lines: Line[], pick: number, tick: (x: number) => string = (
   // range does not tell which way the line goes.
   const start = pts[0][1];
   const reach = Math.max(...t.points.map((p) => Math.abs(p[1] - start))) * 1.5;
-  const { lo, hi, ticks } = niceScale(start - reach, start + reach);
+  // ...but never past the figure's own axis: a firing rate drawn from 0 to 1
+  // was offered from -2 to 2, a negative rate to drag a point to (the phone
+  // check, 2026-12-11). The axis holds the whole line, so nothing is cut.
+  const vs = t.points.map((p) => p[1]);
+  const floor = t.min != null && t.min <= Math.min(...vs) ? t.min : -Infinity;
+  const ceil = t.max != null && t.max >= Math.max(...vs) ? t.max : Infinity;
+  const { lo, hi, ticks } = niceScale(Math.max(start - reach, floor), Math.min(start + reach, ceil));
   const points = pts.map(([x, v]) => ({ x, label: tick(Number(x.toPrecision(3))), truth: v }));
   const own = pts.map((p) => p[1]);
   const tol = LEVEL * (Math.max(...own) - Math.min(...own));
