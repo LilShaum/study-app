@@ -40,10 +40,10 @@ export function OrderView({ diagram, row, rank, onDone }: { diagram: CompareDiag
         {rank.map((_, k) => {
           const c = order[k];
           return (
-            <li key={k} className="flex min-h-[2.75rem] items-center gap-3 py-1">
+            <li key={k} className="flex min-h-[3.25rem] items-center gap-3 py-1">
               <span className="w-12 shrink-0 text-micro text-text-3">{k === 0 ? 'Lowest' : k === rank.length - 1 ? 'Highest' : `${k + 1}`}</span>
               {c != null ? (
-                <button type="button" onClick={() => setOrder((o) => o.filter((x) => x !== c))} aria-label={`${name(c)}, placed ${k + 1}. Tap to take it back`} className="tap-safe font-display text-small font-semibold text-accent">
+                <button type="button" onClick={() => setOrder((o) => o.filter((x) => x !== c))} aria-label={`${name(c)}, placed ${k + 1}. Tap to take it back`} className="piece">
                   {name(c)}
                 </button>
               ) : (
@@ -53,11 +53,11 @@ export function OrderView({ diagram, row, rank, onDone }: { diagram: CompareDiag
           );
         })}
       </ol>
-      <div className="flex flex-wrap gap-x-5 gap-y-2">
+      <div className="flex flex-wrap gap-2">
         {pool
           .filter((c) => !order.includes(c))
           .map((c) => (
-            <button key={c} type="button" onClick={() => setOrder((o) => [...o, c])} className="tap-safe font-display text-small text-accent underline decoration-accent/40 underline-offset-4">
+            <button key={c} type="button" onClick={() => setOrder((o) => [...o, c])} className="piece">
               {name(c)}
             </button>
           ))}
