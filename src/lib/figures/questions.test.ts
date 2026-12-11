@@ -45,9 +45,17 @@ describe('questions asked on a figure', () => {
 
   it('asks a comparison as the table itself, its telling rows emptied', () => {
     const qs = figureQuestions(byId('g_sorts'));
-    expect(qs.map((q) => q.question)).toEqual(['Fill in the table.']);
+    expect(qs[0].question).toBe('Fill in the table.');
     // The row where all three differ first, then the next in the table's order; two rows of three is six cells.
     expect(qs[0].figure.ask).toEqual({ kind: 'fill', rows: [0, 1] });
+  });
+
+  it('asks a comparison the other way too: which thing has these values', () => {
+    const q = figureQuestions(byId('g_sorts')).find((x) => x.figure.ask.kind === 'narrow')!;
+    // Bubble sort is the only one that takes n squared on average.
+    expect(q.question).toBe('Which one is it? Average time: n²');
+    expect(q.options).toEqual(['Bubble sort', 'Merge sort', 'Quick sort']);
+    expect(q.options[q.correct_index]).toBe('Bubble sort');
   });
 
   it('asks nothing of a figure that is only a picture, or one with nothing stated to ask', () => {

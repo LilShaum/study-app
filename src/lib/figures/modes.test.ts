@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeDiagram, type CompareDiagram, type FlowDiagram, type ProcessDiagram, type ResultsDiagram } from '@/schema/diagram';
-import { canFill, canRebuild, cellId, fillCells, fillRows, markFill, markRebuild, rebuildBlanks, sketchProcess, sketchResults, markSketch } from './modes';
+import { canFill, canRebuild, cellId, fillCells, fillRows, markFill, markRebuild, narrowClues, narrowTarget, rebuildBlanks, sketchProcess, sketchResults, markSketch } from './modes';
 
 const flow = (raw: unknown) => normalizeDiagram(raw) as FlowDiagram;
 const chain = (n: number, labels: boolean) =>
@@ -142,5 +142,36 @@ describe('fill in the table', () => {
     const { [cellId(0, 2)]: _gone, ...missing } = right;
     void _gone;
     expect(markFill(fibres, cells, missing)[cellId(0, 2)]).toBe(false);
+  });
+});
+
+describe('which one is it', () => {
+  const table = (rows: string[][]): CompareDiagram => ({
+    kind: 'compare',
+    columns: [{ id: 'x', label: 'X' }, { id: 'y', label: 'Y' }, { id: 'z', label: 'Z' }],
+    rows: rows.map((values, i) => ({ label: `r${i}`, values })),
+  });
+
+  it('gives the fewest clues that leave only the thing asked', () => {
+    const d = table([
+      ['a', 'a', 'b'],
+      ['c', 'd', 'd'],
+    ]);
+    expect(narrowClues(d, 0)).toEqual([1]);
+    expect(narrowClues(d, 2)).toEqual([0]);
+    // Y shares one value with each of the others, so it takes both rows.
+    expect(narrowClues(d, 1)).toEqual([0, 1]);
+  });
+
+  it('asks about the thing that takes most clues, and never one the rows cannot single out', () => {
+    expect(narrowTarget(table([['a', 'a', 'b'], ['c', 'd', 'd']]))).toEqual({ col: 1, clues: [0, 1] });
+    const twins = table([['a', 'a', 'b'], ['c', 'c', 'd']]);
+    expect(narrowClues(twins, 0)).toBeNull();
+    expect(narrowTarget(twins)).toEqual({ col: 2, clues: [0] });
+  });
+
+  it('asks nothing between two things, or of a table whose rows are all the same', () => {
+    expect(narrowTarget({ kind: 'compare', columns: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], rows: [{ label: 'r', values: ['a', 'b'] }] })).toBeNull();
+    expect(narrowTarget(table([['a', 'a', 'a']]))).toBeNull();
   });
 });

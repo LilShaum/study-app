@@ -393,21 +393,24 @@ mechanism, a process or a comparison in words with no figure, and a picture
 would make the relationship clearer than the sentences: the teacher would
 have drawn it on the board.
 
-**Which to draw.** Draw a figure as a `diagram` (see `graphic` below) only
-when it is worth the student's time and the app can draw it well: it is
-central to understanding several of the lecture's ideas, or the slides
-clearly stress it (the bullets walk through it, a summary returns to it,
-the exam would draw it). The aim is the few most illustrative figures, not
-every one on the slides. Any other figure the lecture turns on keeps its
-`graphic` with `why` and `where` and no drawing, so the student is pointed
-to the slide. Draw from what the slides say and nothing else. A study's results chart (bars or
-lines: one measure across conditions, for one or more groups) is redrawn as
-a `results` diagram from the values you can read off it. Where you cannot
-honestly redraw a figure (a labelled anatomical plate, a photograph, a brain
-map, a chart whose values you cannot read), leave out the drawing. Either way, give `where` for a figure that is in the
-student's material: its place, unit included ("slide 10", "page 4", "figure
-3.2"), or the title of its slide when the source has no numbers. A note and
-a pointer to the real figure are worth more than a crude copy.
+**Which to draw.** Draw every figure the lecture turns on that the app can
+draw honestly as a `diagram` (see `graphic` below): parts and links, things
+side by side, a process over time, a curve, a study's results. Drawn in the
+app it can be read on a phone, tapped through and asked about; a pointer to
+a slide cannot. `purpose` then decides how hard it works: `"know"` for a
+figure the lecture relies on, which the student is asked about, and
+`"picture"` for one that only makes an idea clearer, which is drawn and read
+but not asked about. Draw from what the slides say and nothing else. A
+study's results chart (bars or lines: one measure across conditions, for
+one or more groups) is redrawn as a `results` diagram from the values you
+can read off it. Where you cannot honestly redraw a figure (a labelled
+anatomical plate, a photograph, a brain map, a chart whose values you cannot
+read), leave out the drawing: the `graphic` keeps its `why` and `where`, so
+the student is pointed to the real figure. Either way, give `where` for a
+figure that is in the student's material: its place, unit included ("slide
+10", "page 4", "figure 3.2"), or the title of its slide when the source has
+no numbers. A note and a pointer to the real figure are worth more than a
+crude copy.
 
 **An implied comparison**: slides often set two things against each other
 without ever putting them side by side: one is taught on three slides, the

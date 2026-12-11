@@ -1,7 +1,7 @@
 import type { GraphicItem, McqItem } from '@/schema/course';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
-import { canFill, canRebuild, fillRows, rebuildBlanks, sketchProcess, sketchResults } from './modes';
+import { canFill, canRebuild, fillRows, narrowTarget, rebuildBlanks, sketchProcess, sketchResults } from './modes';
 import { asDecisionTree } from '@/lib/lecture/diagram';
 
 /**
@@ -28,6 +28,8 @@ export type FigureAsk =
   | { kind: 'phase'; at: number }
   /** A comparison with the rows that tell its things apart emptied, to fill back in (lib/figures/modes). */
   | { kind: 'fill'; rows: number[] }
+  /** A comparison's thing named from a few of its values (lib/figures/modes narrowClues). */
+  | { kind: 'narrow'; col: number; clues: number[] }
   /** A mechanism: the student pushes the arrows, step by step, and the engine marks them. */
   | { kind: 'arrows' }
   /** A study's results: predict the pattern before the data appear. */
@@ -149,6 +151,17 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
     // row read out in a sentence, was vague and repeated the cards (owner,
     // 2026-12-07). Done on the figure; the options only let every mode treat it as a question.
     out.push({ ...base(g, diagram, { kind: 'fill', rows: fillRows(diagram) }, 'fill'), question: 'Fill in the table.', options: ['Right', 'Not right'], correct_index: 0 });
+  }
+  const narrow = diagram.kind === 'compare' ? narrowTarget(diagram) : null;
+  if (diagram.kind === 'compare' && narrow) {
+    // The table read the other way: from what a thing is like to which thing it is.
+    const clues = narrow.clues.map((r) => `${diagram.rows[r].label}: ${diagram.rows[r].values[narrow.col]}`).join('; ');
+    out.push({
+      ...base(g, diagram, { kind: 'narrow', ...narrow }, 'narrow'),
+      question: `Which one is it? ${clues}`,
+      options: diagram.columns.map((c) => c.label),
+      correct_index: narrow.col,
+    });
   }
 
   if (diagram.kind === 'mechanism') {

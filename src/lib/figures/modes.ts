@@ -378,3 +378,48 @@ export function markFill(d: CompareDiagram, cells: string[], placed: Record<stri
   }
   return out;
 }
+
+/* ------------------------------------------------------------------ */
+/* Which one is it                                                     */
+/* ------------------------------------------------------------------ */
+
+/** At most this many clues: past that it is reading the table back, not telling things apart. */
+const MAX_CLUES = 3;
+
+/**
+ * Which one is it: a few of one thing's values, and the student names the
+ * thing. The other way round from filling the table, and the way a feature
+ * list is used in a lab or on an exam (which fibre, which test, which
+ * tissue). The clues are the fewest rows that leave only that thing, each
+ * picked as the one that rules out most of the others still standing; a
+ * thing that needs more than MAX_CLUES, or that no rows tell apart, is not
+ * asked.
+ */
+export function narrowClues(d: CompareDiagram, col: number): number[] | null {
+  let left = d.columns.map((_, c) => c).filter((c) => c !== col);
+  const clues: number[] = [];
+  const usable = contrastRows(d);
+  while (left.length) {
+    const rules = (r: number) => left.filter((c) => norm(d.rows[r].values[c]) !== norm(d.rows[r].values[col])).length;
+    const next = usable.filter((r) => !clues.includes(r)).sort((a, b) => rules(b) - rules(a) || a - b)[0];
+    if (next === undefined || rules(next) === 0 || clues.length === MAX_CLUES) return null;
+    clues.push(next);
+    left = left.filter((c) => norm(d.rows[next].values[c]) === norm(d.rows[next].values[col]));
+  }
+  return clues.sort((a, b) => a - b);
+}
+
+/**
+ * The thing to ask about: among three things or more, the one that takes
+ * the most clues to single out (a single clue is a lookup), first in the
+ * table's order on a tie. Two things are a coin toss, so not asked.
+ */
+export function narrowTarget(d: CompareDiagram): { col: number; clues: number[] } | null {
+  if (d.columns.length < 3) return null;
+  let best: { col: number; clues: number[] } | null = null;
+  d.columns.forEach((_, col) => {
+    const clues = narrowClues(d, col);
+    if (clues && (!best || clues.length > best.clues.length)) best = { col, clues };
+  });
+  return best;
+}
