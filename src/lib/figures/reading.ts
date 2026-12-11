@@ -225,7 +225,7 @@ const UNIT_WORDS: Record<string, string[]> = {
 };
 
 /** The time axis's unit as one of ours, or null when it is not one. */
-export function unitOf(text: string): string | null {
+function unitOf(text: string): string | null {
   const w = text.trim().toLowerCase().replace(/[()[\].]/g, '');
   for (const [u, names] of Object.entries(UNIT_WORDS)) if (names.includes(w)) return u;
   return null;
