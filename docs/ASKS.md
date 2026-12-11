@@ -629,6 +629,8 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   should regenerate"). Answered: yes, regenerate per lecture with the
   current prompt. Waits on the owner; do not upload the old EPHE 155
   even-out file to the new lectures.
+- **Repo private, app moved to Cloudflare Pages, after finals** (2026-12-11: "sure if cloudflare has no downsides and is free", then "sure after finals"). Plan in `docs/proposals/hosting.md`; the address made one setting (`ARBOROUS_URL`) and a Cloudflare deploy that stays off until its variables are set, in a PR. Open until the new address is live and the repo private.
+- **Free shared AI in the app, both providers** (2026-12-11: "maybe we could leverage the cloudflair ai and the free gemini one. we could get one focused on some tasks, and another focused on things like … help with generating the actual graphs in the app … since they are both free, why not use both?"). A ranked brainstorm of uses went to the owner to pick from; nothing built. The app must keep working fully without it.
 ## Waiting on the owner (do not start)
 
 - Anything that needs a real study log (2026-10-15: "put anything that

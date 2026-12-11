@@ -389,6 +389,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `first-run-general.md`: The first run without a made-up lecture
 - `grade-2026-11-16.md`: Arborous graded against its goals
 - `heatmap.md`: A heatmap of study each day
+- `hosting.md`: Moving off GitHub Pages: a private repo, the app on Cloudflare Pages
 - `icon.md`: The app icon
 - `interactive.md`: Interactive figures for any course: a general framework
 - `learn.md`: Learn: what it lacks

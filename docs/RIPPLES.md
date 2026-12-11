@@ -30,3 +30,4 @@ Before a change is committed:
 | Anything a student reads | Help, the first run (`Onboarding`), What's new, tests that match the copy, `node scripts/ui-dashes.mjs` |
 | The generator prompt's rules, or what a lecture must contain | `docs/rubric.md` (its targets), `src/lib/checks/rubric.ts` and its test, `.claude/skills/generate-lecture`, `courseHealth.ts` (a fault the app can see), `buildFixPrompt` |
 | The memory model or scheduling | the simulator, Today, Review, the adaptive quiz's planner, Progress's forecast |
+| The app's address or where it is hosted | `ARBOROUS_URL` in `vite.config.ts` (base path, `index.html`'s `__SITE__`, `public/404.html` and the manifest's `__BASE__`), both deploy workflows and their live checks, `scripts/screenshots.mjs`, the Supabase Site URL, `APP` in `supabase/functions/arborous-push`, `docs/proposals/hosting.md` |
