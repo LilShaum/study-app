@@ -116,7 +116,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `PreviewCard.tsx`: Shows a flashcard open, question and answer together, to read before it is asked in Learn.
 - `ProblemCard.tsx`: The card for a problem: the student enters an answer, it is checked, and the steps are shown.
 - `ProcessView.tsx`: A process over time: several traces on one time axis, read together at the moment the student drags to, with the phase named and what the lecture says happens in it (docs/proposals/interactive.md, "Scrub through time", "Change the history").
-- `RebuildView.tsx`: Rebuild a pathway (lib/figures/modes): some parts' names are lifted off and set out below; the student puts each back where it belongs, with the arrows, and what travels along them, as the clues.
+- `RebuildView.tsx`: Rebuild a pathway (lib/figures/modes): some parts' names are lifted off and set out below (and under a place once it is tapped); the student puts each back where it belongs, with the arrows, and what travels along them, as the clues.
 - `RecallCard.tsx`: Shows a term's meaning and asks the student to type the word, graded against accepted forms.
 - `RelatedTerms.tsx`: A term's neighbours, to tell it apart from: the generator's `related_terms`, the terms the lecture sets beside it.
 - `ResultsView.tsx`: A study's results, redrawn from the slide's chart (lib/figures/results): one measure across conditions, a bar (or a point on a line) for each group, in the book's ink.
