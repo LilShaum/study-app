@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { markRebuild } from '@/lib/figures/modes';
 import { shuffle } from '@/lib/ui/shuffle';
@@ -8,7 +8,7 @@ import { Measured } from './DrawnDiagram';
 
 /**
  * Rebuild a pathway (lib/figures/modes): some parts' names are lifted off
- * and set out below; the student puts each back where it belongs, with the
+ * and set out below (and under a place once it is tapped); the student puts each back where it belongs, with the
  * arrows, and what travels along them, as the clues. Drag a name onto its
  * place, or tap it, then its place (or the place, then the name); tap a
  * placed name to take it back.
@@ -113,39 +113,66 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
 
   const wrong = marks ? blanks.filter((b) => !marks[b]) : [];
 
+  // The names open under the place just tapped, so on a phone they are where the
+  // empty place is, not below the whole figure (phone check, 2026-12-11), as fill in the table does.
+  const box = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<{ top: number; left: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = held.slot && box.current?.querySelector<HTMLElement>(`[data-part="${CSS.escape(held.slot)}"]`);
+    if (!el || !box.current) return setAt(null);
+    const b = box.current.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const width = Math.min(b.width, 288);
+    setAt({
+      top: r.bottom - b.top + 6,
+      left: Math.max(0, Math.min(r.left - b.left + r.width / 2 - width / 2, b.width - width)),
+    });
+  }, [held.slot]);
+  const left = tray.filter((id) => !used.has(id));
+
   return (
     <div data-diagram className="w-full" role="group" aria-label={`${title}, to rebuild`}>
-      <Measured
-        parts={diagram.parts}
-        links={diagram.links}
-        ring={drawsAsRing(diagram)}
-        diagram={diagram}
-        renderPart={renderPart}
-        linkState={() => 'rest'}
-        version={JSON.stringify([placed, held, marks, drag.over])}
-      />
+      <div ref={box} className="relative">
+        <Measured
+          parts={diagram.parts}
+          links={diagram.links}
+          ring={drawsAsRing(diagram)}
+          diagram={diagram}
+          renderPart={renderPart}
+          linkState={() => 'rest'}
+          version={JSON.stringify([placed, held, marks, drag.over])}
+        />
+        {held.slot && at && !marks && left.length > 0 && (
+          <div className="absolute z-10 w-[18rem] max-w-full rounded-lg border border-accent bg-bg p-2" style={{ top: at.top, left: at.left }}>
+            <p className="text-small text-text-2">Which name goes here?</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {left.map((id) => (
+                <button key={id} type="button" onClick={() => tapName(id)} className="piece">
+                  {byId.get(id)?.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       {!marks && (
         <div className="mt-5 border-t border-border pt-3">
-          <p className="mark text-text-3">{full ? 'All placed' : held.slot ? 'Which name goes there?' : held.name ? 'Now tap its place' : 'Drag each name to its place, or tap it, then the place'}</p>
+          <p className="mark text-text-3">{full ? 'All placed' : held.slot ? 'Or pick it here' : held.name ? 'Now tap its place' : 'Tap a place to fill it, or drag a name onto it'}</p>
           <ul className={full ? 'hidden' : 'mt-2 flex flex-wrap gap-2'}>
-            {tray
-              .filter((id) => !used.has(id))
-              .map((id) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    aria-pressed={held.name === id}
-                    onClick={() => tapName(id)}
-                    {...drag.source(id, byId.get(id)?.label ?? '')}
-                    className={
-                      'piece touch-none ' + (drag.dragging === id ? 'opacity-30' : '')
-                    }
-                  >
-                    {byId.get(id)?.label}
-                  </button>
-                </li>
-              ))}
+            {left.map((id) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  aria-pressed={held.name === id}
+                  onClick={() => tapName(id)}
+                  {...drag.source(id, byId.get(id)?.label ?? '')}
+                  className={'piece touch-none ' + (drag.dragging === id ? 'opacity-30' : '')}
+                >
+                  {byId.get(id)?.label}
+                </button>
+              </li>
+            ))}
           </ul>
           <button type="button" className="press press-ink mt-3" disabled={!full} onClick={check}>
             Check
