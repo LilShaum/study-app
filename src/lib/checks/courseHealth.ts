@@ -4,6 +4,7 @@
  */
 import type { Course, StudyItem } from '@/schema/course';
 import { normalizeDiagram } from '@/schema/diagram';
+import { cycleOf, readingProblems, turns, wordsAbout, type ReadingProblem } from '../figures/reading';
 import { analyseCourseGaps, type CourseGaps } from '../prompts/courseGaps';
 import { itemPrompt } from '@/schema/fragment';
 import { coversTokens, normaliseTerm, termTokens } from '../grading/termMatch';
@@ -361,6 +362,38 @@ export function analyseCourseHealth(course: Course): CourseHealth {
     });
   }
 
+  // A graph whose own words point at what its plot does not show: a gap from
+  // one peak to the next on a plot with one peak, a period the line does not
+  // repeat at, a moment past the end of the time axis (lib/figures/reading;
+  // the owner, 2026-12-11, on a wave whose caption measured to "where the
+  // next peak would be"). The student is told to read what is not there.
+  const misread: { id: string; title: string; problem: ReadingProblem }[] = [];
+  for (const i of items) {
+    if (i.type !== 'graphic' || i.diagram === undefined) continue;
+    const d = normalizeDiagram(i.diagram);
+    if (d?.kind !== 'process') continue;
+    const words = [i.caption, i.why].filter(Boolean).join(' ');
+    // A gap or a period is read against the line a sentence names; a moment past the axis, against the whole figure.
+    const problem =
+      d.traces.map((tr) => readingProblems(wordsAbout(words, tr.label, d.traces.map((x) => x.label)), d.time, cycleOf(tr.points), turns(tr.points)).find((p) => p.kind !== 'outside')).find(Boolean) ??
+      readingProblems(words, d.time, null)[0];
+    if (problem) misread.push({ id: i.id, title: i.title, problem });
+  }
+  if (misread.length) {
+    const say = (p: ReadingProblem) =>
+      p.kind === 'one-turn'
+        ? `measures from one ${p.turn} to the next, but the plot shows one${p.other ? ` (it does show a whole cycle ${p.other.kind} to ${p.other.kind}, about ${+p.other.period.toPrecision(2)})` : ''}`
+        : p.kind === 'period'
+          ? `says a cycle takes ${p.said}, but the line repeats about every ${+p.read.toPrecision(2)}`
+          : `points at ${p.said}, past the end of the plot`;
+    findings.push({
+      id: 'graph-words-mismatch',
+      severity: 'warning',
+      message: `${misread.length === 1 ? 'A graph’s words point' : `${misread.length} graphs’ words point`} at something the plot does not show: ${misread.map((m) => `“${m.title}” ${say(m.problem)}`).join('; ')}.`,
+      items: misread.map((m) => m.id),
+    });
+  }
+
   /* ---- coverage against the generator's own declared inventory ---- */
   // Terms the generator says the notes only name were never meant to get a
   // definition (prompts/generator.md), so they are not counted as missing.
@@ -667,6 +700,7 @@ const GROUPS: Record<string, FindingGroup> = {
   'written-many': 'fix',
   'unsafe-svg': 'fix',
   'diagram-undrawable': 'fix',
+  'graph-words-mismatch': 'fix',
   'unclear-figures': 'slides',
   'uncovered-slides': 'slides',
   'untested-figures': 'slides',

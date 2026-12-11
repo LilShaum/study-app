@@ -314,6 +314,30 @@ step was right first time; the practice test leaves it out, since it marks
 at the end. Where a figure's `joins` names a connection the lecture makes,
 the app finds its steps through the figures' shared `term`s and asks which
 way each goes (lib/figures/chains), never a chain the lecture did not list.
+A pathway is asked as a lesion (Cut and send, lib/figures/trace): with
+two or more starts, which still get through a cut part; with one start
+that branches, which ends are still reached; never on a chain of causes.
+A figure whose links say what raises or lowers what (an `effect`, or a
+block), with at least one that lowers, can be pushed (lib/figures/signs,
+figure-foundation §17). In Learn, Push a part sits beside Cut and send:
+tap a part, push it up or down, and the change spreads step by step, each
+part it reaches marked with which way it goes, every link that turns the
+change over drawn in the warning colour and named in its own words (two
+turns said to cancel), a loop's return called negative or positive
+feedback. Routes that disagree are said to pull a part both ways, never
+weighed; an arrow with no sign claims nothing past it; a part the slides
+only block is held back more or less, never said to rise. Asked, the push
+is the lecture's own what-if on one part, else a loop from its first part,
+else a part nothing leads into, raised, and only where a route turns the
+change over: the student says which way two or three parts two steps or
+more out go (and, for a loop, whether the change comes back to push the
+part back or further), then sees it spread; right only if all were. That
+what-if is not asked again in words, and the practice test leaves it out.
+Pathways drawn as separate figures that share two or more `term`s are
+joined into one (lib/figures/pathways), so a cut shared structure stops
+every pathway through it and each keeps its own route; that question is
+asked after the last of their sections, in every mode but Browse; the
+practice test leaves it out, since it marks at the end.
 
 **Working means.** Findings are plain, each says what to do, and none
 blocks studying. They are grouped by what they ask (`findingGroup`): to
@@ -1226,15 +1250,50 @@ measured against.
   different units. Each line is named at its end with how much it changed,
   and the reading below lists each value and its change since the start
   (lib/figures/processLayout.ts; the owner, 2026-12-07).
+  Every line is drawn smooth through its points, never past them (a
+  monotone curve, lib/figures/reading.ts), and the dot and readings sit on
+  that curve. A line that repeats has one whole cycle the plot shows
+  marked, turn to the same turn, with how long it takes and how far it
+  swings read out, so the student never reads a gap that runs past the
+  plot's edge (the owner, 2026-12-11, 51 Pegasi). A line repeats when
+  three turns of one kind come evenly, or two do with the stretch between
+  them shaped like one swing (same height, the other turn near halfway,
+  not lying flat), so one heartbeat's two atrial bumps or a receptor's
+  burst at a press and at its release are never called a rhythm. The
+  check on a graph's words reads, on a plot of several lines, only the
+  sentences that name the line. Under a question about
+  the figure as a whole, the graph shows no moment: no cursor, no phase in
+  bold, no reading; under a which-phase question, only the asked moment.
+  The lecture check flags a graph whose caption measures peak to next
+  peak on a plot that shows one, gives a period the line does not repeat
+  at, or points past the time axis.
   A figure's own modes (lib/figures/modes.ts, docs/proposals/figure-modes.md;
   the owner, 2026-12-07: "high yield", never interactive for show): a
   pathway that splits, joins or names what travels is rebuilt (its names
   lifted off, put back, each wrong place marked with what it receives and
-  sends); a graph over time, or a study's results with no written
-  prediction, is sketched first and the real ones drawn over, marked on
-  each rise and fall, never on exact values, with nothing on screen that
-  gives the shape away. Both come back like any question, except in the
-  practice test. A question with `on_figure` shows that figure above it.
+  sends); a graph over time is sketched first and the real line drawn
+  over, marked on each rise and fall, never on exact values, with nothing
+  on screen that gives the shape away. A line's handles sit on its start,
+  its turns and its end, and the real line drawn back is the whole line,
+  smooth; a line that repeats is not sketched, since "up, down, up" tests
+  nothing (the owner, 2026-12-11: "what is this meant to teach me at
+  all"). Both come back like any question, except in the practice test. A
+  comparison is filled in: its telling rows emptied whole, each value
+  dragged or tapped into place, wrong ones marked; a row of amounts stays
+  out among three things or more, where placing it is memorising and the
+  order question asks it, and is kept between two, where which is higher
+  is the contrast. Which one is it asks the other way, a few of one
+  thing's values and the student names the thing, only when it takes two
+  clues or more to single out, never from a row where each thing has its
+  own value (that is a lookup), with the clues and what each ruled out
+  marked after. A table whose rows hold amounts in one unit
+  (lib/figures/amounts) can also be seen on a scale (each amount as a
+  mark, a log scale where they span a hundredfold) and, where the lecture
+  names the `axis` the rows are read against, as a pattern against it;
+  from them come put these in order, which way does this go as the axis
+  grows, and which one breaks the pattern, never a pattern the lecture did
+  not draw an axis for. A question with `on_figure` shows that figure
+  above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a

@@ -1,12 +1,18 @@
 import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompareDiagram, Diagram, DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
-import { asDecisionTree, boxEdgePoint, drawsAsRing, flowRows, isWaypoint, whatIfEffect, type WhatIfEffect } from '@/lib/lecture/diagram';
+import { asDecisionTree, drawsAsRing, flowRows, isWaypoint, linkShape, labelLines, placeLabels, ringPositions, whatIfEffect, type LinkShape, type Rect, type WhatIfEffect } from '@/lib/lecture/diagram';
 import { TreeView } from './TreeView';
 import { CurveView } from './CurveView';
 import { ModelView } from './ModelView';
 import { ProcessView } from './ProcessView';
 import { MechanismFigure } from './MechanismFigure';
 import { ResultsView } from './ResultsView';
+import { ScaleView, TrendView } from './AmountViews';
+import { amountRows, trends } from '@/lib/figures/amounts';
+import { canTrace } from '@/lib/figures/trace';
+import { TraceView } from './TraceView';
+import { canPush } from '@/lib/figures/signs';
+import { PushView } from './PushView';
 
 /**
  * A diagram the app draws from the generator's description
@@ -16,6 +22,8 @@ import { ResultsView } from './ResultsView';
  * - **Step through it**: one part at a time, in the order written, its note
  *   beside the drawing; what is still to come stays faint.
  * - **Tap a part** for what it is or does.
+ * - **Push a part** (a figure whose links say raises or lowers): push one
+ *   up or down and watch which way each part goes (PushView).
  * - **What if …?**: a failure the lecture teaches (a part damaged, a link
  *   cut), with what fails drawn dashed and what is affected marked,
  *   and the consequence in words.
@@ -32,10 +40,10 @@ type Box = { x: number; y: number; w: number; h: number };
  * a what-if already tried, a process stopped at a moment with its phases
  * unnamed.
  */
-export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number> };
+export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number>; /** A table: the answer's column and the rows that pinned it, marked once answered. */ mark?: { col: number; rows: number[] }; /** A table seen through one of its lenses (lib/figures/amounts): an amount row on a scale, or a pattern against the axis. */ lens?: { view: 'scale'; row: number; mark?: number; yours?: number[] } | { view: 'trend'; row: number; showOdd?: boolean } };
 
 export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
-  if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'compare') return <CompareLenses diagram={diagram} title={title} still={still} focus={focus} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;
   if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} />;
@@ -57,6 +65,10 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState<number | null>(null);
   const [whatIfAt, setWhatIfAt] = useState<number | null>(whatIf != null && diagram.what_ifs[whatIf] ? whatIf : null);
+  const [tracing, setTracing] = useState(false);
+  const traceable = useMemo(() => !still && canTrace(diagram), [diagram, still]);
+  const [pushing, setPushing] = useState(false);
+  const pushable = useMemo(() => !still && canPush(diagram), [diagram, still]);
 
   const partsById = useMemo(() => new Map(diagram.parts.map((p) => [p.id, p])), [diagram.parts]);
   const effect = useMemo(
@@ -85,6 +97,24 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
     if (selected === id) return 'current';
     return 'rest';
   };
+
+  if (tracing || pushing) {
+    return (
+      <div>
+        {tracing ? <TraceView diagram={diagram} title={title} /> : <PushView diagram={diagram} title={title} />}
+        <button
+          type="button"
+          className="press mt-3"
+          onClick={() => {
+            setTracing(false);
+            setPushing(false);
+          }}
+        >
+          ← Back to the figure
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div data-diagram className="w-full" role="group" aria-label={title}>
@@ -142,6 +172,32 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
                 }}
               >
                 Step through it
+              </button>
+            )}
+            {!stepping && traceable && (
+              <button
+                type="button"
+                className="press"
+                onClick={() => {
+                  setWhatIfAt(null);
+                  setSelected(null);
+                  setTracing(true);
+                }}
+              >
+                Cut and send
+              </button>
+            )}
+            {!stepping && pushable && (
+              <button
+                type="button"
+                className="press"
+                onClick={() => {
+                  setWhatIfAt(null);
+                  setSelected(null);
+                  setPushing(true);
+                }}
+              >
+                Push a part
               </button>
             )}
           </div>
@@ -271,6 +327,8 @@ export function Measured({
   const ref = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Record<string, Box>>({});
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const [labelSizes, setLabelSizes] = useState<Record<string, { w: number; h: number }[]>>({});
+  const probe = useRef<SVGTextElement>(null);
 
   const { slots, waypoints, backLinks } = useMemo(
     () => (ring ? { slots: [] as string[][], waypoints: new Map<string, string[]>(), backLinks: new Set<string>() } : flowRows(diagram)),
@@ -290,7 +348,8 @@ export function Measured({
     });
     setBoxes(next);
     setSize({ w: el.offsetWidth, h: el.offsetHeight });
-  }, []);
+    setLabelSizes(Object.fromEntries(links.filter((l) => l.label).map((l) => [l.id, labelWays(l.label!).map((w) => labelSize(w, probe.current))])));
+  }, [links]);
 
   useLayoutEffect(() => {
     measure();
@@ -305,13 +364,64 @@ export function Measured({
 
   // A ring's radius follows the width it is given, so once the width is
   // known the parts move and must be measured again where they landed.
-  const ringLayout = ring ? ringPositions(parts.length, size.w) : null;
+  // Parts linked both ways also draw a line outside the ring, which needs room.
+  const anyTwoWay = links.some((l) => links.some((o) => o.from === l.to && o.to === l.from));
+  const ringLayout = ring ? ringPositions(parts.length, size.w, anyTwoWay) : null;
   useLayoutEffect(() => {
     if (ring) measure();
   }, [ring, size.w, measure]);
 
+  // Every line first, then every label, each kept off the parts, the lines
+  // and the labels placed before it (lib/lecture/diagram placeLabels).
+  const rightEdge = Math.max(0, ...Object.values(boxes).map((x) => x.x + x.w));
+  const center = ringLayout ? { x: size.w / 2, y: ringLayout.height / 2 } : null;
+  const backOrder = links.filter((l) => backLinks.has(l.id)).map((l) => l.id);
+  const drawn = links.flatMap((l) => {
+    const a = boxes[l.from];
+    const b = boxes[l.to];
+    if (!a || !b) return [];
+    // Each link back up the page gets its own lane, so two never share a line.
+    const lane = backOrder.indexOf(l.id);
+    const shape = linkShape(a, b, {
+      rail: lane >= 0 ? rightEdge + 14 + lane * 9 : null,
+      center,
+      twoWay: !!center && links.some((o) => o.from === l.to && o.to === l.from),
+      via: (waypoints.get(l.id) ?? [])
+        .map((w) => boxes[w])
+        .filter(Boolean)
+        .map((w) => ({ x: w.x + w.w / 2, y: w.y + w.h / 2 })),
+    });
+    return [{ link: l, shape }];
+  });
+  const partBoxes = Object.entries(boxes)
+    .filter(([id]) => !isWaypoint(id))
+    .map(([, b]) => b);
+  const labelAt = placeLabels(
+    drawn
+      .filter((x) => x.link.label)
+      .map((x) => ({
+        id: x.link.id,
+        shape: x.shape,
+        sizes: labelSizes[x.link.id] ?? labelWays(x.link.label!).map((w) => labelSize(w, null)),
+      })),
+    partBoxes,
+    { w: size.w, h: ringLayout ? ringLayout.height : size.h },
+    drawn.map((x) => x.shape.line),
+  );
+
+  // The ring keeps room round it for labels that may go there; once they are
+  // placed, the drawing starts and ends a little past whatever reaches furthest.
+  const reach = [
+    ...partBoxes.flatMap((b) => [b.y, b.y + b.h]),
+    ...[...labelAt.values()].flatMap((l) => [l.rect.y, l.rect.y + l.rect.h]),
+    ...drawn.flatMap((x) => x.shape.line.map((p) => p.y)),
+  ];
+  const lift = ringLayout && partBoxes.length ? Math.max(0, Math.min(...reach) - 12) : 0;
+  // The drawing is pulled up by `lift`, so its height still runs from its own top.
+  const ringHeight = ringLayout ? (partBoxes.length ? Math.min(ringLayout.height, Math.max(...reach) + 12) : ringLayout.height) : 0;
+
   return (
-    <div ref={ref} className="relative w-full" style={ringLayout ? { height: ringLayout.height } : undefined}>
+    <div ref={ref} className="relative w-full" style={ringLayout ? { height: ringHeight, marginTop: -lift } : undefined}>
       {ringLayout ? (
         parts.map((p, i) => (
           <div
@@ -323,7 +433,7 @@ export function Measured({
           </div>
         ))
       ) : (
-        <div className={'flex flex-col gap-y-11 py-1 ' + (hasRail ? 'pr-7' : '')}>
+        <div className={'flex flex-col gap-y-11 py-1'} style={hasRail ? { paddingRight: 20 + backLinks.size * 9 } : undefined}>
           {slots.map((row, r) => (
             // One row never wraps: a second line would put parts under parts
             // and send the arrows through them. The parts narrow instead.
@@ -342,23 +452,10 @@ export function Measured({
       )}
 
       <svg className="pointer-events-none absolute inset-0 overflow-visible" width={size.w} height={size.h} aria-hidden>
-        {links.map((l) => {
-          const a = boxes[l.from];
-          const b = boxes[l.to];
-          if (!a || !b) return null;
-          return (
-            <LinkPath
-              key={l.id}
-              link={l}
-              a={a}
-              b={b}
-              style={styleOf(l)}
-              rail={backLinks.has(l.id) ? Math.max(...Object.values(boxes).map((x) => x.x + x.w)) + 14 : null}
-              via={(waypoints.get(l.id) ?? []).map((w) => boxes[w]).filter(Boolean).map((w) => ({ x: w.x + w.w / 2, y: w.y + w.h / 2 }))}
-              center={ringLayout ? { x: size.w / 2, y: ringLayout.height / 2 } : null}
-            />
-          );
-        })}
+        <text ref={probe} className="diagram-link-label" visibility="hidden" />
+        {drawn.map(({ link, shape }) => (
+          <LinkPath key={link.id} link={link} shape={shape} label={labelAt.get(link.id)} style={styleOf(link)} />
+        ))}
       </svg>
     </div>
   );
@@ -377,19 +474,6 @@ function offsetIn(node: HTMLElement, root: HTMLElement): { x: number; y: number 
   return { x: (a.left - b.left) / k, y: (a.top - b.top) / k };
 }
 
-function ringPositions(n: number, width: number) {
-  const w = Math.max(width, 260);
-  const slot = Math.min(176, w * 0.36);
-  const rx = w / 2 - slot / 2;
-  const ry = Math.min(rx, 150);
-  const height = ry * 2 + 90;
-  const points = Array.from({ length: n }, (_, i) => {
-    const t = (i / n) * Math.PI * 2;
-    return { x: w / 2 + rx * Math.sin(t), y: height / 2 - ry * Math.cos(t) };
-  });
-  return { points, slot, height };
-}
-
 const LINK_CLASS: Record<LinkStyle, string> = {
   rest: 'text-text-3',
   on: 'text-text',
@@ -398,70 +482,8 @@ const LINK_CLASS: Record<LinkStyle, string> = {
   affected: 'text-warning',
 };
 
-function LinkPath({
-  link,
-  a,
-  b,
-  style,
-  rail,
-  center,
-  via = [],
-}: {
-  link: DiagramLink;
-  a: Box;
-  b: Box;
-  style: LinkStyle;
-  rail: number | null;
-  center: { x: number; y: number } | null;
-  /** Points the line passes through on its way, in rows it skips. */
-  via?: { x: number; y: number }[];
-}) {
-  const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
-  const bc = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
-  let d: string;
-  let end: { x: number; y: number };
-  let dir: { x: number; y: number };
-  let mid: { x: number; y: number };
-  let inward: 'start' | 'end' = 'start';
-
-  if (rail != null) {
-    // A link back up the page runs up the right-hand side.
-    const s = { x: a.x + a.w + 3, y: ac.y };
-    end = { x: b.x + b.w + 3, y: bc.y };
-    d = `M${s.x},${s.y} H${rail} V${end.y} H${end.x}`;
-    dir = { x: -1, y: 0 };
-    mid = { x: rail, y: (s.y + end.y) / 2 };
-  } else if (center) {
-    // Round a ring: bowed outward, away from the centre.
-    const m = { x: (ac.x + bc.x) / 2, y: (ac.y + bc.y) / 2 };
-    const out = { x: m.x - center.x, y: m.y - center.y };
-    const len = Math.hypot(out.x, out.y) || 1;
-    const bow = Math.hypot(bc.x - ac.x, bc.y - ac.y) * 0.18;
-    const c = { x: m.x + (out.x / len) * bow, y: m.y + (out.y / len) * bow };
-    const s = boxEdgePoint(a, c.x, c.y);
-    end = boxEdgePoint(b, c.x, c.y);
-    d = `M${s.x},${s.y} Q${c.x},${c.y} ${end.x},${end.y}`;
-    dir = unit(end.x - c.x, end.y - c.y);
-    mid = { x: 0.25 * s.x + 0.5 * c.x + 0.25 * end.x, y: 0.25 * s.y + 0.5 * c.y + 0.25 * end.y };
-    // Set inside the ring, where there is room, never off the page's edge.
-    inward = mid.x > center.x ? 'end' : 'start';
-  } else if (via.length) {
-    // Down through the rows it skips, beside the parts there.
-    const first = via[0];
-    const last = via[via.length - 1];
-    const s = boxEdgePoint(a, first.x, first.y);
-    end = boxEdgePoint(b, last.x, last.y);
-    d = `M${s.x},${s.y} ` + via.map((p) => `L${p.x},${p.y}`).join(' ') + ` L${end.x},${end.y}`;
-    dir = unit(end.x - last.x, end.y - last.y);
-    mid = { x: (s.x + first.x) / 2, y: (s.y + first.y) / 2 };
-  } else {
-    const s = boxEdgePoint(a, bc.x, bc.y);
-    end = boxEdgePoint(b, ac.x, ac.y);
-    d = `M${s.x},${s.y} L${end.x},${end.y}`;
-    dir = unit(end.x - s.x, end.y - s.y);
-    mid = { x: (s.x + end.x) / 2, y: (s.y + end.y) / 2 };
-  }
-
+function LinkPath({ link, shape, label, style }: { link: DiagramLink; shape: LinkShape; label?: { rect: Rect; pick: number; onLine?: boolean }; style: LinkStyle }) {
+  const { end, dir } = shape;
   const n = { x: -dir.y, y: dir.x };
   const head =
     link.kind === 'blocks'
@@ -471,32 +493,60 @@ function LinkPath({
   return (
     <g className={LINK_CLASS[style] + ' transition-opacity duration-150 motion-reduce:transition-none'}>
       <path
-        d={d}
+        d={shape.d}
         fill="none"
         stroke="currentColor"
         strokeWidth={style === 'rest' || style === 'faint' ? 1.25 : 1.75}
         strokeDasharray={style === 'broken' ? '5 4' : undefined}
       />
       <path d={head} fill="none" stroke="currentColor" strokeWidth={link.kind === 'blocks' ? 2.25 : 1.5} strokeLinecap="round" strokeLinejoin="round" />
-      {link.label && (
-        <text
-          x={inward === 'end' ? mid.x - 6 : mid.x + 6}
-          y={mid.y}
-          textAnchor={inward}
-          dominantBaseline="middle"
-          fill="currentColor"
-          className="diagram-link-label"
-        >
-          {link.label}
+      {link.label && label?.onLine && (
+        // Set on its own line: the line breaks for the words.
+        <rect x={label.rect.x} y={label.rect.y} width={label.rect.w} height={label.rect.h} fill="var(--color-bg)" />
+      )}
+      {link.label && label && (
+        <text x={label.rect.x + label.rect.w / 2} y={label.rect.y + label.rect.h / 2} textAnchor="middle" fill="currentColor" className="diagram-link-label">
+          {labelWays(link.label)[label.pick].map((line, i, all) => (
+            // Centred as a block on the place found for it.
+            <tspan key={i} x={label.rect.x + label.rect.w / 2} dy={i === 0 ? `${0.35 - (all.length - 1) * 0.575}em` : '1.15em'}>
+              {line}
+            </tspan>
+          ))}
         </text>
       )}
     </g>
   );
 }
 
-function unit(x: number, y: number) {
-  const len = Math.hypot(x, y) || 1;
-  return { x: x / len, y: y / len };
+/** The ways a label may be set, tried in order: whole (or in two lines when long), then on shorter lines. */
+const labelWays = (text: string) => {
+  const ways = [labelLines(text), labelLines(text, 8)];
+  return ways[1].length === ways[0].length ? ways.slice(0, 1) : ways;
+};
+
+/**
+ * How much room a label's words take, read from the label's own type (the
+ * probe carries its class). Where the page cannot measure text (a test
+ * runner), an estimate a little wider than the face's average letter.
+ */
+let measurer: CanvasRenderingContext2D | null | undefined;
+function labelSize(lines: string[], probe: SVGTextElement | null): { w: number; h: number } {
+  const style = probe && typeof getComputedStyle === 'function' ? getComputedStyle(probe) : null;
+  const px = (style && parseFloat(style.fontSize)) || 12;
+  if (measurer === undefined) {
+    measurer = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent) ? null : document.createElement('canvas').getContext('2d');
+  }
+  if (measurer && style) {
+    measurer.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return {
+      w: Math.ceil(Math.max(...lines.map((l) => measurer!.measureText(l).width))),
+      h: Math.ceil(px * 1.15 * lines.length),
+    };
+  }
+  return {
+    w: Math.ceil(Math.max(...lines.map((l) => l.length)) * px * 0.56),
+    h: Math.ceil(px * 1.15 * lines.length),
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -504,11 +554,72 @@ function unit(x: number, y: number) {
 /* ------------------------------------------------------------------ */
 
 /**
+ * A table, and when its rows hold amounts, the other ways to see them
+ * (docs/proposals/figure-foundation.md §4c): each amount on a scale, and
+ * the pattern against the axis the lecture named. A toggle on the same
+ * figure, never a figure of its own, so a lecture gets no more figures for it.
+ */
+function CompareLenses({ diagram, title, still, focus }: { diagram: CompareDiagram; title: string; still: boolean; focus?: DiagramFocus }) {
+  const amounts = useMemo(() => amountRows(diagram), [diagram]);
+  const pattern = useMemo(() => trends(diagram), [diagram]);
+  const scalable = diagram.columns.length >= 3 ? amounts : [];
+  const [view, setView] = useState<'table' | 'scale' | 'trend'>('table');
+  const [row, setRow] = useState(0);
+  const lens = focus?.lens;
+  if (lens?.view === 'scale') {
+    const a = amounts.find((x) => x.row === lens.row);
+    if (a) return <ScaleView diagram={diagram} row={a} mark={lens.mark} yours={lens.yours} />;
+  }
+  if (lens?.view === 'trend') {
+    const t = pattern.find((x) => x.y.row === lens.row);
+    if (t) return <TrendView diagram={diagram} trend={t} showOdd={lens.showOdd} />;
+  }
+  if (still || scalable.length === 0) return <CompareView diagram={diagram} title={title} still={still} mark={focus?.mark} />;
+
+  const views: { id: typeof view; label: string }[] = [
+    { id: 'table', label: 'Table' },
+    { id: 'scale', label: 'On a scale' },
+    ...(pattern.length ? [{ id: 'trend' as const, label: 'The pattern' }] : []),
+  ];
+  const choices = view === 'scale' ? scalable.map((a) => ({ key: a.row, label: a.label })) : view === 'trend' ? pattern.map((t) => ({ key: t.y.row, label: t.y.label })) : [];
+  const picked = choices.find((c) => c.key === row)?.key ?? choices[0]?.key;
+  const pick = 'tap-safe px-0.5 text-small';
+  const on = 'text-accent underline decoration-accent decoration-2 underline-offset-4';
+  return (
+    <div className="w-full">
+      <div role="radiogroup" aria-label="How to see the table" className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        {views.map((v) => (
+          <button key={v.id} type="button" role="radio" aria-checked={view === v.id} onClick={() => setView(v.id)} className={`${pick} ${view === v.id ? on : 'text-text-2 hover:text-text'}`}>
+            {v.label}
+          </button>
+        ))}
+      </div>
+      {choices.length > 1 && (
+        <div role="radiogroup" aria-label="Which row" className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-micro">
+          {choices.map((c) => (
+            <button key={c.key} type="button" role="radio" aria-checked={picked === c.key} onClick={() => setRow(c.key)} className={`tap-safe px-0.5 ${picked === c.key ? 'font-semibold text-text' : 'text-text-3 hover:text-text'}`}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === 'table' ? (
+        <CompareView diagram={diagram} title={title} still={still} mark={focus?.mark} />
+      ) : view === 'scale' ? (
+        <ScaleView diagram={diagram} row={scalable.find((a) => a.row === picked) ?? scalable[0]} />
+      ) : (
+        <TrendView diagram={diagram} trend={pattern.find((t) => t.y.row === picked) ?? pattern[0]} />
+      )}
+    </div>
+  );
+}
+
+/**
  * Two to four things set against each other on the same rows. Pick one to
  * read it alone; the rows where they differ are the ones in full ink, and
  * the rows they share step back, since the difference is what is asked.
  */
-function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title: string; still: boolean }) {
+function CompareView({ diagram, title, still, mark }: { diagram: CompareDiagram; title: string; still: boolean; mark?: { col: number; rows: number[] } }) {
   const [focus, setFocus] = useState<number | null>(null);
   const n = diagram.columns.length;
   const differs = diagram.rows.map((r) => new Set(r.values.map((v) => v.trim().toLowerCase())).size > 1);
@@ -523,7 +634,7 @@ function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title
     <div className={grid ? 'grid items-end gap-x-3 border-b border-border-strong pb-2' : 'flex flex-wrap gap-x-4 gap-y-1 border-b border-border-strong pb-2'} style={grid ? cols : undefined}>
       {diagram.columns.map((c, i) =>
         still ? (
-          <span key={c.id} className="font-display text-small font-semibold leading-snug text-text">
+          <span key={c.id} className={'font-display text-small font-semibold leading-snug ' + (mark?.col === i ? 'text-success underline decoration-2 underline-offset-4' : 'text-text')}>
             {c.label}
           </span>
         ) : (
@@ -550,7 +661,8 @@ function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title
       <dl className="divide-y divide-border">
         {diagram.rows.map((row, r) => (
           <div key={r} className="py-2.5">
-            <dt className="mark text-text-3">
+            <dt className={'mark ' + (mark?.rows.includes(r) ? 'text-text' : 'text-text-3')}>
+              {mark?.rows.includes(r) && <span aria-hidden>→ </span>}
               {row.label}
               {!differs[r] && <span className="normal-case tracking-normal"> · {same}</span>}
             </dt>
@@ -561,7 +673,7 @@ function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title
             ) : grid ? (
               <dd className="mt-1 grid gap-x-3 text-small leading-snug text-text" style={cols}>
                 {diagram.columns.map((c, i) => (
-                  <span key={c.id}>{row.values[i] || '—'}</span>
+                  <span key={c.id} className={mark?.col === i && mark.rows.includes(r) ? 'font-semibold text-success' : undefined}>{row.values[i] || '—'}</span>
                 ))}
               </dd>
             ) : (
@@ -569,7 +681,7 @@ function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title
                 {diagram.columns.map((c, i) => (
                   <Fragment key={c.id}>
                     <span className="max-w-[9rem] font-semibold text-text-2">{c.label}</span>
-                    <span className="text-text">{row.values[i] || '—'}</span>
+                    <span className={mark?.col === i && mark.rows.includes(r) ? 'font-semibold text-success' : 'text-text'}>{row.values[i] || '—'}</span>
                   </Fragment>
                 ))}
               </dd>

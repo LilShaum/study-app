@@ -106,8 +106,8 @@ export function testPool(scopes: TestScope[]): TestQuestion[] {
       // and a connection the lecture makes across figures after its section (lib/figures/chains).
       const asked = [...section.items.flatMap((i): StudyItem[] => (i.type === 'graphic' ? figureQuestions(i) : [withItsFigure(i, graphics) as StudyItem])), ...joins.filter((j) => j.sectionId === section.id).map((j) => j.item)];
       for (const item of asked) {
-        // Done on the figure and marked as it goes (arrows, rebuild, sketch); the test marks at the end, so these are practised in the other modes.
-        if (isFigureMcq(item) && ['arrows', 'rebuild', 'sketch'].includes(item.figure.ask.kind)) continue;
+        // Done on the figure and marked as it goes (arrows, rebuild, sketch, fill); the test marks at the end, so these are practised in the other modes.
+        if (isFigureMcq(item) && ['arrows', 'rebuild', 'sketch', 'fill', 'order', 'trace', 'push'].includes(item.figure.ask.kind)) continue;
         if (item.set_aside || askedAside.has(item.id) || (only && !only.has(item.id))) continue;
         // A problem of any difficulty: an easy one is still worked, never recognised.
         if (item.type === 'problem') {

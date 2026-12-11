@@ -33,7 +33,7 @@ interface McqCardProps {
   learning?: boolean;
   /** The explanation the question rests on: open after a miss, folded after a right answer (IdeaNote). */
   idea?: { title: string; text: string } | null;
-  /** For the figure tasks (rebuild, sketch), which move on from their own result. A chosen answer moves on by the bar alone. */
+  /** For the figure tasks (rebuild, sketch, fill), which move on from their own result. A chosen answer moves on by the bar alone. */
   onNext?: () => void;
 }
 
@@ -43,7 +43,7 @@ export function McqCard(props: McqCardProps) {
   if (isFigureMcq(w) && w.figure.ask.kind === 'arrows' && w.figure.diagram.kind === 'mechanism') {
     return <ArrowsCard title={w.figure.title} question={w.question} diagram={w.figure.diagram} difficulty={w.difficulty} onAnswered={props.onAnswered} frame={props.frame} />;
   }
-  if (isFigureMcq(w) && (w.figure.ask.kind === 'rebuild' || w.figure.ask.kind === 'sketch')) {
+  if (isFigureMcq(w) && (w.figure.ask.kind === 'rebuild' || w.figure.ask.kind === 'sketch' || w.figure.ask.kind === 'fill' || w.figure.ask.kind === 'order' || w.figure.ask.kind === 'trace' || w.figure.ask.kind === 'push')) {
     return <FigureTaskCard figure={w.figure} question={w.question} difficulty={w.difficulty} onAnswered={props.onAnswered} onNext={props.onNext} frame={props.frame} />;
   }
   return <ChoiceCard {...props} />;
@@ -159,7 +159,7 @@ function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = fal
   return (
     <div className={FRAME[frame]}>
       <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-3">
-        {chain ? 'Across diagrams' : figure ? (figure.ask.kind === 'compare' ? 'From a diagram' : 'On a diagram') : 'Multiple Choice'}
+        {chain ? 'Across diagrams' : figure ? 'On a diagram' : 'Multiple Choice'}
         <DifficultyBadge difficulty={item.difficulty} />
       </div>
       <div className="prose-set mb-4 text-heading text-text"><RichText text={item.question} /></div>

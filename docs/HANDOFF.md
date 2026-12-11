@@ -164,6 +164,30 @@ The Open list in `docs/ASKS.md`, in its order, and the plans in
 `docs/proposals/` (indexed in `docs/README.md`). The 2026-10-11 roadmap
 that stood here is in `docs/archive/history.md`.
 
+**Stop note, 2026-12-11 (figure foundation, branch `claude/fill-the-table`).**
+Stopped after the recommendation, the proof on real lectures and the
+design review, because the next steps need the owner: merging the PR,
+then one real generation per course with the new prompt to confirm it.
+Later the same day, one real generation of three BIOL 365 slide sets with
+both prompts (results in §8 of the proposal): Cut and send never turned on
+from real files, so pathways are now joined across figures and branching
+pathways ask which ends are reached. The new prompt drew "adapting
+responses" as a compare table where the old one drew a process (worse);
+not yet fixed.
+Not done, in order: move the ~6 KB of interaction rules from the prompt
+into the app; a midline layout that keeps left and right apart on
+crossing pathways; the Orgo 2 mechanism plan (§12 of
+`docs/proposals/figure-foundation.md`), right after finals.
+Then, on `claude/read-graphs` (stacked on that branch): the first step of
+§16's build order. Graphs over time are drawn smooth, a repeating wave
+marks one whole cycle, a lecture check catches a caption that measures
+something the plot does not show (51 Pegasi), a graph under a question
+about it as a whole shows no cursor or step text (the owner's light-curve
+complaint), and Sketch it first puts handles on the turns and skips
+repeating waves. Not done: the same caption check on model plots; the
+"how does the curve change?" practice, which needs files to carry a
+variant. Not checked at phone size (no browser in that session).
+
 ## 7. How to work on it
 
 - The work is the app. Don't review, fix or regenerate the owner's course
