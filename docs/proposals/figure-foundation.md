@@ -503,3 +503,81 @@ curve, the output bands): those get a shape the app owns instead.
 5. **Inside amounts**: a stated ratio column, for linked views.
 6. **Energy profile shape**, then **run chance**, then the spectrum.
 7. **Trace the code** when a CS course arrives.
+
+## 17. Signs along links: push a part, and loops that push back (2026-12-11)
+
+**How it was decided.** What it is for: the eye-opener the gallery's
+dopamine and baroreceptor examples gave, that a chain of raises and lowers
+can end the opposite way from the first push ("two inhibitions make a go"),
+and that a ring of them either corrects itself or runs away. Who meets it:
+a student on a phone, in Learn on the figure and later as a question in
+Review and Practice. Evidence: the owner's own lectures. Four regulation
+figures in his files carry signed links already: blood pressure (BIOL 365,
+10 parts, every link signed), metabolic control of arterioles (two flips in
+a row: more metabolism, more flow), the early Mars to Mars today chain
+(ASTR 201 L08: interior cools, the magnetic field drops, the solar wind is
+no longer blocked and strips the air), and Earth's CO₂ thermostat (ASTR 201
+L04, a closed loop with one lowering link). The pathway and table runs had
+none, so this must stay off where links are unsigned.
+
+**What a sign is.** `effect` when written; otherwise a `blocks` link
+lowers; a `leads` link with no effect is unknown, and nothing is claimed
+past it. Pushing a part follows every simple route from it (never through
+a part twice) and multiplies the signs. A part reached by routes that
+disagree is "pulled both ways" and is never asked about; one reached
+through an unknown link is "not said". A route back to the pushed part is
+the loop's answer: the same sign as the push runs away (positive
+feedback), the opposite corrects it (negative feedback).
+
+**Options for the student's act.**
+
+1. *A choice question, no figure* (rises or falls), as the joined chains
+   already do. For: costs nothing. Against: the route, which is the
+   lesson, is never seen; and on one figure it is answered by counting
+   arrows.
+2. *Set every part up or down, then compare.* For: tests each step. Against:
+   ten parts of three-way toggles is a chore on a phone, and most of them
+   are not what the slide is for.
+3. *Say which way the figure's outcomes go (two or three), then watch the
+   push spread, each flip named.* For: one commitment per outcome the
+   slide draws, the route shown step by step after it, the lecture's own
+   what-if used as the push where it names one ("What if the interior
+   cools?"). Against: needs a rule for which outcomes to ask.
+
+**Pick: 3.** It is the "predict, then see" that rated high, on the figure,
+and asks about what the slide draws as outcomes rather than every box.
+
+**Which outcomes are asked.** For a loop: push the loop's first part the
+slide lists, ask a part where the sign has flipped on the way, and the
+pushed part itself once the change comes round ("pushed back" or "pushed
+further"). Otherwise: the parts the push ends at (that lead nowhere), two
+signed steps or more away, one sign only, at most three, and only when at
+least one route flips; a push where everything simply rises teaches
+nothing and is not asked. The push is the lecture's own what-if when one
+breaks a single signed part (that part falls), else the first part nothing
+leads into, raised.
+
+**Exploring** (in Learn, beside Cut and send): "Push a part": tap one, raise
+or lower it, and watch the change spread with an arrow on each part;
+underneath, one line of what it comes to, then each outcome's route with
+its flips named by the link's own words.
+
+**Limits.** Signs only, no sizes: two routes that pull opposite ways are
+said to, never weighed. Only links drawn in one figure are followed; the
+joined chains across figures stay the lecture's own `joins`, for the reason
+§8 gives. No prompt change: figures already sign links where the slides do.
+
+**What building it changed** (checked on the four figures above, by
+rendering the screen and its words; not seen in a real browser). A part
+the slides only *block* (a shield, a brake) is not a quantity: "the solar
+wind rises" when a field stops shielding is wrong, so such a part is said
+to be held back less or more and never asked about. A push that is the
+lecture's own what-if replaces that what-if's word question, which asked
+the same thing twice. A part reached two ways that agree says so, since
+the second route (outgassing stops too) is part of the answer. What the
+four figures ask: metabolic rate up (tone, resistance, flow, with flow
+turned twice); parasympathetic activity up (output and pressure);
+temperature up round the thermostat (CO₂, greenhouse effect, and the push
+back); the interior cooling (atmosphere and greenhouse warming, each
+reached two ways). The fifth signed figure, where every link raises, gets
+no push at all.

@@ -317,6 +317,22 @@ way each goes (lib/figures/chains), never a chain the lecture did not list.
 A pathway is asked as a lesion (Cut and send, lib/figures/trace): with
 two or more starts, which still get through a cut part; with one start
 that branches, which ends are still reached; never on a chain of causes.
+A figure whose links say what raises or lowers what (an `effect`, or a
+block), with at least one that lowers, can be pushed (lib/figures/signs,
+figure-foundation §17). In Learn, Push a part sits beside Cut and send:
+tap a part, push it up or down, and the change spreads step by step, each
+part it reaches marked with which way it goes, every link that turns the
+change over drawn in the warning colour and named in its own words (two
+turns said to cancel), a loop's return called negative or positive
+feedback. Routes that disagree are said to pull a part both ways, never
+weighed; an arrow with no sign claims nothing past it; a part the slides
+only block is held back more or less, never said to rise. Asked, the push
+is the lecture's own what-if on one part, else a loop from its first part,
+else a part nothing leads into, raised, and only where a route turns the
+change over: the student says which way two or three parts two steps or
+more out go (and, for a loop, whether the change comes back to push the
+part back or further), then sees it spread; right only if all were. That
+what-if is not asked again in words, and the practice test leaves it out.
 Pathways drawn as separate figures that share two or more `term`s are
 joined into one (lib/figures/pathways), so a cut shared structure stops
 every pathway through it and each keeps its own route; that question is

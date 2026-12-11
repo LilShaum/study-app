@@ -11,6 +11,8 @@ import { ScaleView, TrendView } from './AmountViews';
 import { amountRows, trends } from '@/lib/figures/amounts';
 import { canTrace } from '@/lib/figures/trace';
 import { TraceView } from './TraceView';
+import { canPush } from '@/lib/figures/signs';
+import { PushView } from './PushView';
 
 /**
  * A diagram the app draws from the generator's description
@@ -20,6 +22,8 @@ import { TraceView } from './TraceView';
  * - **Step through it**: one part at a time, in the order written, its note
  *   beside the drawing; what is still to come stays faint.
  * - **Tap a part** for what it is or does.
+ * - **Push a part** (a figure whose links say raises or lowers): push one
+ *   up or down and watch which way each part goes (PushView).
  * - **What if …?**: a failure the lecture teaches (a part damaged, a link
  *   cut), with what fails drawn dashed and what is affected marked,
  *   and the consequence in words.
@@ -63,6 +67,8 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
   const [whatIfAt, setWhatIfAt] = useState<number | null>(whatIf != null && diagram.what_ifs[whatIf] ? whatIf : null);
   const [tracing, setTracing] = useState(false);
   const traceable = useMemo(() => !still && canTrace(diagram), [diagram, still]);
+  const [pushing, setPushing] = useState(false);
+  const pushable = useMemo(() => !still && canPush(diagram), [diagram, still]);
 
   const partsById = useMemo(() => new Map(diagram.parts.map((p) => [p.id, p])), [diagram.parts]);
   const effect = useMemo(
@@ -92,11 +98,18 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
     return 'rest';
   };
 
-  if (tracing) {
+  if (tracing || pushing) {
     return (
       <div>
-        <TraceView diagram={diagram} title={title} />
-        <button type="button" className="press mt-3" onClick={() => setTracing(false)}>
+        {tracing ? <TraceView diagram={diagram} title={title} /> : <PushView diagram={diagram} title={title} />}
+        <button
+          type="button"
+          className="press mt-3"
+          onClick={() => {
+            setTracing(false);
+            setPushing(false);
+          }}
+        >
           ← Back to the figure
         </button>
       </div>
@@ -172,6 +185,19 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
                 }}
               >
                 Cut and send
+              </button>
+            )}
+            {!stepping && pushable && (
+              <button
+                type="button"
+                className="press"
+                onClick={() => {
+                  setWhatIfAt(null);
+                  setSelected(null);
+                  setPushing(true);
+                }}
+              >
+                Push a part
               </button>
             )}
           </div>

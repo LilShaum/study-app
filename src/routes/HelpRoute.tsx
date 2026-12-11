@@ -185,10 +185,12 @@ const SECTIONS: HelpSection[] = [
         If a lecture has diagrams, its page lists <strong>Diagrams</strong> with the other ways to
         study, all of them on one page. Diagrams in lectures made from now are drawn by the app: tap a
         part to read what it does, <strong>Step through it</strong> to follow it in order, and try
-        each <strong>What if</strong> to see what breaks when a part fails. A pathway with more than
-        one route has <strong>Cut and send</strong>: cut a part, say what still gets through, then
-        send a signal and watch where it stops. A table can be filled in from its own values, and
-        one with amounts can be seen on a scale and put in order. A decision tree can be
+        each <strong>What if</strong> to see what breaks when a part fails. Where a figure says what
+        raises or lowers what, <strong>Push a part</strong> up or down and watch which way each part
+        goes, where the change turns over, and whether a loop pushes it back. A pathway with more
+        than one route has <strong>Cut and send</strong>: cut a part, say what still gets through,
+        then send a signal and watch where it stops. A table can be filled in from its own values,
+        and one with amounts can be seen on a scale and put in order. A decision tree can be
         walked one question at a time, and on a normal or T curve you drag the cut and watch the
         shaded area's probability change. Where the slides give a formula, move its inputs and the
         graph, the numbers and what the slides say follows move with them; where they show
