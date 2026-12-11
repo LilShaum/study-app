@@ -580,8 +580,10 @@ sentence; the owner, 2026-11-03: "having it hidden is bad").
   give, so every tick shows its effect.
 
 Under a lecture's and a section's Practice row are one-tap links per kind
-(Multiple choice, Flashcards, Written answers, Terms, Problems: every card
-of that kind, in order) and the practice test. A sitting carries its
+(Multiple choice, On a diagram, Flashcards, Written answers, Terms,
+Problems: every card of that kind, in order; a task done on a figure, drawn,
+placed, filled, ordered or traced, is On a diagram, never Multiple choice,
+so Multiple choice and its header hold choices only) and the practice test. A sitting carries its
 choice in its link (`?p=`), so Continue and a reload keep it. Choices are
 remembered per lecture and per class (`lib/sessions/practiceChoice`, the
 `practice` session mode).
@@ -1230,7 +1232,8 @@ measured against.
   the owner, 2026-12-07: "high yield", never interactive for show): a
   pathway that splits, joins or names what travels is rebuilt (its names
   lifted off, put back, each wrong place marked with what it receives and
-  sends); a graph over time is sketched first and the real line drawn
+  sends; tapping an empty place opens the names right under it, so on a
+  phone they are beside the place, not below the whole figure); a graph over time is sketched first and the real line drawn
   over, marked on each rise and fall, never on exact values, with nothing
   on screen that gives the shape away. Both come back like any question,
   except in the practice test. A comparison is filled in: its telling rows

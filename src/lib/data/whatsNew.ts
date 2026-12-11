@@ -24,6 +24,7 @@ export const WHATS_NEW: Change[] = [
       'Number tables show on a scale or as a pattern, with order and odd-one-out questions, in lectures made from now; a phone shows only the rows asked.',
       'Cut and send on pathways: cut a part, predict what still gets through, then send a signal and watch where it stops.',
       'Pathways drawn on separate slides are joined where they share a structure, so you can ask which a lesion takes out.',
+      'Tasks done on a figure (rebuild, sketch, fill in) are their own kind in Practice, On a diagram, so Multiple choice is choices only.',
     ],
   },
   {
