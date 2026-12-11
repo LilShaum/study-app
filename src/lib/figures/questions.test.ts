@@ -56,6 +56,7 @@ describe('questions asked on a figure', () => {
     expect(q.question).toBe('Which one is it? Average time: n²');
     expect(q.options).toEqual(['Bubble sort', 'Merge sort', 'Quick sort']);
     expect(q.options[q.correct_index]).toBe('Bubble sort');
+    expect(q.explanation).toBe('Average time: n² rules out Merge sort and Quick sort. That leaves Bubble sort.');
   });
 
   it('asks nothing of a figure that is only a picture, or one with nothing stated to ask', () => {

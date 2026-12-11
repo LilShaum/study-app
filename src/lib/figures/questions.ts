@@ -88,6 +88,23 @@ function withAnswer(right: string, wrong: string[]): { options: string[]; correc
   return others.length >= 1 ? { options: [right, ...others], correct_index: 0 } : null;
 }
 
+/** Which clue rules out which: "Speed: Fastest rules out A-beta, A-delta and C." */
+function narrowWhy(d: Extract<Diagram, { kind: 'compare' }>, { col, clues }: { col: number; clues: number[] }): string {
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  let left = d.columns.map((_, i) => i).filter((i) => i !== col);
+  const parts: string[] = [];
+  for (const r of clues) {
+    const row = d.rows[r];
+    const out = left.filter((i) => !same(row.values[i] ?? '', row.values[col] ?? ''));
+    if (!out.length) continue;
+    left = left.filter((i) => !out.includes(i));
+    const names = out.map((i) => d.columns[i].label);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+    parts.push(`${row.label}: ${row.values[col]} rules out ${list}.`);
+  }
+  return `${parts.join(' ')} That leaves ${d.columns[col].label}.`;
+}
+
 export function figureQuestions(g: GraphicItem): FigureMcq[] {
   // A figure only there to paint the picture is not asked about.
   if (g.purpose === 'picture' || g.set_aside) return [];
@@ -161,6 +178,7 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
       question: `Which one is it? ${clues}`,
       options: diagram.columns.map((c) => c.label),
       correct_index: narrow.col,
+      explanation: narrowWhy(diagram, narrow),
     });
   }
 

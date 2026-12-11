@@ -38,8 +38,9 @@ export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure
     // The data are the evidence, so they are shown; what they mean, and which account fits, wait for the answer.
     body = <DrawnDiagram key={String(revealed)} diagram={revealed ? diagram : { ...diagram, means: undefined, accounts: [] }} title={title} still={false} focus={{ study: figure.study }} />;
   } else if (ask.kind === 'narrow' && revealed) {
-    // Before: the clues are the question, and the table would answer it. After: the table, to see where the answer sits.
-    body = <DrawnDiagram diagram={diagram} title={title} still />;
+    // Before: the clues are the question, and the table would answer it. After: the table, the answer's
+    // column and the rows that pinned it marked, so the student sees which clue ruled out which.
+    body = <DrawnDiagram diagram={diagram} title={title} still focus={{ mark: { col: ask.col, rows: ask.clues } }} />;
   }
   if (!body) return null;
 

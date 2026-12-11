@@ -32,10 +32,10 @@ type Box = { x: number; y: number; w: number; h: number };
  * a what-if already tried, a process stopped at a moment with its phases
  * unnamed.
  */
-export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number> };
+export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number>; /** A table: the answer's column and the rows that pinned it, marked once answered. */ mark?: { col: number; rows: number[] } };
 
 export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
-  if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} mark={focus?.mark} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;
   if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} />;
@@ -502,7 +502,7 @@ function labelSize(lines: string[], probe: SVGTextElement | null): { w: number; 
  * read it alone; the rows where they differ are the ones in full ink, and
  * the rows they share step back, since the difference is what is asked.
  */
-function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title: string; still: boolean }) {
+function CompareView({ diagram, title, still, mark }: { diagram: CompareDiagram; title: string; still: boolean; mark?: { col: number; rows: number[] } }) {
   const [focus, setFocus] = useState<number | null>(null);
   const n = diagram.columns.length;
   const differs = diagram.rows.map((r) => new Set(r.values.map((v) => v.trim().toLowerCase())).size > 1);
@@ -517,7 +517,7 @@ function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title
     <div className={grid ? 'grid items-end gap-x-3 border-b border-border-strong pb-2' : 'flex flex-wrap gap-x-4 gap-y-1 border-b border-border-strong pb-2'} style={grid ? cols : undefined}>
       {diagram.columns.map((c, i) =>
         still ? (
-          <span key={c.id} className="font-display text-small font-semibold leading-snug text-text">
+          <span key={c.id} className={'font-display text-small font-semibold leading-snug ' + (mark?.col === i ? 'text-success underline decoration-2 underline-offset-4' : 'text-text')}>
             {c.label}
           </span>
         ) : (
@@ -544,7 +544,8 @@ function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title
       <dl className="divide-y divide-border">
         {diagram.rows.map((row, r) => (
           <div key={r} className="py-2.5">
-            <dt className="mark text-text-3">
+            <dt className={'mark ' + (mark?.rows.includes(r) ? 'text-text' : 'text-text-3')}>
+              {mark?.rows.includes(r) && <span aria-hidden>→ </span>}
               {row.label}
               {!differs[r] && <span className="normal-case tracking-normal"> · {same}</span>}
             </dt>
@@ -555,7 +556,7 @@ function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title
             ) : grid ? (
               <dd className="mt-1 grid gap-x-3 text-small leading-snug text-text" style={cols}>
                 {diagram.columns.map((c, i) => (
-                  <span key={c.id}>{row.values[i] || '—'}</span>
+                  <span key={c.id} className={mark?.col === i && mark.rows.includes(r) ? 'font-semibold text-success' : undefined}>{row.values[i] || '—'}</span>
                 ))}
               </dd>
             ) : (
@@ -563,7 +564,7 @@ function CompareView({ diagram, title, still }: { diagram: CompareDiagram; title
                 {diagram.columns.map((c, i) => (
                   <Fragment key={c.id}>
                     <span className="max-w-[9rem] font-semibold text-text-2">{c.label}</span>
-                    <span className="text-text">{row.values[i] || '—'}</span>
+                    <span className={mark?.col === i && mark.rows.includes(r) ? 'font-semibold text-success' : 'text-text'}>{row.values[i] || '—'}</span>
                   </Fragment>
                 ))}
               </dd>
