@@ -60,9 +60,9 @@ thread that runs it.
 
 ## 3. The judged part
 
-Read by the session (Opus 5.5), with the slides open, on a sample: every
-section's first and last gradable card, every hard MCQ, every problem, and
-ten more at random; for a lecture under 60 items, all of them. Each scored
+Read by the session (Opus 5.5), with the slides open, on every gradable
+item (the owner, 2026-12-11: no spot-checks; every card is read, and the
+count is reported). Each scored
 0, 1 or 2 by these criteria, and every 0 written down with the item id and
 what the slide says.
 
