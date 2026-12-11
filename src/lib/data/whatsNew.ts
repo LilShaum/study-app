@@ -25,6 +25,7 @@ export const WHATS_NEW: Change[] = [
       'Cut and send on pathways: cut a part, predict what still gets through, then send a signal and watch where it stops.',
       'Pathways drawn on separate slides are joined where they share a structure, so you can ask which a lesion takes out.',
       'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
+      'Push a part on a figure that says what raises what: watch the change spread, see where it turns over, and spot loops that correct themselves.',
     ],
   },
   {

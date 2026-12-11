@@ -9,12 +9,14 @@ import { RebuildView } from './RebuildView';
 import { SketchView } from './SketchView';
 import { OrderView } from './OrderView';
 import { TraceView } from './TraceView';
+import { PushView } from './PushView';
 import { amountRows } from '@/lib/figures/amounts';
 
 /**
  * A figure's own modes that are done on the figure, not picked from options
  * (lib/figures/modes): rebuild a pathway, sketch a graph over time first,
- * fill in a comparison, put amounts in order, say what gets through a cut. Like the arrows (ArrowsCard), it counts as right only when all of
+ * fill in a comparison, put amounts in order, say what gets through a cut,
+ * say which way a push goes. Like the arrows (ArrowsCard), it counts as right only when all of
  * it was, so Review brings back a figure that was half known.
  */
 export function FigureTaskCard({
@@ -48,6 +50,8 @@ export function FigureTaskCard({
     if (row) body = <OrderView diagram={diagram} row={row} rank={ask.rank} onDone={done} />;
   } else if (ask.kind === 'trace' && diagram.kind === 'flow') {
     body = <TraceView diagram={diagram} title={title} cut={ask.cut} onDone={done} />;
+  } else if (ask.kind === 'push' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
+    body = <PushView diagram={diagram} title={title} push={{ from: ask.from, dir: ask.dir }} ask={ask.ask} whatIf={ask.whatIf} onDone={done} />;
   } else if (ask.kind === 'sketch' && diagram.kind === 'process') {
     const plan = sketchProcess(diagram)[ask.at];
     if (plan) body = <SketchView plan={plan} onDone={done} after={figure.why} />;

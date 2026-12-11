@@ -3,6 +3,7 @@ import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
 import { canFill, canRebuild, fillRows, narrowTarget, rebuildBlanks, sketchProcess } from './modes';
 import { canTrace, traceCut, traceQuestion } from './trace';
+import { pushQuestion } from './signs';
 import { asDecisionTree } from '@/lib/lecture/diagram';
 import { amountRows, axisOf, fmt, lower, rankOf, showAmount, trends, type Trend } from './amounts';
 
@@ -44,6 +45,8 @@ export type FigureAsk =
   | { kind: 'sketch'; at: number }
   /** A pathway with one part cut: which starts still get through, said, then sent (lib/figures/trace). */
   | { kind: 'trace'; cut: string[] }
+  /** A regulation figure pushed at one part: say which way each asked part goes, then watch the change spread (lib/figures/signs). */
+  | { kind: 'push'; from: string; dir: 1 | -1; ask: string[]; whatIf?: number }
   /** A table's things put in order of one amount, then seen on its scale (lib/figures/amounts). */
   | { kind: 'order'; row: number; rank: number[] }
   /** Which way an amount goes along the table's axis, and how fast when it is a clean law. */
@@ -194,12 +197,25 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
     if (opts) out.push({ ...base(g, diagram, { kind: 'predict' }, 'predict'), question: p.question, ...opts, ...(p.why ? { explanation: p.why } : {}) });
   }
 
+  // Which way a change goes is what a regulation figure is drawn to teach, so it comes first.
+  const pushed = diagram.kind === 'flow' || diagram.kind === 'cycle' ? pushQuestion(diagram) : null;
+  if (pushed && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
+    // The lecture's own what-if when the push is one; otherwise the part, as the slide names it.
+    const said = pushed.whatIf != null ? diagram.what_ifs[pushed.whatIf]?.ask.trim() : undefined;
+    const start = lower(diagram.parts.find((p) => p.id === pushed.from)?.label ?? pushed.from);
+    const question = said ? `${said.replace(/([^?.])$/, '$1?')} Say which way each goes.` : `If ${start} ${pushed.dir > 0 ? 'rises' : 'falls'}, which way does each go?`;
+    const ask: FigureAsk = { kind: 'push', from: pushed.from, dir: pushed.dir, ask: pushed.ask, ...(pushed.whatIf != null ? { whatIf: pushed.whatIf } : {}) };
+    out.push({ ...base(g, diagram, ask, 'push'), question, options: ['Right', 'Not right'], correct_index: 0 });
+  }
+
   if ((diagram.kind === 'flow' || diagram.kind === 'cycle') && diagram.what_ifs.length >= 2) {
     // Each what-if asked with the others' consequences as the wrong options:
     // the lecture's own contrasts (Broca's against Wernicke's) are the misconceptions.
     // Two at most: each shares its options with the others, so a third is
     // answered by elimination, not understanding (fresh-eyes review, 2026-12-04).
     diagram.what_ifs.slice(0, 2).forEach((w, i) => {
+      // A what-if the push already asks, change by change, is not asked again in words.
+      if (pushed?.whatIf === i) return;
       const opts = withAnswer(w.then, diagram.what_ifs.filter((_, j) => j !== i).map((x) => x.then));
       if (!opts) return;
       const ask = w.ask.replace(/^\s*what if\s+/i, 'If ').replace(/\?\s*$/, '');

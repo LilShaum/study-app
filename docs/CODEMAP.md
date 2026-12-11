@@ -100,7 +100,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FigureQuestion.tsx`: The figure a question is asked on (lib/figures/questions), above its options.
-- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, fill in a comparison, put amounts in order, say what gets through a cut.
+- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, fill in a comparison, put amounts in order, say what gets through a cut, say which way a push goes.
 - `FillTableView.tsx`: Fill in a comparison (lib/figures/modes): the rows that tell the things apart are emptied, and their values set out below.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
@@ -116,6 +116,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `PreviewCard.tsx`: Shows a flashcard open, question and answer together, to read before it is asked in Learn.
 - `ProblemCard.tsx`: The card for a problem: the student enters an answer, it is checked, and the steps are shown.
 - `ProcessView.tsx`: A process over time: several traces on one time axis, read together at the moment the student drags to, with the phase named and what the lecture says happens in it (docs/proposals/interactive.md, "Scrub through time", "Change the history").
+- `PushView.tsx`: Push one part of a regulation figure up or down and watch the change spread along its links (lib/figures/signs, figure-foundation §17).
 - `RebuildView.tsx`: Rebuild a pathway (lib/figures/modes): some parts' names are lifted off and set out below; the student puts each back where it belongs, with the arrows, and what travels along them, as the clues.
 - `RecallCard.tsx`: Shows a term's meaning and asks the student to type the word, graded against accepted forms.
 - `RelatedTerms.tsx`: A term's neighbours, to tell it apart from: the generator's `related_terms`, the terms the lecture sets beside it.
