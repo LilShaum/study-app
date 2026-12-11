@@ -1272,7 +1272,9 @@ measured against.
   its turns and its end, and the real line drawn back is the whole line,
   smooth; a line that repeats is not sketched, since "up, down, up" tests
   nothing (the owner, 2026-12-11: "what is this meant to teach me at
-  all"). Both come back like any question, except in the practice test. A
+  all"). The sketch's scale stays inside the figure's own axis (no
+  negative firing rate to drag to), and times too close to print apart on
+  a phone show only the later one. Both come back like any question, except in the practice test. A
   comparison is filled in: its telling rows emptied whole, each value
   dragged or tapped into place, wrong ones marked; a row of amounts stays
   out among three things or more, where placing it is memorising and the
