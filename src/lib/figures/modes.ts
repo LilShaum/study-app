@@ -162,6 +162,23 @@ export function sketchProcess(d: ProcessDiagram): SketchPlan[] {
   return pickLines(lines).flatMap((i) => lineSketch(lines, i) ?? []);
 }
 
+/** The line's own points, with more on any straight stretch longer than `step`. */
+function alongTheLine(pts: [number, number][], step: number): [number, number][] {
+  if (!(step > 0)) return pts;
+  const out: [number, number][] = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const [[xa, ya], [xb, yb]] = [pts[i - 1], pts[i]];
+    const k = Math.floor((xb - xa) / step);
+    for (let j = 1; j < k; j++) {
+      // A round time, since a handle's time is printed under it.
+      const x = Math.round((xa + ((xb - xa) * j) / k) * 10) / 10;
+      if (x > xa && x < xb) out.push([x, ya + ((yb - ya) * (x - xa)) / (xb - xa)]);
+    }
+    out.push(pts[i]);
+  }
+  return out;
+}
+
 /**
  * Where the handles go: the line's start, its real turns and its end, the
  * moments a sentence about its shape would name ("rises to a peak, falls
@@ -170,7 +187,12 @@ export function sketchProcess(d: ProcessDiagram): SketchPlan[] {
  * at 55, and the "real line" drawn back was a zigzag (the owner,
  * 2026-12-11). A line with fewer than two turns is spread as before.
  */
-function handlesFor(pts: [number, number][], n: number): [number, number][] {
+function handlesFor(given: [number, number][], n: number): [number, number][] {
+  // Points along each straight stretch too, so a long flat run between two
+  // bursts can hold a handle: firing that bursts at 0 s and again at 3.5 s
+  // with nothing between had only its two peaks to drag, and the line drawn
+  // through them could not drop to zero (the phone check, 2026-12-11).
+  const pts = alongTheLine(given, (given[given.length - 1][0] - given[0][0]) / 16);
   const turned = turns(pts).map((t) => t.index);
   if (turned.length < 1) return spread(pts, n);
   const end = pts.length - 1;
