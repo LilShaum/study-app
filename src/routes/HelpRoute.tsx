@@ -197,9 +197,8 @@ const SECTIONS: HelpSection[] = [
         know also comes back later as a question asked on the figure, in Learn, Review, Practice and
         the practice test; once you answer, the figure plays the case you were asked about. A pathway
         also comes back with some names lifted off: tap a name, then its place, and the ones put
-        wrong are marked with what that place receives and sends. A graph over time, or a study's
-        results, comes back hidden: drag where you think each point or bar goes, and the real ones
-        are drawn over yours. Where the
+        wrong are marked with what that place receives and sends. A graph over time comes back
+        hidden: drag where you think the line goes, and the real one is drawn over yours. Where the
         lecture connects figures across slides, you are asked to follow the chain step by step, and
         shown where a wrong answer turned. A reaction mechanism lets you <strong>push the
         arrows</strong>: tap where a pair of electrons starts, then where it goes, and each step is
