@@ -1,5 +1,6 @@
 import type { ModelDiagram } from '@/schema/diagram';
 import type { FigureMcq } from '@/lib/figures/questions';
+import { axisOf } from '@/lib/figures/amounts';
 import { DrawnDiagram } from './DrawnDiagram';
 
 /**
@@ -40,7 +41,11 @@ export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure
   } else if (ask.kind === 'trend' || ask.kind === 'odd') {
     // Before: the table, whose numbers hold the answer for whoever reads them. After: the pattern drawn,
     // the one out of line ringed, so what the numbers said is seen.
-    body = <DrawnDiagram key={String(revealed)} diagram={diagram} title={title} still focus={revealed ? { lens: { view: 'trend', row: ask.row } } : undefined} />;
+    // Only the two rows the question reads: on a phone a long table stacks, and the rest of it
+    // put the axis and the asked row screens apart (phone check, 2026-12-11).
+    const axisRow = diagram.kind === 'compare' ? axisOf(diagram)?.row?.row : undefined;
+    const rows = axisRow == null ? [ask.row] : [axisRow, ask.row];
+    body = <DrawnDiagram key={String(revealed)} diagram={diagram} title={title} still focus={revealed ? { lens: { view: 'trend', row: ask.row } } : { rows }} />;
   } else if (ask.kind === 'narrow' && revealed) {
     // Before: the clues are the question, and the table would answer it. After: the table, the answer's
     // column and the rows that pinned it marked, so the student sees which clue ruled out which.

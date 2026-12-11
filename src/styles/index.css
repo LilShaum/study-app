@@ -295,6 +295,42 @@
     gap: 0.5rem;
     width: 100%;
   }
+  /* A piece: a name or value the student places, orders or picks inside a
+     figure (fill a table, rebuild a figure, put things in order). Soft keys
+     like the cue card's verdicts, at least 44px each way on every device, so
+     a one-letter name like "C" is as easy to hit with a thumb as a long one
+     (phone check, 2026-12-11: they were underlined words, the smallest a
+     letter wide). Held, it takes the accent, so what the next tap places is
+     plain. */
+  .piece {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.45em 0.9em;
+    border-radius: 12px;
+    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+    font-family: var(--font-display);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-text);
+    text-align: center;
+    transition:
+      background-color 120ms ease,
+      box-shadow 120ms ease,
+      opacity 120ms ease;
+  }
+  .piece:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-text) 11%, transparent);
+  }
+  .piece[aria-pressed='true'] {
+    color: var(--color-accent);
+    background-color: var(--color-accent-light);
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+
   .grade {
     flex: 1 1 0;
     max-width: 8.5rem;
@@ -751,6 +787,12 @@
   @media (pointer: coarse) {
     .tap-safe {
       min-height: 44px;
+    }
+    /* Wide as well as tall: a one-letter name ("C", a column of a table)
+       was 44px tall and a letter wide (phone check, 2026-12-11). A checkbox
+       keeps its own size and takes its hit area from its label. */
+    .tap-safe:not(input) {
+      min-width: 44px;
     }
   }
 

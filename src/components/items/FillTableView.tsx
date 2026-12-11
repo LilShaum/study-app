@@ -70,6 +70,8 @@ export function FillTableView({ diagram, title, rows, onDone }: { diagram: Compa
     onDone(cells.every((c) => m[c]));
   };
 
+  const rowOf = (cell: string) => Number(cell.split(':')[0]);
+
   const renderCell = (r: number, c: number) => {
     const id = cellId(r, c);
     const truth = diagram.rows[r].values[c] || '–';
@@ -150,6 +152,22 @@ export function FillTableView({ diagram, title, rows, onDone }: { diagram: Compa
                   ))}
                 </dd>
               )}
+              {held.cell && rowOf(held.cell) === r && !marks && (
+                // The choices open under the row being filled, so on a phone they are where the
+                // empty cell is, not below the whole table (phone check, 2026-12-11).
+                <div className="mt-2 border-l-2 border-accent pl-3">
+                  <p className="mark text-text-3">Which goes in {diagram.columns[Number(held.cell.split(':')[1])].label}?</p>
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    {tray
+                      .filter((id) => !used.has(id))
+                      .map((id) => (
+                        <button key={id} type="button" onClick={() => tapValue(id)} className="piece">
+                          {cellValue(diagram, id)}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}
@@ -157,8 +175,8 @@ export function FillTableView({ diagram, title, rows, onDone }: { diagram: Compa
 
       {!marks && (
         <div className="mt-5 border-t border-border pt-3">
-          <p className="mark text-text-3">{full ? 'All placed' : held.cell ? 'Which value goes there?' : held.value ? 'Now tap its cell' : 'Drag each into its cell, or tap it, then the cell'}</p>
-          <ul className={full ? 'hidden' : 'mt-1 flex flex-wrap gap-x-4'}>
+          <p className="mark text-text-3">{full ? 'All placed' : held.cell ? 'Or pick it here' : held.value ? 'Now tap its cell' : 'Tap an empty cell to fill it, or drag one in'}</p>
+          <ul className={full ? 'hidden' : 'mt-2 flex flex-wrap gap-2'}>
             {tray
               .filter((id) => !used.has(id))
               .map((id) => (
@@ -169,9 +187,7 @@ export function FillTableView({ diagram, title, rows, onDone }: { diagram: Compa
                     onClick={() => tapValue(id)}
                     {...drag.source(id, cellValue(diagram, id))}
                     className={
-                      'tap-safe touch-none py-1.5 text-left font-display text-body text-accent hover:text-accent-hover ' +
-                      (held.value === id ? 'underline decoration-accent decoration-2 underline-offset-4 ' : '') +
-                      (drag.dragging === id ? 'opacity-30' : '')
+                      'piece touch-none ' + (drag.dragging === id ? 'opacity-30' : '')
                     }
                   >
                     {cellValue(diagram, id)}
