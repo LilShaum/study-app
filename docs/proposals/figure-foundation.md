@@ -406,3 +406,82 @@ Check button, no source line on figures.
   can still be clipped at 500 px.
 - Pictures were taken at 500 px, a little wider than most phones.
 
+
+## 16. Every prototype rated, and the build order it sets (2026-12-11)
+
+The owner, 2026-12-11: the proofs of concept "shouldnt be our peak/goal,
+they should be our base"; rate them on how many subjects they serve and
+how much they teach, fix what a real change could lift, keep useful
+niches (organic chemistry) as niches, and drop what is low on both.
+
+**How it was rated.** Every figure in the gallery
+(`diagrams/gallery/specs.js` in the owner's files, 25 figures) and every
+question kind in the course-types prototypes (`course-types/prototypes.html`),
+grouped by what the student does. Two measures, each high, medium or low:
+
+- **Yield:** how many kinds of course and topic have a slide it fits. High
+  means most STEM courses; low means one or two subjects.
+- **Teaching value:** whether doing it shows something that is hard to
+  see the first time (a mechanism, a crossing, a trade-off, a
+  misconception), or only checks recall. High means a student is likely to
+  say "oh, that's why".
+
+"In the app" says whether a lecture can carry it today (on PR 30's branch).
+"What is wrong" names the flaws, including small ones that ruin it.
+
+| Act (gallery examples) | Yield | Teaching | In the app | What is wrong | Verdict |
+|---|---|---|---|---|---|
+| **Cut and send / break a part** (corticospinal tract, aphasias, Brown-Séquard) | High: any pathway, circuit, cascade, food web, supply chain | High: the owner's favourite; shows why a lesion's side or symptom follows | Yes (trace, what-ifs) | Real files drew one pathway per slide, so it never turned on until today's join (§8). No midline, so crossing pathways read poorly. A cut on a link (the arcuate fasciculus as a link), and "repeat without going through meaning", are not expressible yet | **Keep, polish** |
+| **Predict, then see** (on any model) | High | High: commits the student before showing | Yes | One prediction per figure; options can give themselves away by wording | **Keep** |
+| **Move the inputs** (interval width, Frank–Starling, supply and demand, a derivative, a projectile) | High: stats, physics, physiology, economics, chemistry | High with a prediction; low as a bare slider (the dots task was this gone wrong) | Yes (model) | A wrong formula is silently wrong; nothing checks the caption against what is plotted (the 51 Pegasi graph points to a period the plot does not contain); sampled smooth curves are joined by straight lines | **Fix**: reading checks (next) |
+| **Scrub through time** (cardiac cycle, SA node) | Medium-high: physiology, waves, light curves, kinetics | High: everything read at one moment is the lesson of the cardiac cycle | Yes (process) | Same caption-versus-range gap; straight segments between points; no reading of peaks or period | **Fix**, with the above |
+| **Compare two settings** (ghost curve, variants) | High | Medium-high | Yes (model ghost, process variants) | One ghost only; fine otherwise | **Keep** |
+| **Find the threshold** (stimulation rate and tetanus) | Medium: muscle, action potentials, α, saturation, phase changes | High where the slides state each state | Yes, as a model's stated outcomes | The tetanus curve needed a hand-written formula no generator should be trusted with; fine where the slide gives the states | **Keep inside the model**, no own code |
+| **Place on a scale** (p-value bands) | Medium: evidence, pH, magnitudes, decibels, temperature | Medium | Yes (model scale, and the amounts scale lens) | Nothing large | **Keep** |
+| **Change the history** (when the hippocampus is damaged) | Low: memory, some geology and epidemiology | High in its topic: two theories' predictions side by side | Yes, as a model with a choice | Needs a formula per theory, easily invented | **Niche, inside the model** |
+| **Put the steps in order** (cross-bridge cycle, code lines, a proof) | High | Low alone (recall); high with "block a step" (no ATP, so rigor) | Only for a table's values (amounts order); not for the steps of a cycle or pathway | Order alone is the recall the owner warns against; the block-a-step half depends on the generator writing a what-if | **Fix**: steps of a cycle, always with a block |
+| **Narrow it down** (fibre classes) | Medium-high: any classification | Medium: telling similar things apart | Yes | Text-only tables gave coin flips (amounts fixed part of it on PR 30) | **Keep** |
+| **Drive or block a part** (dopamine and the direct pathway) | Medium-high: pharmacology, signalling, gene regulation, hormones | High: "two inhibitions make a go" is the eye-opener | No | The gallery's output bands were invented numbers, not the slides'. Links that raise or lower are already in files, so the sign can be worked out along the path with no numbers at all | **Fix**: from link signs |
+| **Push a feedback loop** (baroreceptor reflex) | Medium-high: every homeostasis slide, hormones, ecology, control | High: why a cut loop leaves you dizzy | No | Gain and leak were tuned by hand, which breaks "never invent a consequence". A ring of raise and lower links tells the app it is negative or positive feedback, so "disturb, watch it come back, cut a link, watch it fail" can run on signs alone | **Fix**: from link signs, with drive |
+| **Link two views** (pressure, area and velocity along the vessels) | Medium: physiology, maps, cortex and body | High: slowest where the total area is largest | No | Written as its own kind with its own formula. A table of amounts already holds the columns; a column the slide states as a ratio of two others is all it needs | **Fix, inside amounts** |
+| **Run chance** (a hundred intervals) | Medium: statistics, genetics, decay, drift | High: undoes the commonest misreading of a confidence interval | No | Needs a random-draw engine; fine as designed | **Build later** |
+| **Reaction energy diagram** (catalyst, rate-determining step) | Medium: chemistry, biochemistry, physics | High | Yes as a model, badly | The curve is a formula of smoothsteps and sines a generator cannot be trusted to write; a profile drawn from stated levels (reactants, hills, intermediate, products) would need none | **Fix**: a profile shape |
+| **Push the arrows** (SN2, SN1) | Low across subjects | Very high in organic chemistry and the MCAT | Yes (mechanism) | Atoms are placed by the generator's coordinates, so layouts vary and crowd; overlaps were patched for marks, not for whole molecules | **Niche, keep and polish** (§12) |
+| **Match a spectrum** (proton NMR) | Low | High in organic chemistry | No | Fine as designed | **Niche, after mechanisms** |
+| **Trace the code** (binary search, a loop) | Medium: CS courses | High: how code exams are answered | No | Every frame was worked out by a script; a generator writing frames by hand will get some wrong, and the app cannot run code safely yet | **Defer** until a CS course |
+| **Name the parts** (labels blanked) | High | Low: recall | Yes (rebuild: put the names back) | Never straight after reading (CLAUDE.md) | **Keep, minor** |
+| **Watch it happen** (a mechanism playing by itself) | Medium | Low: passive | Yes | Teaches only after the student has tried | **Keep only after a try** |
+| **Move the dots to match a bar** (PSYC test 3) | Medium | Low: scored guessed numbers | Removed on PR 30 | It tested dragging, not understanding | **Dropped** |
+| **Try it, then steps** (a missed problem opens into checked steps) | High: every course with calculations | Very high: the largest gain in the tutoring research | No (steps are self-checked) | Not a figure; belongs to problems | **Build**, problems track |
+| **Find what's wrong** (a wrong step, a bug, a legal issue) | High: any subject | High: misconceptions on purpose | No | The generator must plant one fault and say why; fits the existing worked steps | **Build**, problems track |
+| **New numbers every time** | High: calculation courses | High: redo the method, not the remembered answer | No | Needs a problem written as a formula, like a model | **Build**, problems track |
+| **Fill the table** (a trace, a cross, a conjugation) | High | Medium | Yes (fill) | Nothing large | **Keep** |
+| **A formula as the answer** | Medium: maths, physics | Medium | Partly (the maths language exists) | Not yet an answer kind | **Later** |
+
+**What the table says.** Nothing in the gallery is low on both measures
+except the dots task, which is already gone; two others teach only after
+a try (name the parts, watch it happen) and stay minor. The strongest
+ideas are the ones that show a consequence of structure: cut a part, push
+a part, a loop that corrects itself, everything at one moment. Three of
+the four are on the facts already in files (links, and links that raise
+or lower), so they need app code, not prompt words. The weakest
+implementations are the ones where the generator had to write a formula
+or a number the slides never gave (tetanus, the loop's gain, the energy
+curve, the output bands): those get a shape the app owns instead.
+
+**Build order it sets.**
+1. **Reading checks on graphs** (model and process): the caption's
+   numbers against the plotted range, the period and peaks read from the
+   trace, smooth curves drawn smooth. Every graph in every course, and a
+   small flaw that ruins trust (51 Pegasi).
+2. **Signs along links**: drive or block a part, and feedback loops, from
+   the raise and lower links already written. High on both measures, no
+   invented numbers, no new prompt words.
+3. **Organic chemistry mechanisms** (§12), starting with the app laying
+   out molecules: a niche, but the owner's next term starts in January.
+4. **Problems track**: try then steps, find what's wrong, new numbers.
+   Highest yield of all, but it is about problems, not figures; its own
+   plan before code.
+5. **Inside amounts**: a stated ratio column, for linked views.
+6. **Energy profile shape**, then **run chance**, then the spectrum.
+7. **Trace the code** when a CS course arrives.

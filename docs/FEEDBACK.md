@@ -11,6 +11,18 @@ The entries before 2026-11-25 (late) were written afterwards, from the
 conversation, as the first examples of the habits this file is meant to
 stop.
 
+### 2026-12-11 (later) · The proofs of concept are the base, not the goal
+**Their words:** "keep in mind not all of them were perfect or ideal from the proof of concepts … we want to improve them and build from them, not build shit worse than them and work our way up to them. they shouldnt be our peak/goal, they should be our base, and we should see whats wrong with any of them and fix them and see which ones are the highest yield and which are more hyperspecific and which are useful and which are less useful … the ochem stuff is pretty specific to that subject but its also very useful for that subject … weeding out the ones that cant be improved and are low yield for topics and are least useful". Also: the 51 Pegasi graph, whose caption points to a period the plot does not contain.
+**Question or instruction:** instruction: rate, sort, and let the rating set the order.
+**What went wrong:** the foundation work counted how many gallery acts it covered, as if matching the gallery were the finish line (habit: the examples taken as the spec). Small flaws that ruin a figure (a caption about something the plot does not show) were nobody's job.
+**What they are asking:** judge every prototype on how many subjects it serves and how much it teaches, name what is wrong with each including small ruinous flaws, keep and polish the strong, fix what a real change lifts, keep useful niches as niches, drop what is low on both, and build in that order.
+**Expectations, broken down:**
+- *the base, not the goal*: each kept act is better than its prototype / checked against the table's "what is wrong" column when each is built / not: rebuilding the gallery figure by figure.
+- *high yield and useful*: two measures for every act, with the subjects named / checked: the table in §16 of `docs/proposals/figure-foundation.md` / not: a ranking by how easy each is to build.
+- *small issues that ruin things*: every graph checks its caption against what it shows / checked by the 51 Pegasi case and a test per check / not: fixing that one caption.
+**Rules and ripples:** the build order in §16 replaces the gallery as the list of what to build.
+**Status:** rating done (§16); reading checks next, on their own PR.
+
 ### 2026-12-11 · The universal system first; the dots task; the spinal lesion; mechanisms; a runtime AI
 **Their words:** "the most effort should honestly be put into figuring out how to make this universal system … if we just kinda chose one method and started building around it or if a lot of work has been put into the very specific graphs because ai is being dumb". "one type of diagram that was shipped and genuinely sucked was the one where u moved the dots on a graph to try and match a bar … the interactive diagrams are interactive for a reason, to help illustrate something that otherwise may be harder to wrap your head around the first time learning it, and then also being provided a way to be tested on them … like one of the ones I really liked was the one for my psyc 351C class where u got to lesion different parts of the spine … its probably better to somehow keep most of the shell shit in the app and try to make the prompt's part as light weight as possible". "another type of diagram I really liked … was the ochem reaction mechanisms … it needs A LOT of polishing". "maybe we could leverage the cloudflair ai and the free gemini one".
 **Question or instruction:** Both: how the system works today and whether it is the right one (questions), and pick one foundation and prove it on two real lectures (instruction).
