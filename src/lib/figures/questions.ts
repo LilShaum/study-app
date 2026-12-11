@@ -64,6 +64,15 @@ export type FigureMcq = McqItem & {
 
 export const isFigureMcq = (item: unknown): item is FigureMcq => !!item && typeof item === 'object' && 'figure' in item && (item as { type?: unknown }).type === 'mcq';
 
+/** What is done on the figure itself rather than picked from options: drawn, placed, filled, ordered, traced, pushed. */
+const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'sketch', 'fill', 'order', 'trace', 'push'];
+
+/**
+ * A task done on a figure, not a multiple-choice question: its own kind
+ * wherever cards are chosen by kind, so ticking Multiple choice gets choices only.
+ */
+export const isFigureTask = (item: unknown): item is FigureMcq => isFigureMcq(item) && FIGURE_TASKS.includes(item.figure.ask.kind);
+
 /** The study a figure reports, as its `study:` tag names it. */
 export function studyOf(g: { tags?: string[] }): string | undefined {
   const tag = g.tags?.find((t) => /^study:\s*\S/i.test(t));
