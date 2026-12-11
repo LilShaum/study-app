@@ -45,7 +45,7 @@ RUBRIC_COURSE=raw.study.json RUBRIC_SOURCE=slides.txt \
   npx vitest run src/lib/checks/rubric.test.ts --reporter=verbose
 ```
 
-Then the judged sample (`docs/rubric.md` §3), with the slides open. Write
+Then the judged part on every item (`docs/rubric.md` §3), with the slides open. Write
 every 0 down with its item id and what the slide says.
 
 ## 4. Hand it over
