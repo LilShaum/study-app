@@ -149,7 +149,7 @@ export function SketchView({ plan, onDone, after }: { plan: SketchPlan; onDone: 
         {!line && <BarLabels plan={plan} band={band} />}
 
         {/* Context: the other measures on this scale, once the real line is drawn, their names kept apart. */}
-        {line && marks && <Context plan={plan} xt={xt} yOf={yOf} />}
+        {line && marks && <Context plan={plan} xt={xt} yOf={yOf} part="lines" />}
 
         {/* The real ones, once checked: drawn in ink, the student's left beside them. */}
         {marks && line && <path d={truthPath} className="stroke-text results-wipe" strokeWidth={2.25} fill="none" />}
@@ -180,6 +180,8 @@ export function SketchView({ plan, onDone, after }: { plan: SketchPlan; onDone: 
             <circle key={i} cx={xOf(i)} cy={yOf(v)} r={i === plan.given ? 4 : 6.5} className={i === plan.given ? 'fill-text' : marks ? 'fill-bg stroke-accent' : 'fill-accent'} strokeWidth={1.75} />
           ))}
         {!line && !marks && guess.map((v, i) => <line key={i} x1={xOf(i) - band * 0.3} x2={xOf(i) + band * 0.3} y1={yOf(v)} y2={yOf(v)} className="stroke-accent" strokeWidth={4} strokeLinecap="round" />)}
+        {/* The lines' names last, over every line, the student's dashed one included (phone check, 2026-12-11). */}
+        {line && marks && <Context plan={plan} xt={xt} yOf={yOf} part="names" />}
       </svg>
 
       {/* Keyboard and screen readers: each point stepped up or down. */}
@@ -268,8 +270,9 @@ function BarLabels({ plan, band }: { plan: SketchPlan; band: number }) {
   );
 }
 
-function Context({ plan, xt, yOf }: { plan: SketchPlan; xt: (t: number) => number; yOf: (v: number) => number }) {
-  // The other measures, dotted, and every line named at its end, the names kept apart and edged in the page colour so a line passing under one does not cut it.
+function Context({ plan, xt, yOf, part }: { plan: SketchPlan; xt: (t: number) => number; yOf: (v: number) => number; part: 'lines' | 'names' }) {
+  // The other measures, dotted, and every line named at its end, the names kept apart, edged in the page colour
+  // and drawn after every line, so no line, the student's dashed one included, cuts one.
   const ctx = plan.context ?? [];
   const last = plan.points[plan.points.length - 1];
   const names = [...ctx.map((c) => ({ label: c.label, y: c.points[c.points.length - 1][1] })), { label: plan.name ?? '', y: last.truth }];
@@ -279,11 +282,16 @@ function Context({ plan, xt, yOf }: { plan: SketchPlan; xt: (t: number) => numbe
     T,
     H - B,
   );
+  if (part === 'lines')
+    return (
+      <>
+        {ctx.map((c) => (
+          <path key={c.label} clipPath="url(#sketch-plot)" d={smoothPath(c.points, xt, yOf)} className="stroke-text-3" strokeWidth={1.25} fill="none" strokeDasharray="1.5 3" />
+        ))}
+      </>
+    );
   return (
     <>
-      {ctx.map((c) => (
-        <path key={c.label} clipPath="url(#sketch-plot)" d={smoothPath(c.points, xt, yOf)} className="stroke-text-3" strokeWidth={1.25} fill="none" strokeDasharray="1.5 3" />
-      ))}
       {names.map((n, k) => (
         <text key={n.label + k} x={W - R - 2} y={at[k]} textAnchor="end" className={k === names.length - 1 ? 'fill-text font-display' : 'fill-text-3'} fontSize={k === names.length - 1 ? 10.5 : 9.5} paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
           {n.label}
