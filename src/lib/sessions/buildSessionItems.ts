@@ -15,8 +15,9 @@ import { sectionsToLearn } from '../scheduling/nextToLearn';
 import { cardSeconds, DEFAULT_MINUTES, splitSitting } from '../scheduling/today';
 import type { ExamRule } from '../scheduling/exam';
 import { AGAIN_KEY, AGAIN_SHARE } from '@/store/studyLog';
-import { figureQuestions, graphicsOf, withItsFigure } from '../figures/questions';
+import { figureQuestions, graphicsOf, isFigureTask, withItsFigure } from '../figures/questions';
 import { chainQuestions } from '../figures/chains';
+import { pathwayQuestions } from '../figures/pathways';
 import { kindOfItem, whichOf, type Order, type PracticeKind, type Which } from './practiceChoice';
 
 export const STUDY_MODES = [
@@ -390,9 +391,10 @@ export function buildSessionItems(
     ? sortedSections(course).filter((s) => s.id === sectionId)
     : sortedSections(course);
 
-  // Questions joining figures across slides come after the later figure's section.
+  // Questions joining figures across slides come after the later figure's section:
+  // a connection the lecture lists (lib/figures/chains), and a lesion across pathways that share parts (lib/figures/pathways).
   const chains = new Map<string, StudyItem[]>();
-  if (mode !== 'browse') for (const c of chainQuestions(course)) chains.set(c.sectionId, [...(chains.get(c.sectionId) ?? []), c.item]);
+  if (mode !== 'browse') for (const c of [...chainQuestions(course), ...pathwayQuestions(course)]) chains.set(c.sectionId, [...(chains.get(c.sectionId) ?? []), c.item]);
 
   const graphics = graphicsOf(course);
   let items: SessionItem[] = sections.flatMap((section) =>
@@ -413,7 +415,7 @@ export function buildSessionItems(
   // Before the mode turns definitions into typed recall, and right-answered
   // questions into typed questions, so each kind keeps what it was.
   if (kind && (mode === 'review' || mode === 'weakest' || mode === 'missed')) {
-    items = items.filter((i) => KIND_TYPES[kind].includes(i.type));
+    items = items.filter((i) => KIND_TYPES[kind].includes(i.type) && !(kind === 'questions' && isFigureTask(i)));
   }
 
   const firstSectionId = sortedSections(course).find((s) => s.items.some((i) => !i.set_aside))?.id;
@@ -643,8 +645,9 @@ export function buildSessionItems(
     case 'quiz':
       // Multiple choice, chosen as such: asked with its options, even once
       // right before. Review and the mixed sittings ask those typed. Select
-      // all that apply is multiple choice too, never typed.
-      items = items.filter((i) => i.type === 'mcq' || i.type === 'multi');
+      // all that apply is multiple choice too, never typed. A task done on a
+      // figure (drawn, placed, filled) is not a choice, so it is left out.
+      items = items.filter((i) => (i.type === 'mcq' || i.type === 'multi') && !isFigureTask(i));
       break;
     case 'flashcards':
       items = items.filter((i) => i.type === 'flashcard');

@@ -4,7 +4,7 @@ import { niceScale, spreadLabels } from '@/lib/figures/processLayout';
 
 /**
  * Sketch it first (lib/figures/modes): a graph over time with one measure
- * hidden, or a study's bars hidden. The student drags each point or bar to
+ * hidden. The student drags each point to
  * where they expect it (a touch anywhere in its column moves it), then the
  * real ones are drawn over theirs, the stretches they got the wrong way
  * round marked. Committing to a shape first is what makes the real one

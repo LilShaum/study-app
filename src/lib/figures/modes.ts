@@ -1,5 +1,6 @@
-import type { FlowDiagram, ProcessDiagram, ResultsDiagram } from '@/schema/diagram';
+import type { CompareDiagram, FlowDiagram, ProcessDiagram } from '@/schema/diagram';
 import { niceScale } from './processLayout';
+import { amountRows } from './amounts';
 
 /**
  * A figure's own practice modes, beyond those that need the generator to
@@ -12,6 +13,8 @@ import { niceScale } from './processLayout';
  *   back in place, the arrows and what travels along them left as clues.
  * - **Sketch it first** (graphs over time, a study's results): one line or
  *   the bars hidden, the student sets them, the real ones drawn over.
+ * - **Fill in the table** (comparisons): the rows where the things differ
+ *   emptied, their values set out below, put back in their cells.
  */
 
 /* ------------------------------------------------------------------ */
@@ -223,70 +226,6 @@ function lineSketch(lines: Line[], pick: number, tick: (x: number) => string = (
 }
 
 /**
- * A study's bars hidden: the student sets them, then the real ones rise
- * beside. Marked on the pairs whose order the data show (a group against
- * the next condition, groups within a condition), never on heights.
- */
-export function sketchResults(d: ResultsDiagram): SketchPlan[] {
-  // Ordered conditions (ages, days) are a line over them: one group hidden, sketched like a graph over time.
-  if (d.line) {
-    const lines = d.series.map((s) => ({
-      label: d.series.length > 1 ? s.label : d.measure,
-      unit: d.unit,
-      points: s.values.flatMap((v, ci): [number, number][] => (v == null || !Number.isFinite(v) ? [] : [[ci, v]])),
-    }));
-    // The scale is the study's measure; the line hidden is one group's.
-    return pickLines(lines).flatMap((i) => {
-      const plan = lineSketch(lines, i, (x) => d.conditions[x] ?? `${x}`);
-      return plan ? [{ ...plan, axis: d.unit ? `${d.measure} (${d.unit})` : d.measure }] : [];
-    });
-  }
-  const points: SketchPoint[] = [];
-  const of: number[] = [];
-  const at: (number | null)[][] = d.series.map(() => []);
-  // Condition by condition, the groups side by side within each, as the slide drew them.
-  d.series.forEach((_, si) => (at[si] = []));
-  d.conditions.forEach((c, ci) =>
-    d.series.forEach((s, si) => {
-      const v = s.values[ci];
-      if (v == null || !Number.isFinite(v)) {
-        at[si][ci] = null;
-        return;
-      }
-      at[si][ci] = points.length;
-      points.push({ x: ci, label: c, truth: v });
-      of.push(si);
-    }),
-  );
-  // More than a dozen bars is a chore on a phone, not a test of the pattern.
-  if (points.length < 2 || points.length > 12) return [];
-  const vs = points.map((p) => p.truth);
-  const { lo, hi, ticks } = niceScale(Math.min(0, ...vs), Math.max(...vs));
-  // Bars are read against their baseline, so a gap counts against the scale's height.
-  const tol = 0.06 * (hi - lo);
-  const pairs: [number, number][] = [];
-  const add = (a: number | null, b: number | null) => {
-    if (a == null || b == null) return;
-    if (dir(points[a].truth, points[b].truth, tol) !== 0) pairs.push([a, b]);
-  };
-  at.forEach((row) => row.forEach((p, ci) => ci > 0 && add(row[ci - 1], p)));
-  d.conditions.forEach((_, ci) => at.forEach((row, si) => si > 0 && add(at[si - 1][ci], row[ci])));
-  if (!pairs.length) return [];
-  return [{
-    shape: 'bars',
-    lo,
-    hi,
-    ticks,
-    axis: d.unit ? `${d.measure} (${d.unit})` : d.measure,
-    points,
-    given: -1,
-    tol,
-    pairs,
-    groups: { of, names: d.series.map((s) => s.label) },
-  }];
-}
-
-/**
  * Which marked pairs the sketch got the right way round. A rise or fall
  * must be drawn as one (at least half the size that counts as a change); a
  * stretch that holds level takes anything drawn close to level.
@@ -305,4 +244,135 @@ export function markSketch(plan: SketchPlan, guess: number[]): boolean[] {
 export function sketchStart(plan: SketchPlan): number[] {
   if (plan.shape === 'line') return plan.points.map(() => plan.points[0].truth);
   return plan.points.map(() => plan.lo + (plan.hi - plan.lo) * 0.5);
+}
+
+/* ------------------------------------------------------------------ */
+/* Fill in the table                                                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * At most this many cells emptied, and this many rows: past that it is a
+ * sorting chore on a phone, not a test of what sets the things apart.
+ */
+const MAX_FILL_CELLS = 8;
+const MAX_FILL_ROWS = 3;
+
+const norm = (v: string) => v.trim().toLowerCase();
+
+/** The rows that tell the things apart: every cell filled, not all the same. */
+function contrastRows(d: CompareDiagram): number[] {
+  return d.rows.flatMap((r, i) => (r.values.every((v) => v.trim()) && new Set(r.values.map(norm)).size > 1 ? [i] : []));
+}
+
+/**
+ * The rows worth filling: a row of amounts (13–20 μm) is left out among
+ * three things or more, since placing a value is memorising it and the
+ * order question asks what those numbers mean (fresh review, 2026-12-11).
+ * Between two things there is no order to ask, and which one is higher is
+ * the contrast itself (left ventricle against right), so it stays.
+ */
+function fillable(d: CompareDiagram): number[] {
+  if (d.columns.length < 3) return contrastRows(d);
+  const amounts = new Set(amountRows(d).map((a) => a.row));
+  return contrastRows(d).filter((r) => !amounts.has(r));
+}
+
+/**
+ * Whether filling the table tests something one cell at a time could not:
+ * which thing has which value, across the rows that set them apart. Two
+ * such rows at least, or one across three things or more; a single row
+ * between two things is a coin toss.
+ */
+export function canFill(d: CompareDiagram): boolean {
+  if (d.columns.length < 2) return false;
+  const rows = fillable(d);
+  return rows.length >= 2 || (rows.length === 1 && d.columns.length >= 3);
+}
+
+/**
+ * Which rows are emptied, whole: a row with only some cells gone is solved
+ * by the ones left. The rows where most of the things differ go first, since
+ * those are the contrast the table is for; then back in the table's order.
+ */
+export function fillRows(d: CompareDiagram): number[] {
+  const n = d.columns.length;
+  const room = Math.max(1, Math.min(MAX_FILL_ROWS, Math.floor(MAX_FILL_CELLS / n)));
+  const spread = (i: number) => new Set(d.rows[i].values.map(norm)).size;
+  const picked = [...fillable(d)].sort((a, b) => spread(b) - spread(a) || a - b).slice(0, room);
+  return picked.sort((a, b) => a - b);
+}
+
+/** A cell's id: its row and column. */
+export const cellId = (row: number, col: number) => `${row}:${col}`;
+
+/** The cells to fill, in reading order: row by row, left to right. */
+export function fillCells(d: CompareDiagram, rows: number[]): string[] {
+  return rows.flatMap((r) => d.columns.map((_, c) => cellId(r, c)));
+}
+
+/** A cell's value, by its id. */
+export function cellValue(d: CompareDiagram, id: string): string {
+  const [r, c] = id.split(':').map(Number);
+  return d.rows[r]?.values[c] ?? '';
+}
+
+/**
+ * Per cell, whether the value put there belongs there. Two cells that hold
+ * the same words take either (merge sort and quick sort are both n log n).
+ */
+export function markFill(d: CompareDiagram, cells: string[], placed: Record<string, string>): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  for (const cell of cells) {
+    const got = placed[cell];
+    out[cell] = !!got && norm(cellValue(d, got)) === norm(cellValue(d, cell));
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* Which one is it                                                     */
+/* ------------------------------------------------------------------ */
+
+/** At most this many clues: past that it is reading the table back, not telling things apart. */
+const MAX_CLUES = 3;
+
+/**
+ * Which one is it: a few of one thing's values, and the student names the
+ * thing. The other way round from filling the table, and the way a feature
+ * list is used in a lab or on an exam (which fibre, which test, which
+ * tissue). The clues are the fewest rows that leave only that thing, each
+ * picked as the one that rules out most of the others still standing; a
+ * thing that needs more than MAX_CLUES, or that no rows tell apart, is not
+ * asked. A row where every thing has its own value is never a clue: it
+ * names each thing alone, so it is a lookup, and the question is asked
+ * only where it takes putting rows together (second review, 2026-12-11).
+ */
+export function narrowClues(d: CompareDiagram, col: number): number[] | null {
+  let left = d.columns.map((_, c) => c).filter((c) => c !== col);
+  const clues: number[] = [];
+  const usable = contrastRows(d).filter((r) => new Set(d.rows[r].values.map(norm)).size < d.columns.length);
+  while (left.length) {
+    const rules = (r: number) => left.filter((c) => norm(d.rows[r].values[c]) !== norm(d.rows[r].values[col])).length;
+    const next = usable.filter((r) => !clues.includes(r)).sort((a, b) => rules(b) - rules(a) || a - b)[0];
+    if (next === undefined || rules(next) === 0 || clues.length === MAX_CLUES) return null;
+    clues.push(next);
+    left = left.filter((c) => norm(d.rows[next].values[c]) === norm(d.rows[next].values[col]));
+  }
+  return clues.sort((a, b) => a - b);
+}
+
+/**
+ * The thing to ask about: among three things or more, the one that takes
+ * the most clues to single out (a single clue is a lookup), first in the
+ * table's order on a tie. Two things are a coin toss, so not asked.
+ */
+export function narrowTarget(d: CompareDiagram): { col: number; clues: number[] } | null {
+  if (d.columns.length < 3) return null;
+  let best: { col: number; clues: number[] } | null = null;
+  d.columns.forEach((_, col) => {
+    const clues = narrowClues(d, col);
+    // One clue is a lookup: the words alone give it away.
+    if (clues && clues.length >= 2 && (!best || clues.length > best.clues.length)) best = { col, clues };
+  });
+  return best;
 }

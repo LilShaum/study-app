@@ -314,6 +314,14 @@ step was right first time; the practice test leaves it out, since it marks
 at the end. Where a figure's `joins` names a connection the lecture makes,
 the app finds its steps through the figures' shared `term`s and asks which
 way each goes (lib/figures/chains), never a chain the lecture did not list.
+A pathway is asked as a lesion (Cut and send, lib/figures/trace): with
+two or more starts, which still get through a cut part; with one start
+that branches, which ends are still reached; never on a chain of causes.
+Pathways drawn as separate figures that share two or more `term`s are
+joined into one (lib/figures/pathways), so a cut shared structure stops
+every pathway through it and each keeps its own route; that question is
+asked after the last of their sections, in every mode but Browse; the
+practice test leaves it out, since it marks at the end.
 
 **Working means.** Findings are plain, each says what to do, and none
 blocks studying. They are grouped by what they ask (`findingGroup`): to
@@ -572,8 +580,10 @@ sentence; the owner, 2026-11-03: "having it hidden is bad").
   give, so every tick shows its effect.
 
 Under a lecture's and a section's Practice row are one-tap links per kind
-(Multiple choice, Flashcards, Written answers, Terms, Problems: every card
-of that kind, in order) and the practice test. A sitting carries its
+(Multiple choice, On a diagram, Flashcards, Written answers, Terms,
+Problems: every card of that kind, in order; a task done on a figure, drawn,
+placed, filled, ordered or traced, is On a diagram, never Multiple choice,
+so Multiple choice and its header hold choices only) and the practice test. A sitting carries its
 choice in its link (`?p=`), so Continue and a reload keep it. Choices are
 remembered per lecture and per class (`lib/sessions/practiceChoice`, the
 `practice` session mode).
@@ -1222,11 +1232,30 @@ measured against.
   the owner, 2026-12-07: "high yield", never interactive for show): a
   pathway that splits, joins or names what travels is rebuilt (its names
   lifted off, put back, each wrong place marked with what it receives and
-  sends); a graph over time, or a study's results with no written
-  prediction, is sketched first and the real ones drawn over, marked on
-  each rise and fall, never on exact values, with nothing on screen that
-  gives the shape away. Both come back like any question, except in the
-  practice test. A question with `on_figure` shows that figure above it.
+  sends; tapping an empty place opens the names right under it, so on a
+  phone they are beside the place, not below the whole figure); a graph over time is sketched first and the real line drawn
+  over, marked on each rise and fall, never on exact values, with nothing
+  on screen that gives the shape away. Both come back like any question,
+  except in the practice test. A comparison is filled in: its telling rows
+  emptied whole, each value dragged or tapped into place, wrong ones
+  marked; a row of amounts stays out among three things or more, where
+  placing it is memorising and the order question asks it, and is kept
+  between two, where which is higher is the contrast. Which one is it asks
+  the other way, a few of one thing's values and the student names the
+  thing, only when it takes two clues or more to single out, never from a
+  row where each thing has its own value (that is a lookup), with the
+  clues and what each ruled out marked after. A
+  table whose rows hold amounts in one unit (lib/figures/amounts) can also
+  be seen on a scale (each amount as a mark, a log scale where they span a
+  hundredfold) and, where the lecture names the `axis` the rows are read
+  against, as a pattern against it; from them come put these in order,
+  which way does this go as the axis grows, and which one breaks the
+  pattern, never a pattern the lecture did not draw an axis for. Which way
+  and which one breaks it show only the axis row and the asked row above
+  the question, so on a phone the two sit together. A filled-in table opens
+  the values to choose under the row of the cell tapped, and every name or
+  value placed, ordered or picked in a figure is a piece at least 44px
+  each way. A question with `on_figure` shows that figure above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a
@@ -1249,7 +1278,9 @@ measured against.
   found it hidden under More). The same diagram is interactive in Learn, the section page
   and here, a grid tile on a computer included: a still tile read as a picture and was never opened (the owner, 2026-11-30: "none of the diagrams … were interactable"). A diagram the app
   cannot draw falls back to the svg or `where`, and the lecture check
-  reports it (`diagram-undrawable`) for Fix.
+  reports it (`diagram-undrawable`) for Fix. A figure marked to know that
+  no question uses (the app asks nothing on a straight chain by itself) is
+  reported too (`figure-unasked`), so it is not only ever seen.
 - **Help**: the answer to what a student wonders while studying, short,
   found without reading the rest.
 - **The first run**: from opening the app for the first time to studying a

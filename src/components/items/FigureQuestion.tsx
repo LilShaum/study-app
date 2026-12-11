@@ -1,5 +1,6 @@
 import type { ModelDiagram } from '@/schema/diagram';
 import type { FigureMcq } from '@/lib/figures/questions';
+import { axisOf } from '@/lib/figures/amounts';
 import { DrawnDiagram } from './DrawnDiagram';
 
 /**
@@ -37,22 +38,18 @@ export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure
   } else if (ask.kind === 'account' && diagram.kind === 'results') {
     // The data are the evidence, so they are shown; what they mean, and which account fits, wait for the answer.
     body = <DrawnDiagram key={String(revealed)} diagram={revealed ? diagram : { ...diagram, means: undefined, accounts: [] }} title={title} still={false} focus={{ study: figure.study }} />;
-  } else if (ask.kind === 'compare' && revealed && diagram.kind === 'compare') {
-    // Answered: only the row asked, across the things compared. The whole
-    // table pushed the verdict a screen down (real-lecture check, 2026-12-04);
-    // it is on the Diagrams page for anyone who wants all of it.
-    const row = diagram.rows[ask.row];
-    body = row ? (
-      <dl className="border-t border-border text-small">
-        <dt className="mark pt-2 text-text-3">{row.label}</dt>
-        {diagram.columns.map((c, i) => (
-          <dd key={c.id} className="flex gap-3 border-b border-border py-1.5">
-            <span className="w-2/5 shrink-0 font-display font-semibold text-text">{c.label}</span>
-            <span className="text-text-2">{row.values[i] || '–'}</span>
-          </dd>
-        ))}
-      </dl>
-    ) : null;
+  } else if (ask.kind === 'trend' || ask.kind === 'odd') {
+    // Before: the table, whose numbers hold the answer for whoever reads them. After: the pattern drawn,
+    // the one out of line ringed, so what the numbers said is seen.
+    // Only the two rows the question reads: on a phone a long table stacks, and the rest of it
+    // put the axis and the asked row screens apart (phone check, 2026-12-11).
+    const axisRow = diagram.kind === 'compare' ? axisOf(diagram)?.row?.row : undefined;
+    const rows = axisRow == null ? [ask.row] : [axisRow, ask.row];
+    body = <DrawnDiagram key={String(revealed)} diagram={diagram} title={title} still focus={revealed ? { lens: { view: 'trend', row: ask.row } } : { rows }} />;
+  } else if (ask.kind === 'narrow' && revealed) {
+    // Before: the clues are the question, and the table would answer it. After: the table, the answer's
+    // column and the rows that pinned it marked, so the student sees which clue ruled out which.
+    body = <DrawnDiagram diagram={diagram} title={title} still focus={{ mark: { col: ask.col, rows: ask.clues } }} />;
   }
   if (!body) return null;
 

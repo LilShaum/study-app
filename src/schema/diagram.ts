@@ -82,11 +82,34 @@ const RawDiagramSchema = z.looseObject({
 });
 
 export type DiagramPart = { id: string; label: string; note?: string; term?: string };
-export type DiagramLink = { id: string; from: string; to: string; label?: string; kind: 'leads' | 'blocks'; effect?: 'raises' | 'lowers' };
+export type DiagramLink = {
+  id: string;
+  from: string;
+  to: string;
+  label?: string;
+  kind: 'leads' | 'blocks';
+  effect?: 'raises' | 'lowers';
+  /**
+   * Never in a file: set by the app when it joins pathways that share parts
+   * (lib/figures/pathways). The starts whose signal this link carries, so two
+   * pathways running through the same structure stay two pathways.
+   */
+  via?: string[];
+};
 export type DiagramWhatIf = { ask: string; name?: string; breaks: string[]; affects?: string[]; then: string };
 
 export type FlowDiagram = { kind: 'flow' | 'cycle'; parts: DiagramPart[]; links: DiagramLink[]; what_ifs: DiagramWhatIf[] };
-export type CompareDiagram = { kind: 'compare'; columns: { id: string; label: string }[]; rows: { label: string; values: string[] }[] };
+export type CompareDiagram = {
+  kind: 'compare';
+  columns: { id: string; label: string }[];
+  rows: { label: string; values: string[] }[];
+  /**
+   * What the other rows are read against (docs/proposals/figure-foundation.md): a row's label
+   * ("Diameter"), or what the columns are already in order of, least first ("Distance from the Sun").
+   * Only with it does the app look for a pattern (lib/figures/amounts), so it never claims one the lecture didn't draw.
+   */
+  axis?: string;
+};
 /**
  * A distribution with an area shaded under it, whose cutoffs the student
  * drags: the picture behind every z and t table question. Cutoffs are in the
@@ -159,7 +182,8 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
       .map((r) => ({ label: r.label, values: columns.map((_, i) => (r.values[i] ?? '').trim()) }))
       .filter((r) => r.values.some(Boolean));
     if (rows.length === 0) return undefined;
-    return { kind: 'compare', columns, rows };
+    const axis = typeof d.axis === 'string' && d.axis.trim() ? d.axis.trim().slice(0, 80) : undefined;
+    return { kind: 'compare', columns, rows, ...(axis ? { axis } : {}) };
   }
 
   // Parts: unique ids, first one wins.

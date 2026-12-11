@@ -43,10 +43,17 @@ describe('questions asked on a figure', () => {
     expect(figureQuestions(byId('g_rx')).filter((q) => q.figure.ask.kind === 'phase')).toHaveLength(0);
   });
 
-  it('asks a comparison only on rows that tell the things apart', () => {
+  it('asks a comparison as the table itself, its telling rows emptied', () => {
     const qs = figureQuestions(byId('g_sorts'));
-    expect(qs.map((q) => q.question)).toEqual(['Extra memory: “n”. Which is it?']);
-    expect(qs[0].options[qs[0].correct_index]).toBe('Merge sort');
+    expect(qs[0].question).toBe('Fill in the table.');
+    // The row where all three differ first, then the next in the table's order; two rows of three is six cells.
+    expect(qs[0].figure.ask).toEqual({ kind: 'fill', rows: [0, 1] });
+  });
+
+  it('asks which one it is only from rows that must be put together, never a row that names each alone', () => {
+    // Extra memory differs for all three sorts, a lookup; merge sort is the one with n log n time that is stable.
+    const q = figureQuestions(byId('g_sorts')).find((x) => x.figure.ask.kind === 'narrow');
+    expect(q?.figure.ask).toMatchObject({ kind: 'narrow', col: 1, clues: [0, 2] });
   });
 
   it('asks nothing of a figure that is only a picture, or one with nothing stated to ask', () => {
@@ -81,5 +88,59 @@ describe('a question written about a figure', () => {
     expect(shown.figure?.ask.kind).toBe('shown');
     expect(shown.figure?.graphicId).toBe('g1');
     expect(withItsFigure({ ...q, on_figure: 'missing' }, graphics)).toEqual({ ...q, on_figure: 'missing' });
+  });
+});
+
+describe('questions on a table of amounts', () => {
+  const g = (diagram: unknown): GraphicItem => ({ id: 'g_amt', type: 'graphic', title: 'Made-up table', diagram, purpose: 'know' }) as unknown as GraphicItem;
+  const cols = ['North', 'East', 'South', 'West'].map((label) => ({ label }));
+
+  it('asks which one is out of line along the axis, and says why', () => {
+    const qs = figureQuestions(g({ kind: 'compare', axis: 'Distance from the coast', columns: cols, rows: [{ label: 'Rainfall', values: ['900 mm', '1100 mm', '500 mm', '300 mm'] }, { label: 'Soil', values: ['Clay', 'Clay', 'Sand', 'Sand'] }] }));
+    const odd = qs.find((q) => q.figure.ask.kind === 'odd')!;
+    expect(odd.question).toBe('Rainfall falls as distance from the coast increases, except for one. Which one is higher than the one before it?');
+    expect(odd.options).toEqual(['East', 'South', 'West']);
+    expect(odd.options[odd.correct_index]).toBe('East');
+    expect(odd.explanation).toBe('East (1100 mm) is higher than North (900 mm), though it comes after it in distance from the coast. Every other step falls.');
+    expect(qs.some((q) => q.figure.ask.kind === 'order')).toBe(true);
+  });
+
+  it('asks how an amount goes with the axis, naming a clean law when the numbers fit one', () => {
+    const qs = figureQuestions(g({ kind: 'compare', axis: 'Length', columns: cols, rows: [{ label: 'Length', values: ['1 m', '2 m', '4 m', '8 m'] }, { label: 'Time to cross', values: ['3 s', '6 s', '12 s', '24 s'] }] }));
+    const trend = qs.find((q) => q.figure.ask.kind === 'trend')!;
+    expect(trend.question).toBe('As length increases, what does time to cross do?');
+    expect(trend.options[trend.correct_index]).toBe('It grows in step: twice the length, twice the time to cross');
+    expect(trend.explanation).toMatch(/same number every time \(about 3 s for each m\)/);
+    const order = qs.find((q) => q.figure.ask.kind === 'order')!;
+    expect(order.question).toBe('Put them in order of time to cross, lowest first.');
+  });
+
+  it('claims no pattern on a table without an axis', () => {
+    const qs = figureQuestions(g({ kind: 'compare', columns: cols, rows: [{ label: 'Rainfall', values: ['900 mm', '1100 mm', '500 mm', '300 mm'] }] }));
+    expect(qs.map((q) => q.figure.ask.kind)).not.toContain('odd');
+    expect(qs.map((q) => q.figure.ask.kind)).not.toContain('trend');
+  });
+});
+
+describe('a pathway to cut', () => {
+  it('asks which starts still get through the cut that splits them', () => {
+    const g = {
+      id: 'g_relay', type: 'graphic' as const, title: 'A crossed relay',
+      diagram: {
+        kind: 'flow',
+        parts: [
+          { id: 'a1', label: 'Left switch' }, { id: 'a2', label: 'Left dial' }, { id: 'b1', label: 'Right switch' }, { id: 'b2', label: 'Right dial' },
+          { id: 'm1', label: 'Left cable' }, { id: 'm2', label: 'Right cable' }, { id: 'e1', label: 'Right lamp' }, { id: 'e2', label: 'Left lamp' },
+        ],
+        links: [
+          { from: 'a1', to: 'm1' }, { from: 'm1', to: 'e1' }, { from: 'a2', to: 'm2' }, { from: 'm2', to: 'e1' },
+          { from: 'b1', to: 'm2' }, { from: 'm2', to: 'e2' }, { from: 'b2', to: 'm1' }, { from: 'm1', to: 'e2' },
+        ],
+      },
+    };
+    const qs = figureQuestions(g as never);
+    const t = qs.find((q) => q.figure.ask.kind === 'trace')!;
+    expect(t.figure.ask).toEqual({ kind: 'trace', cut: ['m1'] });
+    expect(t.question).toBe('Cut the left cable. Which still get through?');
   });
 });

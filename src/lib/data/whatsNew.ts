@@ -19,6 +19,14 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-11',
+    items: [
+      'Number tables show on a scale or as a pattern, with order and odd-one-out questions, in lectures made from now; a phone shows only the rows asked.',
+      'Pathways: cut a part and send a signal to see where it stops; pathways on separate slides are joined where they share a structure.',
+      'Tasks done on a figure (rebuild, sketch, fill in) are their own kind in Practice, On a diagram, so Multiple choice is choices only.',
+    ],
+  },
+  {
     date: '2026-12-10',
     items: [
       'A cleaner look: one solid button for the next step, other actions as underlined words, flashcards on a soft rounded card, answers that open in place.',
@@ -32,7 +40,7 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-09',
     items: [
       'Enter checks your answer, and Enter again goes to the next question, so you can study without the mouse.',
-      'Pathways come back with names to put back in place; graphs and study results, to sketch before the real ones are drawn over yours.',
+      'Pathways come back with names to put back in place; graphs over time, to sketch before the real line is drawn over yours.',
       'A question about a figure now shows the figure, in lectures made from now.',
       'New lectures draw only their most illustrative figures, the ones many ideas rest on; the rest point you to the slide.',
     ],
