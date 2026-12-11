@@ -4,6 +4,7 @@
  */
 import type { Course, StudyItem } from '@/schema/course';
 import { normalizeDiagram } from '@/schema/diagram';
+import { figureQuestions } from '@/lib/figures/questions';
 import { cycleOf, readingProblems, turns, wordsAbout, type ReadingProblem } from '../figures/reading';
 import { analyseCourseGaps, type CourseGaps } from '../prompts/courseGaps';
 import { itemPrompt } from '@/schema/fragment';
@@ -393,6 +394,25 @@ export function analyseCourseHealth(course: Course): CourseHealth {
       severity: 'warning',
       message: `${misread.length === 1 ? 'A graph’s words point' : `${misread.length} graphs’ words point`} at something the plot does not show: ${misread.map((m) => `“${m.title}” ${say(m.problem)}`).join('; ')}.`,
       items: misread.map((m) => m.id),
+    });
+  }
+
+  // A figure the lecture marks to know that nothing asks about. The app asks
+  // its own questions only where a figure has something to work out (a
+  // route that splits, a what-if, a line to sketch); a straight chain gets
+  // none by design, so it needs questions written with `on_figure`. A
+  // pathway with seven steps and none was found on a phone check
+  // (2026-12-11): the student met it only as a picture.
+  const onFigure = new Set(items.flatMap((i) => ('on_figure' in i && typeof i.on_figure === 'string' ? [i.on_figure] : [])));
+  const unasked = questions
+    ? items.filter((i): i is Extract<StudyItem, { type: 'graphic' }> => i.type === 'graphic' && i.purpose === 'know' && !i.set_aside && !onFigure.has(i.id) && figureQuestions(i).length === 0)
+    : [];
+  if (unasked.length) {
+    findings.push({
+      id: 'figure-unasked',
+      severity: 'warning',
+      message: `${unasked.length === 1 ? 'A figure marked to know has' : `${unasked.length} figures marked to know have`} no question on ${unasked.length === 1 ? 'it' : 'them'}, so ${unasked.length === 1 ? 'it is' : 'they are'} only ever seen: ${unasked.map((i) => `“${i.title}”`).join(', ')}. Add questions writes some that use ${unasked.length === 1 ? 'it' : 'them'}.`,
+      items: unasked.map((i) => i.id),
     });
   }
 

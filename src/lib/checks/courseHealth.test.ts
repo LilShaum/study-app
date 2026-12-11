@@ -130,6 +130,15 @@ describe('analyseCourseHealth — structural problems', () => {
     expect(find(good, 'graph-words-mismatch')).toBeUndefined();
   });
 
+  it('flags a figure marked to know that nothing asks about, and passes it once a question uses it', () => {
+    const chain = { kind: 'flow', parts: ['Root', 'Stem', 'Leaf', 'Bud'].map((label) => ({ id: label.toLowerCase(), label })), links: [{ from: 'root', to: 'stem' }, { from: 'stem', to: 'leaf' }, { from: 'leaf', to: 'bud' }] };
+    const g = { id: 'g1', type: 'graphic', title: 'Made-up chain', purpose: 'know', diagram: chain } as unknown as StudyItem;
+    expect(find(analyseCourseHealth(course([g, mcq('q1', 'A?')])), 'figure-unasked')).toMatchObject({ severity: 'warning', items: ['g1'] });
+    expect(find(analyseCourseHealth(course([g, mcq('q1', 'A?', { on_figure: 'g1' })])), 'figure-unasked')).toBeUndefined();
+    const picture = { ...g, purpose: 'picture' } as unknown as StudyItem;
+    expect(find(analyseCourseHealth(course([picture, mcq('q1', 'A?')])), 'figure-unasked')).toBeUndefined();
+  });
+
   it('reports a clean course as clean', () => {
     const h = analyseCourseHealth(course([mcq('q1', 'A?'), mcq('q2', 'B?')]));
     expect(h.findings).toHaveLength(0);
