@@ -27,7 +27,8 @@ import { chromium } from 'playwright';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(process.argv[2] ?? path.join(ROOT, 'screenshots'));
 const FIXTURE = path.join(ROOT, 'scripts', '__fixtures__', 'biochem.study.json');
-const BASE = '/study-app/';
+// The path the build was made for: vite.config.ts reads the same variable.
+const BASE = new URL(process.env.ARBOROUS_URL?.trim() || 'https://lilshaum.github.io/study-app/').pathname.replace(/\/?$/, '/');
 
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
