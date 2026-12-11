@@ -1258,7 +1258,10 @@ measured against.
   nothing (the owner, 2026-12-11: "what is this meant to teach me at
   all"). The sketch's scale stays inside the figure's own axis (no
   negative firing rate to drag to), and times too close to print apart on
-  a phone show only the later one. Both come back like any question, except in the practice test. A
+  a phone show only the later one. No two handles sit closer than a finger
+  can tell apart (an eighth of the plot): of two turns that close, the
+  bigger swing keeps its handle and the quick one shows in the line drawn
+  back. Both come back like any question, except in the practice test. A
   comparison is filled in: its telling rows emptied whole, each value
   dragged or tapped into place, wrong ones marked; a row of amounts stays
   out among three things or more, where placing it is memorising and the

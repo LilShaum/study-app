@@ -173,14 +173,47 @@ export function sketchProcess(d: ProcessDiagram): SketchPlan[] {
 function handlesFor(pts: [number, number][], n: number): [number, number][] {
   const turned = turns(pts).map((t) => t.index);
   if (turned.length < 1) return spread(pts, n);
-  const keep = [...new Set([0, ...turned, pts.length - 1])].sort((a, b) => a - b);
-  // Room left: a point midway through the longest stretches, so a long climb is still drawn as one.
+  const end = pts.length - 1;
+  // A finger is about an eighth of a phone-wide plot: two handles closer
+  // than that cannot be told apart (3.5 and 3.7 were 14px apart, phone check
+  // 2026-12-11). Of two turns that close, the one that swings further from
+  // the handle before it stays; the quick one shows in the real line drawn back.
+  const gap = (pts[end][0] - pts[0][0]) / 8;
+  const swing = (i: number, from: number) => Math.abs(pts[i][1] - pts[from][1]);
+  const keep: number[] = [0];
+  for (const i of [...new Set([...turned, end])].sort((a, b) => a - b)) {
+    if (i === 0) continue;
+    const prev = keep[keep.length - 1];
+    if (pts[i][0] - pts[prev][0] >= gap) keep.push(i);
+    else if (i === end) {
+      if (prev !== 0) keep[keep.length - 1] = end;
+      else keep.push(end);
+    } else if (prev !== 0 && swing(i, keep[keep.length - 2]) > swing(prev, keep[keep.length - 2])) keep[keep.length - 1] = i;
+  }
+  // Room left: in each stretch the point the straight line between its
+  // handles misses most (a dip a finger could not separate from its
+  // neighbour lands here once there is room), else the middle of a long
+  // climb, so it is still drawn as one. Never nearer a handle than the gap.
+  const range = Math.max(...pts.map((q) => q[1])) - Math.min(...pts.map((q) => q[1])) || 1;
   while (keep.length < Math.min(n, 5)) {
+    let pick = -1;
     let at = -1;
-    let best = 0;
-    for (let k = 0; k + 1 < keep.length; k++) if (keep[k + 1] - keep[k] > best) [best, at] = [keep[k + 1] - keep[k], k];
-    if (best < 2) break;
-    keep.splice(at + 1, 0, Math.round((keep[at] + keep[at + 1]) / 2));
+    let best = -1;
+    for (let k = 0; k + 1 < keep.length; k++) {
+      const [a, b] = [keep[k], keep[k + 1]];
+      const [xa, ya] = pts[a];
+      const [xb, yb] = pts[b];
+      for (let i = a + 1; i < b; i++) {
+        const [x, y] = pts[i];
+        if (x - xa < gap || xb - x < gap) continue;
+        const miss = Math.abs(y - (ya + ((yb - ya) * (x - xa)) / (xb - xa || 1))) / range;
+        // Off the line counts most; between points as far off, the one nearer the middle of a wider stretch.
+        const score = miss + 0.01 * ((xb - xa) / (pts[end][0] - pts[0][0] || 1)) * (1 - Math.abs((x - xa) / (xb - xa || 1) - 0.5));
+        if (score > best) [best, pick, at] = [score, i, k];
+      }
+    }
+    if (pick < 0) break;
+    keep.splice(at + 1, 0, pick);
   }
   return keep.slice(0, n).map((i) => pts[i]);
 }
