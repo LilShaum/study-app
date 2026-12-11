@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><script>try{var m=location.hash.match(/^#seed=([^&]*)&go=(.*)$/);if(m){localStorage.setItem('arborous:onboarding',JSON.stringify({state:{onboarded:true},version:0}));var s=JSON.parse(decodeURIComponent(m[1]));for(var k in s)localStorage.setItem(k,s[k]);history.replaceState(null,'',location.pathname+location.search+'#'+decodeURIComponent(m[2]));}}catch(e){}</script>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-naMmzP+wYur3QTNj2y8Wa+GzrThtm0Vsv3ppqrigecY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://uepxpnqgrwvqruzexxsg.supabase.co wss://uepxpnqgrwvqruzexxsg.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Your own lecture notes, turned into practice questions, flashcards and a plan for each day before the exam." />
+  <!-- The card a shared link shows in Messages, Discord and the like. The
+       image needs a full address; update it with the URL if the app moves
+       (docs/rename-plan.md). -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Arborous" />
+  <meta property="og:title" content="Arborous" />
+  <meta property="og:description" content="Your own lecture notes, turned into practice and a daily plan." />
+  <meta property="og:image" content="https://lilshaum.github.io/study-app/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A line drawing of a tree beside the word Arborous." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#faf8f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Arborous" />
+  <title>Arborous</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <!-- iOS ignores SVG here, so this must point at a raster icon or the
+       home-screen tile falls back to a screenshot of the page. -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <script>
+    // Pre-hydration theme stamp — avoids a flash of the wrong theme/tree on
+    // load. Mirrors useThemeStore's persisted shape; kept dependency-free.
+    (function () {
+      try {
+        var raw = localStorage.getItem('arborous:theme');
+        var state = raw ? JSON.parse(raw).state : null;
+        if (state && state.mode) document.documentElement.setAttribute('data-theme', state.mode);
+      } catch (e) { /* localStorage unavailable — fall back to system default */ }
+    })();
+  </script>
+  <script type="module" crossorigin src="./assets/index-NA3vI7JJ.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/react-lwk1mDZK.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-v0drG-6V.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-CuI3kQTj.css">
+<script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
+<body>
+  <div id="root"></div>
+</body>
+</html>
