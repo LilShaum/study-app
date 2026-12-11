@@ -269,13 +269,13 @@ function BarLabels({ plan, band }: { plan: SketchPlan; band: number }) {
 }
 
 function Context({ plan, xt, yOf }: { plan: SketchPlan; xt: (t: number) => number; yOf: (v: number) => number }) {
-  // The other measures, dotted, and every line named at its end, the names kept apart.
+  // The other measures, dotted, and every line named at its end, the names kept apart and edged in the page colour so a line passing under one does not cut it.
   const ctx = plan.context ?? [];
   const last = plan.points[plan.points.length - 1];
   const names = [...ctx.map((c) => ({ label: c.label, y: c.points[c.points.length - 1][1] })), { label: plan.name ?? '', y: last.truth }];
   const at = spreadLabels(
     names.map((n) => Math.min(H - B - 2, Math.max(T + 4, yOf(n.y) - 5))),
-    names.map(() => 11),
+    names.map(() => 12),
     T,
     H - B,
   );
@@ -285,7 +285,7 @@ function Context({ plan, xt, yOf }: { plan: SketchPlan; xt: (t: number) => numbe
         <path key={c.label} clipPath="url(#sketch-plot)" d={smoothPath(c.points, xt, yOf)} className="stroke-text-3" strokeWidth={1.25} fill="none" strokeDasharray="1.5 3" />
       ))}
       {names.map((n, k) => (
-        <text key={n.label + k} x={W - R - 2} y={at[k]} textAnchor="end" className={k === names.length - 1 ? 'fill-text font-display' : 'fill-text-3'} fontSize={k === names.length - 1 ? 10.5 : 9.5}>
+        <text key={n.label + k} x={W - R - 2} y={at[k]} textAnchor="end" className={k === names.length - 1 ? 'fill-text font-display' : 'fill-text-3'} fontSize={k === names.length - 1 ? 10.5 : 9.5} paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
           {n.label}
         </text>
       ))}
