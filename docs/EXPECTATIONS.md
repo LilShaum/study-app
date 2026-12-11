@@ -1268,16 +1268,17 @@ measured against.
   lifted off, put back, each wrong place marked with what it receives and
   sends); a graph over time is sketched first and the real line drawn
   over, marked on each rise and fall, never on exact values, with nothing
-  on screen that gives the shape away. A line's handles sit on its start,
-  its turns and its end, and the real line drawn back is the whole line,
+  on screen that gives the shape away. A line's handles sit on its start
+  and its end, then each where a line through the handles so far would
+  miss the real line most, so a second burst, or the dip between two, is
+  held before any detail; the real line drawn back is the whole line,
   smooth; a line that repeats is not sketched, since "up, down, up" tests
   nothing (the owner, 2026-12-11: "what is this meant to teach me at
   all"). The sketch's scale stays inside the figure's own axis (no
   negative firing rate to drag to), and times too close to print apart on
   a phone show only the later one. No two handles sit closer than a finger
-  can tell apart (an eighth of the plot): of two turns that close, the
-  bigger swing keeps its handle and the quick one shows in the line drawn
-  back. Both come back like any question, except in the practice test. A
+  can tell apart (an eighth of the plot): a turn that close to a handle
+  gets none and shows in the line drawn back. Both come back like any question, except in the practice test. A
   comparison is filled in: its telling rows emptied whole, each value
   dragged or tapped into place, wrong ones marked; a row of amounts stays
   out among three things or more, where placing it is memorising and the
