@@ -128,7 +128,7 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
       {!marks && (
         <div className="mt-5 border-t border-border pt-3">
           <p className="mark text-text-3">{full ? 'All placed' : held.slot ? 'Which name goes there?' : held.name ? 'Now tap its place' : 'Drag each name to its place, or tap it, then the place'}</p>
-          <ul className={full ? 'hidden' : 'mt-1 flex flex-wrap gap-x-4'}>
+          <ul className={full ? 'hidden' : 'mt-2 flex flex-wrap gap-2'}>
             {tray
               .filter((id) => !used.has(id))
               .map((id) => (
@@ -139,9 +139,7 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
                     onClick={() => tapName(id)}
                     {...drag.source(id, byId.get(id)?.label ?? '')}
                     className={
-                      (drag.dragging === id ? 'opacity-30 ' : '') +
-                      'tap-safe touch-none py-1.5 text-left font-display text-body text-accent hover:text-accent-hover ' +
-                      (held.name === id ? 'underline decoration-accent decoration-2 underline-offset-4' : '')
+                      'piece touch-none ' + (drag.dragging === id ? 'opacity-30' : '')
                     }
                   >
                     {byId.get(id)?.label}

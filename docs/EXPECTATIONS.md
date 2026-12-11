@@ -1247,7 +1247,12 @@ measured against.
   hundredfold) and, where the lecture names the `axis` the rows are read
   against, as a pattern against it; from them come put these in order,
   which way does this go as the axis grows, and which one breaks the
-  pattern, never a pattern the lecture did not draw an axis for. A question with `on_figure` shows that figure above it.
+  pattern, never a pattern the lecture did not draw an axis for. Which way
+  and which one breaks it show only the axis row and the asked row above
+  the question, so on a phone the two sit together. A filled-in table opens
+  the values to choose under the row of the cell tapped, and every name or
+  value placed, ordered or picked in a figure is a piece at least 44px
+  each way. A question with `on_figure` shows that figure above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a
