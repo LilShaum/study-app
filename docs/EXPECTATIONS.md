@@ -307,10 +307,13 @@ what-if's consequence, a model's prediction, which phase a moment is in, a
 row that tells compared things apart), shown on the figure in Learn's
 Apply, Review, Practice and the test like any multiple choice, the figure
 still before the answer and alive in the asked case after; those do not
-stand in for the lecture's own questions on it. A mechanism is asked as
-arrows to push (lib/figures/mechanism checks what the arrows do, in any
-order, and explains a step that breaks chemistry), right only if every
-step was right first time; the practice test leaves it out, since it marks
+stand in for the lecture's own questions on it. A mechanism is drawn
+the way a textbook draws it, laid out by the app (lib/figures/molecule2d:
+skeletal, rings as polygons, chains zigzag, hidden hydrogens counted, the
+molecules facing the atoms they react with, still from step to step), and
+asked as arrows to push (lib/figures/mechanism checks what the arrows do,
+in any order, and explains a step that breaks chemistry), right only if
+every step was right first time; the practice test leaves it out, since it marks
 at the end. Where a figure's `joins` names a connection the lecture makes,
 the app finds its steps through the figures' shared `term`s and asks which
 way each goes (lib/figures/chains), never a chain the lecture did not list.

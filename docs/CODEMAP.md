@@ -392,6 +392,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `icon.md`: The app icon
 - `interactive.md`: Interactive figures for any course: a general framework
 - `learn.md`: Learn: what it lacks
+- `mechanisms.md`: Reaction mechanisms good enough for Orgo 2 (2026-12-11)
 - `modes.md`: Every mode: why it is here, and how well it does it
 - `multi-select.md`: Multi-select questions ("select all that apply")
 - `narration.md`: The teacher's narration: giving back what the map knows

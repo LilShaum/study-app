@@ -29,4 +29,5 @@ Before a change is committed:
 | The tree's drawing, its numbers or its leaves | `growTree` and its contract tests (leaves on the wood), `CourseTree` and its tests, the numbers' styles in `index.css` (one marked ink, nothing drawn when hidden), Help's The tree, the first run (grow, fade, find), EXPECTATIONS lecture page; check zoomed, both themes |
 | Anything a student reads | Help, the first run (`Onboarding`), What's new, tests that match the copy, `node scripts/ui-dashes.mjs` |
 | The generator prompt's rules, or what a lecture must contain | `docs/rubric.md` (its targets), `src/lib/checks/rubric.ts` and its test, `.claude/skills/generate-lecture`, `courseHealth.ts` (a fault the app can see), `buildFixPrompt` |
+| How a mechanism is laid out or drawn (`molecule2d`, `mechanismLayout`, `MechanismView`) | `molecule2d.test.ts`, `mechanismLayout.test.ts`, the generator prompt's mechanism passage and schema line, `scripts/__fixtures__/mechanisms.study.json` (old files with places must still load), EXPECTATIONS Diagrams, docs/proposals/mechanisms.md |
 | The memory model or scheduling | the simulator, Today, Review, the adaptive quiz's planner, Progress's forecast |

@@ -11,6 +11,18 @@ The entries before 2026-11-25 (late) were written afterwards, from the
 conversation, as the first examples of the habits this file is meant to
 stop.
 
+### 2026-12-11 · Orgo 2 mechanisms: "needs A LOT of polishing"
+**Their words:** ochem mechanisms are a priority (Orgo 2, the MCAT) and the mechanism figures "need A LOT of polishing"; later, through the main chat: build it, starting with the app laying out the molecules so they stop looking janky, checked in pictures on real mechanism content.
+**Question or instruction:** instruction.
+**What went wrong:** the generator placed every atom on a grid itself and wrote every hydrogen, so molecules came out as cramped Lewis drawings with crossing bonds, chains drawn straight, rings uneven, and a diene drawn the wrong way round for the ring it closes. The app only nudged what the file gave (habit: asking the AI for geometry the app can compute exactly).
+**What they are asking:** mechanisms that look like the textbook's: skeletal, rings as real polygons, chains zigzag, molecules facing the atoms they react with, still from step to step, for any mechanism the lecture draws, with the prompt doing less, not more.
+**Expectations, broken down:**
+- *not janky*: means bonds one length, ring angles exact, chains at 120 degrees, nothing on top of anything, molecules apart / checked by `molecule2d.test.ts` on SN2, E2, carbonyl addition, aromatic substitution, Diels–Alder, aldol and bridged rings, and by pictures of each at phone width / not: nudging the file's own coordinates harder.
+- *like the textbook*: means bare carbon corners, OH and NH₃ written beside the atom, an inner line for a ring's double bond, C=O as two even lines, a Diels–Alder diene drawn bent toward its dienophile / checked in the pictures / not: Lewis drawings with every C and H.
+- *prompt light*: means the file gives atoms, bonds, charges and arrows; no places; hydrogens only where an arrow moves them / checked in `prompts/generator.md` / not: more rules about where to put atoms.
+**Rules and ripples:** EXPECTATIONS (Diagrams); RIPPLES row for mechanism drawing; What's new; the generator's mechanism passage; docs/proposals/mechanisms.md.
+**Status:** built on claude/molecule-layout; pictures checked are drawn from the app's own output by a stand-in renderer (no browser here), not the app on a phone.
+
 ### 2026-12-06 (night) · Got it / Missed it: the deck built backwards; holding fails on a PC
 **Their words:** "you completely reversed my suggestion. I said that the thing with the cards getting put to the back should be in the flashcards only mode … when I brain storm with you or think things through or give you questions or issues that would arise given a certain path, its not instructions, its me giving you my feedback and concerns and for you to go back to the drawing board with them." Also: a big gap between stacked cards; the pile "looks very unpolished and confusing", its "in 7 hours" label switching with the last card; cards appeared already flipped; "hard cards should go to the back like wrong cards"; "will they both exist at the same times?" (the deck and the come-back times); holding to arrange did nothing on their PC.
 **Question or instruction:** both: a correction, and questions to answer in the design (how the two "comes back" fit).

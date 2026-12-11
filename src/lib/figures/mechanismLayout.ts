@@ -18,6 +18,8 @@ import { charge, type Arrow, type Molecule } from './mechanism';
 const U = 46; // one bond length, in drawing units
 const LABEL_H = 6.5; // half the height of an element's letters
 const halfWidth = (el: string) => 5.5 + 4.5 * (el.length - 1);
+/** The width of a hidden-hydrogen suffix: "H", or "H" and its small count. */
+const hWidth = (h: number) => 10 + (h > 1 ? 6 : 0);
 const LP_R = 4.2; // the two dots and their gap
 
 type Pt = { x: number; y: number };
@@ -26,8 +28,15 @@ type Seg = { a: Pt; b: Pt; r: number };
 type Disc = { x: number; y: number; r: number };
 
 export type LonePair = { x: number; y: number; ux: number; uy: number };
+/**
+ * How an atom is written, skeletal style: a carbon bonded to another carbon
+ * is a bare vertex (no letter); every other atom is its letter, with its
+ * hidden hydrogens written beside it ("OH", "NH₃") on the side away from its
+ * bonds.
+ */
+export type Label = { show: boolean; h: number; side: 'r' | 'l' | 'u' | 'd'; /** Where the hydrogens' text sits (its baseline point and anchor). */ hAt?: { x: number; y: number; anchor: 'start' | 'end' | 'middle' } };
 export type Placed = {
-  atoms: { id: string; el: string; x: number; y: number; charge: number; lp: LonePair[]; chargeAt?: Pt }[];
+  atoms: { id: string; el: string; x: number; y: number; charge: number; lp: LonePair[]; chargeAt?: Pt; label: Label }[];
   bonds: { a: string; b: string; lines: [Pt, Pt][] }[];
   arrows: { d: string; pts: Pt[]; end: Pt }[];
   bounds: { x: number; y: number; w: number; h: number };
@@ -43,7 +52,7 @@ function segDist(p: Pt, s: Seg) {
 }
 const boxDist = (p: Pt, b: Box) => Math.hypot(Math.max(0, Math.abs(p.x - b.x) - b.hw), Math.max(0, Math.abs(p.y - b.y) - b.hh));
 /** How far from the centre of a label its edge is, in the direction (c, s). */
-const edge = (hw: number, c: number, s: number) => Math.min(Math.abs(c) > 1e-6 ? hw / Math.abs(c) : Infinity, Math.abs(s) > 1e-6 ? LABEL_H / Math.abs(s) : Infinity);
+const edge = (hw: number, c: number, s: number, hh = LABEL_H) => Math.min(Math.abs(c) > 1e-6 ? hw / Math.abs(c) : Infinity, Math.abs(s) > 1e-6 ? hh / Math.abs(s) : Infinity);
 
 class Room {
   boxes: (Box & { id: string })[] = [];
@@ -66,14 +75,13 @@ const near = (a: number, target: number) => {
 };
 
 /** The best clear spot around an atom for a mark of radius r, at a gap `gap` beyond its letters. */
-function spot(room: Room, c: Pt & { id: string; el: string }, r: number, gap: number, prefer: (a: number) => number) {
-  const own: Box = { x: c.x, y: c.y, hw: halfWidth(c.el), hh: LABEL_H };
+function spot(room: Room, c: Pt & { id: string }, own: Box, r: number, gap: number, prefer: (a: number) => number) {
   let best = { score: -Infinity, p: c as Pt, a: 0 };
   for (const a of ANGLES) {
     const cs = Math.cos(a);
     const sn = Math.sin(a);
     // Out along the ray until the mark clears its own letters by the gap (a ray leaving through a side needs more than r).
-    let rr = edge(own.hw, cs, sn);
+    let rr = edge(own.hw, cs, sn, own.hh);
     while (boxDist({ x: c.x + cs * rr, y: c.y + sn * rr }, own) < gap + r) rr += 0.5;
     // A little further out is allowed where it is crowded, at a cost, so marks stay close to their atom when they can.
     for (const extra of [0, 2.5, 5]) {
@@ -99,28 +107,69 @@ export function placeMolecule(mol: Molecule, arrows: Arrow[], next?: Molecule): 
   const after = next && arrows.length ? placeMolecule(next, []) : undefined;
   const P = new Map(mol.atoms.map((a) => [a.id, { x: a.x * U, y: a.y * U }]));
   const room = new Room();
+  const el = new Map(mol.atoms.map((a) => [a.id, a.el]));
+  const nbs = (id: string) => mol.bonds.filter((b) => b.a === id || b.b === id).map((b) => (b.a === id ? b.b : b.a));
+  const labels = new Map<string, Label>();
+  const boxes = new Map<string, Box>();
   for (const a of mol.atoms) {
     const p = P.get(a.id)!;
-    room.boxes.push({ id: a.id, x: p.x, y: p.y, hw: halfWidth(a.el), hh: LABEL_H });
+    const show = a.el !== 'C' || !nbs(a.id).some((o) => el.get(o) === 'C');
+    const h = show ? (a.h ?? 0) : 0;
+    // The hydrogens go where no bond leaves: right if it is free, then left, above, below.
+    const dirs = nbs(a.id).map((o) => Math.atan2(P.get(o)!.y - p.y, P.get(o)!.x - p.x));
+    const room4 = (ang: number) => Math.min(Math.PI, ...dirs.map((d) => Math.abs(((d - ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI)));
+    const side = (['r', 'l', 'u', 'd'] as const).map((sd, i) => ({ sd, score: room4({ r: 0, l: Math.PI, u: -Math.PI / 2, d: Math.PI / 2 }[sd]) - i * 0.01 })).sort((m, n) => n.score - m.score)[0].sd;
+    const hw0 = halfWidth(a.el);
+    const hAt = !h
+      ? undefined
+      : side === 'r'
+        ? { x: p.x + hw0 - 0.5, y: p.y + 5, anchor: 'start' as const }
+        : side === 'l'
+          ? { x: p.x - hw0 + 0.5, y: p.y + 5, anchor: 'end' as const }
+          : { x: p.x, y: p.y + 5 + (side === 'u' ? -14 : 14), anchor: 'middle' as const };
+    labels.set(a.id, { show, h, side, hAt });
+    const hw = halfWidth(a.el);
+    const sw = h ? hWidth(h) : 0;
+    const box: Box = !show
+      ? { x: p.x, y: p.y, hw: 2.5, hh: 2.5 }
+      : side === 'r'
+        ? { x: p.x + sw / 2, y: p.y, hw: hw + sw / 2, hh: LABEL_H }
+        : side === 'l'
+          ? { x: p.x - sw / 2, y: p.y, hw: hw + sw / 2, hh: LABEL_H }
+          : { x: p.x, y: p.y + (side === 'u' ? -1 : 1) * (sw ? 6.5 : 0), hw: Math.max(hw, sw / 2), hh: LABEL_H + (sw ? 6.5 : 0) };
+    boxes.set(a.id, box);
+    room.boxes.push({ id: a.id, ...box });
   }
+  /** How far a bond stops short of an atom's centre: at its letter's edge, or right at a bare vertex. */
+  const clip = (id: string, ux: number, uy: number) => (labels.get(id)!.show ? edge(halfWidth(el.get(id)!), ux, uy) + 2.5 : 0);
+  const ownBox = (id: string): Box => (labels.get(id)!.show ? { x: P.get(id)!.x, y: P.get(id)!.y, hw: halfWidth(el.get(id)!), hh: LABEL_H } : boxes.get(id)!);
   // Bonds stop short of the letters, wherever the bond meets them.
   const bonds: Placed['bonds'] = mol.bonds.map((b) => {
     const p = P.get(b.a)!;
     const q = P.get(b.b)!;
-    const ea = mol.atoms.find((x) => x.id === b.a)!.el;
-    const eb = mol.atoms.find((x) => x.id === b.b)!.el;
     const len = dist(p, q) || 1;
     const ux = (q.x - p.x) / len;
     const uy = (q.y - p.y) / len;
-    const ca = edge(halfWidth(ea), ux, uy) + 2.5;
-    const cb = edge(halfWidth(eb), ux, uy) + 2.5;
-    const lines: [Pt, Pt][] = Array.from({ length: b.order }, (_, k) => {
-      const off = (k - (b.order - 1) / 2) * 4.5;
-      return [
-        { x: p.x + ux * ca - uy * off, y: p.y + uy * ca + ux * off },
-        { x: q.x - ux * cb - uy * off, y: q.y - uy * cb + ux * off },
-      ];
-    });
+    const ca = clip(b.a, ux, uy);
+    const cb = clip(b.b, ux, uy);
+    const line = (off: number, ta: number, tb: number): [Pt, Pt] => [
+      { x: p.x + ux * (ca + ta) - uy * off, y: p.y + uy * (ca + ta) + ux * off },
+      { x: q.x - ux * (cb + tb) - uy * off, y: q.y - uy * (cb + tb) + ux * off },
+    ];
+    // A double bond at a bare vertex is drawn as a chemist draws it: the bond line, and a second, shorter
+    // line on the side its neighbours are (inside a ring), so the vertex stays one clean point.
+    const others = [...nbs(b.a).filter((o) => o !== b.b), ...nbs(b.b).filter((o) => o !== b.a)].map((o) => P.get(o)!);
+    const lean = Math.sign(others.reduce((t, o) => t + (-uy * (o.x - p.x) + ux * (o.y - p.y)), 0));
+    // C=O and the like, where the lettered end has nothing else bonded, stay two even lines, as drawn in books.
+    const lone = (id: string) => labels.get(id)!.show && nbs(id).length === 1;
+    const bare = (!labels.get(b.a)!.show || !labels.get(b.b)!.show) && !lone(b.a) && !lone(b.b);
+    const inset = (id: string) => (labels.get(id)!.show ? 0 : len * 0.16);
+    const lines: [Pt, Pt][] =
+      b.order === 2 && bare && lean !== 0
+        ? [line(0, 0, 0), line(lean * 5, inset(b.a), inset(b.b))]
+        : b.order === 3 && bare
+          ? [line(0, 0, 0), line(4.5, inset(b.a), inset(b.b)), line(-4.5, inset(b.a), inset(b.b))]
+          : Array.from({ length: b.order }, (_, k) => line((k - (b.order - 1) / 2) * 4.5, 0, 0));
     const a0 = { x: p.x + ux * ca, y: p.y + uy * ca };
     const b0 = { x: q.x - ux * cb, y: q.y - uy * cb };
     room.segs.push({ a: a0, b: b0, r: 1 + (b.order - 1) * 2.25, ids: [b.a, b.b] });
@@ -132,12 +181,13 @@ export function placeMolecule(mol: Molecule, arrows: Arrow[], next?: Molecule): 
   const placedAtoms = new Map<string, Placed['atoms'][number]>();
   for (const a of order) {
     const p = P.get(a.id)!;
-    const c = { ...p, id: a.id, el: a.el };
+    const c = { ...p, id: a.id };
+    const own = ownBox(a.id);
     const q = charge(mol, a.id);
     const lp: LonePair[] = [];
     // Lone pairs square to the page where it is clear (top, bottom, sides), as a chemist draws them.
     for (let k = 0; k < a.lp; k++) {
-      const s = spot(room, c, LP_R, 1.2, (ang) => (ANGLES.findIndex((x) => x === ang) % 12 === 0 ? 1.5 : 0));
+      const s = spot(room, c, own, LP_R, 1.2, (ang) => (ANGLES.findIndex((x) => x === ang) % 12 === 0 ? 1.5 : 0));
       const ux = Math.cos(s.a);
       const uy = Math.sin(s.a);
       lp.push({ x: s.p.x, y: s.p.y, ux, uy });
@@ -146,11 +196,11 @@ export function placeMolecule(mol: Molecule, arrows: Arrow[], next?: Molecule): 
     let chargeAt: Pt | undefined;
     if (q !== 0) {
       const r = Math.abs(q) > 1 ? 7 : 4.6;
-      const s = spot(room, c, r, 1.5, (ang) => (near(ang, -Math.PI / 4) ? 2 : near(ang, Math.PI * 1.75) ? 2 : ANGLES.findIndex((x) => x === ang) % 6 === 0 ? 0.8 : 0));
+      const s = spot(room, c, own, r, 1.5, (ang) => (near(ang, -Math.PI / 4) ? 2 : near(ang, Math.PI * 1.75) ? 2 : ANGLES.findIndex((x) => x === ang) % 6 === 0 ? 0.8 : 0));
       chargeAt = s.p;
       room.discs.push({ x: s.p.x, y: s.p.y, r });
     }
-    placedAtoms.set(a.id, { id: a.id, el: a.el, x: p.x, y: p.y, charge: q, lp, chargeAt });
+    placedAtoms.set(a.id, { id: a.id, el: a.el, x: p.x, y: p.y, charge: q, lp, chargeAt, label: labels.get(a.id)! });
   }
 
   // Arrows: from the lone pair (or bond) the electrons leave, to where they
@@ -171,7 +221,7 @@ export function placeMolecule(mol: Molecule, arrows: Arrow[], next?: Molecule): 
       if (!starts.length) {
         // A pair already given away (a shown step redrawn): start at the edge facing the target.
         const l = dist(src, t) || 1;
-        const e = edge(halfWidth(src.el), (t.x - src.x) / l, (t.y - src.y) / l) + 6;
+        const e = clip(src.id, (t.x - src.x) / l, (t.y - src.y) / l) + 6;
         starts = [{ p: { x: src.x + ((t.x - src.x) / l) * e, y: src.y + ((t.y - src.y) / l) * e }, cost: 0 }];
       }
     } else {
@@ -190,8 +240,8 @@ export function placeMolecule(mol: Molecule, arrows: Arrow[], next?: Molecule): 
       for (const off of [0, -0.4, 0.4, -0.8, 0.8, -1.2, 1.2]) {
         const cs = ux * Math.cos(off) - uy * Math.sin(off);
         const sn = ux * Math.sin(off) + uy * Math.cos(off);
-        let rr = edge(halfWidth(t.el), cs, sn);
-        const own: Box = { x: t.x, y: t.y, hw: halfWidth(t.el), hh: LABEL_H };
+        const own = ownBox(t.id);
+        let rr = labels.get(t.id)!.show ? edge(own.hw, cs, sn) : 0;
         while (boxDist({ x: t.x + cs * rr, y: t.y + sn * rr }, own) < 4) rr += 0.5;
         const p = { x: t.x + cs * rr, y: t.y + sn * rr };
         ends.push({ p, cost: Math.abs(off) * 1.2 - Math.min(room.clearance(p, 2, [targetId]), 6) * 1.5 });
@@ -200,11 +250,11 @@ export function placeMolecule(mol: Molecule, arrows: Arrow[], next?: Molecule): 
       // Onto the atom as a new lone pair: clear spots around it, best about a right angle from where the bond was, so the curve hooks round.
       const s0 = starts[0].p;
       const dirTo = Math.atan2(s0.y - t.y, s0.x - t.x);
-      const own: Box = { x: t.x, y: t.y, hw: halfWidth(t.el), hh: LABEL_H };
+      const own = ownBox(t.id);
       for (const a of ANGLES) {
         const cs = Math.cos(a);
         const sn = Math.sin(a);
-        let rr = edge(own.hw, cs, sn);
+        let rr = labels.get(t.id)!.show ? edge(own.hw, cs, sn) : 0;
         while (boxDist({ x: t.x + cs * rr, y: t.y + sn * rr }, own) < 6) rr += 0.5;
         const p = { x: t.x + cs * rr, y: t.y + sn * rr };
         const d = Math.abs(((a - dirTo + Math.PI * 3) % (Math.PI * 2)) - Math.PI);

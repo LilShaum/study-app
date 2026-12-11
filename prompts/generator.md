@@ -834,7 +834,7 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "variants"?: [{ "id", "label", "note", "traces"?: { trace id: points }, "phases"? }],  // a changed case
   "start"? }
 { "kind": "mechanism",  // curved arrows, step by step; the student pushes them and is marked
-  "atoms": [{ "id", "el" (H C N O F S P Cl Br I), "at": [x, y] (in bond lengths, y down), "charge"? }],
+  "atoms": [{ "id", "el" (H C N O F S P Cl Br I), "charge"? }],   // the app lays the molecules out
   "bonds": [{ "a", "b", "order"? 1 | 2 | 3 }],
   "steps": [{ "arrows": [{ "from": an atom id (its lone pair) or a bond "A-B",
                            "to": an atom id }], "note": what happens in this step, from the slides }] }
@@ -890,16 +890,16 @@ one has a stated result, is a `flow` with what-ifs.
   slides contrast (a channel blocked, a valve leaking, a catalyst added),
   with its own points and a note saying what changed and why.
 - **Mechanism** wherever the slides draw curved arrows: one per mechanism
-  the lecture teaches, every atom drawn (hydrogens too, on the atoms that
-  react), formal charges as the slides show them; the app counts lone
-  pairs from them. Each step's arrows happen together. An arrow from a bond
+  the lecture teaches: every atom but hydrogen, and a hydrogen only where
+  an arrow moves it or a bond to it forms or breaks; formal charges as the
+  slides show them. The app adds the other hydrogens and the lone pairs
+  from each atom's bonds and charge, as a skeletal drawing does. Each step's arrows happen together. An arrow from a bond
   to one of its own atoms leaves the pair there (a leaving group); from a
   bond to a third atom, the bond's first-named atom forms the new bond
   (write the alkene's carbon that bonds first: "C2-C1"). The app runs
   every step: a step that breaks chemistry (five bonds to carbon, a lone
   pair that is not there) makes the whole mechanism a still picture, so
-  check each step's electron count. Place atoms on a small grid, a bond
-  length apart, laid out as the slides draw them.
+  check each step's electron count. The app lays the atoms out.
 
 - **Parts in teaching order.** The student steps through them in the order
   written, so list them the way the teacher would walk the figure: the

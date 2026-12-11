@@ -69,9 +69,23 @@ function MoleculeSvg({
         return (
           <g key={a.id} onClick={tappable ? () => onAtom?.(a.id) : undefined} className={tappable ? 'cursor-pointer' : ''}>
             {tappable && <circle cx={a.x} cy={a.y} r={20} fill="transparent" />}
-            <text x={a.x} y={a.y + 5} textAnchor="middle" className={'font-display text-[15px] ' + (on ? 'fill-accent font-semibold' : 'fill-text')}>
-              {a.el}
-            </text>
+            {a.label.show ? (
+              <text x={a.x} y={a.y + 5} textAnchor="middle" className={'font-display text-[15px] ' + (on ? 'fill-accent font-semibold' : 'fill-text')}>
+                {a.el}
+              </text>
+            ) : (
+              on && <circle cx={a.x} cy={a.y} r={3} className="fill-accent" />
+            )}
+            {a.label.hAt && (
+              <text x={a.label.hAt.x} y={a.label.hAt.y} textAnchor={a.label.hAt.anchor} className={'font-display text-[15px] ' + (on ? 'fill-accent' : 'fill-text')}>
+                H
+                {a.label.h > 1 && (
+                  <tspan dy={3.5} className="text-[10px]">
+                    {a.label.h}
+                  </tspan>
+                )}
+              </text>
+            )}
             {a.chargeAt && (
               <text x={a.chargeAt.x} y={a.chargeAt.y + 4.5} textAnchor="middle" className="fill-text font-display text-[13px] font-semibold">
                 {Math.abs(a.charge) > 1 ? Math.abs(a.charge) : ''}
