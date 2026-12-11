@@ -109,6 +109,18 @@ describe('sketch it first', () => {
     expect(vs.some((v, i) => i > 0 && v > vs[i - 1])).toBe(true);
     expect(vs.some((v, i) => i > 0 && v < vs[i - 1])).toBe(true);
   });
+  it('gives a quiet stretch between two bursts a handle of its own', () => {
+    const rate = normalizeDiagram({
+      kind: 'process',
+      time: { from: -1, to: 4.3, unit: 's' },
+      traces: [{ id: 'ra', label: 'Firing rate (relative)', min: 0, max: 1, points: [[-1, 0], [0, 1], [0.18, 1], [0.25, 0], [3.5, 0], [3.55, 0.8], [3.7, 0.8], [3.78, 0], [4.3, 0]] }],
+    }) as ProcessDiagram;
+    const p = sketchProcess(rate)[0];
+    const quiet = p.points.filter((q) => q.x > 0.8 && q.x < 3);
+    // Without it the line drawn through the two peaks can never fall back to zero.
+    expect(quiet.length).toBeGreaterThan(0);
+    expect(quiet.every((q) => q.truth === 0)).toBe(true);
+  });
   it('skips a line that never moves', () => {
     const still = normalizeDiagram({ kind: 'process', time: { from: 0, to: 4, unit: 's' }, traces: [{ id: 'a', label: 'A', min: 0, max: 10, points: [[0, 5], [2, 5], [4, 5]] }] }) as ProcessDiagram;
     expect(sketchProcess(still)).toEqual([]);
