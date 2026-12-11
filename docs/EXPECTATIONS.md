@@ -311,7 +311,9 @@ stand in for the lecture's own questions on it. A mechanism is drawn
 the way a textbook draws it, laid out by the app (lib/figures/molecule2d:
 skeletal, rings as polygons, chains zigzag, hidden hydrogens counted, the
 molecules facing the atoms they react with, still from step to step), and
-asked as arrows to push (lib/figures/mechanism checks what the arrows do,
+asked as arrows to push (a tap takes the nearest atom or bond within a
+fingertip, so atoms drawn close on a phone are still each tappable;
+lib/figures/mechanism checks what the arrows do,
 in any order, and explains a step that breaks chemistry), right only if
 every step was right first time; the practice test leaves it out, since it marks
 at the end. Where a figure's `joins` names a connection the lecture makes,

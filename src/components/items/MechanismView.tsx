@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { applyStep, sameStep, type Arrow, type MechanismDiagram, type Molecule } from '@/lib/figures/mechanism';
 import { frame, placeMolecule } from '@/lib/figures/mechanismLayout';
 import { RichText } from './RichText';
@@ -17,6 +17,19 @@ type Pick = { lp: string } | { bond: [string, string] } | null;
 
 /** One frame for all of a mechanism's stages (with the lecture's arrows), so the drawing holds still as it steps. */
 const viewBoxOf = (d: MechanismDiagram) => frame(d.stages.map((m, i) => placeMolecule(m, d.steps[i]?.arrows ?? [], d.stages[i + 1])));
+
+/** How far from a tap, in screen pixels, an atom or bond still takes it: half a 44 px fingertip and a little. */
+const FINGER = 26;
+/** How much nearer, in screen pixels, a bond must be than an atom at its end to take a tap. */
+const ATOM_BIAS = 8;
+
+/** The distance from a point to a segment, in the drawing's own units. */
+function toSegment(o: { x: number; y: number }, p: { x: number; y: number }, q: { x: number; y: number }) {
+  const dx = q.x - p.x;
+  const dy = q.y - p.y;
+  const t = Math.max(0, Math.min(1, ((o.x - p.x) * dx + (o.y - p.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p.x + t * dx - o.x, p.y + t * dy - o.y);
+}
 
 function MoleculeSvg({
   mol,
@@ -40,8 +53,46 @@ function MoleculeSvg({
   const g = placeMolecule(mol, arrows, next ?? (arrows.length ? (() => { const r = applyStep(mol, arrows); return r.ok ? r.molecule : undefined; })() : undefined));
   const tappable = !!onAtom;
   const width = Number(viewBox.split(' ')[2]);
+  const svg = useRef<SVGSVGElement>(null);
+  // A tap goes to the nearest atom or bond within a fingertip (FINGER px on screen), not only to
+  // what lies under the exact point: drawn to fit a phone, atoms sit closer than a finger is
+  // wide (phone check, 2026-12-11). An atom is preferred over the bond it ends, by ATOM_BIAS px.
+  const tap = (e: React.MouseEvent<SVGSVGElement>) => {
+    const m = svg.current && typeof svg.current.getScreenCTM === 'function' ? svg.current.getScreenCTM() : null;
+    if (!m) {
+      // No geometry to measure (a test's document): what was tapped, as it is.
+      const hit = (e.target as Element).closest('[data-atom],[data-bond]');
+      const atom = hit?.getAttribute('data-atom');
+      const bond = hit?.getAttribute('data-bond')?.split(' ');
+      if (atom) onAtom?.(atom);
+      else if (bond) onBond?.(bond[0], bond[1]);
+      return;
+    }
+    const px = Math.hypot(m.a, m.b) || 1;
+    const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    let best: { d: number; go: () => void } | null = null;
+    for (const a of g.atoms) {
+      const d = Math.hypot(a.x - at.x, a.y - at.y) * px;
+      if (!best || d < best.d) best = { d, go: () => onAtom?.(a.id) };
+    }
+    for (const b of g.bonds) {
+      const p = g.atoms.find((a) => a.id === b.a)!;
+      const q = g.atoms.find((a) => a.id === b.b)!;
+      const d = toSegment(at, p, q) * px + ATOM_BIAS;
+      if (!best || d < best.d) best = { d, go: () => onBond?.(b.a, b.b) };
+    }
+    if (best && best.d <= FINGER) best.go();
+  };
   return (
-    <svg viewBox={viewBox} style={{ maxWidth: Math.min(420, width * 1.15) }} className="mx-auto block w-full select-none overflow-visible text-text" role="img" aria-label={title}>
+    <svg
+      ref={svg}
+      viewBox={viewBox}
+      style={{ maxWidth: Math.min(420, width * 1.15) }}
+      onClick={tappable ? tap : undefined}
+      className={'mx-auto block w-full select-none overflow-visible text-text' + (tappable ? ' cursor-pointer' : '')}
+      role="img"
+      aria-label={title}
+    >
       <defs>
         <marker id="mech-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M1,1 L9,5 L1,9" fill="none" stroke="var(--color-accent)" strokeWidth="1.6" />
@@ -57,7 +108,7 @@ function MoleculeSvg({
               <line key={k} x1={s.x} y1={s.y} x2={e.x} y2={e.y} stroke="currentColor" strokeWidth={on ? 2.6 : 1.4} className={on ? 'text-accent' : ''} />
             ))}
             {tappable && (
-              <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="transparent" strokeWidth={16} pointerEvents="stroke" className="cursor-pointer" onClick={() => onBond?.(b.a, b.b)}>
+              <line data-bond={`${b.a} ${b.b}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="transparent" strokeWidth={16} pointerEvents="stroke">
                 <title>{`${p.el}–${q.el} bond`}</title>
               </line>
             )}
@@ -67,7 +118,7 @@ function MoleculeSvg({
       {g.atoms.map((a) => {
         const on = !!pick && 'lp' in pick && pick.lp === a.id;
         return (
-          <g key={a.id} onClick={tappable ? () => onAtom?.(a.id) : undefined} className={tappable ? 'cursor-pointer' : ''}>
+          <g key={a.id} data-atom={tappable ? a.id : undefined}>
             {tappable && <circle cx={a.x} cy={a.y} r={20} fill="transparent" />}
             {a.label.show ? (
               <text x={a.x} y={a.y + 5} textAnchor="middle" className={'font-display text-[15px] ' + (on ? 'fill-accent font-semibold' : 'fill-text')}>
