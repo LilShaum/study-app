@@ -22,6 +22,10 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-11',
     items: [
       'Reaction mechanisms are drawn like the textbook: skeletal, with real rings and zigzag chains, laid out by the app. For lectures made from now.',
+      'Number tables show on a scale or as a pattern, with order and odd-one-out questions, in lectures made from now; a phone shows only the rows asked.',
+      'Cut a part of a pathway, or push one on a figure that says what raises what, and watch where the change spreads, stops or corrects itself.',
+      'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
+      'Not needed? now works on a figure\'s questions: it sets that one question aside and keeps the figure, to put back any time.',
     ],
   },
   {
@@ -38,7 +42,7 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-09',
     items: [
       'Enter checks your answer, and Enter again goes to the next question, so you can study without the mouse.',
-      'Pathways come back with names to put back in place; graphs and study results, to sketch before the real ones are drawn over yours.',
+      'Pathways come back with names to put back in place; graphs over time, to sketch before the real line is drawn over yours.',
       'A question about a figure now shows the figure, in lectures made from now.',
       'New lectures draw only their most illustrative figures, the ones many ideas rest on; the rest point you to the slide.',
     ],

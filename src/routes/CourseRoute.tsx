@@ -310,7 +310,11 @@ export function CourseRoute() {
   }
 
   const tags = course.metadata.tags ?? [];
-  const setAsideCount = course.sections.reduce((n, sec) => n + sec.items.filter((i) => i.set_aside).length, 0);
+  // Cards, and questions on a figure set aside by themselves (schema: asks_aside).
+  const setAsideCount = course.sections.reduce(
+    (n, sec) => n + sec.items.reduce((m, i) => m + (i.set_aside ? 1 : 0) + (i.type === 'graphic' ? Object.keys(i.asks_aside ?? {}).length : 0), 0),
+    0,
+  );
   const sectionsInOrder = sortedSections(course);
   const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const todaySummary =

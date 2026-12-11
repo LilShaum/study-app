@@ -15,8 +15,9 @@ import { sectionsToLearn } from '../scheduling/nextToLearn';
 import { cardSeconds, DEFAULT_MINUTES, splitSitting } from '../scheduling/today';
 import type { ExamRule } from '../scheduling/exam';
 import { AGAIN_KEY, AGAIN_SHARE } from '@/store/studyLog';
-import { figureQuestions, graphicsOf, withItsFigure } from '../figures/questions';
+import { asksAside, figureQuestions, graphicsOf, withItsFigure } from '../figures/questions';
 import { chainQuestions } from '../figures/chains';
+import { pathwayQuestions } from '../figures/pathways';
 import { kindOfItem, whichOf, type Order, type PracticeKind, type Which } from './practiceChoice';
 
 export const STUDY_MODES = [
@@ -390,18 +391,21 @@ export function buildSessionItems(
     ? sortedSections(course).filter((s) => s.id === sectionId)
     : sortedSections(course);
 
-  // Questions joining figures across slides come after the later figure's section.
+  // Questions joining figures across slides come after the later figure's section:
+  // a connection the lecture lists (lib/figures/chains), and a lesion across pathways that share parts (lib/figures/pathways).
   const chains = new Map<string, StudyItem[]>();
-  if (mode !== 'browse') for (const c of chainQuestions(course)) chains.set(c.sectionId, [...(chains.get(c.sectionId) ?? []), c.item]);
+  if (mode !== 'browse') for (const c of [...chainQuestions(course), ...pathwayQuestions(course)]) chains.set(c.sectionId, [...(chains.get(c.sectionId) ?? []), c.item]);
 
   const graphics = graphicsOf(course);
+  // A question the app asks on a figure, set aside on its own (schema: asks_aside).
+  const askedAside = mode === 'browse' ? new Set<string>() : asksAside(course);
   let items: SessionItem[] = sections.flatMap((section) =>
     // Set aside by the student (schema: set_aside): out of every session.
     // Browse renders from the file and shows them with Put back.
     [...section.items, ...(chains.get(section.id) ?? [])]
       // A figure to know brings the questions asked on it (lib/figures/questions), right behind it.
       .flatMap((item): StudyItem[] => (mode !== 'browse' && item.type === 'graphic' ? [item, ...figureQuestions(item)] : [mode === 'browse' ? item : (withItsFigure(item, graphics) as StudyItem)]))
-      .filter((item) => (mode === 'browse' || !item.set_aside) && (!onlyIds || onlyIds.has(item.id))).map((item) => ({
+      .filter((item) => (mode === 'browse' || !item.set_aside) && !askedAside.has(item.id) && (!onlyIds || onlyIds.has(item.id))).map((item) => ({
       // A long answer laid out as an example is asked, not shown (lib/grading/answerPoints).
       ...(mode !== 'browse' && isWrittenExample(item) ? writtenFromExample(item) : item),
       _sectionTitle: section.title,

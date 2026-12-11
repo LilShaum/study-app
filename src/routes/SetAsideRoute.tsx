@@ -14,6 +14,22 @@ import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 
 type Reason = 'not-needed' | 'wrong';
 
+/**
+ * One line of the list: a card from the file, or a question the app asks on
+ * a figure that was set aside by itself (schema: asks_aside), shown with its
+ * figure and kept on it.
+ */
+type Row = {
+  key: string;
+  reason: Reason;
+  label: string;
+  headline: string;
+  section: { id: string; title: string };
+  /** What the wide screen shows beside the list. */
+  shown: StudyItem;
+  put: (reason: Reason | null) => void;
+};
+
 const GROUPS: { reason: Reason; title: string; note: string }[] = [
   {
     reason: 'not-needed',
@@ -51,6 +67,7 @@ export function SetAsideRoute() {
   const { id } = useParams<{ id: string }>();
   const course = useCoursesStore((s) => (id ? s.courses[id] : undefined));
   const setAside = useCoursesStore((s) => s.setAside);
+  const setAskAside = useCoursesStore((s) => s.setAskAside);
   const [fixing, setFixing] = useState(false);
   const wide = useMediaQuery(WIDE);
   // Computer: the card shown beside the list.
@@ -68,29 +85,46 @@ export function SetAsideRoute() {
     );
   }
 
-  const aside = sortedSections(course).flatMap((section) =>
-    section.items.filter((item) => item.set_aside).map((item) => ({ item, section })),
+  const aside: Row[] = sortedSections(course).flatMap((section) =>
+    section.items.flatMap((item): Row[] => [
+      ...(item.set_aside
+        ? [{ key: item.id, reason: item.set_aside.reason, label: TYPE_LABEL[item.type], headline: headline(item), section, shown: item, put: (r: Reason | null) => setAside(id, section.id, item.id, r) }]
+        : []),
+      ...(item.type === 'graphic'
+        ? Object.entries(item.asks_aside ?? {}).map(([askId, a]) => ({
+            key: askId,
+            reason: a.reason,
+            label: `Question on “${item.title}”`,
+            headline: a.question || 'A question asked on this figure',
+            section,
+            shown: item,
+            put: (r: Reason | null) => setAskAside(id, section.id, item.id, askId, r ? { reason: r, question: a.question } : null),
+          }))
+        : []),
+    ]),
   );
 
   // Taking a card back is undoable from the toast, in reach of the thumb.
-  const putBack = (rows: { item: StudyItem; section: { id: string } }[]) => {
-    for (const { item, section } of rows) setAside(id, section.id, item.id, null);
+  const putBack = (rows: Row[]) => {
+    for (const row of rows) row.put(null);
     toast(rows.length === 1 ? 'Put back.' : `${rows.length} put back.`, {
       type: 'info',
       actionLabel: 'Undo',
       onAction: () => {
-        for (const { item, section } of rows) setAside(id, section.id, item.id, item.set_aside?.reason ?? 'not-needed');
+        for (const row of rows) row.put(row.reason);
       },
     });
   };
 
-  const shownRow = wide ? (aside.find(({ item }) => item.id === picked) ?? aside[0]) : undefined;
+  const shownRow = wide ? (aside.find((row) => row.key === picked) ?? aside[0]) : undefined;
+  // Fix rewrites the lecture: a question the app asks on a figure is the app's, not the file's.
+  const fixable = aside.some((row) => row.reason === 'wrong' && row.key === row.shown.id);
 
   const list = aside.length === 0 ? (
     <p className="mt-8 border-y border-border py-5 text-center text-small text-text-2">Nothing set aside.</p>
   ) : (
     GROUPS.map(({ reason, title, note }) => {
-      const rows = aside.filter(({ item }) => item.set_aside?.reason === reason);
+      const rows = aside.filter((row) => row.reason === reason);
       if (!rows.length) return null;
       return (
         <section key={reason} className="mt-8">
@@ -107,36 +141,41 @@ export function SetAsideRoute() {
             </button>
           </div>
           <p className="mt-1 max-w-prose text-small text-text-2">{note}</p>
-          {reason === 'wrong' && (
+          {reason === 'wrong' && fixable && (
             <button type="button" className="press tap-safe mt-3" onClick={() => setFixing(true)}>
               Fix these with the AI
             </button>
           )}
+          {reason === 'wrong' && rows.some((row) => row.key !== row.shown.id) && (
+            <p className="mt-2 max-w-prose text-small text-text-2">
+              A question on a figure is one the app asks from it, so Fix leaves it: put it back once you have fixed the figure, or if it was right after all.
+            </p>
+          )}
           <ul className="mt-3 border-t border-border">
-            {rows.map(({ item, section }) => {
-              const on = shownRow?.item.id === item.id;
+            {rows.map((row) => {
+              const on = shownRow?.key === row.key;
               return (
-                <li key={item.id} className="flex items-baseline gap-4 border-b border-border py-3">
+                <li key={row.key} className="flex items-baseline gap-4 border-b border-border py-3">
                   <div className="min-w-0 flex-1">
                     <p className="mark text-text-3">
-                      {TYPE_LABEL[item.type]} · {section.title}
+                      {row.label} · {row.section.title}
                     </p>
                     {wide ? (
                       <button
                         type="button"
                         aria-pressed={on}
-                        onClick={() => setPicked(item.id)}
+                        onClick={() => setPicked(row.key)}
                         className={`mt-0.5 text-left text-body ${
                           on ? 'text-accent underline decoration-accent decoration-2 underline-offset-4' : 'text-text'
                         }`}
                       >
-                        {headline(item)}
+                        {row.headline}
                       </button>
                     ) : (
-                      <p className="mt-0.5 text-body text-text">{headline(item)}</p>
+                      <p className="mt-0.5 text-body text-text">{row.headline}</p>
                     )}
                   </div>
-                  <button type="button" className="press tap-safe shrink-0" onClick={() => putBack([{ item, section }])}>
+                  <button type="button" className="press tap-safe shrink-0" onClick={() => putBack([row])}>
                     Put back
                   </button>
                 </li>
@@ -168,9 +207,9 @@ export function SetAsideRoute() {
               className="sticky top-6 mt-8 max-h-[calc(100vh-3rem)] self-start overflow-y-auto border-l border-border pl-10 [scrollbar-width:thin]"
             >
               <p className="mark mb-3 text-text-3">
-                {TYPE_LABEL[shownRow.item.type]} · {shownRow.section.title}
+                {shownRow.label} · {shownRow.section.title}
               </p>
-              <ItemRenderer key={shownRow.item.id} item={shownRow.item} courseId={id} />
+              <ItemRenderer key={shownRow.key} item={shownRow.shown} courseId={id} />
             </aside>
           )}
         </div>

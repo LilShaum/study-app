@@ -806,7 +806,8 @@ note, and try each what-if. So write no coordinates, sizes or colours
                   "affects"?: [part ids that stop working], "then": what follows, as the slides say }] }
 { "kind": "cycle", "parts": [...in order around the cycle], "links"?: [labels for steps], "what_ifs"? }
 { "kind": "compare",    // 2 to 4 things on the same rows
-  "columns": [{ "label" }], "rows": [{ "label", "values": [one per column] }] }
+  "columns": [{ "label" }], "rows": [{ "label", "values": [one per column] }],
+  "axis"?: the row label the other rows are read against, or what the columns are in order of }
 { "kind": "curve",      // an area under a normal or t curve; the student drags the cut
   "dist": "normal" | "t", "mean"?, "sd"? (normal; leave out for Z), "df"? (t),
   "shade": "left" | "right" | "between" | "outside", "at": cut or [low, high] in the variable's units,
@@ -860,6 +861,18 @@ tcdf tq choose binom(k,n,p) pois(k,λ) fact sum(k, from, to, body)`. A
 condition is a formula that is true when not 0. Anything the app cannot
 read is left out of the figure, so use only these.
 
+**Tables of amounts.** When a table of measured or stated values (sizes,
+speeds, distances, temperatures, times) is one the lecture turns on, and
+lectures often keep their numbers in one, write each cell as an amount: one
+number or range ("13–20", "5.2", "1.5×10⁸") and the row's one unit, the
+same unit down the whole row, with any extra detail in brackets after it
+("650 K (100 K at night)"). The app reads these, puts them on a scale and
+asks the student to order them, so a cell in words ("very fast") or a row
+in mixed units is left as text. Set `axis` only when the slides read the
+table that way: the row the others depend on ("Diameter", when speed is
+shown to grow with it), or what the columns are in order of ("Distance from
+the Sun"). Without `axis` the app claims no pattern.
+
 **When a figure is interactive.** Make a `model`, `process`, a `flow` with
 what-ifs or a `curve` only when all three hold; otherwise draw it still, or
 leave it to `where`:
@@ -886,7 +899,11 @@ one has a stated result, is a `flow` with what-ifs.
   happen before `set` shows it, with the misconceptions as wrong options.
 - **Process**: points are the shape the slides draw, from their axes
   (enough points that the shape reads, rarely more than 20 a trace); one
-  trace per measure the slides read together. A variant is a case the
+  trace per measure the slides read together. A shape drawn with no numbers
+  on its axis (a spike train, a sketched response) is still drawn, not
+  invented: give it `min` 0, `max` 1, a label that says it is relative
+  ("Firing rate (relative)"), and points that follow the drawing, a dense
+  run of spikes high and none at zero. A variant is a case the
   slides contrast (a channel blocked, a valve leaking, a catalyst added),
   with its own points and a note saying what changed and why.
 - **Mechanism** wherever the slides draw curved arrows: one per mechanism
@@ -971,7 +988,7 @@ in, a row that tells compared things apart, a mechanism's arrows to push,
 a chain a `joins` entry names, a study's predicted pattern and the account
 its results support), so give these where the slides state them. From the
 figure alone it also has the student put a pathway's names back in place
-and sketch a graph's line or a study's results before seeing them, so a
+and sketch a graph's line before seeing it, so a
 figure's parts, links and data are what the slides show, not a summary.
 When the slides name stages or periods on a time course, give them as
 `phases`. These do not replace the figure's own items: a figure marked

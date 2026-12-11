@@ -108,3 +108,17 @@ describe('item editing', () => {
     ]);
   });
 });
+
+describe('setAskAside', () => {
+  it('keeps one question on its figure, and putting it back leaves the figure as it was', () => {
+    const course = makeCourse('Figures');
+    course.sections[0].items.push({ id: 'g', type: 'graphic', title: 'G' } as unknown as StudyItem);
+    const id = useCoursesStore.getState().addCourse(course);
+    const fig = () => useCoursesStore.getState().courses[id].sections[0].items.find((i) => i.id === 'g') as Extract<StudyItem, { type: 'graphic' }>;
+    useCoursesStore.getState().setAskAside(id, 's1', 'g', 'g~sketch', { reason: 'not-needed', question: 'Sketch it.' });
+    expect(fig().asks_aside?.['g~sketch']).toMatchObject({ reason: 'not-needed', question: 'Sketch it.' });
+    expect(fig().set_aside).toBeUndefined();
+    useCoursesStore.getState().setAskAside(id, 's1', 'g', 'g~sketch', null);
+    expect(fig().asks_aside).toBeUndefined();
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeDiagram, type FlowDiagram, type ProcessDiagram, type ResultsDiagram } from '@/schema/diagram';
-import { canRebuild, markRebuild, rebuildBlanks, sketchProcess, sketchResults, markSketch } from './modes';
+import { normalizeDiagram, type CompareDiagram, type FlowDiagram, type ProcessDiagram } from '@/schema/diagram';
+import { canFill, canRebuild, cellId, fillCells, fillRows, markFill, markRebuild, narrowClues, narrowTarget, rebuildBlanks, sketchProcess, markSketch } from './modes';
 
 const flow = (raw: unknown) => normalizeDiagram(raw) as FlowDiagram;
 const chain = (n: number, labels: boolean) =>
@@ -78,15 +78,141 @@ describe('sketch it first', () => {
     const flat = p.points.map(() => p.points[0].truth);
     expect(markSketch(p, flat).some((x) => !x)).toBe(true);
   });
+  it('keeps the scale inside the figure\'s own axis: no negative firing rate to drag to', () => {
+    const rate = normalizeDiagram({
+      kind: 'process',
+      time: { from: -1, to: 4.3, unit: 's' },
+      traces: [{ id: 'ra', label: 'Firing rate (relative)', min: 0, max: 1, points: [[-1, 0], [0, 1], [0.18, 1], [0.25, 0], [3.5, 0], [3.55, 0.8], [3.7, 0.8], [3.78, 0], [4.3, 0]] }],
+    }) as ProcessDiagram;
+    const p = sketchProcess(rate)[0];
+    expect(p.lo).toBeGreaterThanOrEqual(0);
+    expect(p.hi).toBeLessThanOrEqual(1);
+    // A line that starts mid-axis still keeps room both ways, so the scale does not tell which way it goes.
+    const q = sketchProcess(brain).find((x) => x.name === 'White matter')!;
+    expect(q.lo).toBeLessThan(400);
+    expect(q.hi).toBeGreaterThan(500);
+  });
+  it('never puts two handles closer than a finger can tell apart', () => {
+    const rate = normalizeDiagram({
+      kind: 'process',
+      time: { from: -1, to: 4.3, unit: 's' },
+      traces: [{ id: 'ra', label: 'Firing rate (relative)', min: 0, max: 1, points: [[-1, 0], [0, 1], [0.18, 1], [0.25, 0], [3.5, 0], [3.55, 0.8], [3.7, 0.8], [3.78, 0], [4.3, 0]] }],
+    }) as ProcessDiagram;
+    const p = sketchProcess(rate)[0];
+    const xs = p.points.map((q) => q.x);
+    const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual((4.3 + 1) / 8);
+    // Still from the start to the end, with the rise and the fall of the first burst.
+    expect(xs[0]).toBe(-1);
+    expect(xs[xs.length - 1]).toBe(4.3);
+    const vs = p.points.map((q) => q.truth);
+    expect(vs.some((v, i) => i > 0 && v > vs[i - 1])).toBe(true);
+    expect(vs.some((v, i) => i > 0 && v < vs[i - 1])).toBe(true);
+  });
   it('skips a line that never moves', () => {
     const still = normalizeDiagram({ kind: 'process', time: { from: 0, to: 4, unit: 's' }, traces: [{ id: 'a', label: 'A', min: 0, max: 10, points: [[0, 5], [2, 5], [4, 5]] }] }) as ProcessDiagram;
     expect(sketchProcess(still)).toEqual([]);
   });
-  it('marks a study on which bar is higher, only where the data differ', () => {
-    const r = normalizeDiagram({ kind: 'results', measure: { label: 'Recall', unit: '%' }, conditions: ['Same room', 'Other room'], series: [{ label: 'Divers', values: [80, 50] }] }) as ResultsDiagram;
-    const p = sketchResults(r)[0];
-    expect(p.pairs.length).toBe(1);
-    expect(markSketch(p, [70, 40])).toEqual([true]);
-    expect(markSketch(p, [40, 70])).toEqual([false]);
+});
+
+const table = (columns: string[], rows: [string, string[]][]) =>
+  normalizeDiagram({ kind: 'compare', columns: columns.map((label) => ({ label })), rows: rows.map(([label, values]) => ({ label, values })) }) as CompareDiagram;
+
+// Fibre classes, a chemistry table and a two-way stats table: not one subject.
+const fibres = table(['A-alpha', 'A-beta', 'A-delta', 'C'], [
+  ['Myelin', ['Myelinated', 'Myelinated', 'Thin', 'None']],
+  ['Speed', ['Fastest', 'Fast', 'Moderate', 'Slowest']],
+  ['Found in', ['Body', 'Body', 'Body', 'Body']],
+  ['Carries', ['Position', 'Touch', 'Pain', 'Pain']],
+]);
+const tests = table(['Paired t', 'Two-sample t'], [
+  ['Samples', ['One group measured twice', 'Two separate groups']],
+  ['Uses', ['The differences', 'Both means']],
+  ['Assumes normal', ['Yes', 'Yes']],
+]);
+
+describe('fill in the table', () => {
+  it('takes a table with two rows that tell its things apart, or one across three things', () => {
+    expect(canFill(fibres)).toBe(true);
+    expect(canFill(tests)).toBe(true);
+    expect(canFill(table(['A', 'B', 'C'], [['x', ['p', 'q', 'r']]]))).toBe(true);
+    // A row of amounts is not filled: placing a value is memorising it.
+    expect(canFill(table(['A', 'B', 'C'], [['Width', ['1 mm', '2 mm', '3 mm']]]))).toBe(false);
+  });
+  it('leaves a coin toss alone: one telling row between two things, or nothing that differs', () => {
+    expect(canFill(table(['A', 'B'], [['x', ['1', '2']], ['y', ['same', 'same']]]))).toBe(false);
+    expect(canFill(table(['A', 'B'], [['x', ['same', 'same']]]))).toBe(false);
+  });
+  it('never empties a shared row or one with a gap in it', () => {
+    const gappy = table(['A', 'B', 'C'], [['x', ['1', '', '3']], ['y', ['a', 'b', 'c']], ['z', ['k', 'k', 'k']]]);
+    expect(fillRows(gappy)).toEqual([1]);
+  });
+  it('empties whole rows, most different first, within eight cells, in the table\'s order', () => {
+    // Four things: two rows at most. Speed has four values, myelin three, carries three: speed, then myelin.
+    expect(fillRows(fibres)).toEqual([0, 1]);
+    expect(fillCells(fibres, [0, 1])).toHaveLength(8);
+    expect(fillRows(tests)).toEqual([0, 1]);
+  });
+  it('marks each cell, and takes either of two cells that say the same', () => {
+    const cells = fillCells(fibres, [0, 3]);
+    const right = Object.fromEntries(cells.map((c) => [c, c]));
+    expect(Object.values(markFill(fibres, cells, right)).every(Boolean)).toBe(true);
+    // A-delta and C both carry pain: swapped, both still right. Myelinated for A-alpha and A-beta likewise.
+    const swapped = { ...right, [cellId(3, 2)]: cellId(3, 3), [cellId(3, 3)]: cellId(3, 2), [cellId(0, 0)]: cellId(0, 1), [cellId(0, 1)]: cellId(0, 0) };
+    expect(Object.values(markFill(fibres, cells, swapped)).every(Boolean)).toBe(true);
+    // Touch and position swapped: both wrong, and nothing else.
+    const wrong = { ...right, [cellId(3, 0)]: cellId(3, 1), [cellId(3, 1)]: cellId(3, 0) };
+    const m = markFill(fibres, cells, wrong);
+    expect(cells.filter((c) => !m[c])).toEqual([cellId(3, 0), cellId(3, 1)]);
+    // An empty cell is wrong.
+    const { [cellId(0, 2)]: _gone, ...missing } = right;
+    void _gone;
+    expect(markFill(fibres, cells, missing)[cellId(0, 2)]).toBe(false);
+  });
+});
+
+describe('which one is it', () => {
+  const table = (rows: string[][]): CompareDiagram => ({
+    kind: 'compare',
+    columns: [{ id: 'x', label: 'X' }, { id: 'y', label: 'Y' }, { id: 'z', label: 'Z' }],
+    rows: rows.map((values, i) => ({ label: `r${i}`, values })),
+  });
+
+  it('gives the fewest clues that leave only the thing asked', () => {
+    const d = table([
+      ['a', 'a', 'b'],
+      ['c', 'd', 'd'],
+    ]);
+    expect(narrowClues(d, 0)).toEqual([1]);
+    expect(narrowClues(d, 2)).toEqual([0]);
+    // Y shares one value with each of the others, so it takes both rows.
+    expect(narrowClues(d, 1)).toEqual([0, 1]);
+  });
+
+  it('asks about the thing that takes most clues, and never one the rows cannot single out', () => {
+    expect(narrowTarget(table([['a', 'a', 'b'], ['c', 'd', 'd']]))).toEqual({ col: 1, clues: [0, 1] });
+    const twins = table([['a', 'a', 'b'], ['c', 'c', 'd']]);
+    expect(narrowClues(twins, 0)).toBeNull();
+    // The third is singled out by one clue alone: a lookup, not asked.
+    expect(narrowTarget(twins)).toBeNull();
+  });
+
+  it('asks nothing between two things, or of a table whose rows are all the same', () => {
+    expect(narrowTarget({ kind: 'compare', columns: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], rows: [{ label: 'r', values: ['a', 'b'] }] })).toBeNull();
+    expect(narrowTarget(table([['a', 'a', 'a']]))).toBeNull();
+  });
+});
+
+describe('second review, 2026-12-11', () => {
+  const t = (cols: string[], rows: [string, string[]][]) =>
+    ({ kind: 'compare', columns: cols.map((label, i) => ({ id: `c${i}`, label })), rows: rows.map(([label, values]) => ({ label, values })) }) as never;
+  it('keeps a row of amounts to fill between two things, where no order can be asked', () => {
+    const two = t(['Left', 'Right'], [['Peak', ['120 mmHg', '25 mmHg']], ['Wall', ['thick', 'thin']]]);
+    expect(fillRows(two)).toEqual([0, 1]);
+  });
+  it('never takes a row where each thing has its own value as a clue', () => {
+    const d = t(['A', 'B', 'C'], [['all different', ['x', 'y', 'z']], ['shared', ['p', 'p', 'q']], ['other', ['m', 'n', 'n']]]);
+    expect(narrowClues(d, 1)).toEqual([1, 2]);
+    expect(narrowTarget(t(['A', 'B', 'C'], [['all different', ['x', 'y', 'z']]]))).toBeNull();
   });
 });

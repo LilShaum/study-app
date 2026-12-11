@@ -3,6 +3,7 @@ import type { ProcessDiagram } from '@/schema/diagram';
 import type { ProcessTrace } from '@/schema/figureKinds';
 import { formatNumber } from '@/lib/figures/expr';
 import { drawn, panels, spreadLabels, valueAt, wrap } from '@/lib/figures/processLayout';
+import { cycleOf, smoothPath } from '@/lib/figures/reading';
 import { RichText } from './RichText';
 
 /**
@@ -63,7 +64,19 @@ export function ProcessView({
   const plotBottom = tops[tops.length - 1] + heights[heights.length - 1];
   const H = plotBottom + (time.unit ? 36 : 22);
   const X = (x: number) => L + ((x - time.from) / (time.to - time.from)) * (PR - L);
-  const phase = phases.find((p) => t >= p.from && t < p.to) ?? (t >= time.to && phases.length ? phases[phases.length - 1] : undefined);
+  // A still figure with no moment asked (a question written about the figure
+  // as a whole) shows no moment: no cursor, no phase in bold, no reading of
+  // the start. Those pointed at step 1 under a question about point 3, and
+  // the student had to guess which was being asked (the owner, 2026-12-11:
+  // "the writing above and below the graph as well as where the curser is
+  // on the graph itself are all giving mixed signals").
+  const moment = !still || at != null;
+  const phase = !moment ? undefined : (phases.find((p) => t >= p.from && t < p.to) ?? (t >= time.to && phases.length ? phases[phases.length - 1] : undefined));
+
+  // A wave that repeats: one whole cycle the plot shows, marked and read out
+  // (lib/figures/reading), so the student reads how long one takes off a
+  // cycle that is really drawn, never one that runs past the plot's edge.
+  const cycled = hidePhases || !moment ? undefined : traces.map((tr) => ({ tr, c: cycleOf(tr.points) })).find((x) => x.c);
 
   const scrub = (clientX: number) => {
     const r = svgRef.current!.getBoundingClientRect();
@@ -181,7 +194,7 @@ export function ProcessView({
                 return (
                   <g key={tr.id}>
                     <path
-                      d={tr.points.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(drawn(g, tr, p[1], time.from)).toFixed(1)}`).join('')}
+                      d={smoothPath(tr.points, X, (v) => Y(drawn(g, tr, v, time.from)))}
                       fill="none"
                       stroke="currentColor"
                       strokeWidth={1.8}
@@ -199,14 +212,26 @@ export function ProcessView({
                         </tspan>
                       ))}
                     </text>
-                    <circle cx={X(t)} cy={Y(v)} r={3.25} fill="currentColor" />
+                    {moment && <circle cx={X(t)} cy={Y(v)} r={3.25} fill="currentColor" />}
                   </g>
                 );
               })}
             </g>
           );
         })}
-        <line x1={X(t)} x2={X(t)} y1={TOP - 12} y2={plotBottom} stroke="currentColor" strokeWidth={1.25} className="text-accent" />
+        {cycled?.c &&
+          [cycled.c.from, cycled.c.to].map((x) => (
+            <line key={x} x1={X(x)} x2={X(x)} y1={TOP - 4} y2={plotBottom} stroke="currentColor" strokeWidth={0.75} strokeDasharray="3 3" className="text-text-3" />
+          ))}
+        {cycled?.c && (
+          <g className="text-text-3">
+            <line x1={X(cycled.c.from)} x2={X(cycled.c.to)} y1={TOP - 4} y2={TOP - 4} stroke="currentColor" strokeWidth={0.75} />
+            <text x={(X(cycled.c.from) + X(cycled.c.to)) / 2} y={TOP - 8} textAnchor="middle" className="fill-text-2 font-display text-[10px] tabular-nums">
+              one cycle
+            </text>
+          </g>
+        )}
+        {moment && <line x1={X(t)} x2={X(t)} y1={TOP - 12} y2={plotBottom} stroke="currentColor" strokeWidth={1.25} className="text-accent" />}
         <line x1={L} x2={PR} y1={plotBottom} y2={plotBottom} stroke="currentColor" />
         {time.ticks.filter((g, i, all) => i === 0 || X(g) - X(all[i - 1]) >= 22).map((g) => (
           <text key={g} x={X(g)} y={plotBottom + 14} textAnchor="middle" className="fill-text-3 font-display text-[10px] tabular-nums">
@@ -235,7 +260,7 @@ export function ProcessView({
         </label>
       )}
 
-      <div aria-live="polite" className="mt-2" hidden={hidePhases}>
+      <div aria-live="polite" className="mt-2" hidden={hidePhases || !moment}>
         {phase && <p className="font-display text-title font-semibold text-text">{phase.name}</p>}
         {phase?.note && (
           <p className="mt-0.5 text-small text-text">
@@ -262,6 +287,21 @@ export function ProcessView({
             }),
           )}
         </ul>
+        {cycled?.c && (
+          <p className="mt-1 text-small text-text-2">
+            {cycled.tr.label} repeats: one cycle, {cycled.c.kind} to {cycled.c.kind}, takes about{' '}
+            <span className="tabular-nums text-text">
+              {formatNumber(cycled.c.period, cycled.c.period >= 10 ? 0 : 1)}
+              {time.unit ? ` ${time.unit}` : ''}
+            </span>
+            , and it swings about{' '}
+            <span className="tabular-nums text-text">
+              {formatNumber(cycled.c.swing, decimals(cycled.tr))}
+              {cycled.tr.unit ? ` ${cycled.tr.unit}` : ''}
+            </span>{' '}
+            either side of its middle.
+          </p>
+        )}
         {variant?.note && <p className="mt-2 border-l-2 border-border-strong pl-3 text-small text-text">{variant.note}</p>}
       </div>
     </div>

@@ -88,6 +88,7 @@ Dialogs, panels and pieces shared by several screens.
 One card per item type (multiple choice, flashcard, definition, problem...), plus the editor.
 
 - `AddItemButton.tsx`: A button on a section that lets the student add a blank item of a chosen type and edit it.
+- `AmountViews.tsx`: Other ways to see a table's amounts, inside the same figure (docs/proposals/figure-foundation.md §4c).
 - `ArrowsCard.tsx`: A mechanism asked in Learn, Review and Practice: the student pushes the arrows step by step and is marked as they go.
 - `ChainQuestion.tsx`: A question that joins figures (lib/figures/chains): before the answer it names the figures the steps are drawn on, so a student can picture them; after, it walks the chain one step at a time, each with its figure, and marks the step a wrong answer turned the wrong way.
 - `CurveView.tsx`: A normal or t curve with an area shaded under it, whose cutoffs the student moves (drag on the drawing, or the slider) and watches the area and its probability change: the picture behind every table question, so the table's numbers stop being numbers.
@@ -99,7 +100,8 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FigureQuestion.tsx`: The figure a question is asked on (lib/figures/questions), above its options.
-- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph or a study's bars first.
+- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, fill in a comparison, put amounts in order, say what gets through a cut, say which way a push goes.
+- `FillTableView.tsx`: Fill in a comparison (lib/figures/modes): the rows that tell the things apart are emptied, and their values set out below.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
@@ -110,17 +112,20 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `MechanismView.tsx`: A reaction mechanism as curved arrows (docs/proposals/figure-pipeline.md, decided 2026-12-05).
 - `ModelView.tsx`: A relationship between quantities, written by the generator in the safe maths language: the student moves the inputs and the plot, the numbers and what the slides say follows all move with them (docs/proposals/interactive.md, "Move the inputs", "Find the threshold", "Compare two settings", "Place it on a scale").
 - `MultiCard.tsx`: Shows a select-all-that-apply question, lets the student tick statements, and marks them.
+- `OrderView.tsx`: Put a table's things in order of one amount, lowest first, then see them on the scale (docs/proposals/figure-foundation.md §4d).
 - `PreviewCard.tsx`: Shows a flashcard open, question and answer together, to read before it is asked in Learn.
 - `ProblemCard.tsx`: The card for a problem: the student enters an answer, it is checked, and the steps are shown.
 - `ProcessView.tsx`: A process over time: several traces on one time axis, read together at the moment the student drags to, with the phase named and what the lecture says happens in it (docs/proposals/interactive.md, "Scrub through time", "Change the history").
+- `PushView.tsx`: Push one part of a regulation figure up or down and watch the change spread along its links (lib/figures/signs, figure-foundation §17).
 - `RebuildView.tsx`: Rebuild a pathway (lib/figures/modes): some parts' names are lifted off and set out below; the student puts each back where it belongs, with the arrows, and what travels along them, as the clues.
 - `RecallCard.tsx`: Shows a term's meaning and asks the student to type the word, graded against accepted forms.
 - `RelatedTerms.tsx`: A term's neighbours, to tell it apart from: the generator's `related_terms`, the terms the lecture sets beside it.
 - `ResultsView.tsx`: A study's results, redrawn from the slide's chart (lib/figures/results): one measure across conditions, a bar (or a point on a line) for each group, in the book's ink.
 - `RichText.tsx`: A fenced block: ``` (a language name and a line break after it, or not), the code, ```.
-- `SketchView.tsx`: Sketch it first (lib/figures/modes): a graph over time with one measure hidden, or a study's bars hidden.
+- `SketchView.tsx`: Sketch it first (lib/figures/modes): a graph over time with one measure hidden.
 - `SlidesCard.tsx`: Opens each Learn section with where it sits in the slides and what it builds to.
 - `SourceNote.tsx`: Shows the passage from the student's own notes that an item was made from.
+- `TraceView.tsx`: Send something through a pathway and cut parts of it, to see where it stops (lib/figures/trace).
 - `TreeView.tsx`: A tree set down the page instead of across it, since a tree spreads sideways faster than a phone is wide (eight ends in three questions).
 
 ## src/components/session/
@@ -323,6 +328,7 @@ Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motio
 - `shuffle.ts`: Fisher–Yates shuffle.
 - `statusBarFallback.ts`: Room for the iPhone status bar when iOS will not say how much.
 - `useDialog.ts`: What every modal owes the person using it: Escape closes it, the page behind does not scroll while it is up, and focus goes back to whatever opened it when it closes.
+- `useDragPlace.tsx`: Drag a name or a value onto its place, for the figure modes that put things back (Rebuild it, Fill in the table).
 - `useHeldBefore.ts`: _no header yet_
 - `useKeyboardShortcuts.ts`: Binds a window-level keydown handler while `enabled`.
 - `useListKeys.ts`: The keyboard through a page's list, on a computer (docs/proposals/ design-update.md, "The keyboard for everything"): J and K move to the next and previous row, Enter opens the one with focus (it is a link or a button), and / goes to the page's search box.
@@ -383,6 +389,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `diagrams-row.md`: Diagrams on a phone: the row of sections
 - `diagrams.md`: Diagrams, end to end: how, when and why they are made, and how they teach
 - `ecosystem.md`: The ways to study, as one system
+- `figure-foundation.md`: The foundation under interactive figures, reopened
 - `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
 - `first-run-flow.md`: The first run: one lesson per page
