@@ -123,7 +123,7 @@ describe('a chain of causes', () => {
     expect(canTrace(causes)).toBe(false);
   });
 
-  it('is not cut with two starts either, nor where a link only blocks', () => {
+  it('is not cut with two starts either, where links raise or lower', () => {
     // Two causes feed one outcome: "cut the volume, does the drive still get through" means nothing.
     const two = normalizeDiagram({
       kind: 'flow',

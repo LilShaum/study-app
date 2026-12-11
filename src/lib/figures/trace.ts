@@ -134,13 +134,15 @@ export function targets(d: FlowDiagram): { by: 'start' | 'end'; ids: string[] } 
 }
 
 /**
- * A figure whose links raise, lower or block is a chain of causes, not a
- * route something travels along: cutting "end-diastolic volume" to see
- * whether "sympathetic activity" still gets through means nothing (real
- * runs and the fresh review, 2026-12-11). Such a figure is pushed instead
- * (lib/figures/signs), never cut.
+ * A figure whose links raise or lower is a chain of causes, not a route
+ * something travels along: cutting "end-diastolic volume" to see whether
+ * "sympathetic activity" still gets through means nothing (real runs and
+ * the fresh review, 2026-12-11). Such a figure is pushed instead
+ * (lib/figures/signs), never cut. A `blocks` link alone does not make one:
+ * a pathway with one feedback arrow is still a route, and a cut there
+ * stops its target as it always has.
  */
-export const causesChain = (d: FlowDiagram) => d.links.some((l) => l.effect || l.kind === 'blocks');
+export const causesChain = (d: FlowDiagram) => d.links.some((l) => l.effect);
 
 /** Whether a target still gets through the cut: a start still reaches its ends, an end is still reached. */
 export function arrives(d: FlowDiagram, target: string, cut: ReadonlySet<string>): boolean {

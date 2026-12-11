@@ -373,14 +373,11 @@ export function analyseCourseHealth(course: Course): CourseHealth {
     const d = normalizeDiagram(i.diagram);
     if (d?.kind !== 'process') continue;
     const words = [i.caption, i.why].filter(Boolean).join(' ');
-    for (const tr of d.traces) {
-      const about = wordsAbout(words, tr.label, d.traces.map((x) => x.label));
-      const problem = readingProblems(about, d.time, cycleOf(tr.points), turns(tr.points))[0];
-      if (problem) {
-        misread.push({ id: i.id, title: i.title, problem });
-        break;
-      }
-    }
+    // A gap or a period is read against the line a sentence names; a moment past the axis, against the whole figure.
+    const problem =
+      d.traces.map((tr) => readingProblems(wordsAbout(words, tr.label, d.traces.map((x) => x.label)), d.time, cycleOf(tr.points), turns(tr.points)).find((p) => p.kind !== 'outside')).find(Boolean) ??
+      readingProblems(words, d.time, null)[0];
+    if (problem) misread.push({ id: i.id, title: i.title, problem });
   }
   if (misread.length) {
     const say = (p: ReadingProblem) =>

@@ -171,3 +171,17 @@ describe('which one is it', () => {
     expect(narrowTarget(table([['a', 'a', 'a']]))).toBeNull();
   });
 });
+
+describe('second review, 2026-12-11', () => {
+  const t = (cols: string[], rows: [string, string[]][]) =>
+    ({ kind: 'compare', columns: cols.map((label, i) => ({ id: `c${i}`, label })), rows: rows.map(([label, values]) => ({ label, values })) }) as never;
+  it('keeps a row of amounts to fill between two things, where no order can be asked', () => {
+    const two = t(['Left', 'Right'], [['Peak', ['120 mmHg', '25 mmHg']], ['Wall', ['thick', 'thin']]]);
+    expect(fillRows(two)).toEqual([0, 1]);
+  });
+  it('never takes a row where each thing has its own value as a clue', () => {
+    const d = t(['A', 'B', 'C'], [['all different', ['x', 'y', 'z']], ['shared', ['p', 'p', 'q']], ['other', ['m', 'n', 'n']]]);
+    expect(narrowClues(d, 1)).toEqual([1, 2]);
+    expect(narrowTarget(t(['A', 'B', 'C'], [['all different', ['x', 'y', 'z']]]))).toBeNull();
+  });
+});
