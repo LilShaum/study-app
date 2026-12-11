@@ -39,6 +39,11 @@ interface CoursesState {
   insertItem: (courseId: string, sectionId: string, item: StudyItem, atIndex?: number) => void;
   /** Set an item aside (out of study, kept in the file), or put it back with null. */
   setAside: (courseId: string, sectionId: string, itemId: string, reason: 'not-needed' | 'wrong' | null) => void;
+  /**
+   * Set aside one question the app asks on a figure (schema: asks_aside), or
+   * put it back with null. `question` is its words, for the Set aside page.
+   */
+  setAskAside: (courseId: string, sectionId: string, figureId: string, askId: string, aside: { reason: 'not-needed' | 'wrong'; question: string } | null) => void;
   /** Appends a planned set of new items to an existing course. */
   mergeIntoCourse: (courseId: string, plan: MergePlan) => void;
 
@@ -138,6 +143,30 @@ export const useCoursesStore = create<CoursesState>()(
                     const { set_aside: _was, ...rest } = it;
                     void _was;
                     return (reason ? { ...rest, set_aside: { reason, at: Date.now() } } : rest) as StudyItem;
+                  }),
+                }
+              : s,
+          );
+          return { courses: { ...state.courses, [courseId]: { ...course, sections } } };
+        });
+      },
+
+      setAskAside: (courseId, sectionId, figureId, askId, aside) => {
+        set((state) => {
+          const course = state.courses[courseId];
+          if (!course) return state;
+          const sections = course.sections.map((s) =>
+            s.id === sectionId
+              ? {
+                  ...s,
+                  items: s.items.map((it) => {
+                    if (it.id !== figureId || it.type !== 'graphic') return it;
+                    const { [askId]: _was, ...rest } = it.asks_aside ?? {};
+                    void _was;
+                    const next = aside ? { ...rest, [askId]: { reason: aside.reason, at: Date.now(), question: aside.question.slice(0, 300) } } : rest;
+                    const { asks_aside: _old, ...figure } = it;
+                    void _old;
+                    return (Object.keys(next).length ? { ...figure, asks_aside: next } : figure) as StudyItem;
                   }),
                 }
               : s,

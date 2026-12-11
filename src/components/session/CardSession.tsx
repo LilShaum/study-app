@@ -8,7 +8,7 @@ import { sessionHome, type SessionFrom } from '@/lib/sessions/sessionHome';
 import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Course } from '@/schema/course';
 import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
-import { useSessionStore, restartCardTimer, fileItemOf, isSetAside, lectureOf, cardKey } from '@/store/session';
+import { useSessionStore, restartCardTimer, fileItemOf, isFigureMade, isSetAside, lectureOf, cardKey } from '@/store/session';
 import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
 import { resumesOnOpen, takeReload, useResumeStore } from '@/store/resume';
@@ -545,9 +545,23 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     const fileId = fileItemOf(card);
     const sectionOf = lecture.course.sections.find((sec) => sec.items.some((i) => i.id === fileId));
     if (!sectionOf) return;
+    const where = mixedClass ? `in ${lectureName(lecture.course.metadata.title, mixedClass)}` : 'on the lecture page';
+    if (isFigureMade(card)) {
+      // A question the app asks on a figure goes by itself: the figure and its
+      // other questions stay. It is the app's question, so it never goes to Fix.
+      const question = 'question' in card && typeof card.question === 'string' ? card.question : '';
+      useCoursesStore.getState().setAskAside(lecture.id, sectionOf.id, fileId, card.id, { reason, question });
+      useSessionStore.getState().dropAhead(fileId, lecture.id, card.id);
+      toast(`Set aside this question${reason === 'wrong' ? ' as wrong' : ''}. The figure stays; the question is under Set aside ${where}.`, {
+        type: 'success',
+        actionLabel: 'Undo',
+        onAction: () => useCoursesStore.getState().setAskAside(lecture.id, sectionOf.id, fileId, card.id, null),
+      });
+      handleNext();
+      return;
+    }
     useCoursesStore.getState().setAside(lecture.id, sectionOf.id, fileId, reason);
     useSessionStore.getState().dropAhead(fileId, lecture.id);
-    const where = mixedClass ? `in ${lectureName(lecture.course.metadata.title, mixedClass)}` : 'on the lecture page';
     toast(reason === 'wrong' ? `Set aside as wrong. It is under Set aside ${where}, and in Fix.` : `Set aside. It is under Set aside ${where}, to put back any time.`, {
       type: 'success',
       actionLabel: 'Undo',

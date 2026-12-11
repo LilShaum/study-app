@@ -20,6 +20,14 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Not needed on figure questions** (2026-12-11: "there is no way to say
+  not needed to any of the diagrams question's/interactive graded
+  "questions""). Built: Not needed on a question the app asks on a figure
+  sets that one question aside, the figure and its other questions staying
+  (a fresh review found that setting the whole figure aside took a figure
+  the student needed, and on a join across figures took the first figure
+  only); listed on Set aside with Put back, never sent to Fix (PR
+  claude/not-needed-figures). Open until merged and checked live.
 - **One universal foundation for interactive figures, proven on real lectures** (2026-12-11, through the main chat: "the most effort should honestly be put into figuring out how to make this universal system"; "keep most of the shell shit in the app and try to make the prompt's part as light weight as possible"; the PSYC 351C spinal lesion figure, "where u got to lesion different parts of the spine … and see if it makes it all the way"; the PSYC test 3 "move the dots on a graph to try and match a bar" task "genuinely sucked"). Recommendation and proof in `docs/proposals/figure-foundation.md` ("facts inside the figure": amounts with scale and pattern lenses, order and odd-one-out acts, Cut and send on any pathway); the dots task removed. On `claude/fill-the-table` in a PR; open until merged and live.
 - **Rate every prototype and build from the strongest** (2026-12-11, through the main chat: "they shouldnt be our peak/goal, they should be our base … see which ones are the highest yield and which are more hyperspecific and which are useful and which are less useful"). Rated in `docs/proposals/figure-foundation.md` §16, which sets the build order; open until its first three steps are live. Step 2, signs along links (push a part, feedback loops, §17), built on `claude/signs-along-links`.
 - **Graphs whose caption points to something the plot does not show** (2026-12-11, the 51 Pegasi graph: "the description is trying to show the user the period but the graph does not contain one complete period"). The app should read the graph and catch it, for every graph. First step of §16's order. Built on `claude/read-graphs` (smooth curves, one whole cycle marked, the lecture check `graph-words-mismatch`); open until merged and live.

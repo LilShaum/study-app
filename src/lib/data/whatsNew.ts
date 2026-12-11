@@ -22,10 +22,10 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-11',
     items: [
       'Number tables show on a scale or as a pattern, with order and odd-one-out questions, in lectures made from now; a phone shows only the rows asked.',
-      'Pathways: cut a part and send a signal to see where it stops; pathways on separate slides are joined where they share a structure.',
+      'Pathways: cut a part and send a signal to see where it stops, or push one and watch the change spread; slides that share one are joined.',
       'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
-      'Push a part on a figure that says what raises what: watch the change spread, see where it turns over, and spot loops that correct themselves.',
       'Tasks done on a figure (rebuild, sketch, fill in) are their own kind in Practice, On a diagram, so Multiple choice is choices only.',
+      'Not needed? now works on a figure\'s questions: it sets that one question aside and keeps the figure, to put back any time.',
     ],
   },
   {

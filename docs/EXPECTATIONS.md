@@ -879,7 +879,15 @@ badly written. The Set aside page lists them with Put back; Fix sends the
 wrong ones to the AI to rewrite. A missed card set aside leaves the sitting with
 its copies still to come, and is not in the step's "Not yet", "Try the
 ones you missed" or anything else that brings misses back (the owner,
-2026-11-17); Undo puts it back in them.
+2026-11-17); Undo puts it back in them. On a question the app asks on a
+figure (a sketch, a cut, a which-phase, a join between figures), it sets that
+one question aside (schema: asks_aside, kept on the figure the question is
+named after), and the figure and its other questions stay: not needing one
+question says nothing about the figure (the owner, 2026-12-11: "there is no
+way to say not needed to any of the diagrams question's"; before, the button
+showed and did nothing). The Set aside page lists it under its figure with
+Put back; set aside as wrong, it stays out of Fix, which rewrites the
+lecture, not the app's questions.
 
 ## Seeing progress and the material
 

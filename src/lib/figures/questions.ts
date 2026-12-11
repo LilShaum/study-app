@@ -349,6 +349,17 @@ export function withItsFigure<T extends { type: string; id: string; on_figure?: 
 }
 
 /** Every drawn figure in a course, by id, for `withItsFigure`. */
+/**
+ * The questions the app asks on figures that the student set aside one by
+ * one (schema: asks_aside), by question id: out of every session and test,
+ * the figure and its other questions staying in.
+ */
+export function asksAside(course: { sections: { items: { type: string }[] }[] }): Set<string> {
+  const out = new Set<string>();
+  for (const s of course.sections) for (const i of s.items) if (i.type === 'graphic') for (const id of Object.keys((i as GraphicItem).asks_aside ?? {})) out.add(id);
+  return out;
+}
+
 export function graphicsOf(course: { sections: { items: { type: string }[] }[] }): Map<string, GraphicItem> {
   const out = new Map<string, GraphicItem>();
   for (const s of course.sections) for (const i of s.items) if (i.type === 'graphic') out.set((i as GraphicItem).id, i as GraphicItem);

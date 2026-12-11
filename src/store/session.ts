@@ -176,9 +176,11 @@ interface SessionState {
    * The card on screen was set aside: it and every copy of it still ahead
    * leave the sitting (their file item, so a definition takes its typed term
    * with it). The caller moves the session on. `lecture`: the card's own
-   * lecture, so a mixed sitting drops only that lecture's copies.
+   * lecture, so a mixed sitting drops only that lecture's copies. `onlyId`:
+   * a question the app asks on a figure, set aside by itself, so only its
+   * copies go and the figure's other questions stay.
    */
-  dropAhead: (fileItemId: string, lecture?: string) => void;
+  dropAhead: (fileItemId: string, lecture?: string, onlyId?: string) => void;
   /** Marks the session complete; cleared by init(). */
   finish: () => void;
   /**
@@ -209,11 +211,25 @@ function shifted(s: { answeredIndices: Set<number>; results: Map<number, boolean
   };
 }
 
-/** The course-file item a session card comes from: a typed term is its definition's. */
+/**
+ * The course-file item a session card comes from: a typed term is its
+ * definition's, and a question the app asks on a figure (lib/figures:
+ * questions, chains, pathways, all scored as `<figure id>~…`) is that
+ * figure's: the figure it is kept on when set aside by itself (schema:
+ * asks_aside; the owner, 2026-12-11: "there is no way to say not needed to
+ * any of the diagrams question's").
+ */
 export function fileItemOf(item: SessionItem): string {
   if (item.type === 'recall') return item.question ? item.id : item.target.id;
   if (item.type === 'preview') return item.target.id;
+  if (isFigureMade(item)) return item.id.slice(0, item.id.indexOf('~'));
   return item.id;
+}
+
+/** A question the app made from a figure rather than one in the file. */
+export function isFigureMade(item: SessionItem): boolean {
+  const made = item as { figure?: unknown; chain?: unknown };
+  return !!(made.figure || made.chain) && item.id.indexOf('~') > 0;
 }
 
 /**
@@ -226,7 +242,8 @@ export function isSetAside(item: SessionItem, sessionCourseId: string | null): b
   if (!sessionCourseId) return false;
   const course = useCoursesStore.getState().courses[lectureOf(item, sessionCourseId)];
   const id = fileItemOf(item);
-  return !!course?.sections.some((s) => s.items.some((i) => i.id === id && i.set_aside));
+  const mine = isFigureMade(item) ? item.id : null;
+  return !!course?.sections.some((s) => s.items.some((i) => i.id === id && (i.set_aside || (mine && i.type === 'graphic' && i.asks_aside?.[mine]))));
 }
 
 /**
@@ -624,11 +641,12 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     set({ index: idx, activeSectionId: sectionId });
   },
 
-  dropAhead: (fileItemId, lecture) => {
+  dropAhead: (fileItemId, lecture, onlyId) => {
     const { items, index, courseId } = get();
     // In a mixed sitting two lectures can share an item id: only this lecture's goes.
+    // A question set aside by itself takes only its own copies (onlyId), never its figure's other questions.
     const same = (item: SessionItem) =>
-      fileItemOf(item) === fileItemId && (!lecture || !courseId || lectureOf(item, courseId) === lecture);
+      fileItemOf(item) === fileItemId && (!onlyId || item.id === onlyId) && (!lecture || !courseId || lectureOf(item, courseId) === lecture);
     const keep = items.map((item, n) => n <= index || !same(item) || get().answeredIndices.has(n));
     const moved = new Map<number, number>();
     let to = 0;
