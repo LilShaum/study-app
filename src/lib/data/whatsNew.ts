@@ -21,8 +21,7 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-11',
     items: [
-      'On a phone, table questions show only the rows they ask about, and the names you place or put in order are bigger to tap.',
-      'Number tables can be seen on a scale or as a pattern, with order and odd-one-out questions, for lectures made from now.',
+      'Number tables show on a scale or as a pattern, with order and odd-one-out questions, in lectures made from now; a phone shows only the rows asked.',
       'Cut and send on pathways, joined across slides where they meet: cut a part, predict what still gets through, then watch where it stops.',
       'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
       'Push a part on a figure that says what raises what: watch the change spread, see where it turns over, and spot loops that correct themselves.',
