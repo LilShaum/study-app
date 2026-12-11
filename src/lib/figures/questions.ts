@@ -2,6 +2,7 @@ import type { GraphicItem, McqItem } from '@/schema/course';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
 import { canFill, canRebuild, fillRows, narrowTarget, rebuildBlanks, sketchProcess } from './modes';
+import { statedPeriod, wordsAbout } from './reading';
 import { canTrace, traceCut, traceQuestion } from './trace';
 import { asDecisionTree } from '@/lib/lecture/diagram';
 import { amountRows, axisOf, fmt, lower, rankOf, showAmount, trends, type Trend } from './amounts';
@@ -241,9 +242,15 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
   }
 
   if (diagram.kind === 'process') {
-    sketchProcess(diagram).forEach((plan, at) =>
-      out.push({ ...base(g, diagram, { kind: 'sketch', at }, `sketch-${at}`), question: `Sketch “${plan.name}” over time, then see the real line.`, options: ['Right', 'Not right'], correct_index: 0 }),
-    );
+    // A line its words call a repeating wave is not sketched either, even when
+    // the plot shows less than one cycle, where the shape alone cannot tell
+    // (lib/figures/modes, on waves). `at` stays the plan's own index.
+    const words = [g.caption, g.why].filter(Boolean).join(' ');
+    const labels = diagram.traces.map((t) => t.label);
+    sketchProcess(diagram).forEach((plan, at) => {
+      if (plan.name && statedPeriod(wordsAbout(words, plan.name, labels), diagram.time.unit) != null) return;
+      out.push({ ...base(g, diagram, { kind: 'sketch', at }, `sketch-${at}`), question: `Sketch “${plan.name}” over time, then see the real line.`, options: ['Right', 'Not right'], correct_index: 0 });
+    });
   }
 
   // A table's amounts come first: what they show (a pattern, its exception, how far apart they are) is

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { sketchProcess } from './modes';
-import { cycleOf, readingProblems, smoothAt, smoothPath, turns, wordsAbout, type Pt } from './reading';
+import { figureQuestions } from './questions';
+import { cycleOf, readingProblems, smoothAt, smoothPath, statedPeriod, turns, wordsAbout, type Pt } from './reading';
 
 // A made-up wave: a buoy's height, one peak at t = 3.7, a cycle every 4.2 hours, a plot that ends at 6.5.
 const wave: Pt[] = [];
@@ -75,6 +76,23 @@ describe('what the words say against what the plot shows', () => {
     expect(readingProblems('The next high water is at hour 7.9.', time, c, seen)).toContainEqual({ kind: 'outside', said: 7.9 });
   });
 
+  it('catches words that say the line repeats on a plot too short to show one whole cycle', () => {
+    // The same made-up buoy, but the plot stops at hour 3: less than one 4.2-hour cycle, so no cycle is read.
+    const part = wave.filter(([t]) => t <= 3);
+    const short = { from: 0, to: 3, unit: 'hours' };
+    expect(cycleOf(part)).toBeNull();
+    expect(readingProblems('The time for the curve to repeat, about 4.2 hours, is the period.', short, null, turns(part))).toEqual([{ kind: 'unseen', said: 4.2, shown: 3 }]);
+    // A period that fits in the plot, or a cycle of something other than the line drawn, is not that problem.
+    expect(readingProblems('The curve repeats every 2.5 hours.', short, null, turns(part))).toEqual([]);
+    expect(readingProblems('The Moon orbits every 27 days, so the tide repeats each lunar day.', { from: 0, to: 3, unit: 'days' }, null, turns(part))).toEqual([]);
+  });
+
+  it('reads a stated period only when the words speak of the line drawn', () => {
+    expect(statedPeriod('The wave repeats every 4.2 hours.', 'hours')).toBe(4.2);
+    expect(statedPeriod('Mercury orbits every 88 days.', 'days')).toBeNull();
+    expect(statedPeriod('The line repeats every 4.2 hours.', 'phase')).toBeNull();
+  });
+
   it('reads nothing when the time axis has no unit it knows', () => {
     expect(readingProblems('About 4 widgets apart.', { from: 0, to: 6, unit: 'phase' }, c, [])).toEqual([]);
   });
@@ -84,6 +102,15 @@ describe('Sketch it first on a graph', () => {
   const process = (pts: Pt[]) => ({ kind: 'process' as const, time: { from: 0, to: pts[pts.length - 1][0], unit: 'ms', ticks: [] }, traces: [{ id: 'a', label: 'Voltage', unit: 'mV', min: -90, max: 40, points: pts, digits: 0 }], phases: [], variants: [], start: 0 });
   it('is not offered for a wave that repeats: drawing up, down, up tests nothing', () => {
     expect(sketchProcess(process(wave))).toEqual([]);
+  });
+  it('is not asked on a line its words call a repeating wave, even when the plot shows less than one cycle', () => {
+    const part = wave.filter(([t]) => t <= 3);
+    const d = { kind: 'process' as const, time: { from: 0, to: 3, unit: 'hours', ticks: [0, 1, 2, 3] }, traces: [{ id: 'h', label: 'Height of the buoy (cm)', min: -60, max: 60, points: part }], phases: [] };
+    const g = { id: 'g_buoy', type: 'graphic' as const, title: 'A buoy', why: 'The curve repeats every 4.2 hours.', diagram: d };
+    const sketch = (x: typeof g) => figureQuestions(x as never).filter((q) => q.figure?.ask.kind === 'sketch');
+    expect(sketch(g)).toEqual([]);
+    // The same line with words that state no cycle keeps its sketch: the shape alone cannot tell.
+    expect(sketch({ ...g, why: 'The buoy rises, then falls.' })).toHaveLength(1);
   });
   it('puts the handles on the turns, so the peak is the real one, and keeps every point for the line drawn back', () => {
     // A made-up spike: rest, a sharp rise, a peak at t = 2.2, a dip below rest, recovery.
