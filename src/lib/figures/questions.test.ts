@@ -144,6 +144,6 @@ describe('a pathway to cut', () => {
     const qs = figureQuestions(g as never);
     const t = qs.find((q) => q.figure.ask.kind === 'trace')!;
     expect(t.figure.ask).toEqual({ kind: 'trace', cut: ['m1'] });
-    expect(t.question).toBe('The left cable is cut. Which still get through?');
+    expect(t.question).toBe('Cut the left cable. Which still get through?');
   });
 });

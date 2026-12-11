@@ -1,5 +1,6 @@
 import type { FlowDiagram } from '@/schema/diagram';
 import { asDecisionTree } from '@/lib/lecture/diagram';
+import { lower } from './amounts';
 
 /**
  * Sending something through a pathway, and cutting it (docs/proposals/figure-foundation.md §8).
@@ -38,13 +39,37 @@ export interface Sent {
   stoppedAt: Set<string>;
 }
 
-/** Sends a signal from `from` (one part or several at once) and follows every working link. */
+/**
+ * Sends a signal from `from` (one part or several at once) and follows every working link.
+ * On joined pathways (links that name the starts they carry, `via`), each start
+ * follows only its own links, and several at once spread side by side.
+ */
 export function send(d: FlowDiagram, from: string | string[], cut: ReadonlySet<string> = new Set()): Sent {
-  const ls = carries(d);
+  const all = Array.isArray(from) ? from : [from];
+  if (d.links.some((l) => l.via)) {
+    const each = all.map((s) => spread(d, carries(d).filter((l) => !l.via || l.via.includes(s)), [s], cut));
+    const waves: string[][] = [];
+    const reached = new Set<string>();
+    const stoppedAt = new Set<string>();
+    for (const one of each) {
+      one.waves.forEach((w, i) => (waves[i] = [...new Set([...(waves[i] ?? []), ...w])]));
+      one.reached.forEach((id) => reached.add(id));
+      one.stoppedAt.forEach((id) => stoppedAt.add(id));
+    }
+    // A part reached sooner by one start is not reached again later by another.
+    const seen = new Set<string>();
+    const order = new Map(d.parts.map((p, i) => [p.id, i]));
+    const fresh = waves.map((w) => w.filter((id) => !seen.has(id) && (seen.add(id), true)).sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))).filter((w) => w.length);
+    return { waves: fresh, reached, stoppedAt };
+  }
+  return spread(d, carries(d), all, cut);
+}
+
+function spread(d: FlowDiagram, ls: FlowDiagram['links'], from: string[], cut: ReadonlySet<string>): Sent {
   const order = new Map(d.parts.map((p, i) => [p.id, i]));
-  const first = (Array.isArray(from) ? from : [from]).filter((id) => !cut.has(id));
+  const first = from.filter((id) => !cut.has(id));
   const reached = new Set(first);
-  const stoppedAt = new Set((Array.isArray(from) ? from : [from]).filter((id) => cut.has(id)));
+  const stoppedAt = new Set(from.filter((id) => cut.has(id)));
   const waves: string[][] = first.length ? [first] : [];
   let front = first;
   while (front.length) {
@@ -96,15 +121,36 @@ export function routeOf(d: FlowDiagram, from: string, to: string, cut: ReadonlyS
   return null;
 }
 
-/** Whether a flow can be sent through and cut: two starts or more, and routes that part ways. */
+/**
+ * What the student says gets through: each start, when there are two or
+ * more (which sensations survive a lesion), or else each end of a pathway
+ * that branches (which muscles still get the command, which organs still get
+ * blood). Both are the same question asked from the side the figure has more of.
+ */
+export function targets(d: FlowDiagram): { by: 'start' | 'end'; ids: string[] } {
+  const ss = starts(d);
+  if (ss.length >= 2) return { by: 'start', ids: ss };
+  // Ends only on a route something travels along. A link that raises or lowers
+  // the next part makes it a chain of causes ("generator potential, so firing
+  // rate"), where cutting the threshold to see if firing rate is still reached
+  // means nothing (first real run, 2026-12-11).
+  return { by: 'end', ids: d.links.some((l) => l.effect) ? [] : ends(d) };
+}
+
+/** Whether a target still gets through the cut: a start still reaches its ends, an end is still reached. */
+export function arrives(d: FlowDiagram, target: string, cut: ReadonlySet<string>): boolean {
+  return targets(d).by === 'start' ? getsThrough(d, target, cut) : send(d, starts(d), cut).reached.has(target);
+}
+
+/** Whether a flow can be sent through and cut: two starts or ends or more, and routes that part ways. */
 export function canTrace(d: FlowDiagram): boolean {
   if (d.kind !== 'flow' || asDecisionTree(d)) return false;
-  return starts(d).length >= 2 && ends(d).length >= 1 && traceCut(d) != null;
+  return starts(d).length >= 1 && targets(d).ids.length >= 2 && traceCut(d) != null;
 }
 
 /**
  * The cut to ask about: a part on the way (not a start or an end) that stops
- * some starts and spares others, splitting them as evenly as it can. A cut
+ * some targets and spares others, splitting them as evenly as it can. A cut
  * that stops everything, or nothing, is answered without thinking; the one
  * that splits them is the lesion an exam asks about (cut the left half of
  * the cord: which sensations are lost, and on which side). A cut the
@@ -113,10 +159,11 @@ export function canTrace(d: FlowDiagram): boolean {
 export function traceCut(d: FlowDiagram): { cut: string[]; through: string[]; lost: string[] } | null {
   const ss = starts(d);
   const es = new Set(ends(d));
+  const ts = targets(d).ids;
   const split = (ids: string[]) => {
     const cut = new Set(ids);
-    const through = ss.filter((s) => getsThrough(d, s, cut));
-    const lost = ss.filter((s) => !through.includes(s));
+    const through = ts.filter((t) => arrives(d, t, cut));
+    const lost = ts.filter((t) => !through.includes(t));
     return lost.length && through.length ? { cut: ids, through, lost } : null;
   };
   // A lesion the lecture names comes first: it is the one taught. Parts only; a cut link is a what-if's to show.
@@ -135,4 +182,11 @@ export function traceCut(d: FlowDiagram): { cut: string[]; through: string[]; lo
     if (!best || score > Math.min(best.through.length, best.lost.length)) best = found;
   }
   return best;
+}
+
+/** "Cut the medial lemniscus. Which still get through?": said as an act, so a plural part reads right. */
+export function traceQuestion(d: FlowDiagram, cut: string[]): string {
+  const names = cut.map((id) => lower(d.parts.find((p) => p.id === id)?.label ?? id));
+  const what = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  return `Cut the ${what}. ${targets(d).by === 'start' ? 'Which still get through?' : 'Which are still reached?'}`;
 }

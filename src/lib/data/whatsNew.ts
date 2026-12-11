@@ -22,7 +22,8 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-11',
     items: [
       'Number tables can be seen on a scale or as a pattern, with order and odd-one-out questions, for lectures made from now.',
-      'Pathways with more than one start have Cut and send: cut parts, send a signal, see where it stops, then predict it.',
+      'Cut and send on pathways: cut a part, predict what still gets through, then send a signal and watch where it stops.',
+      'Pathways drawn on separate slides are joined where they share a structure, so you can ask which a lesion takes out.',
     ],
   },
   {

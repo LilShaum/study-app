@@ -82,7 +82,20 @@ const RawDiagramSchema = z.looseObject({
 });
 
 export type DiagramPart = { id: string; label: string; note?: string; term?: string };
-export type DiagramLink = { id: string; from: string; to: string; label?: string; kind: 'leads' | 'blocks'; effect?: 'raises' | 'lowers' };
+export type DiagramLink = {
+  id: string;
+  from: string;
+  to: string;
+  label?: string;
+  kind: 'leads' | 'blocks';
+  effect?: 'raises' | 'lowers';
+  /**
+   * Never in a file: set by the app when it joins pathways that share parts
+   * (lib/figures/pathways). The starts whose signal this link carries, so two
+   * pathways running through the same structure stay two pathways.
+   */
+  via?: string[];
+};
 export type DiagramWhatIf = { ask: string; name?: string; breaks: string[]; affects?: string[]; then: string };
 
 export type FlowDiagram = { kind: 'flow' | 'cycle'; parts: DiagramPart[]; links: DiagramLink[]; what_ifs: DiagramWhatIf[] };

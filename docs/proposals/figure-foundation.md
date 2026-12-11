@@ -257,6 +257,34 @@ The same act works on any pathway with several inputs: a signalling
 cascade with two receptors, a metabolic map, a circuit, a food web, or a
 reaction roadmap (section 10).
 
+**What real generation showed (2026-12-11), and the fix.** Run on his
+BIOL 365 pathway slides with the full prompt, both the current prompt and
+the new one drew each pathway as its own figure with one start (touch up
+the dorsal columns on one slide, lower-body proprioception on the next).
+So Cut and send never turned on from a real lecture; the proof above used
+a hand-written combined figure. Two general changes, no prompt words:
+
+- **Pathways are joined where they share structures**
+  (`lib/figures/pathways.ts`). Figures whose parts share two `term`s or
+  more (the prompt already asks for the same `term` in every figure that
+  shows a thing) become one figure: one part per structure, so a cut
+  there stops every pathway through it, while each pathway keeps its own
+  links (`via`, never in a file), so two signals sharing the dorsal column
+  still part ways after it. A pathway whose first part is shared gets a
+  start named by its figure. The lesion question is asked after the last
+  pathway's section: on the real run, "Cut the gracile or cuneate nuclei.
+  Which still get through?" (touch stops, proprioception gets through).
+  One shared word (only "thalamus") is too thin to join on.
+- **A pathway with one start that branches** asks which of its ends are
+  still reached ("Cut the caudal medulla": cerebellum still reached,
+  cortex not; the corticospinal tract's distal and proximal muscles).
+  Not on a chain of causes (any link that raises or lowers), where cutting
+  "threshold" to see if firing rate is still reached means nothing; the
+  first real run asked exactly that before this rule.
+
+Questions are now worded as an act, "Cut the X.", so a plural part reads
+right ("the nuclei is cut" did not).
+
 ## 9. Why "move the dots to match the bar" failed
 
 The PSYC test 3 task asked the student to drag points until they matched

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeDiagram, type FlowDiagram } from '@/schema/diagram';
-import { canTrace, ends, getsThrough, routeOf, send, starts, traceCut } from './trace';
+import { arrives, canTrace, ends, getsThrough, routeOf, send, starts, targets, traceCut, traceQuestion } from './trace';
 
 // A made-up relay with crossed wiring: two signals cross where they enter, two cross later.
 const relay = normalizeDiagram({
@@ -71,5 +71,55 @@ describe('a lesion the lecture names', () => {
   it('is the cut asked about when it splits the starts', () => {
     const named = normalizeDiagram({ ...JSON.parse(JSON.stringify(relay)), what_ifs: [{ ask: 'What if the right cable fails?', breaks: ['m2'], then: 'Made up.' }] }) as FlowDiagram;
     expect(traceCut(named)?.cut).toEqual(['m2']);
+  });
+});
+
+describe('a pathway with one start that branches', () => {
+  // Made up: one pump feeding two beds, one of them through a filter.
+  const garden = normalizeDiagram({
+    kind: 'flow',
+    parts: [
+      { id: 'pump', label: 'Pump' },
+      { id: 'main', label: 'Main pipe' },
+      { id: 'filter', label: 'Filter' },
+      { id: 'roses', label: 'Rose bed' },
+      { id: 'herbs', label: 'Herb bed' },
+    ],
+    links: [
+      { from: 'pump', to: 'main' },
+      { from: 'main', to: 'filter' },
+      { from: 'filter', to: 'roses' },
+      { from: 'main', to: 'herbs' },
+    ],
+  }) as FlowDiagram;
+
+  it('asks which ends are still reached, and cuts where the branches part', () => {
+    expect(targets(garden)).toEqual({ by: 'end', ids: ['roses', 'herbs'] });
+    expect(canTrace(garden)).toBe(true);
+    expect(traceCut(garden)).toEqual({ cut: ['filter'], through: ['herbs'], lost: ['roses'] });
+    expect(arrives(garden, 'herbs', new Set(['filter']))).toBe(true);
+    expect(traceQuestion(garden, ['filter'])).toBe('Cut the filter. Which are still reached?');
+  });
+});
+
+describe('a chain of causes', () => {
+  it('is not cut, since a cause is not a place a signal passes through', () => {
+    const causes = normalizeDiagram({
+      kind: 'flow',
+      parts: [
+        { id: 'a', label: 'Push' },
+        { id: 'b', label: 'Current' },
+        { id: 'c', label: 'Threshold' },
+        { id: 'd', label: 'Spike' },
+        { id: 'e', label: 'Firing rate' },
+      ],
+      links: [
+        { from: 'a', to: 'b' },
+        { from: 'b', to: 'c' },
+        { from: 'c', to: 'd' },
+        { from: 'b', to: 'e', effect: 'raises' },
+      ],
+    }) as FlowDiagram;
+    expect(canTrace(causes)).toBe(false);
   });
 });

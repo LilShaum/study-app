@@ -2,7 +2,7 @@ import type { GraphicItem, McqItem } from '@/schema/course';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
 import { canFill, canRebuild, fillRows, narrowTarget, rebuildBlanks, sketchProcess } from './modes';
-import { canTrace, traceCut } from './trace';
+import { canTrace, traceCut, traceQuestion } from './trace';
 import { asDecisionTree } from '@/lib/lecture/diagram';
 import { amountRows, axisOf, fmt, lower, rankOf, showAmount, trends, type Trend } from './amounts';
 
@@ -211,9 +211,7 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
     // The cut that splits the starts: the lesion an exam asks about. Done on the figure, said then sent;
     // the options only let every mode treat it as a question.
     const t = traceCut(diagram)!;
-    const names = t.cut.map((id) => lower(diagram.parts.find((p) => p.id === id)!.label));
-    const cut = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are` : `${names[0]} is`;
-    out.push({ ...base(g, diagram, { kind: 'trace', cut: t.cut }, 'trace'), question: `The ${cut} cut. Which still get through?`, options: ['Right', 'Not right'], correct_index: 0 });
+    out.push({ ...base(g, diagram, { kind: 'trace', cut: t.cut }, 'trace'), question: traceQuestion(diagram, t.cut), options: ['Right', 'Not right'], correct_index: 0 });
   }
 
   if ((diagram.kind === 'flow' || diagram.kind === 'cycle') && !asDecisionTree(diagram) && canRebuild(diagram)) {

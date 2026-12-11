@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { drawsAsRing } from '@/lib/lecture/diagram';
-import { ends, getsThrough, send, starts } from '@/lib/figures/trace';
+import { arrives, ends, routeOf, send, starts, targets } from '@/lib/figures/trace';
 import { lower } from '@/lib/figures/amounts';
 import { Measured, type LinkStyle } from './DrawnDiagram';
 
@@ -43,6 +43,9 @@ export function TraceView({
   const asking = fixed != null;
   const ss = useMemo(() => starts(diagram), [diagram]);
   const es = useMemo(() => new Set(ends(diagram)), [diagram]);
+  // What is said to get through: the starts, or the ends of a pathway with one start that branches.
+  const aim = useMemo(() => targets(diagram), [diagram]);
+  const ts = aim.ids;
   const byId = useMemo(() => new Map(diagram.parts.map((p) => [p.id, p])), [diagram.parts]);
   const [cuts, setCuts] = useState<Set<string>>(() => new Set(fixed ?? []));
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -59,11 +62,11 @@ export function TraceView({
   }, [shown, sent]);
 
   const lit = useMemo(() => new Set(sent && shown != null ? sent.waves.slice(0, shown).flat() : []), [sent, shown]);
-  const through = useMemo(() => new Set(ss.filter((s) => getsThrough(diagram, s, cuts))), [diagram, ss, cuts]);
+  const through = useMemo(() => new Set(ts.filter((t) => arrives(diagram, t, cuts))), [diagram, ts, cuts]);
 
   useEffect(() => {
     if (!asking || !done) return;
-    onDone?.(ss.every((s) => picked.has(s) === through.has(s)));
+    onDone?.(ts.every((t) => picked.has(t) === through.has(t)));
     // Marked once, when the signal has finished spreading.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
@@ -127,9 +130,9 @@ export function TraceView({
 
       {asking && shown == null && (
         <fieldset className="mt-5">
-          <legend className="mark text-text-3">Still gets through</legend>
+          <legend className="mark text-text-3">{aim.by === 'start' ? 'Still gets through' : 'Still reached'}</legend>
           <div className="mt-1 grid grid-cols-2 gap-x-4">
-            {ss.map((s) => (
+            {ts.map((s) => (
               <label key={s} className="tap-safe flex cursor-pointer items-center gap-2 border-b border-border py-2 font-display text-small text-text">
                 <input
                   type="checkbox"
@@ -178,21 +181,32 @@ export function TraceView({
         <div aria-live="polite" className="mt-4">
           {!asking && (
             // The upshot first, in one line: what a reader would write in the margin.
-            <p className="mb-2 font-display text-body text-text">{lostLine(ss.filter((s) => !through.has(s)).map(name), ss.length)}</p>
+            <p className="mb-2 font-display text-body text-text">{lostLine(ts.filter((t) => !through.has(t)).map(name), ts.length, aim.by)}</p>
           )}
           <ul className="space-y-1.5">
-            {ss.map((s) => {
+            {ts.map((s) => {
               const ok = through.has(s);
-              const stop = [...cuts].find((c) => send(diagram, s, cuts).stoppedAt.has(c));
+              // Where it stopped: for a start, the cut its signal ran into; for an end, the cut on its way in.
+              const stop = aim.by === 'start' ? [...cuts].find((c) => send(diagram, s, cuts).stoppedAt.has(c)) : [...cuts].find((c) => ss.some((f) => routeOf(diagram, f, c)) && routeOf(diagram, c, s));
               const wrong = asking && picked.has(s) !== ok;
               return (
                 <li key={s} className="text-small">
                   <span className="font-display font-semibold text-text">{name(s)}</span>
                   <span className={wrong ? 'text-error' : ok ? 'text-success' : 'text-text-2'}>
-                    {ok ? ' gets through' : stop ? ` stops at the ${lower(name(stop))}` : ' does not get through'}
+                    {aim.by === 'end'
+                      ? ok
+                        ? ' is still reached'
+                        : stop
+                          ? ` is cut off at the ${lower(name(stop))}`
+                          : ' is not reached'
+                      : ok
+                        ? ' gets through'
+                        : stop
+                          ? ` stops at the ${lower(name(stop))}`
+                          : ' does not get through'}
                     {asking && (wrong ? (picked.has(s) ? ', not as you said' : ', though you said it would not') : ' ✓')}
                   </span>
-                  {wrong && ok && cuts.size > 0 && ![...cuts].some((c) => send(diagram, s).reached.has(c)) && <span className="text-text-3">: its route never passes the cut</span>}
+                  {wrong && ok && aim.by === 'start' && cuts.size > 0 && ![...cuts].some((c) => send(diagram, s).reached.has(c)) && <span className="text-text-3">: its route never passes the cut</span>}
                 </li>
               );
             })}
@@ -210,8 +224,8 @@ export function TraceView({
 }
 
 /** "Lost: touch, left leg and pain, right leg." in the figure's own words. */
-function lostLine(lost: string[], of: number): string {
-  if (!lost.length) return 'Nothing is lost: every start still gets through.';
+function lostLine(lost: string[], of: number, by: 'start' | 'end'): string {
+  if (!lost.length) return by === 'start' ? 'Nothing is lost: every start still gets through.' : 'Nothing is cut off: every end is still reached.';
   if (lost.length === of) return 'Everything is lost: nothing gets through.';
   const words = lost.map((w) => lower(w));
   return `Lost: ${words.join('; ')}.`;

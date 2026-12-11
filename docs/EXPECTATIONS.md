@@ -314,6 +314,14 @@ step was right first time; the practice test leaves it out, since it marks
 at the end. Where a figure's `joins` names a connection the lecture makes,
 the app finds its steps through the figures' shared `term`s and asks which
 way each goes (lib/figures/chains), never a chain the lecture did not list.
+A pathway is asked as a lesion (Cut and send, lib/figures/trace): with
+two or more starts, which still get through a cut part; with one start
+that branches, which ends are still reached; never on a chain of causes.
+Pathways drawn as separate figures that share two or more `term`s are
+joined into one (lib/figures/pathways), so a cut shared structure stops
+every pathway through it and each keeps its own route; that question is
+asked after the last of their sections, in every mode but Browse; the
+practice test leaves it out, since it marks at the end.
 
 **Working means.** Findings are plain, each says what to do, and none
 blocks studying. They are grouped by what they ask (`findingGroup`): to
