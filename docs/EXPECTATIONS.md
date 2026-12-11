@@ -1266,7 +1266,10 @@ measured against.
   bold, no reading; under a which-phase question, only the asked moment.
   The lecture check flags a graph whose caption measures peak to next
   peak on a plot that shows one, gives a period the line does not repeat
-  at, or points past the time axis.
+  at, says the line repeats every so long on a plot shorter than that (less
+  than one whole cycle drawn), or points past the time axis. A line its
+  words call a repeating wave gets no sketch, even when the plot shows
+  less than a cycle and its shape alone cannot tell.
   A figure's own modes (lib/figures/modes.ts, docs/proposals/figure-modes.md;
   the owner, 2026-12-07: "high yield", never interactive for show): a
   pathway that splits, joins or names what travels is rebuilt (its names

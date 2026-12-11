@@ -237,6 +237,8 @@ export function cycleOf(p: Pt[]): Cycle | null {
 
 /** Words that put a number on how long a cycle takes. */
 const PERIOD_WORDS = /\b(period|orbit\w*|cycle|repeat\w*|every|once\s+each|rotation)\b/i;
+/** Words that say a sentence is about the line drawn, not some other body's cycle (Mercury's 88 days). */
+const LINE_WORDS = /\b(curve|line|graph|plot|wave|pattern|trace|signal)s?\b/i;
 
 const UNIT_WORDS: Record<string, string[]> = {
   ms: ['ms', 'msec', 'millisecond', 'milliseconds'],
@@ -256,6 +258,7 @@ function unitOf(text: string): string | null {
 
 export type ReadingProblem =
   | { kind: 'period'; said: number; read: number }
+  | { kind: 'unseen'; said: number; shown: number }
   | { kind: 'outside'; said: number }
   | { kind: 'one-turn'; turn: 'peak' | 'trough'; other: Cycle | null };
 
@@ -293,6 +296,25 @@ export function wordsAbout(text: string, label: string, labels: string[]): strin
 }
 
 /**
+ * How long the words say the drawn line takes to repeat, in the time axis's
+ * unit: a number with that unit, in a clause that speaks of a cycle and of
+ * the line itself ("the time for the curve to repeat is about 4.2 days").
+ * Null when they say none. A line its words call a repeating wave is one,
+ * even when the plot shows less than a whole cycle of it.
+ */
+export function statedPeriod(text: string, timeUnit: string): number | null {
+  const unit = unitOf(timeUnit);
+  if (!text || !unit) return null;
+  const names = UNIT_WORDS[unit].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  for (const clause of text.split(SENTENCE)) {
+    if (!PERIOD_WORDS.test(clause) || !LINE_WORDS.test(clause)) continue;
+    const m = clause.match(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*-?\\s*(?:${names})\\b`, 'i'));
+    if (m && Number(m[1]) > 0) return Number(m[1]);
+  }
+  return null;
+}
+
+/**
  * Where the figure's own words and its plot disagree:
  *
  * - **period**: a sentence puts a number on how long a cycle takes, in the
@@ -301,6 +323,10 @@ export function wordsAbout(text: string, label: string, labels: string[]): strin
  * - **outside**: a sentence points at a moment ("day 7.7", "at 12 ms") the
  *   plot's time axis does not reach, so the student is sent to look at
  *   something that is not drawn.
+ *
+ * - **unseen**: the words say the line repeats every so long (see
+ *   `statedPeriod`), and the plot is shorter than that, so it cannot show
+ *   one whole cycle: the student is sent to read a repeat that is not drawn.
  *
  * - **one-turn**: a sentence measures from one peak to the next (or one
  *   trough to the next) on a plot that shows only one, so the student is
@@ -338,6 +364,11 @@ export function readingProblems(text: string, time: { from: number; to: number; 
       const said = Number(m[1]);
       if (said > 0 && Math.abs(said - cycle.period) > 0.2 * cycle.period) out.push({ kind: 'period', said, read: cycle.period });
     }
+  }
+  if (!cycle) {
+    const said = statedPeriod(text, time.unit);
+    const shown = time.to - time.from;
+    if (said != null && said > shown * 1.02) out.push({ kind: 'unseen', said, shown });
   }
   // A moment: "day 7.7", "at 12 ms". The unit before the number, or "at/near" before it.
   // Not "by": "falls by 100 ms" is an amount, and "by 12 ms" reads both ways.

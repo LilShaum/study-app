@@ -385,7 +385,9 @@ export function analyseCourseHealth(course: Course): CourseHealth {
         ? `measures from one ${p.turn} to the next, but the plot shows one${p.other ? ` (it does show a whole cycle ${p.other.kind} to ${p.other.kind}, about ${+p.other.period.toPrecision(2)})` : ''}`
         : p.kind === 'period'
           ? `says a cycle takes ${p.said}, but the line repeats about every ${+p.read.toPrecision(2)}`
-          : `points at ${p.said}, past the end of the plot`;
+          : p.kind === 'unseen'
+            ? `says the line repeats every ${p.said}, but the plot covers only ${+p.shown.toPrecision(2)}, less than one whole cycle`
+            : `points at ${p.said}, past the end of the plot`;
     findings.push({
       id: 'graph-words-mismatch',
       severity: 'warning',
