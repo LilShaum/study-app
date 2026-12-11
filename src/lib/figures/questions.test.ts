@@ -50,13 +50,9 @@ describe('questions asked on a figure', () => {
     expect(qs[0].figure.ask).toEqual({ kind: 'fill', rows: [0, 1] });
   });
 
-  it('asks a comparison the other way too: which thing has these values', () => {
-    const q = figureQuestions(byId('g_sorts')).find((x) => x.figure.ask.kind === 'narrow')!;
-    // Bubble sort is the only one that takes n squared on average.
-    expect(q.question).toBe('Which one is it? Average time: n²');
-    expect(q.options).toEqual(['Bubble sort', 'Merge sort', 'Quick sort']);
-    expect(q.options[q.correct_index]).toBe('Bubble sort');
-    expect(q.explanation).toBe('Average time: n² rules out Merge sort and Quick sort. That leaves Bubble sort.');
+  it('does not ask which one it is when one row alone gives each away: that is a lookup', () => {
+    // Extra memory differs for all three sorts, so every one is singled out by one clue.
+    expect(figureQuestions(byId('g_sorts')).some((x) => x.figure.ask.kind === 'narrow')).toBe(false);
   });
 
   it('asks nothing of a figure that is only a picture, or one with nothing stated to ask', () => {

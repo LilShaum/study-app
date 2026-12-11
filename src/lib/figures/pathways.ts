@@ -2,7 +2,7 @@ import type { Course, GraphicItem } from '@/schema/course';
 import { normalizeDiagram, type DiagramLink, type DiagramPart, type FlowDiagram } from '@/schema/diagram';
 import { asDecisionTree } from '@/lib/lecture/diagram';
 import { lower } from './amounts';
-import { canTrace, starts, traceCut, traceQuestion } from './trace';
+import { canTrace, causesChain, starts, traceCut, traceQuestion } from './trace';
 import type { FigureMcq } from './questions';
 
 /**
@@ -42,7 +42,7 @@ function pathwaysOf(course: Course): Pathway[] {
       if (item.type !== 'graphic' || item.set_aside) continue;
       const g = item as GraphicItem;
       const d = normalizeDiagram(g.diagram);
-      if (!d || d.kind !== 'flow' || asDecisionTree(d) || !starts(d).length) continue;
+      if (!d || d.kind !== 'flow' || asDecisionTree(d) || causesChain(d) || !starts(d).length) continue;
       const terms = new Set(d.parts.filter((p) => p.term).map((p) => norm(p.term!)));
       if (terms.size >= SHARED) out.push({ g, d, sectionId: section.id, terms });
     }
