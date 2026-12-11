@@ -21,11 +21,11 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-11',
     items: [
+      'Reaction mechanisms are drawn like the textbook: skeletal, with real rings and zigzag chains, laid out by the app. For lectures made from now.',
       'Number tables show on a scale or as a pattern, with order and odd-one-out questions, in lectures made from now; a phone shows only the rows asked.',
-      'Pathways: cut a part and send a signal to see where it stops, or push one and watch the change spread; slides that share one are joined.',
+      'Cut a part of a pathway, or push one on a figure that says what raises what, and watch where the change spreads, stops or corrects itself.',
       'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
-      'Tasks done on a figure (rebuild, sketch, fill in) are their own kind in Practice, On a diagram, so Multiple choice is choices only.',
-      'Not needed? now works on a figure\'s questions: it sets that one question aside and keeps the figure, to put back any time.',
+      'Tasks on a figure (rebuild, sketch, fill in) are their own kind, On a diagram; Not needed? on one sets it aside and keeps the figure.',
     ],
   },
   {

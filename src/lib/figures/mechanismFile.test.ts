@@ -34,7 +34,7 @@ describe('mechanisms in a lecture file', () => {
 
   it('rejects a drawing whose charges do not add up', () => {
     const d = structuredClone(graphics[0].diagram) as { atoms: { id: string; charge?: number }[] };
-    d.atoms.find((a) => a.id === 'O')!.charge = 0; // O with one bond and no charge: half a lone pair
+    d.atoms.find((a) => a.id === 'C')!.charge = 1; // a carbon with four bonds cannot also be a cation
     expect(normalizeDiagram(d)).toBeUndefined();
   });
 

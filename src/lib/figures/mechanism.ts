@@ -10,7 +10,10 @@
  * do, whichever correct order they are drawn in.
  */
 
-export type Atom = { id: string; el: string; lp: number; x: number; y: number };
+import { layoutNext, layoutStart, rings } from './molecule2d';
+
+/** `h` counts hydrogens the drawing leaves out (skeletal style): they hold electrons but never take part in a step. */
+export type Atom = { id: string; el: string; lp: number; x: number; y: number; h?: number };
 export type Bond = { a: string; b: string; order: number };
 export type Molecule = { atoms: Atom[]; bonds: Bond[] };
 /**
@@ -27,10 +30,10 @@ const bondOf = (m: Molecule, a: string, b: string) => m.bonds.find((x) => (x.a =
 const atom = (m: Molecule, id: string) => m.atoms.find((a) => a.id === id);
 
 const bondOrderSum = (m: Molecule, id: string) => m.bonds.reduce((s, b) => s + (b.a === id || b.b === id ? b.order : 0), 0);
-const electrons = (m: Molecule, id: string) => 2 * atom(m, id)!.lp + 2 * bondOrderSum(m, id);
+const electrons = (m: Molecule, id: string) => 2 * atom(m, id)!.lp + 2 * (bondOrderSum(m, id) + (atom(m, id)!.h ?? 0));
 export const charge = (m: Molecule, id: string) => {
   const a = atom(m, id)!;
-  return (VALENCE[a.el] ?? 4) - 2 * a.lp - bondOrderSum(m, id);
+  return (VALENCE[a.el] ?? 4) - 2 * a.lp - bondOrderSum(m, id) - (a.h ?? 0);
 };
 
 export type StepResult = { ok: true; molecule: Molecule } | { ok: false; why: string };
@@ -80,7 +83,7 @@ export function applyStep(m0: Molecule, arrows: Arrow[]): StepResult {
 /** Same atoms, same bonds and orders, same lone pairs: the step made what the lecture says it makes. */
 export function sameMolecule(x: Molecule, y: Molecule): boolean {
   const key = (m: Molecule) =>
-    [...m.bonds.map((b) => [b.a, b.b].sort().join('-') + ':' + b.order), ...m.atoms.map((a) => `${a.id}lp${a.lp}`)].sort().join('|');
+    [...m.bonds.map((b) => [b.a, b.b].sort().join('-') + ':' + b.order), ...m.atoms.map((a) => `${a.id}lp${a.lp}h${a.h ?? 0}`)].sort().join('|');
   return key(x) === key(y);
 }
 
@@ -99,12 +102,26 @@ const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 
 /**
- * Reads `{ kind: "mechanism", atoms, bonds, steps }`. Atoms carry a place
- * on a grid of bond lengths (`at: [x, y]`) and a formal `charge`; lone pairs
- * follow from those, as a chemist counts them. An arrow is written as a
- * chemist says it: from an atom (its lone pair) or a bond ("C-Br", whose
- * first atom forms the new bond when the pair goes to a third atom), to an
- * atom. A pair from a bond to one of its own atoms becomes a lone pair there.
+ * Hydrogens a skeletal drawing leaves out, as a chemist reads them off:
+ * carbon makes four bonds (three when charged, as a carbocation or a
+ * carbanion); nitrogen and phosphorus three, oxygen and sulfur two, a
+ * halogen one, each plus its charge (ammonium four, alkoxide one).
+ */
+function hiddenHydrogens(el: string, bonds: number, q: number): number {
+  const usual = el === 'C' ? 4 - Math.abs(q) : el === 'N' || el === 'P' ? 3 + q : el === 'O' || el === 'S' ? 2 + q : el === 'H' ? bonds : 1 + q;
+  return Math.max(0, usual - bonds);
+}
+
+/**
+ * Reads `{ kind: "mechanism", atoms, bonds, steps }`. The app lays the
+ * molecules out (lib/figures/molecule2d.ts); an atom's `at: [x, y]`, where
+ * every atom has one, only says which way the file faced it. Hydrogens that
+ * take part in a step are atoms; the rest are left out and counted, as in a
+ * skeletal drawing. Lone pairs follow from the charges, as a chemist counts
+ * them. An arrow is written as a chemist says it: from an atom (its lone
+ * pair) or a bond ("C-Br", whose first atom forms the new bond when the pair
+ * goes to a third atom), to an atom. A pair from a bond to one of its own
+ * atoms becomes a lone pair there.
  *
  * Every step is run through the engine on import. A mechanism with a step
  * that breaks chemistry (five bonds to carbon, a lone pair that is not
@@ -113,15 +130,19 @@ const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : u
  */
 export function normalizeMechanism(d: Record<string, unknown>): MechanismDiagram | undefined {
   const atoms: Atom[] = [];
+  const charges = new Map<string, number>();
+  let hinted = true;
   for (const raw of arr(d.atoms).slice(0, 30)) {
     const a = obj(raw);
     const id = str(a.id, 12);
     const el = str(a.el, 2);
+    if (!id || !el || !(el in VALENCE) || atoms.some((o) => o.id === id)) continue;
     const at = arr(a.at);
     const x = num(at[0]);
     const y = num(at[1]);
-    if (!id || !el || x == null || y == null || !(el in VALENCE) || atoms.some((o) => o.id === id)) continue;
-    atoms.push({ id, el, lp: 0, x, y, ...(num(a.charge) ? { charge: num(a.charge) } : {}) } as Atom & { charge?: number });
+    if (x == null || y == null) hinted = false;
+    atoms.push({ id, el, lp: 0, x: x ?? 0, y: y ?? 0 });
+    charges.set(id, num(a.charge) ?? 0);
   }
   const ids = new Set(atoms.map((a) => a.id));
   const bonds: Bond[] = [];
@@ -135,12 +156,13 @@ export function normalizeMechanism(d: Record<string, unknown>): MechanismDiagram
     bonds.push({ a: a1, b: b1, order });
   }
   if (atoms.length < 2) return undefined;
-  const start: Molecule = { atoms, bonds };
-  // Lone pairs from valence, bonds and charge; a count that is not a whole, non-negative number is a wrong drawing.
+  let start: Molecule = { atoms, bonds };
+  // Hidden hydrogens and lone pairs from valence, bonds and charge; a count that is not a whole, non-negative number is a wrong drawing.
   for (const a of atoms) {
-    const q = (a as Atom & { charge?: number }).charge ?? 0;
-    delete (a as Atom & { charge?: number }).charge;
-    const lp = (VALENCE[a.el] - bondOrderSum(start, a.id) - q) / 2;
+    const q = charges.get(a.id)!;
+    const h = hiddenHydrogens(a.el, bondOrderSum(start, a.id), q);
+    if (h) a.h = h;
+    const lp = (VALENCE[a.el] - bondOrderSum(start, a.id) - h - q) / 2;
     if (!Number.isInteger(lp) || lp < 0) return undefined;
     a.lp = lp;
     if (electrons(start, a.id) > SHELL(a.el)) return undefined;
@@ -154,7 +176,6 @@ export function normalizeMechanism(d: Record<string, unknown>): MechanismDiagram
     return ids.has(s) ? { lp: s } : null;
   };
   const steps: MechanismDiagram['steps'] = [];
-  const stages: Molecule[] = [start];
   for (const raw of arr(d.steps).slice(0, 8)) {
     const s = obj(raw);
     const arrows: Arrow[] = [];
@@ -168,101 +189,29 @@ export function normalizeMechanism(d: Record<string, unknown>): MechanismDiagram
       else arrows.push({ from, to: { atom: to } });
     }
     if (!arrows.length) return undefined;
-    const r = applyStep(stages[stages.length - 1], arrows);
-    if (!r.ok) return undefined;
-    stages.push(settle(stages[stages.length - 1], r.molecule));
     steps.push({ arrows, ...(str(s.note, 300) ? { note: str(s.note, 300) } : {}) });
   }
-  return steps.length ? { kind: 'mechanism', stages, steps } : undefined;
-}
-
-/**
- * Pieces that moved in a step are drawn where they went. The file places
- * atoms once, so without this a proton taken across the page would stay
- * put and its new bond would be a long line through whatever lies between,
- * and a leaving group would sit where its bond was, reading as still
- * attached. So, for each bond made in the step, the smaller of the two
- * pieces it joined moves (as a whole, unturned) until the bond is one bond
- * length; a single atom also swings to its new partner's clearest side. For
- * each bond broken, the smaller piece moves out along the old bond until it
- * is clearly apart. A move that would land on another atom is not made.
- */
-function pieceOf(m: Molecule, id: string): Set<string> {
-  const seen = new Set([id]);
-  const todo = [id];
-  while (todo.length) {
-    const x = todo.pop()!;
-    for (const b of m.bonds) {
-      const o = b.a === x ? b.b : b.b === x ? b.a : null;
-      if (o && !seen.has(o)) {
-        seen.add(o);
-        todo.push(o);
-      }
+  if (!steps.length) return undefined;
+  // The atoms the first step joins, so separate molecules are set facing each other.
+  const pairs: [string, string][] = steps[0].arrows.flatMap((ar) => ('atom' in ar.to ? [['lp' in ar.from ? ar.from.lp : ar.from.bond[0], ar.to.atom] as [string, string]] : []));
+  if (!hinted) {
+    // A first step that closes a ring (a Diels–Alder, a ring closing on itself): the molecules start bent the way
+    // the ring will close, so the arrows read as one turn round it rather than across a straight chain.
+    const first = applyStep(start, steps[0].arrows);
+    if (first.ok && rings(first.molecule).length > rings(start).length) {
+      const shaped = new Map(layoutStart(first.molecule, false).atoms.map((a) => [a.id, a]));
+      start = { ...start, atoms: start.atoms.map((a) => ({ ...a, x: shaped.get(a.id)!.x, y: shaped.get(a.id)!.y })) };
+      hinted = true;
     }
   }
-  return seen;
-}
-
-function settle(prev: Molecule, next: Molecule): Molecule {
-  const m = clone(next);
-  const fits = (moved: Set<string>, dx: number, dy: number) =>
-    m.atoms.every((o) => moved.has(o.id) || [...moved].every((id) => { const a = atom(m, id)!; return Math.hypot(a.x + dx - o.x, a.y + dy - o.y) >= 0.75; }));
-  const move = (moved: Set<string>, dx: number, dy: number) => {
-    for (const id of moved) {
-      const a = atom(m, id)!;
-      a.x += dx;
-      a.y += dy;
-    }
-  };
-  // Bonds made: bring the smaller piece in.
-  for (const b of m.bonds.filter((b) => !bondOf(prev, b.a, b.b))) {
-    const A = atom(m, b.a)!;
-    const B = atom(m, b.b)!;
-    const len = Math.hypot(A.x - B.x, A.y - B.y);
-    if (len <= 1.3) continue;
-    const without: Molecule = { atoms: m.atoms, bonds: m.bonds.filter((x) => x !== b) };
-    const pa = pieceOf(without, b.a);
-    const pb = pieceOf(without, b.b);
-    if (pa.has(b.b)) continue; // a ring closing: nothing can move freely
-    const [moved, mover, anchor] = pa.size <= pb.size ? [pa, A, B] : [pb, B, A];
-    if (moved.size === 1) {
-      // A lone atom: one bond length from its partner, on the partner's clearest side, leaning the way it came.
-      const came = Math.atan2(mover.y - anchor.y, mover.x - anchor.x);
-      let best = { score: -Infinity, x: mover.x, y: mover.y };
-      for (let k = 0; k < 24; k++) {
-        const ang = (k * Math.PI) / 12;
-        const x = anchor.x + Math.cos(ang);
-        const y = anchor.y + Math.sin(ang);
-        const room = Math.min(...m.atoms.filter((o) => o.id !== mover.id && o.id !== anchor.id).map((o) => Math.hypot(o.x - x, o.y - y)), 3);
-        const turn = Math.abs(((ang - came + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-        const score = Math.min(room, 1.4) - turn * 0.15;
-        if (score > best.score) best = { score, x, y };
-      }
-      mover.x = best.x;
-      mover.y = best.y;
-      continue;
-    }
-    const k = (len - 1) / len;
-    const dx = (anchor.x - mover.x) * k;
-    const dy = (anchor.y - mover.y) * k;
-    if (fits(moved, dx, dy)) move(moved, dx, dy);
+  start = layoutStart(start, hinted, pairs);
+  const stages: Molecule[] = [start];
+  for (const step of steps) {
+    const r = applyStep(stages[stages.length - 1], step.arrows);
+    if (!r.ok) return undefined;
+    stages.push(layoutNext(stages[stages.length - 1], r.molecule));
   }
-  // Bonds broken: a piece left touching-close moves out, so it does not read as still bonded.
-  for (const b of prev.bonds.filter((b) => !bondOf(m, b.a, b.b))) {
-    const pa = pieceOf(m, b.a);
-    if (pa.has(b.b)) continue;
-    const pb = pieceOf(m, b.b);
-    const A = atom(m, b.a)!;
-    const B = atom(m, b.b)!;
-    const len = Math.hypot(A.x - B.x, A.y - B.y) || 1;
-    if (len >= 1.6) continue;
-    const [moved, mover, anchor] = pa.size <= pb.size ? [pa, A, B] : [pb, B, A];
-    const k = (1.7 - len) / len;
-    const dx = (mover.x - anchor.x) * k;
-    const dy = (mover.y - anchor.y) * k;
-    if (fits(moved, dx, dy)) move(moved, dx, dy);
-  }
-  return m;
+  return { kind: 'mechanism', stages, steps };
 }
 
 /** The same arrows, in any order: what a student drew does what the lecture's step does. */
