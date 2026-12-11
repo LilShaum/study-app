@@ -1234,11 +1234,14 @@ measured against.
   over, marked on each rise and fall, never on exact values, with nothing
   on screen that gives the shape away. Both come back like any question,
   except in the practice test. A comparison is filled in: its telling rows
-  emptied whole (never a row of amounts, which would be memorising them),
-  each value dragged or tapped into place, wrong ones marked. Which one is
-  it asks the other way, a few of one thing's values and the student names
-  the thing, only when it takes two clues or more to single out (one clue
-  is a lookup), with the clues and what each ruled out marked after. A
+  emptied whole, each value dragged or tapped into place, wrong ones
+  marked; a row of amounts stays out among three things or more, where
+  placing it is memorising and the order question asks it, and is kept
+  between two, where which is higher is the contrast. Which one is it asks
+  the other way, a few of one thing's values and the student names the
+  thing, only when it takes two clues or more to single out, never from a
+  row where each thing has its own value (that is a lookup), with the
+  clues and what each ruled out marked after. A
   table whose rows hold amounts in one unit (lib/figures/amounts) can also
   be seen on a scale (each amount as a mark, a log scale where they span a
   hundredfold) and, where the lecture names the `axis` the rows are read
