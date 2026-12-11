@@ -298,11 +298,14 @@ function contrastRows(d: CompareDiagram): number[] {
 }
 
 /**
- * The rows worth filling: a row of amounts (13–20 μm) is left out, since
- * placing a value is memorising it and the amounts' own questions (order,
- * the scale) already ask what those numbers mean (fresh review, 2026-12-11).
+ * The rows worth filling: a row of amounts (13–20 μm) is left out among
+ * three things or more, since placing a value is memorising it and the
+ * order question asks what those numbers mean (fresh review, 2026-12-11).
+ * Between two things there is no order to ask, and which one is higher is
+ * the contrast itself (left ventricle against right), so it stays.
  */
 function fillable(d: CompareDiagram): number[] {
+  if (d.columns.length < 3) return contrastRows(d);
   const amounts = new Set(amountRows(d).map((a) => a.row));
   return contrastRows(d).filter((r) => !amounts.has(r));
 }
@@ -373,12 +376,14 @@ const MAX_CLUES = 3;
  * tissue). The clues are the fewest rows that leave only that thing, each
  * picked as the one that rules out most of the others still standing; a
  * thing that needs more than MAX_CLUES, or that no rows tell apart, is not
- * asked.
+ * asked. A row where every thing has its own value is never a clue: it
+ * names each thing alone, so it is a lookup, and the question is asked
+ * only where it takes putting rows together (second review, 2026-12-11).
  */
 export function narrowClues(d: CompareDiagram, col: number): number[] | null {
   let left = d.columns.map((_, c) => c).filter((c) => c !== col);
   const clues: number[] = [];
-  const usable = contrastRows(d);
+  const usable = contrastRows(d).filter((r) => new Set(d.rows[r].values.map(norm)).size < d.columns.length);
   while (left.length) {
     const rules = (r: number) => left.filter((c) => norm(d.rows[r].values[c]) !== norm(d.rows[r].values[col])).length;
     const next = usable.filter((r) => !clues.includes(r)).sort((a, b) => rules(b) - rules(a) || a - b)[0];

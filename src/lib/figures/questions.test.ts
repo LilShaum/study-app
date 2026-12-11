@@ -50,9 +50,10 @@ describe('questions asked on a figure', () => {
     expect(qs[0].figure.ask).toEqual({ kind: 'fill', rows: [0, 1] });
   });
 
-  it('does not ask which one it is when one row alone gives each away: that is a lookup', () => {
-    // Extra memory differs for all three sorts, so every one is singled out by one clue.
-    expect(figureQuestions(byId('g_sorts')).some((x) => x.figure.ask.kind === 'narrow')).toBe(false);
+  it('asks which one it is only from rows that must be put together, never a row that names each alone', () => {
+    // Extra memory differs for all three sorts, a lookup; merge sort is the one with n log n time that is stable.
+    const q = figureQuestions(byId('g_sorts')).find((x) => x.figure.ask.kind === 'narrow');
+    expect(q?.figure.ask).toMatchObject({ kind: 'narrow', col: 1, clues: [0, 2] });
   });
 
   it('asks nothing of a figure that is only a picture, or one with nothing stated to ask', () => {

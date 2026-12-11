@@ -1254,19 +1254,22 @@ measured against.
   smooth; a line that repeats is not sketched, since "up, down, up" tests
   nothing (the owner, 2026-12-11: "what is this meant to teach me at
   all"). Both come back like any question, except in the practice test. A
-  comparison is filled in: its telling rows emptied whole (never a row of
-  amounts, which would be memorising them), each value dragged or tapped
-  into place, wrong ones marked. Which one is it asks the other way, a few
-  of one thing's values and the student names the thing, only when it
-  takes two clues or more to single out (one clue is a lookup), with the
-  clues and what each ruled out marked after. A table whose rows hold
-  amounts in one unit (lib/figures/amounts) can also be seen on a scale
-  (each amount as a mark, a log scale where they span a hundredfold) and,
-  where the lecture names the `axis` the rows are read against, as a
-  pattern against it; from them come put these in order, which way does
-  this go as the axis grows, and which one breaks the pattern, never a
-  pattern the lecture did not draw an axis for. A question with
-  `on_figure` shows that figure above it.
+  comparison is filled in: its telling rows emptied whole, each value
+  dragged or tapped into place, wrong ones marked; a row of amounts stays
+  out among three things or more, where placing it is memorising and the
+  order question asks it, and is kept between two, where which is higher
+  is the contrast. Which one is it asks the other way, a few of one
+  thing's values and the student names the thing, only when it takes two
+  clues or more to single out, never from a row where each thing has its
+  own value (that is a lookup), with the clues and what each ruled out
+  marked after. A table whose rows hold amounts in one unit
+  (lib/figures/amounts) can also be seen on a scale (each amount as a
+  mark, a log scale where they span a hundredfold) and, where the lecture
+  names the `axis` the rows are read against, as a pattern against it;
+  from them come put these in order, which way does this go as the axis
+  grows, and which one breaks the pattern, never a pattern the lecture did
+  not draw an axis for. A question with `on_figure` shows that figure
+  above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a
