@@ -1328,7 +1328,9 @@ measured against.
   found it hidden under More). The same diagram is interactive in Learn, the section page
   and here, a grid tile on a computer included: a still tile read as a picture and was never opened (the owner, 2026-11-30: "none of the diagrams … were interactable"). A diagram the app
   cannot draw falls back to the svg or `where`, and the lecture check
-  reports it (`diagram-undrawable`) for Fix.
+  reports it (`diagram-undrawable`) for Fix. A figure marked to know that
+  no question uses (the app asks nothing on a straight chain by itself) is
+  reported too (`figure-unasked`), so it is not only ever seen.
 - **Help**: the answer to what a student wonders while studying, short,
   found without reading the rest.
 - **The first run**: from opening the app for the first time to studying a
