@@ -1274,7 +1274,10 @@ measured against.
   nothing (the owner, 2026-12-11: "what is this meant to teach me at
   all"). The sketch's scale stays inside the figure's own axis (no
   negative firing rate to drag to), and times too close to print apart on
-  a phone show only the later one. Both come back like any question, except in the practice test. A
+  a phone show only the later one. No two handles sit closer than a finger
+  can tell apart (an eighth of the plot): of two turns that close, the
+  bigger swing keeps its handle and the quick one shows in the line drawn
+  back. Both come back like any question, except in the practice test. A
   comparison is filled in: its telling rows emptied whole, each value
   dragged or tapped into place, wrong ones marked; a row of amounts stays
   out among three things or more, where placing it is memorising and the
@@ -1289,8 +1292,12 @@ measured against.
   names the `axis` the rows are read against, as a pattern against it;
   from them come put these in order, which way does this go as the axis
   grows, and which one breaks the pattern, never a pattern the lecture did
-  not draw an axis for. A question with `on_figure` shows that figure
-  above it.
+  not draw an axis for. Which way and which one breaks it show only the
+  axis row and the asked row above the question, so on a phone the two
+  sit together. A filled-in table opens the values to choose under the row
+  of the cell tapped, and every name or value placed, ordered or picked in
+  a figure is a piece at least 44px each way. A question with `on_figure`
+  shows that figure above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a

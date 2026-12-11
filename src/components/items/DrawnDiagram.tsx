@@ -40,7 +40,7 @@ type Box = { x: number; y: number; w: number; h: number };
  * a what-if already tried, a process stopped at a moment with its phases
  * unnamed.
  */
-export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number>; /** A table: the answer's column and the rows that pinned it, marked once answered. */ mark?: { col: number; rows: number[] }; /** A table seen through one of its lenses (lib/figures/amounts): an amount row on a scale, or a pattern against the axis. */ lens?: { view: 'scale'; row: number; mark?: number; yours?: number[] } | { view: 'trend'; row: number; showOdd?: boolean } };
+export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number>; /** A table: the answer's column and the rows that pinned it, marked once answered. */ mark?: { col: number; rows: number[] }; /** A table: only these rows, for a question that reads just them, so they sit together on a phone instead of screens apart. */ rows?: number[]; /** A table seen through one of its lenses (lib/figures/amounts): an amount row on a scale, or a pattern against the axis. */ lens?: { view: 'scale'; row: number; mark?: number; yours?: number[] } | { view: 'trend'; row: number; showOdd?: boolean } };
 
 export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
   if (diagram.kind === 'compare') return <CompareLenses diagram={diagram} title={title} still={still} focus={focus} />;
@@ -574,7 +574,7 @@ function CompareLenses({ diagram, title, still, focus }: { diagram: CompareDiagr
     const t = pattern.find((x) => x.y.row === lens.row);
     if (t) return <TrendView diagram={diagram} trend={t} showOdd={lens.showOdd} />;
   }
-  if (still || scalable.length === 0) return <CompareView diagram={diagram} title={title} still={still} mark={focus?.mark} />;
+  if (still || scalable.length === 0) return <CompareView diagram={diagram} title={title} still={still} mark={focus?.mark} only={focus?.rows} />;
 
   const views: { id: typeof view; label: string }[] = [
     { id: 'table', label: 'Table' },
@@ -619,13 +619,15 @@ function CompareLenses({ diagram, title, still, focus }: { diagram: CompareDiagr
  * read it alone; the rows where they differ are the ones in full ink, and
  * the rows they share step back, since the difference is what is asked.
  */
-function CompareView({ diagram, title, still, mark }: { diagram: CompareDiagram; title: string; still: boolean; mark?: { col: number; rows: number[] } }) {
+function CompareView({ diagram, title, still, mark, only }: { diagram: CompareDiagram; title: string; still: boolean; mark?: { col: number; rows: number[] }; only?: number[] }) {
   const [focus, setFocus] = useState<number | null>(null);
   const n = diagram.columns.length;
   const differs = diagram.rows.map((r) => new Set(r.values.map((v) => v.trim().toLowerCase())).size > 1);
   const same = n === 2 ? 'the same in both' : 'the same in all';
-  // Side by side when the columns fit a phone: three always, four only when every value is short.
-  const grid = n <= 3 || diagram.rows.every((r) => r.values.every((v) => v.length <= 28));
+  // A question that reads only some rows shows only those, in the table's own order.
+  const shownRows = diagram.rows.map((row, r) => ({ row, r })).filter(({ r }) => !only?.length || only.includes(r));
+  // Side by side when the columns fit a phone: three always, four only when every value shown is short.
+  const grid = n <= 3 || shownRows.every(({ row }) => row.values.every((v) => v.length <= 28));
   const cols = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` };
   const shown = focus == null ? null : focus;
 
@@ -659,7 +661,7 @@ function CompareView({ diagram, title, still, mark }: { diagram: CompareDiagram;
     <div data-diagram className="w-full" role="group" aria-label={title}>
       {head}
       <dl className="divide-y divide-border">
-        {diagram.rows.map((row, r) => (
+        {shownRows.map(({ row, r }) => (
           <div key={r} className="py-2.5">
             <dt className={'mark ' + (mark?.rows.includes(r) ? 'text-text' : 'text-text-3')}>
               {mark?.rows.includes(r) && <span aria-hidden>→ </span>}
