@@ -265,6 +265,33 @@ const TROUGH = /\b(trough|dip|low point|minimum|bottom)s?\b/i;
 const SENTENCE = /(?<!\d)\.|\.(?!\d)|[;\n]/;
 const NEXT = /\b(next|another|following|second)\b/i;
 
+/** A label's words that can name it: four letters or more, cut to their first five, parentheses dropped. */
+const stems = (t: string) => (t.toLowerCase().replace(/\([^)]*\)/g, ' ').match(/[a-z]{4,}/g) ?? []).map((w) => w.slice(0, 5));
+
+/**
+ * The sentences of a figure's words that speak about one trace. On a plot
+ * of one trace, every sentence. On a plot of several, each sentence goes to
+ * the trace whose label shares the most of its words ("atrial pressure"
+ * goes to "Left atrial pressure", not "Aortic pressure"), to all on a tie,
+ * and to none when it names none, since it cannot be told which line it
+ * measures (a heartbeat's caption about the atrial bumps is not a claim
+ * about the ventricle's pressure).
+ */
+export function wordsAbout(text: string, label: string, labels: string[]): string {
+  if (labels.length <= 1) return text;
+  const named = labels.map((l) => new Set(stems(l)));
+  const mine = labels.indexOf(label);
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .filter((sentence) => {
+      const said = new Set(stems(sentence));
+      const scores = named.map((ws) => [...ws].filter((w) => said.has(w)).length);
+      const top = Math.max(...scores);
+      return top > 0 && scores[mine] === top;
+    })
+    .join(' ');
+}
+
 /**
  * Where the figure's own words and its plot disagree:
  *
@@ -287,21 +314,6 @@ const NEXT = /\b(next|another|following|second)\b/i;
  * as a turn of this plot, and is under the 'outside' rule only when it says
  * "day 88", a moment, not "88 days", a length.
  */
-/**
- * The sentences of a figure's words that speak about one trace: those that
- * name it, and, on a plot of one trace, every sentence. A sentence that
- * names none of several traces is left out, since it cannot be told which
- * line it measures (a heartbeat's caption about the atrial bumps is not a
- * claim about the ventricle's pressure).
- */
-export function wordsAbout(text: string, label: string, labels: string[]): string {
-  const sentences = text.split(/(?<=[.!?])\s+|\n+/);
-  if (labels.length <= 1) return text;
-  const key = (l: string) => l.toLowerCase().replace(/\([^)]*\)/g, '').trim();
-  const mine = key(label);
-  return sentences.filter((x) => x.toLowerCase().includes(mine)).join(' ');
-}
-
 export function readingProblems(text: string, time: { from: number; to: number; unit: string }, cycle: Cycle | null, seen: Turn[] = []): ReadingProblem[] {
   if (!text) return [];
   const out: ReadingProblem[] = [];

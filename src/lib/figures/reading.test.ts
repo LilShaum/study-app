@@ -119,5 +119,9 @@ describe('a line with two bumps is not a rhythm (review, 2026-12-11)', () => {
     expect(wordsAbout(text, 'Pump pressure', ['Pump pressure', 'Tank level'])).toBe('Pump pressure rises fast.');
     expect(wordsAbout(text, 'Tank level', ['Pump pressure', 'Tank level'])).toContain('next is 9 hours');
     expect(wordsAbout(text, 'Height', ['Height'])).toBe(text);
+    // A caption's short name finds its line by the word it shares most.
+    const labels = ['Left front pressure', 'Main pipe pressure', 'Front volume'];
+    expect(wordsAbout('The front pressure peaks twice.', 'Left front pressure', labels)).toBe('The front pressure peaks twice.');
+    expect(wordsAbout('The front pressure peaks twice.', 'Main pipe pressure', labels)).toBe('');
   });
 });
