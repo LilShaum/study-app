@@ -899,7 +899,11 @@ one has a stated result, is a `flow` with what-ifs.
   happen before `set` shows it, with the misconceptions as wrong options.
 - **Process**: points are the shape the slides draw, from their axes
   (enough points that the shape reads, rarely more than 20 a trace); one
-  trace per measure the slides read together. A variant is a case the
+  trace per measure the slides read together. A shape drawn with no numbers
+  on its axis (a spike train, a sketched response) is still drawn, not
+  invented: give it `min` 0, `max` 1, a label that says it is relative
+  ("Firing rate (relative)"), and points that follow the drawing, a dense
+  run of spikes high and none at zero. A variant is a case the
   slides contrast (a channel blocked, a valve leaking, a catalyst added),
   with its own points and a note saying what changed and why.
 - **Mechanism** wherever the slides draw curved arrows: one per mechanism
