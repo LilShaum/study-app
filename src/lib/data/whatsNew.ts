@@ -25,7 +25,7 @@ export const WHATS_NEW: Change[] = [
       'Number tables show on a scale or as a pattern, with order and odd-one-out questions, in lectures made from now; a phone shows only the rows asked.',
       'Cut a part of a pathway, or push one on a figure that says what raises what, and watch where the change spreads, stops or corrects itself.',
       'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
-      'Not needed? now works on a figure\'s questions: it sets that one question aside and keeps the figure, to put back any time.',
+      'Tasks on a figure (rebuild, sketch, fill in) are their own kind, On a diagram; Not needed? on one sets it aside and keeps the figure.',
     ],
   },
   {

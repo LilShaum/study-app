@@ -15,7 +15,7 @@ import { sectionsToLearn } from '../scheduling/nextToLearn';
 import { cardSeconds, DEFAULT_MINUTES, splitSitting } from '../scheduling/today';
 import type { ExamRule } from '../scheduling/exam';
 import { AGAIN_KEY, AGAIN_SHARE } from '@/store/studyLog';
-import { asksAside, figureQuestions, graphicsOf, withItsFigure } from '../figures/questions';
+import { asksAside, figureQuestions, graphicsOf, isFigureTask, withItsFigure } from '../figures/questions';
 import { chainQuestions } from '../figures/chains';
 import { pathwayQuestions } from '../figures/pathways';
 import { kindOfItem, whichOf, type Order, type PracticeKind, type Which } from './practiceChoice';
@@ -417,7 +417,7 @@ export function buildSessionItems(
   // Before the mode turns definitions into typed recall, and right-answered
   // questions into typed questions, so each kind keeps what it was.
   if (kind && (mode === 'review' || mode === 'weakest' || mode === 'missed')) {
-    items = items.filter((i) => KIND_TYPES[kind].includes(i.type));
+    items = items.filter((i) => KIND_TYPES[kind].includes(i.type) && !(kind === 'questions' && isFigureTask(i)));
   }
 
   const firstSectionId = sortedSections(course).find((s) => s.items.some((i) => !i.set_aside))?.id;
@@ -647,8 +647,9 @@ export function buildSessionItems(
     case 'quiz':
       // Multiple choice, chosen as such: asked with its options, even once
       // right before. Review and the mixed sittings ask those typed. Select
-      // all that apply is multiple choice too, never typed.
-      items = items.filter((i) => i.type === 'mcq' || i.type === 'multi');
+      // all that apply is multiple choice too, never typed. A task done on a
+      // figure (drawn, placed, filled) is not a choice, so it is left out.
+      items = items.filter((i) => (i.type === 'mcq' || i.type === 'multi') && !isFigureTask(i));
       break;
     case 'flashcards':
       items = items.filter((i) => i.type === 'flashcard');
