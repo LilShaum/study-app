@@ -187,7 +187,10 @@ const SECTIONS: HelpSection[] = [
         part to read what it does, <strong>Step through it</strong> to follow it in order, and try
         each <strong>What if</strong> to see what breaks when a part fails. Where a figure says what
         raises or lowers what, <strong>Push a part</strong> up or down and watch which way each part
-        goes, where the change turns over, and whether a loop pushes it back. A decision tree can be
+        goes, where the change turns over, and whether a loop pushes it back. A pathway with more
+        than one route has <strong>Cut and send</strong>: cut a part, say what still gets through,
+        then send a signal and watch where it stops. A table can be filled in from its own values,
+        and one with amounts can be seen on a scale and put in order. A decision tree can be
         walked one question at a time, and on a normal or T curve you drag the cut and watch the
         shaded area's probability change. Where the slides give a formula, move its inputs and the
         graph, the numbers and what the slides say follows move with them; where they show
@@ -196,9 +199,8 @@ const SECTIONS: HelpSection[] = [
         know also comes back later as a question asked on the figure, in Learn, Review, Practice and
         the practice test; once you answer, the figure plays the case you were asked about. A pathway
         also comes back with some names lifted off: tap a name, then its place, and the ones put
-        wrong are marked with what that place receives and sends. A graph over time, or a study's
-        results, comes back hidden: drag where you think each point or bar goes, and the real ones
-        are drawn over yours. Where the
+        wrong are marked with what that place receives and sends. A graph over time comes back
+        hidden: drag where you think the line goes, and the real one is drawn over yours. Where the
         lecture connects figures across slides, you are asked to follow the chain step by step, and
         shown where a wrong answer turned. A reaction mechanism lets you <strong>push the
         arrows</strong>: tap where a pair of electrons starts, then where it goes, and each step is

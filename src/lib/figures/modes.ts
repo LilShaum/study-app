@@ -1,6 +1,7 @@
 import type { CompareDiagram, FlowDiagram, ProcessDiagram } from '@/schema/diagram';
 import { niceScale } from './processLayout';
 import { cycleOf, turns } from './reading';
+import { amountRows } from './amounts';
 
 /**
  * A figure's own practice modes, beyond those that need the generator to
@@ -11,8 +12,9 @@ import { cycleOf, turns } from './reading';
  *
  * - **Rebuild it** (pathways, cycles): the parts' names lifted off, put
  *   back in place, the arrows and what travels along them left as clues.
- * - **Sketch it first** (graphs over time, a study's results): one line or
- *   the bars hidden, the student sets them, the real ones drawn over.
+ * - **Sketch it first** (graphs over time): the line hidden, the student
+ *   sets it, the real one drawn over. A study's results are predicted in
+ *   words instead (lib/figures/questions).
  * - **Fill in the table** (comparisons): the rows where the things differ
  *   emptied, their values set out below, put back in their cells.
  */
@@ -296,6 +298,16 @@ function contrastRows(d: CompareDiagram): number[] {
 }
 
 /**
+ * The rows worth filling: a row of amounts (13–20 μm) is left out, since
+ * placing a value is memorising it and the amounts' own questions (order,
+ * the scale) already ask what those numbers mean (fresh review, 2026-12-11).
+ */
+function fillable(d: CompareDiagram): number[] {
+  const amounts = new Set(amountRows(d).map((a) => a.row));
+  return contrastRows(d).filter((r) => !amounts.has(r));
+}
+
+/**
  * Whether filling the table tests something one cell at a time could not:
  * which thing has which value, across the rows that set them apart. Two
  * such rows at least, or one across three things or more; a single row
@@ -303,7 +315,7 @@ function contrastRows(d: CompareDiagram): number[] {
  */
 export function canFill(d: CompareDiagram): boolean {
   if (d.columns.length < 2) return false;
-  const rows = contrastRows(d);
+  const rows = fillable(d);
   return rows.length >= 2 || (rows.length === 1 && d.columns.length >= 3);
 }
 
@@ -316,7 +328,7 @@ export function fillRows(d: CompareDiagram): number[] {
   const n = d.columns.length;
   const room = Math.max(1, Math.min(MAX_FILL_ROWS, Math.floor(MAX_FILL_CELLS / n)));
   const spread = (i: number) => new Set(d.rows[i].values.map(norm)).size;
-  const picked = [...contrastRows(d)].sort((a, b) => spread(b) - spread(a) || a - b).slice(0, room);
+  const picked = [...fillable(d)].sort((a, b) => spread(b) - spread(a) || a - b).slice(0, room);
   return picked.sort((a, b) => a - b);
 }
 
@@ -387,7 +399,8 @@ export function narrowTarget(d: CompareDiagram): { col: number; clues: number[] 
   let best: { col: number; clues: number[] } | null = null;
   d.columns.forEach((_, col) => {
     const clues = narrowClues(d, col);
-    if (clues && (!best || clues.length > best.clues.length)) best = { col, clues };
+    // One clue is a lookup: the words alone give it away.
+    if (clues && clues.length >= 2 && (!best || clues.length > best.clues.length)) best = { col, clues };
   });
   return best;
 }
