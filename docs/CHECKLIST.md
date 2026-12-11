@@ -46,8 +46,10 @@ Each line is the owner's rule, with where it came from.
 5. A question gets an answer, not a build. Thinking out loud is feedback
    against a path, never its spec. (CLAUDE.md, 2026-12-06)
 6. If the ask could mean two things, ask one short question first.
-7. Build for the kind of thing the example stands for, not the example.
-   (FEEDBACK, 2026-11-29: diagrams made "specifically for stats")
+7. The owner's examples paint the picture; they are almost never the spec.
+   Build for the goal behind them and go beyond, never exactly the example.
+   (2026-12-11: "my examples are not instructions on what to do";
+   FEEDBACK, 2026-11-29: diagrams made "specifically for stats")
 8. A big ask gets a change a returning student notices at a glance. An ask
    made before gets a new approach. (FEEDBACK, 2026-11-27; `scope-check`)
 9. A correction never becomes a blanket rule; weigh each case.
@@ -67,39 +69,45 @@ Each line is the owner's rule, with where it came from.
     with ADHD and 15 minutes. (FEEDBACK, 2026-11-27; `taste-review`)
 15. One look across the app: no screen reads as a different app.
     (FEEDBACK, 2026-12-06: round answers "look out of place")
+16. Elegant, not bolted on: how a thing works should be clear from how it
+    looks, feels, where it sits and how it is presented, adding to the
+    premium feel. Never an abrasive always-there button with unclear,
+    "artsy" explainer text full of em dashes. For any fix, find the root
+    cause and the cleanest structural change, not another rule or check.
+    (2026-12-11)
 
 ### Diagrams and teaching
 
-16. Teach, then test: slide order, the connections the teacher would make,
+17. Teach, then test: slide order, the connections the teacher would make,
     useful even to a student who missed the lecture. (CLAUDE.md, 2026-10-26)
-17. An interactive diagram illustrates a concept that is hard the first
+18. An interactive diagram illustrates a concept that is hard the first
     time, then tests it. Playing with it changes what the student
     understands (damage it, watch it fail). Not "move dots to match the
     bar". (2026-12-11; FEEDBACK, 2026-11-29)
-18. Diagrams work in any course: tried on at least three subjects, one with
+19. Diagrams work in any course: tried on at least three subjects, one with
     no maths. (FEEDBACK, 2026-11-29)
-19. For lectures, work out why each slide is there. Never skip a slide
+20. For lectures, work out why each slide is there. Never skip a slide
     because it is a picture or an aside, and never add notes of your own
     that override the generator prompt. (2026-12-11)
-20. Every file in a class uses one title format, checked before handing
+21. Every file in a class uses one title format, checked before handing
     over. (2026-12-11)
 
 ### Process and verification
 
-21. No shortcuts: check every item, not a sample, or say exactly what was
+22. No shortcuts: check every item, not a sample, or say exactly what was
     not checked. (2026-12-11)
-22. Look before answering: check the real state and give the clear-cut
+23. Look before answering: check the real state and give the clear-cut
     answer, no excuses. (2026-12-11)
-23. When the owner is asked to judge, show the whole flow in both themes,
+24. When the owner is asked to judge, show the whole flow in both themes,
     and look at every screenshot before sending. (FEEDBACK, 2026-12-06)
-24. A change is not done until what relates to it changes too: the prompt,
+25. A change is not done until what relates to it changes too: the prompt,
     Help, EXPECTATIONS, tests (`docs/RIPPLES.md`). (CLAUDE.md, 2026-11-22)
-25. The main session builds anything a student sees; helper agents only do
+26. The main session builds anything a student sees; helper agents only do
     scripts, data and tests. (FEEDBACK, 2026-11-25)
 
 ### Recording what the owner asks
 
-26. Every ask goes in `docs/ASKS.md` at once, in their words; every piece
+27. Every ask goes in `docs/ASKS.md` at once, in their words; every piece
     of feedback is broken down in `docs/FEEDBACK.md` before building.
     (CLAUDE.md, 2026-11-25)
 
