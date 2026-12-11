@@ -22,8 +22,7 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-11',
     items: [
       'Number tables can be seen on a scale or as a pattern, with order and odd-one-out questions, for lectures made from now.',
-      'Cut and send on pathways: cut a part, predict what still gets through, then send a signal and watch where it stops.',
-      'Pathways drawn on separate slides are joined where they share a structure, so you can ask which a lesion takes out.',
+      'Cut and send on pathways, joined across slides where they meet: cut a part, predict what still gets through, then watch where it stops.',
       'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
       'Push a part on a figure that says what raises what: watch the change spread, see where it turns over, and spot loops that correct themselves.',
       'Not needed? now works on a figure\'s questions: it sets that one question aside and keeps the figure, to put back any time.',

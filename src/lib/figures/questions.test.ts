@@ -112,6 +112,9 @@ describe('a question on a figure set aside by itself (the owner, 2026-12-11)', (
     expect(scored).not.toContain(gone);
     expect(scored).toContain(kept);
     expect(testPool([{ courseId: 'c', course: aside, covers: 'all' }]).some((q) => q.item.id === gone)).toBe(false);
+  });
+});
+
 describe('questions on a table of amounts', () => {
   const g = (diagram: unknown): GraphicItem => ({ id: 'g_amt', type: 'graphic', title: 'Made-up table', diagram, purpose: 'know' }) as unknown as GraphicItem;
   const cols = ['North', 'East', 'South', 'West'].map((label) => ({ label }));
