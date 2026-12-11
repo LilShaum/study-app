@@ -4,13 +4,14 @@ import type { FigureMcq } from '@/lib/figures/questions';
 import { sketchProcess, sketchResults } from '@/lib/figures/modes';
 import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
+import { FillTableView } from './FillTableView';
 import { RebuildView } from './RebuildView';
 import { SketchView } from './SketchView';
 
 /**
  * A figure's own modes that are done on the figure, not picked from options
  * (lib/figures/modes): rebuild a pathway, sketch a graph or a study's bars
- * first. Like the arrows (ArrowsCard), it counts as right only when all of
+ * first, fill in a comparison. Like the arrows (ArrowsCard), it counts as right only when all of
  * it was, so Review brings back a figure that was half known.
  */
 export function FigureTaskCard({
@@ -37,6 +38,8 @@ export function FigureTaskCard({
   let body: React.ReactNode = null;
   if (ask.kind === 'rebuild' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
     body = <RebuildView diagram={diagram} title={title} blanks={ask.blanks} onDone={done} />;
+  } else if (ask.kind === 'fill' && diagram.kind === 'compare') {
+    body = <FillTableView diagram={diagram} title={title} rows={ask.rows} onDone={done} />;
   } else if (ask.kind === 'sketch') {
     const plan = (diagram.kind === 'process' ? sketchProcess(diagram) : diagram.kind === 'results' ? sketchResults(diagram) : [])[ask.at];
     const after = diagram.kind === 'results' ? (diagram.finding ?? figure.why) : figure.why;

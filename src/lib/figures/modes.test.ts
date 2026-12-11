@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeDiagram, type FlowDiagram, type ProcessDiagram, type ResultsDiagram } from '@/schema/diagram';
-import { canRebuild, markRebuild, rebuildBlanks, sketchProcess, sketchResults, markSketch } from './modes';
+import { normalizeDiagram, type CompareDiagram, type FlowDiagram, type ProcessDiagram, type ResultsDiagram } from '@/schema/diagram';
+import { canFill, canRebuild, cellId, fillCells, fillRows, markFill, markRebuild, rebuildBlanks, sketchProcess, sketchResults, markSketch } from './modes';
 
 const flow = (raw: unknown) => normalizeDiagram(raw) as FlowDiagram;
 const chain = (n: number, labels: boolean) =>
@@ -88,5 +88,59 @@ describe('sketch it first', () => {
     expect(p.pairs.length).toBe(1);
     expect(markSketch(p, [70, 40])).toEqual([true]);
     expect(markSketch(p, [40, 70])).toEqual([false]);
+  });
+});
+
+const table = (columns: string[], rows: [string, string[]][]) =>
+  normalizeDiagram({ kind: 'compare', columns: columns.map((label) => ({ label })), rows: rows.map(([label, values]) => ({ label, values })) }) as CompareDiagram;
+
+// Fibre classes, a chemistry table and a two-way stats table: not one subject.
+const fibres = table(['A-alpha', 'A-beta', 'A-delta', 'C'], [
+  ['Myelin', ['Myelinated', 'Myelinated', 'Thin', 'None']],
+  ['Speed', ['Fastest', 'Fast', 'Moderate', 'Slowest']],
+  ['Found in', ['Body', 'Body', 'Body', 'Body']],
+  ['Carries', ['Position', 'Touch', 'Pain', 'Pain']],
+]);
+const tests = table(['Paired t', 'Two-sample t'], [
+  ['Samples', ['One group measured twice', 'Two separate groups']],
+  ['Uses', ['The differences', 'Both means']],
+  ['Assumes normal', ['Yes', 'Yes']],
+]);
+
+describe('fill in the table', () => {
+  it('takes a table with two rows that tell its things apart, or one across three things', () => {
+    expect(canFill(fibres)).toBe(true);
+    expect(canFill(tests)).toBe(true);
+    expect(canFill(table(['A', 'B', 'C'], [['x', ['1', '2', '3']]]))).toBe(true);
+  });
+  it('leaves a coin toss alone: one telling row between two things, or nothing that differs', () => {
+    expect(canFill(table(['A', 'B'], [['x', ['1', '2']], ['y', ['same', 'same']]]))).toBe(false);
+    expect(canFill(table(['A', 'B'], [['x', ['same', 'same']]]))).toBe(false);
+  });
+  it('never empties a shared row or one with a gap in it', () => {
+    const gappy = table(['A', 'B', 'C'], [['x', ['1', '', '3']], ['y', ['a', 'b', 'c']], ['z', ['k', 'k', 'k']]]);
+    expect(fillRows(gappy)).toEqual([1]);
+  });
+  it('empties whole rows, most different first, within eight cells, in the table\'s order', () => {
+    // Four things: two rows at most. Speed has four values, myelin three, carries three: speed, then myelin.
+    expect(fillRows(fibres)).toEqual([0, 1]);
+    expect(fillCells(fibres, [0, 1])).toHaveLength(8);
+    expect(fillRows(tests)).toEqual([0, 1]);
+  });
+  it('marks each cell, and takes either of two cells that say the same', () => {
+    const cells = fillCells(fibres, [0, 3]);
+    const right = Object.fromEntries(cells.map((c) => [c, c]));
+    expect(Object.values(markFill(fibres, cells, right)).every(Boolean)).toBe(true);
+    // A-delta and C both carry pain: swapped, both still right. Myelinated for A-alpha and A-beta likewise.
+    const swapped = { ...right, [cellId(3, 2)]: cellId(3, 3), [cellId(3, 3)]: cellId(3, 2), [cellId(0, 0)]: cellId(0, 1), [cellId(0, 1)]: cellId(0, 0) };
+    expect(Object.values(markFill(fibres, cells, swapped)).every(Boolean)).toBe(true);
+    // Touch and position swapped: both wrong, and nothing else.
+    const wrong = { ...right, [cellId(3, 0)]: cellId(3, 1), [cellId(3, 1)]: cellId(3, 0) };
+    const m = markFill(fibres, cells, wrong);
+    expect(cells.filter((c) => !m[c])).toEqual([cellId(3, 0), cellId(3, 1)]);
+    // An empty cell is wrong.
+    const { [cellId(0, 2)]: _gone, ...missing } = right;
+    void _gone;
+    expect(markFill(fibres, cells, missing)[cellId(0, 2)]).toBe(false);
   });
 });

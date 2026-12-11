@@ -217,4 +217,345 @@ export function asDecisionTree(diagram: FlowDiagram): DecisionTree | undefined {
 
 /** A cycle of this many parts or fewer is drawn as a ring; a longer one as a column that returns to its start. */
 const RING_MAX = 7;
-export const drawsAsRing = (d: FlowDiagram) => d.kind === 'cycle' && d.parts.length <= RING_MAX;
+
+/**
+ * Every part reaches every other along the links: a web where each part
+ * feeds the others (emotion, cognition and physiology, each pushing the
+ * other two), or a feedback loop. Laid out as rows, such a web sends most of
+ * its links back up the page, where they share one rail and their labels
+ * pile up in the middle (the owner's screenshot, 2026-12-06); round a ring
+ * every link runs between neighbours or across, and none has to go back.
+ */
+function everyPartReachesEvery(d: FlowDiagram): boolean {
+  const ids = d.parts.map((p) => p.id);
+  if (ids.length < 2) return false;
+  const reach = (from: string, dir: 'out' | 'in') => {
+    const seen = new Set([from]);
+    const queue = [from];
+    while (queue.length) {
+      const id = queue.shift()!;
+      for (const l of d.links) {
+        const [a, b] = dir === 'out' ? [l.from, l.to] : [l.to, l.from];
+        if (a === id && !seen.has(b)) {
+          seen.add(b);
+          queue.push(b);
+        }
+      }
+    }
+    return seen.size;
+  };
+  return reach(ids[0], 'out') === ids.length && reach(ids[0], 'in') === ids.length;
+}
+
+/** Drawn as a ring: a cycle short enough, or a small flow whose parts all feed back into each other. */
+export const drawsAsRing = (d: FlowDiagram) =>
+  d.parts.length <= RING_MAX && (d.kind === 'cycle' || (d.parts.length >= 3 && everyPartReachesEvery(d)));
+
+/* ------------------------------------------------------------------ */
+/* Where the lines and their labels go                                 */
+/* ------------------------------------------------------------------ */
+
+export type Pt = { x: number; y: number };
+export type Rect = { x: number; y: number; w: number; h: number };
+
+/** Where a ring's parts sit in a drawing this wide: their centres, the width each may take, and the drawing's height. */
+export function ringPositions(n: number, width: number, roomOutside = false) {
+  const w = Math.max(width, 260);
+  const slot = Math.min(176, w * 0.36);
+  // Parts linked both ways have a line on the outer side of the ring too,
+  // and its label needs room between the ring and the drawing's edge.
+  const margin = roomOutside ? Math.min(20, w * 0.05) : 0;
+  const rx = w / 2 - slot / 2 - margin;
+  // A phone is narrow but scrolls down, so a ring with lines both ways is
+  // drawn taller than it is wide, to give twice the labels room between its
+  // parts (170 keeps 3 to 5 parts clear at 340px; diagram.test.ts).
+  const ry = roomOutside ? 170 : Math.min(rx, 150);
+  const raw = Array.from({ length: n }, (_, i) => {
+    const t = (i / n) * Math.PI * 2;
+    return { x: w / 2 + rx * Math.sin(t), y: -ry * Math.cos(t) };
+  });
+  // As tall as its parts and lines reach, not the whole ellipse: a triangle
+  // leaves the bottom third of it empty. A line between neighbours bows out
+  // past them (linkShape), by up to a tenth of its length at its middle.
+  const reach = [
+    ...raw.map((p) => p.y),
+    ...raw.map((p, i) => {
+      const q = raw[(i + 1) % n];
+      const m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+      const len = Math.hypot(q.x - p.x, q.y - p.y);
+      return m.y + Math.sign(m.y) * len * 0.1;
+    }),
+  ];
+  const pad = 50 + margin;
+  const top = Math.min(...reach);
+  const height = Math.max(...reach) - top + pad * 2;
+  const points = raw.map((p) => ({ x: p.x, y: p.y - top + pad }));
+  return { points, slot, height };
+}
+
+const unit = (x: number, y: number): Pt => {
+  const len = Math.hypot(x, y) || 1;
+  return { x: x / len, y: y / len };
+};
+
+/** One link's line: its path, where its arrow lands and points, its middle, which side its label prefers, and points along it. */
+export interface LinkShape {
+  d: string;
+  end: Pt;
+  dir: Pt;
+  mid: Pt;
+  /** Along the line at its middle, for setting a label beside it. */
+  tangent: Pt;
+  /** The side its label tries first. */
+  side: Pt;
+  /** Points along the line, close enough together that nothing the size of a word slips between them. */
+  line: Pt[];
+}
+
+function quadPoints(s: Pt, c: Pt, e: Pt, n = 40): Pt[] {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const u = 1 - t;
+    return { x: u * u * s.x + 2 * u * t * c.x + t * t * e.x, y: u * u * s.y + 2 * u * t * c.y + t * t * e.y };
+  });
+}
+
+function polyPoints(pts: Pt[], step = 4): Pt[] {
+  const out: Pt[] = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
+    for (let k = 1; k <= n; k++) out.push({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n });
+  }
+  return out;
+}
+
+/**
+ * The line of one link between two measured boxes.
+ * - `rail`: a link back up the page, up the right-hand side at this x.
+ * - `center`: round a ring, bowed away from the centre; when the two parts
+ *   are linked both ways, each of the pair bows to its own side, so the two
+ *   lines never lie on top of each other.
+ * - `via`: down through the rows it skips.
+ */
+export function linkShape(
+  a: Rect,
+  b: Rect,
+  opts: { rail?: number | null; center?: Pt | null; via?: Pt[]; twoWay?: boolean },
+): LinkShape {
+  const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
+  const bc = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  const via = opts.via ?? [];
+  if (opts.rail != null) {
+    const s = { x: a.x + a.w + 3, y: ac.y };
+    const end = { x: b.x + b.w + 3, y: bc.y };
+    const r = opts.rail;
+    return {
+      d: `M${s.x},${s.y} H${r} V${end.y} H${end.x}`,
+      end,
+      dir: { x: -1, y: 0 },
+      mid: { x: r, y: (s.y + end.y) / 2 },
+      tangent: { x: 0, y: 1 },
+      side: { x: -1, y: 0 },
+      line: polyPoints([s, { x: r, y: s.y }, { x: r, y: end.y }, end]),
+    };
+  }
+  if (opts.center) {
+    const center = opts.center;
+    const m = { x: (ac.x + bc.x) / 2, y: (ac.y + bc.y) / 2 };
+    let out = unit(m.x - center.x, m.y - center.y);
+    if (opts.twoWay) {
+      // To the left of the way it travels: the reverse link goes left of its own way, the other side.
+      const t = unit(bc.x - ac.x, bc.y - ac.y);
+      out = { x: t.y, y: -t.x };
+    }
+    const bow = Math.hypot(bc.x - ac.x, bc.y - ac.y) * (opts.twoWay ? 0.11 : 0.18);
+    const c = { x: m.x + out.x * bow, y: m.y + out.y * bow };
+    const s = boxEdgePoint(a, c.x, c.y);
+    const end = boxEdgePoint(b, c.x, c.y);
+    const mid = { x: 0.25 * s.x + 0.5 * c.x + 0.25 * end.x, y: 0.25 * s.y + 0.5 * c.y + 0.25 * end.y };
+    return {
+      d: `M${s.x},${s.y} Q${c.x},${c.y} ${end.x},${end.y}`,
+      end,
+      dir: unit(end.x - c.x, end.y - c.y),
+      mid,
+      tangent: unit(end.x - s.x, end.y - s.y),
+      // A single link's label sits inside the ring, where there is room; one
+      // of a two-way pair sits on its own outer side, away from its partner.
+      side: opts.twoWay ? out : unit(center.x - mid.x, center.y - mid.y),
+      line: quadPoints(s, c, end),
+    };
+  }
+  if (via.length) {
+    const first = via[0];
+    const last = via[via.length - 1];
+    const s = boxEdgePoint(a, first.x, first.y);
+    const end = boxEdgePoint(b, last.x, last.y);
+    const pts = [s, ...via, end];
+    return {
+      d: `M${s.x},${s.y} ` + via.map((p) => `L${p.x},${p.y}`).join(' ') + ` L${end.x},${end.y}`,
+      end,
+      dir: unit(end.x - last.x, end.y - last.y),
+      mid: { x: (s.x + first.x) / 2, y: (s.y + first.y) / 2 },
+      tangent: unit(first.x - s.x, first.y - s.y),
+      side: { x: 1, y: 0 },
+      line: polyPoints(pts),
+    };
+  }
+  const s = boxEdgePoint(a, bc.x, bc.y);
+  const end = boxEdgePoint(b, ac.x, ac.y);
+  return {
+    d: `M${s.x},${s.y} L${end.x},${end.y}`,
+    end,
+    dir: unit(end.x - s.x, end.y - s.y),
+    mid: { x: (s.x + end.x) / 2, y: (s.y + end.y) / 2 },
+    tangent: unit(end.x - s.x, end.y - s.y),
+    side: { x: 1, y: 0 },
+    line: polyPoints([s, end]),
+  };
+}
+
+const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const covers = (r: Rect, p: Pt) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
+/** How far a line passes from a label's box, at its nearest. */
+export const lineGap = (r: Rect, line: Pt[]) =>
+  Math.min(...line.map((p) => Math.hypot(Math.max(r.x - p.x, 0, p.x - r.x - r.w), Math.max(r.y - p.y, 0, p.y - r.y - r.h))));
+/** Pixels a label must sit nearer its own line than any other, so which line it names is never a guess. */
+const NEARER = 4;
+
+/**
+ * A label's lines: kept whole when short, otherwise broken at the space
+ * nearest its middle, so a long label is half as wide and fits beside its
+ * line inside a phone-width drawing.
+ */
+export function labelLines(text: string, maxChars = 16): string[] {
+  const t = text.trim();
+  if (t.length <= maxChars) return [t];
+  const spaces = [...t.matchAll(/ /g)].map((m) => m.index!);
+  if (!spaces.length) return [t];
+  const at = spaces.reduce((a, b) => (Math.abs(b - t.length / 2) < Math.abs(a - t.length / 2) ? b : a));
+  return [t.slice(0, at), t.slice(at + 1)];
+}
+
+/** Room kept clear round a label's words, so a line never grazes a letter. */
+const LABEL_PAD = 3;
+
+/**
+ * Where each link's label goes, as the box its words take (padding
+ * included). A label sits beside its own line at the line's middle, on the
+ * side the line prefers, moved out just far enough that its box clears the
+ * line; then, if it would land on a part, another label, any line or past
+ * the drawing's edge, it moves further out, then tries the other side, then
+ * slides along its line. Labels are placed in the order given, each keeping
+ * clear of those before it. Where no place is clear, the words are
+ * tried broken onto shorter lines. Where still none is, the label is set
+ * on its own line, which breaks for it (`onLine`): two lines bowed close
+ * together leave no room beside them that a reader would not take for the
+ * other line's. Where even that is not clear (a drawing too small for its
+ * words), the least bad place is kept: off the lines and parts first.
+ */
+function placeInOrder(
+  labels: { id: string; shape: LinkShape; sizes: { w: number; h: number }[] }[],
+  parts: Rect[],
+  bounds: { w: number; h: number },
+  allLines: Pt[][] = labels.map((l) => l.shape.line),
+): Map<string, { rect: Rect; pick: number; onLine?: boolean }> {
+  const placed = new Map<string, { rect: Rect; pick: number; onLine?: boolean }>();
+  for (const { id, shape, sizes } of labels) {
+    const best = { r: null as Rect | null, pick: 0, cost: Infinity, onLine: false };
+    // Each way of setting the words (whole, then broken shorter), until one fits clear.
+    for (const [pick, size] of sizes.entries()) {
+      const w = size.w + LABEL_PAD * 2;
+      const h = size.h + LABEL_PAD * 2;
+      let n = { x: -shape.tangent.y, y: shape.tangent.x };
+      if (n.x * shape.side.x + n.y * shape.side.y < 0) n = { x: -n.x, y: -n.y };
+      const base = (w / 2) * Math.abs(n.x) + (h / 2) * Math.abs(n.y) + 1;
+      // Anchors along the line: its middle first, then either side of it.
+      const anchors = [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78, 0.15, 0.85].map((f) => shape.line[Math.round(f * (shape.line.length - 1))]);
+      for (const [ai, at] of anchors.entries()) {
+        for (const sign of [1, -1]) {
+          for (let extra = 0; extra <= 64; extra += 4) {
+            const c = { x: at.x + n.x * sign * (base + extra), y: at.y + n.y * sign * (base + extra) };
+            const r = { x: c.x - w / 2, y: c.y - h / 2, w, h };
+            let cost = extra + ai * 6 + (sign < 0 ? 10 : 0) + pick * 40;
+            if (shape.line.some((p) => covers(r, p))) cost += 10000;
+            if (parts.some((p) => overlaps(r, p))) cost += 10000;
+            if ([...placed.values()].some((p) => overlaps(r, p.rect))) cost += 10000;
+            if (allLines.some((line) => line !== shape.line && line.some((p) => covers(r, p)))) cost += 1000;
+            // Two labels side by side between two lines read as either's.
+            const own = lineGap(r, shape.line);
+            if (allLines.some((line) => line !== shape.line && lineGap(r, line) < own + NEARER)) cost += 1000;
+            if (r.x < 0 || r.y < 0 || r.x + r.w > bounds.w || r.y + r.h > bounds.h) cost += 1000;
+            if (cost < best.cost) Object.assign(best, { r, pick, cost, onLine: false });
+          }
+        }
+        if (best.cost < 1000) break;
+      }
+      if (best.cost < 1000) break;
+    }
+    if (best.cost >= 1000) {
+      // On the line itself, centred on a point of it, clear of everything else.
+      for (const [pick, size] of sizes.entries()) {
+        const w = size.w + LABEL_PAD * 2;
+        const h = size.h + LABEL_PAD * 2;
+        for (const [ai, f] of [0.5, 0.4, 0.6, 0.3, 0.7].entries()) {
+          const at = shape.line[Math.round(f * (shape.line.length - 1))];
+          const r = { x: at.x - w / 2, y: at.y - h / 2, w, h };
+          let cost = 500 + ai * 6 + pick * 40;
+          if (parts.some((p) => overlaps(r, p)) || [...placed.values()].some((p) => overlaps(r, p.rect))) cost += 10000;
+          if (allLines.some((line) => line !== shape.line && line.some((p) => covers(r, p)))) cost += 1000;
+          if (r.x < 0 || r.y < 0 || r.x + r.w > bounds.w || r.y + r.h > bounds.h) cost += 1000;
+          if (cost < best.cost) Object.assign(best, { r, pick, cost, onLine: true });
+        }
+      }
+    }
+    placed.set(id, { rect: best.r!, pick: best.pick, ...(best.onLine ? { onLine: true } : {}) });
+  }
+  return placed;
+}
+
+/**
+ * Labels placed in turn take the room they like best, which can leave a
+ * later one nowhere. So when one is left with no clear place, it goes first
+ * and the rest are placed again round it, a few times at most, and the order
+ * that leaves fewest labels unclear is kept.
+ */
+export function placeLabels(
+  labels: { id: string; shape: LinkShape; sizes: { w: number; h: number }[] }[],
+  parts: Rect[],
+  bounds: { w: number; h: number },
+  allLines: Pt[][] = labels.map((l) => l.shape.line),
+): Map<string, { rect: Rect; pick: number; onLine?: boolean }> {
+  let order = labels;
+  let best = { placed: placeInOrder(order, parts, bounds, allLines), stuck: Infinity };
+  for (let tries = 0; tries <= labels.length; tries++) {
+    const placed = tries === 0 ? best.placed : placeInOrder(order, parts, bounds, allLines);
+    const stuck = order.filter((l) => !clearOf(l.id, placed, order, parts, bounds, allLines));
+    if (stuck.length < best.stuck) best = { placed, stuck: stuck.length };
+    if (!stuck.length) break;
+    order = [...stuck, ...order.filter((l) => !stuck.includes(l))];
+  }
+  // Handed back in the order the labels came in.
+  return new Map(labels.map((l) => [l.id, best.placed.get(l.id)!]));
+}
+
+/** Whether a placed label is clear: off parts, other labels, other lines and the edge, and plainly nearer its own line. */
+function clearOf(
+  id: string,
+  placed: Map<string, { rect: Rect; onLine?: boolean }>,
+  labels: { id: string; shape: LinkShape }[],
+  parts: Rect[],
+  bounds: { w: number; h: number },
+  allLines: Pt[][],
+): boolean {
+  const { rect: r, onLine } = placed.get(id)!;
+  const own = labels.find((l) => l.id === id)!.shape.line;
+  if (parts.some((p) => overlaps(r, p))) return false;
+  if ([...placed].some(([k, p]) => k !== id && overlaps(r, p.rect))) return false;
+  if (!onLine && own.some((p) => covers(r, p))) return false;
+  if (allLines.some((line) => line !== own && line.some((p) => covers(r, p)))) return false;
+  if (r.x < 0 || r.y < 0 || r.x + r.w > bounds.w || r.y + r.h > bounds.h) return false;
+  const gap = lineGap(r, own);
+  return !allLines.some((line) => line !== own && lineGap(r, line) < gap + NEARER);
+}

@@ -1,4 +1,4 @@
-import type { FlowDiagram, ProcessDiagram, ResultsDiagram } from '@/schema/diagram';
+import type { CompareDiagram, FlowDiagram, ProcessDiagram, ResultsDiagram } from '@/schema/diagram';
 import { niceScale } from './processLayout';
 
 /**
@@ -12,6 +12,8 @@ import { niceScale } from './processLayout';
  *   back in place, the arrows and what travels along them left as clues.
  * - **Sketch it first** (graphs over time, a study's results): one line or
  *   the bars hidden, the student sets them, the real ones drawn over.
+ * - **Fill in the table** (comparisons): the rows where the things differ
+ *   emptied, their values set out below, put back in their cells.
  */
 
 /* ------------------------------------------------------------------ */
@@ -305,4 +307,74 @@ export function markSketch(plan: SketchPlan, guess: number[]): boolean[] {
 export function sketchStart(plan: SketchPlan): number[] {
   if (plan.shape === 'line') return plan.points.map(() => plan.points[0].truth);
   return plan.points.map(() => plan.lo + (plan.hi - plan.lo) * 0.5);
+}
+
+/* ------------------------------------------------------------------ */
+/* Fill in the table                                                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * At most this many cells emptied, and this many rows: past that it is a
+ * sorting chore on a phone, not a test of what sets the things apart.
+ */
+const MAX_FILL_CELLS = 8;
+const MAX_FILL_ROWS = 3;
+
+const norm = (v: string) => v.trim().toLowerCase();
+
+/** The rows that tell the things apart: every cell filled, not all the same. */
+function contrastRows(d: CompareDiagram): number[] {
+  return d.rows.flatMap((r, i) => (r.values.every((v) => v.trim()) && new Set(r.values.map(norm)).size > 1 ? [i] : []));
+}
+
+/**
+ * Whether filling the table tests something one cell at a time could not:
+ * which thing has which value, across the rows that set them apart. Two
+ * such rows at least, or one across three things or more; a single row
+ * between two things is a coin toss.
+ */
+export function canFill(d: CompareDiagram): boolean {
+  if (d.columns.length < 2) return false;
+  const rows = contrastRows(d);
+  return rows.length >= 2 || (rows.length === 1 && d.columns.length >= 3);
+}
+
+/**
+ * Which rows are emptied, whole: a row with only some cells gone is solved
+ * by the ones left. The rows where most of the things differ go first, since
+ * those are the contrast the table is for; then back in the table's order.
+ */
+export function fillRows(d: CompareDiagram): number[] {
+  const n = d.columns.length;
+  const room = Math.max(1, Math.min(MAX_FILL_ROWS, Math.floor(MAX_FILL_CELLS / n)));
+  const spread = (i: number) => new Set(d.rows[i].values.map(norm)).size;
+  const picked = [...contrastRows(d)].sort((a, b) => spread(b) - spread(a) || a - b).slice(0, room);
+  return picked.sort((a, b) => a - b);
+}
+
+/** A cell's id: its row and column. */
+export const cellId = (row: number, col: number) => `${row}:${col}`;
+
+/** The cells to fill, in reading order: row by row, left to right. */
+export function fillCells(d: CompareDiagram, rows: number[]): string[] {
+  return rows.flatMap((r) => d.columns.map((_, c) => cellId(r, c)));
+}
+
+/** A cell's value, by its id. */
+export function cellValue(d: CompareDiagram, id: string): string {
+  const [r, c] = id.split(':').map(Number);
+  return d.rows[r]?.values[c] ?? '';
+}
+
+/**
+ * Per cell, whether the value put there belongs there. Two cells that hold
+ * the same words take either (merge sort and quick sort are both n log n).
+ */
+export function markFill(d: CompareDiagram, cells: string[], placed: Record<string, string>): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  for (const cell of cells) {
+    const got = placed[cell];
+    out[cell] = !!got && norm(cellValue(d, got)) === norm(cellValue(d, cell));
+  }
+  return out;
 }

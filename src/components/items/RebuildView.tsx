@@ -2,14 +2,16 @@ import { useMemo, useState } from 'react';
 import type { DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { markRebuild } from '@/lib/figures/modes';
 import { shuffle } from '@/lib/ui/shuffle';
+import { useDragPlace } from '@/lib/ui/useDragPlace';
 import { drawsAsRing } from '@/lib/lecture/diagram';
 import { Measured } from './DrawnDiagram';
 
 /**
  * Rebuild a pathway (lib/figures/modes): some parts' names are lifted off
  * and set out below; the student puts each back where it belongs, with the
- * arrows, and what travels along them, as the clues. Tap a name, then its
- * place (or the place, then the name); tap a placed name to take it back.
+ * arrows, and what travels along them, as the clues. Drag a name onto its
+ * place, or tap it, then its place (or the place, then the name); tap a
+ * placed name to take it back.
  * Checked as a whole: right names settle in ink, a wrong one is struck
  * through above the right one, and below, one line each on what the right
  * one is, which the drawing around it already explains.
@@ -31,6 +33,12 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
       next[slot] = name;
       return next;
     });
+
+  const drag = useDragPlace((slot, name) => {
+    if (!isBlank.has(slot) || marks) return;
+    put(slot, name);
+    setHeld({});
+  }, !marks);
 
   const tapSlot = (slot: string) => {
     if (marks) return;
@@ -81,17 +89,21 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
       );
     }
     const waiting = held.slot === p.id;
+    const lit = waiting || drag.over === p.id;
     return (
       <button
         key={p.id}
         type="button"
         data-part={p.id}
+        data-drop={p.id}
         onClick={() => tapSlot(p.id)}
+        {...(placed[p.id] ? drag.source(placed[p.id], name ?? '') : {})}
         aria-label={name ? `${name}, placed. Tap to take it back` : 'Empty place'}
         className={
           base +
           ' tap-safe min-w-[5.5rem] ' +
-          (name ? 'border-accent text-accent' : 'border-dashed text-text-3 ' + (waiting || held.name ? 'border-accent' : 'border-border-strong'))
+          (name ? 'touch-none border-accent text-accent' : 'border-dashed text-text-3 ' + (lit || held.name || drag.dragging ? 'border-accent' : 'border-border-strong')) +
+          (lit ? ' bg-accent-light' : '')
         }
       >
         {name ?? (waiting ? 'which?' : '?')}
@@ -110,12 +122,12 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
         diagram={diagram}
         renderPart={renderPart}
         linkState={() => 'rest'}
-        version={JSON.stringify([placed, held, marks])}
+        version={JSON.stringify([placed, held, marks, drag.over])}
       />
 
       {!marks && (
         <div className="mt-5 border-t border-border pt-3">
-          <p className="mark text-text-3">{full ? 'All placed' : held.slot ? 'Which name goes there?' : held.name ? 'Now tap its place' : 'Tap a name, then its place'}</p>
+          <p className="mark text-text-3">{full ? 'All placed' : held.slot ? 'Which name goes there?' : held.name ? 'Now tap its place' : 'Drag each name to its place, or tap it, then the place'}</p>
           <ul className={full ? 'hidden' : 'mt-1 flex flex-wrap gap-x-4'}>
             {tray
               .filter((id) => !used.has(id))
@@ -125,8 +137,10 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
                     type="button"
                     aria-pressed={held.name === id}
                     onClick={() => tapName(id)}
+                    {...drag.source(id, byId.get(id)?.label ?? '')}
                     className={
-                      'tap-safe py-1.5 text-left font-display text-body text-accent hover:text-accent-hover ' +
+                      (drag.dragging === id ? 'opacity-30 ' : '') +
+                      'tap-safe touch-none py-1.5 text-left font-display text-body text-accent hover:text-accent-hover ' +
                       (held.name === id ? 'underline decoration-accent decoration-2 underline-offset-4' : '')
                     }
                   >
@@ -163,6 +177,7 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
           )}
         </div>
       )}
+      {drag.ghost}
     </div>
   );
 }

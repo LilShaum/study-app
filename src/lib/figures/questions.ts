@@ -1,7 +1,7 @@
 import type { GraphicItem, McqItem } from '@/schema/course';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
-import { canRebuild, rebuildBlanks, sketchProcess, sketchResults } from './modes';
+import { canFill, canRebuild, fillRows, rebuildBlanks, sketchProcess, sketchResults } from './modes';
 import { asDecisionTree } from '@/lib/lecture/diagram';
 
 /**
@@ -26,8 +26,8 @@ export type FigureAsk =
   | { kind: 'whatif'; index: number }
   /** A process stopped at a moment, its phases unnamed: which phase is it? */
   | { kind: 'phase'; at: number }
-  /** A comparison with one cell asked: which of the things has it? */
-  | { kind: 'compare'; row: number }
+  /** A comparison with the rows that tell its things apart emptied, to fill back in (lib/figures/modes). */
+  | { kind: 'fill'; rows: number[] }
   /** A mechanism: the student pushes the arrows, step by step, and the engine marks them. */
   | { kind: 'arrows' }
   /** A study's results: predict the pattern before the data appear. */
@@ -144,17 +144,11 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
     );
   }
 
-  if (diagram.kind === 'compare' && diagram.columns.length >= 2) {
-    // A row whose cells all differ tells the things apart; one asked per such row.
-    diagram.rows.forEach((r, row) => {
-      if (out.length >= 2) return;
-      const vals = r.values.map((v) => v.trim().toLowerCase());
-      if (vals.some((v) => !v) || new Set(vals).size !== vals.length) return;
-      const col = row % diagram.columns.length;
-      const opts = withAnswer(diagram.columns[col].label, diagram.columns.filter((_, j) => j !== col).map((c) => c.label));
-      if (!opts) return;
-      out.push({ ...base(g, diagram, { kind: 'compare', row }, `compare-${row}`), question: `${r.label}: “${r.values[col]}”. Which is it?`, ...opts });
-    });
+  if (diagram.kind === 'compare' && canFill(diagram)) {
+    // The table itself is the question: one cell asked at a time, with its
+    // row read out in a sentence, was vague and repeated the cards (owner,
+    // 2026-12-07). Done on the figure; the options only let every mode treat it as a question.
+    out.push({ ...base(g, diagram, { kind: 'fill', rows: fillRows(diagram) }, 'fill'), question: 'Fill in the table.', options: ['Right', 'Not right'], correct_index: 0 });
   }
 
   if (diagram.kind === 'mechanism') {

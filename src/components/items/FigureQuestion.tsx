@@ -37,22 +37,6 @@ export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure
   } else if (ask.kind === 'account' && diagram.kind === 'results') {
     // The data are the evidence, so they are shown; what they mean, and which account fits, wait for the answer.
     body = <DrawnDiagram key={String(revealed)} diagram={revealed ? diagram : { ...diagram, means: undefined, accounts: [] }} title={title} still={false} focus={{ study: figure.study }} />;
-  } else if (ask.kind === 'compare' && revealed && diagram.kind === 'compare') {
-    // Answered: only the row asked, across the things compared. The whole
-    // table pushed the verdict a screen down (real-lecture check, 2026-12-04);
-    // it is on the Diagrams page for anyone who wants all of it.
-    const row = diagram.rows[ask.row];
-    body = row ? (
-      <dl className="border-t border-border text-small">
-        <dt className="mark pt-2 text-text-3">{row.label}</dt>
-        {diagram.columns.map((c, i) => (
-          <dd key={c.id} className="flex gap-3 border-b border-border py-1.5">
-            <span className="w-2/5 shrink-0 font-display font-semibold text-text">{c.label}</span>
-            <span className="text-text-2">{row.values[i] || '–'}</span>
-          </dd>
-        ))}
-      </dl>
-    ) : null;
   }
   if (!body) return null;
 
