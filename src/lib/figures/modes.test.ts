@@ -104,7 +104,9 @@ describe('fill in the table', () => {
   it('takes a table with two rows that tell its things apart, or one across three things', () => {
     expect(canFill(fibres)).toBe(true);
     expect(canFill(tests)).toBe(true);
-    expect(canFill(table(['A', 'B', 'C'], [['x', ['1', '2', '3']]]))).toBe(true);
+    expect(canFill(table(['A', 'B', 'C'], [['x', ['p', 'q', 'r']]]))).toBe(true);
+    // A row of amounts is not filled: placing a value is memorising it.
+    expect(canFill(table(['A', 'B', 'C'], [['Width', ['1 mm', '2 mm', '3 mm']]]))).toBe(false);
   });
   it('leaves a coin toss alone: one telling row between two things, or nothing that differs', () => {
     expect(canFill(table(['A', 'B'], [['x', ['1', '2']], ['y', ['same', 'same']]]))).toBe(false);
@@ -160,7 +162,8 @@ describe('which one is it', () => {
     expect(narrowTarget(table([['a', 'a', 'b'], ['c', 'd', 'd']]))).toEqual({ col: 1, clues: [0, 1] });
     const twins = table([['a', 'a', 'b'], ['c', 'c', 'd']]);
     expect(narrowClues(twins, 0)).toBeNull();
-    expect(narrowTarget(twins)).toEqual({ col: 2, clues: [0] });
+    // The third is singled out by one clue alone: a lookup, not asked.
+    expect(narrowTarget(twins)).toBeNull();
   });
 
   it('asks nothing between two things, or of a table whose rows are all the same', () => {

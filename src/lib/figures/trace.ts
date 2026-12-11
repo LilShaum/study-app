@@ -130,12 +130,17 @@ export function routeOf(d: FlowDiagram, from: string, to: string, cut: ReadonlyS
 export function targets(d: FlowDiagram): { by: 'start' | 'end'; ids: string[] } {
   const ss = starts(d);
   if (ss.length >= 2) return { by: 'start', ids: ss };
-  // Ends only on a route something travels along. A link that raises or lowers
-  // the next part makes it a chain of causes ("generator potential, so firing
-  // rate"), where cutting the threshold to see if firing rate is still reached
-  // means nothing (first real run, 2026-12-11).
-  return { by: 'end', ids: d.links.some((l) => l.effect) ? [] : ends(d) };
+  return { by: 'end', ids: ends(d) };
 }
+
+/**
+ * A figure whose links raise, lower or block is a chain of causes, not a
+ * route something travels along: cutting "end-diastolic volume" to see
+ * whether "sympathetic activity" still gets through means nothing (real
+ * runs and the fresh review, 2026-12-11). Such a figure is pushed instead
+ * (lib/figures/signs), never cut.
+ */
+export const causesChain = (d: FlowDiagram) => d.links.some((l) => l.effect || l.kind === 'blocks');
 
 /** Whether a target still gets through the cut: a start still reaches its ends, an end is still reached. */
 export function arrives(d: FlowDiagram, target: string, cut: ReadonlySet<string>): boolean {
@@ -144,7 +149,7 @@ export function arrives(d: FlowDiagram, target: string, cut: ReadonlySet<string>
 
 /** Whether a flow can be sent through and cut: two starts or ends or more, and routes that part ways. */
 export function canTrace(d: FlowDiagram): boolean {
-  if (d.kind !== 'flow' || asDecisionTree(d)) return false;
+  if (d.kind !== 'flow' || asDecisionTree(d) || causesChain(d)) return false;
   return starts(d).length >= 1 && targets(d).ids.length >= 2 && traceCut(d) != null;
 }
 

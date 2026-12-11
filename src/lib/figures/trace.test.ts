@@ -122,4 +122,28 @@ describe('a chain of causes', () => {
     }) as FlowDiagram;
     expect(canTrace(causes)).toBe(false);
   });
+
+  it('is not cut with two starts either, nor where a link only blocks', () => {
+    // Two causes feed one outcome: "cut the volume, does the drive still get through" means nothing.
+    const two = normalizeDiagram({
+      kind: 'flow',
+      parts: [
+        { id: 'a', label: 'Drive' },
+        { id: 'b', label: 'Brake' },
+        { id: 'm', label: 'Speed' },
+        { id: 'v', label: 'Volume' },
+        { id: 'o', label: 'Output' },
+        { id: 'p', label: 'Noise' },
+      ],
+      links: [
+        { from: 'a', to: 'm', effect: 'raises' },
+        { from: 'b', to: 'v', kind: 'blocks' },
+        { from: 'm', to: 'o' },
+        { from: 'v', to: 'p' },
+        { from: 'm', to: 'p' },
+      ],
+    }) as FlowDiagram;
+    expect(canTrace(two)).toBe(false);
+    expect(canTrace({ ...two, links: two.links.map((l) => ({ ...l, effect: undefined, kind: 'leads' as const })) })).toBe(true);
+  });
 });

@@ -1230,11 +1230,21 @@ measured against.
   the owner, 2026-12-07: "high yield", never interactive for show): a
   pathway that splits, joins or names what travels is rebuilt (its names
   lifted off, put back, each wrong place marked with what it receives and
-  sends); a graph over time, or a study's results with no written
-  prediction, is sketched first and the real ones drawn over, marked on
-  each rise and fall, never on exact values, with nothing on screen that
-  gives the shape away. Both come back like any question, except in the
-  practice test. A question with `on_figure` shows that figure above it.
+  sends); a graph over time is sketched first and the real line drawn
+  over, marked on each rise and fall, never on exact values, with nothing
+  on screen that gives the shape away. Both come back like any question,
+  except in the practice test. A comparison is filled in: its telling rows
+  emptied whole (never a row of amounts, which would be memorising them),
+  each value dragged or tapped into place, wrong ones marked. Which one is
+  it asks the other way, a few of one thing's values and the student names
+  the thing, only when it takes two clues or more to single out (one clue
+  is a lookup), with the clues and what each ruled out marked after. A
+  table whose rows hold amounts in one unit (lib/figures/amounts) can also
+  be seen on a scale (each amount as a mark, a log scale where they span a
+  hundredfold) and, where the lecture names the `axis` the rows are read
+  against, as a pattern against it; from them come put these in order,
+  which way does this go as the axis grows, and which one breaks the
+  pattern, never a pattern the lecture did not draw an axis for. A question with `on_figure` shows that figure above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a

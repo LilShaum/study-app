@@ -984,7 +984,7 @@ in, a row that tells compared things apart, a mechanism's arrows to push,
 a chain a `joins` entry names, a study's predicted pattern and the account
 its results support), so give these where the slides state them. From the
 figure alone it also has the student put a pathway's names back in place
-and sketch a graph's line or a study's results before seeing them, so a
+and sketch a graph's line before seeing it, so a
 figure's parts, links and data are what the slides show, not a summary.
 When the slides name stages or periods on a time course, give them as
 `phases`. These do not replace the figure's own items: a figure marked
