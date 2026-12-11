@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { sketchProcess } from './modes';
-import { cycleOf, readingProblems, smoothAt, smoothPath, turns, type Pt } from './reading';
+import { cycleOf, readingProblems, smoothAt, smoothPath, turns, wordsAbout, type Pt } from './reading';
 
 // A made-up wave: a buoy's height, one peak at t = 3.7, a cycle every 4.2 hours, a plot that ends at 6.5.
 const wave: Pt[] = [];
@@ -92,5 +92,32 @@ describe('Sketch it first on a graph', () => {
     expect(plan.points.map((p) => p.truth)).toContain(35);
     expect(plan.points.map((p) => p.truth)).toContain(-82);
     expect(plan.whole).toEqual(spike);
+  });
+});
+
+describe('a line with two bumps is not a rhythm (review, 2026-12-11)', () => {
+  it('reads no cycle in two bumps of different heights, one beat of a made-up pump', () => {
+    const beat: Pt[] = [[0, 6], [0.13, 12], [0.2, 8], [0.27, 6], [0.4, 10], [0.5, 16], [0.6, 9], [0.7, 7]];
+    expect(cycleOf(beat)).toBeNull();
+  });
+
+  it('reads no cycle in a burst at a press and another at its release, flat between', () => {
+    const onOff: Pt[] = [[0, 0], [0.075, 1], [0.3, 0], [1, 0], [1.88, 0], [3, 0], [3.5, 0], [3.63, 1], [3.9, 0], [4, 0]];
+    expect(cycleOf(onOff)).toBeNull();
+  });
+
+  it('still reads one whole swing of a wave as its cycle', () => {
+    expect(cycleOf(wave)).not.toBeNull();
+  });
+
+  it('does not take "falls by 100 hours" for a moment past the plot', () => {
+    expect(readingProblems('The level falls by 100 hours of rain.', time, cycleOf(wave), turns(wave))).toEqual([]);
+  });
+
+  it('reads only the sentences that name a trace, when there are several', () => {
+    const text = 'Pump pressure rises fast. From one peak of the tank level to the next is 9 hours.';
+    expect(wordsAbout(text, 'Pump pressure', ['Pump pressure', 'Tank level'])).toBe('Pump pressure rises fast.');
+    expect(wordsAbout(text, 'Tank level', ['Pump pressure', 'Tank level'])).toContain('next is 9 hours');
+    expect(wordsAbout(text, 'Height', ['Height'])).toBe(text);
   });
 });

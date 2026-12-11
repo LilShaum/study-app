@@ -180,8 +180,14 @@ export type Cycle = {
 };
 
 /**
- * Whether the line repeats, and how: at least two turns of one kind, each
- * gap within a fifth of the others. A line that turns once (an action
+ * Whether the line repeats, and how. Three turns of one kind, their gaps
+ * within a fifth of each other, is a wave. Two turns of one kind are a wave
+ * only when the stretch between them looks like one: the two at the same
+ * height, the other kind of turn near halfway, and the line not lying flat
+ * there (a sine sits that close to its low point about a fifth of the
+ * time). That keeps one heartbeat's two atrial bumps, of different heights,
+ * and a receptor that fires at a press and again at its release, flat in
+ * between, from being read as a rhythm. A line that turns once (an action
  * potential, a dose response) has no cycle, and that is the honest answer.
  * The cycle given is one the plot shows whole, so a reading aid never points
  * past the plot's edge.
@@ -192,10 +198,27 @@ export function cycleOf(p: Pt[]): Cycle | null {
   const troughs = t.filter((x) => x.kind === 'trough');
   const gaps = (xs: Turn[]) => xs.slice(1).map((x, i) => x.at - xs[i].at);
   const steady = (g: number[]) => g.length > 0 && g.every((x) => Math.abs(x - g[0]) <= 0.2 * Math.max(...g));
+  const vs = p.map((q) => q[1]);
+  const range = Math.max(...vs) - Math.min(...vs);
+  // One gap only: does the stretch between the two turns look like one swing of a wave?
+  const oneSwing = (xs: Turn[], others: Turn[]) => {
+    const [a, b] = xs;
+    if (range <= 0 || Math.abs(a.v - b.v) > 0.15 * range) return false;
+    const mid = others.find((o) => o.at > a.at && o.at < b.at);
+    if (!mid || Math.abs(mid.at - (a.at + b.at) / 2) > 0.2 * (b.at - a.at)) return false;
+    const N = 40;
+    let near = 0;
+    for (let k = 0; k <= N; k++) if (Math.abs(smoothAt(p, a.at + ((b.at - a.at) * k) / N) - mid.v) <= 0.1 * range) near++;
+    return near / (N + 1) <= 0.35;
+  };
+  const wave = (xs: Turn[], others: Turn[]) => {
+    const g = gaps(xs);
+    return steady(g) && (g.length >= 2 || oneSwing(xs, others));
+  };
   const pick = [
-    { kind: 'peak' as const, xs: peaks, g: gaps(peaks) },
-    { kind: 'trough' as const, xs: troughs, g: gaps(troughs) },
-  ].filter((c) => steady(c.g));
+    { kind: 'peak' as const, xs: peaks, g: gaps(peaks), ok: wave(peaks, troughs) },
+    { kind: 'trough' as const, xs: troughs, g: gaps(troughs), ok: wave(troughs, peaks) },
+  ].filter((c) => c.ok);
   if (!pick.length) return null;
   // Every gap of both kinds, for the period: more gaps, a steadier reading.
   const all = pick.flatMap((c) => c.g);
@@ -264,6 +287,21 @@ const NEXT = /\b(next|another|following|second)\b/i;
  * as a turn of this plot, and is under the 'outside' rule only when it says
  * "day 88", a moment, not "88 days", a length.
  */
+/**
+ * The sentences of a figure's words that speak about one trace: those that
+ * name it, and, on a plot of one trace, every sentence. A sentence that
+ * names none of several traces is left out, since it cannot be told which
+ * line it measures (a heartbeat's caption about the atrial bumps is not a
+ * claim about the ventricle's pressure).
+ */
+export function wordsAbout(text: string, label: string, labels: string[]): string {
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/);
+  if (labels.length <= 1) return text;
+  const key = (l: string) => l.toLowerCase().replace(/\([^)]*\)/g, '').trim();
+  const mine = key(label);
+  return sentences.filter((x) => x.toLowerCase().includes(mine)).join(' ');
+}
+
 export function readingProblems(text: string, time: { from: number; to: number; unit: string }, cycle: Cycle | null, seen: Turn[] = []): ReadingProblem[] {
   if (!text) return [];
   const out: ReadingProblem[] = [];
@@ -290,7 +328,8 @@ export function readingProblems(text: string, time: { from: number; to: number; 
     }
   }
   // A moment: "day 7.7", "at 12 ms". The unit before the number, or "at/near" before it.
-  const moment = new RegExp(`\\b(?:${names})\\s+(\\d+(?:\\.\\d+)?)\\b|\\b(?:at|near|by)\\s+(\\d+(?:\\.\\d+)?)\\s*(?:${names})\\b`, 'gi');
+  // Not "by": "falls by 100 ms" is an amount, and "by 12 ms" reads both ways.
+  const moment = new RegExp(`\\b(?:${names})\\s+(\\d+(?:\\.\\d+)?)\\b|\\b(?:at|near)\\s+(\\d+(?:\\.\\d+)?)\\s*(?:${names})\\b`, 'gi');
   const span = time.to - time.from;
   for (const m of text.matchAll(moment)) {
     const said = Number(m[1] ?? m[2]);
