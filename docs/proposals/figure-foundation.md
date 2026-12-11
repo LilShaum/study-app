@@ -434,7 +434,8 @@ grouped by what the student does. Two measures, each high, medium or low:
 | **Cut and send / break a part** (corticospinal tract, aphasias, Brown-Séquard) | High: any pathway, circuit, cascade, food web, supply chain | High: the owner's favourite; shows why a lesion's side or symptom follows | Yes (trace, what-ifs) | Real files drew one pathway per slide, so it never turned on until today's join (§8). No midline, so crossing pathways read poorly. A cut on a link (the arcuate fasciculus as a link), and "repeat without going through meaning", are not expressible yet | **Keep, polish** |
 | **Predict, then see** (on any model) | High | High: commits the student before showing | Yes | One prediction per figure; options can give themselves away by wording | **Keep** |
 | **Move the inputs** (interval width, Frank–Starling, supply and demand, a derivative, a projectile) | High: stats, physics, physiology, economics, chemistry | High with a prediction; low as a bare slider (the dots task was this gone wrong) | Yes (model) | A wrong formula is silently wrong; nothing checks the caption against what is plotted (the 51 Pegasi graph points to a period the plot does not contain); sampled smooth curves are joined by straight lines | **Fix**: reading checks (next) |
-| **Scrub through time** (cardiac cycle, SA node) | Medium-high: physiology, waves, light curves, kinetics | High: everything read at one moment is the lesson of the cardiac cycle | Yes (process) | Same caption-versus-range gap; straight segments between points; no reading of peaks or period | **Fix**, with the above |
+| **Scrub through time** (cardiac cycle, SA node) | Medium-high: physiology, waves, light curves, kinetics | High: everything read at one moment is the lesson of the cardiac cycle | Yes (process) | Same caption-versus-range gap; straight segments between points; no reading of peaks or period. Under a question about the whole graph it still showed its cursor and the reading of step 1, so the question, the cursor and the text pointed at three different things (the owner's light-curve question, 2026-12-11) | **Fix**, with the above |
+| **Sketch it first** (a graph over time hidden, drawn by the student, the real one drawn over) | Medium-high: any graph over time | Medium where the shape is the idea (an action potential's rise, overshoot and undershoot); low on a wave that repeats, where "up, down, up" tests nothing and the heights depend on the case (which star, which planet) | Yes | Found on the owner's own studying, 2026-12-11: the handles were spread evenly in time, so they missed the peaks (40 drawn where the slide peaks at 55) and the "real line" drawn back was a zigzag through six points. Fixed on `claude/read-graphs`: handles on the line's turns, the whole line drawn back smooth, and no sketch for a repeating wave | **Keep, narrowed** to one-off shapes |
 | **Compare two settings** (ghost curve, variants) | High | Medium-high | Yes (model ghost, process variants) | One ghost only; fine otherwise | **Keep** |
 | **Find the threshold** (stimulation rate and tetanus) | Medium: muscle, action potentials, α, saturation, phase changes | High where the slides state each state | Yes, as a model's stated outcomes | The tetanus curve needed a hand-written formula no generator should be trusted with; fine where the slide gives the states | **Keep inside the model**, no own code |
 | **Place on a scale** (p-value bands) | Medium: evidence, pH, magnitudes, decibels, temperature | Medium | Yes (model scale, and the amounts scale lens) | Nothing large | **Keep** |
@@ -473,7 +474,24 @@ curve, the output bands): those get a shape the app owns instead.
 1. **Reading checks on graphs** (model and process): the caption's
    numbers against the plotted range, the period and peaks read from the
    trace, smooth curves drawn smooth. Every graph in every course, and a
-   small flaw that ruins trust (51 Pegasi).
+   small flaw that ruins trust (51 Pegasi). *Built for process graphs on
+   `claude/read-graphs` (2026-12-11):* `lib/figures/reading.ts` draws a
+   monotone smooth curve (never past the points), reads turns and a
+   repeating cycle, marks one whole cycle the plot shows with its length
+   and swing, and the lecture check `graph-words-mismatch` flags a caption
+   that measures peak to next peak on a plot with one peak, a stated
+   period the line does not repeat at, or a moment past the axis. A graph
+   under a question about it as a whole shows no moment. Not yet: the
+   same caption check on model plots.
+   *Next, on the same graphs:* the concept a wave teaches is what sets
+   its timing and size (a heavier planet swings its star further, a
+   farther one more slowly), not the numbers on one plot. A process
+   variant the slides contrast can be asked as "if this, how does the
+   curve change?", with the answer read from the two traces (taller or
+   smaller swing, longer or shorter cycle, higher or lower level), no
+   generator-written options. Files rarely carry variants yet (none of
+   the six test runs did), so this waits on whether the prompt should ask
+   for one where the slides state a dependence.
 2. **Signs along links**: drive or block a part, and feedback loops, from
    the raise and lower links already written. High on both measures, no
    invented numbers, no new prompt words.

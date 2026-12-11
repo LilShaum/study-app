@@ -178,6 +178,15 @@ Not done, in order: move the ~6 KB of interaction rules from the prompt
 into the app; a midline layout that keeps left and right apart on
 crossing pathways; the Orgo 2 mechanism plan (§12 of
 `docs/proposals/figure-foundation.md`), right after finals.
+Then, on `claude/read-graphs` (stacked on that branch): the first step of
+§16's build order. Graphs over time are drawn smooth, a repeating wave
+marks one whole cycle, a lecture check catches a caption that measures
+something the plot does not show (51 Pegasi), a graph under a question
+about it as a whole shows no cursor or step text (the owner's light-curve
+complaint), and Sketch it first puts handles on the turns and skips
+repeating waves. Not done: the same caption check on model plots; the
+"how does the curve change?" practice, which needs files to carry a
+variant. Not checked at phone size (no browser in that session).
 
 ## 7. How to work on it
 

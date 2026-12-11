@@ -1,5 +1,6 @@
 import type { CompareDiagram, FlowDiagram, ProcessDiagram } from '@/schema/diagram';
 import { niceScale } from './processLayout';
+import { cycleOf, turns } from './reading';
 import { amountRows } from './amounts';
 
 /**
@@ -11,8 +12,9 @@ import { amountRows } from './amounts';
  *
  * - **Rebuild it** (pathways, cycles): the parts' names lifted off, put
  *   back in place, the arrows and what travels along them left as clues.
- * - **Sketch it first** (graphs over time, a study's results): one line or
- *   the bars hidden, the student sets them, the real ones drawn over.
+ * - **Sketch it first** (graphs over time): the line hidden, the student
+ *   sets it, the real one drawn over. A study's results are predicted in
+ *   words instead (lib/figures/questions).
  * - **Fill in the table** (comparisons): the rows where the things differ
  *   emptied, their values set out below, put back in their cells.
  */
@@ -135,6 +137,8 @@ export type SketchPlan = {
   context?: { label: string; points: [number, number][] }[];
   /** Line: the hidden measure's name. */
   name?: string;
+  /** Line: every point of the real line, drawn smooth once the sketch is checked (not only the handles). */
+  whole?: [number, number][];
 };
 
 const dir = (a: number, b: number, tol: number) => (Math.abs(b - a) < tol ? 0 : Math.sign(b - a));
@@ -147,15 +151,83 @@ function spread(pts: [number, number][], n: number): [number, number][] {
   return out;
 }
 
-type Line = { label: string; unit?: string; points: [number, number][] };
+type Line = { label: string; unit?: string; points: [number, number][]; min?: number; max?: number };
 
 /**
  * A graph over time, a measure hidden to sketch: see `pickLines`. Needs a
  * shape worth drawing: three points or more and a real change somewhere.
  */
 export function sketchProcess(d: ProcessDiagram): SketchPlan[] {
-  const lines = d.traces.map((t) => ({ label: t.label, unit: t.unit, points: t.points }));
+  const lines = d.traces.map((t) => ({ label: t.label, unit: t.unit, points: t.points, min: t.min, max: t.max }));
   return pickLines(lines).flatMap((i) => lineSketch(lines, i) ?? []);
+}
+
+/** The line's own points, with more on any straight stretch longer than `step`. */
+function alongTheLine(pts: [number, number][], step: number): [number, number][] {
+  if (!(step > 0)) return pts;
+  const out: [number, number][] = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const [[xa, ya], [xb, yb]] = [pts[i - 1], pts[i]];
+    const k = Math.floor((xb - xa) / step);
+    for (let j = 1; j < k; j++) {
+      // A round time, since a handle's time is printed under it.
+      const x = Math.round((xa + ((xb - xa) * j) / k) * 10) / 10;
+      if (x > xa && x < xb) out.push([x, ya + ((yb - ya) * (x - xa)) / (xb - xa)]);
+    }
+    out.push(pts[i]);
+  }
+  return out;
+}
+
+/**
+ * Where the handles go: the line's start, its real turns and its end, the
+ * moments a sentence about its shape would name ("rises to a peak, falls
+ * below where it started, recovers"). Points spread evenly by time missed
+ * the turns: a wave sampled that way peaked at 40 where the slide's peaked
+ * at 55, and the "real line" drawn back was a zigzag (the owner,
+ * 2026-12-11). A line with fewer than two turns is spread as before.
+ */
+function handlesFor(given: [number, number][], n: number): [number, number][] {
+  // Points along each straight stretch too, so a long flat run between two
+  // bursts can hold a handle: firing that bursts at 0 s and again at 3.5 s
+  // with nothing between had only its two peaks to drag, and the line drawn
+  // through them could not drop to zero (the phone check, 2026-12-11).
+  const pts = alongTheLine(given, (given[given.length - 1][0] - given[0][0]) / 16);
+  const turned = turns(pts).map((t) => t.index);
+  if (turned.length < 1) return spread(pts, n);
+  const end = pts.length - 1;
+  // A finger is about an eighth of a phone-wide plot: two handles closer
+  // than that cannot be told apart (3.5 and 3.7 were 14px apart, phone check
+  // 2026-12-11). From the start and the end, each next handle goes where the
+  // line through the handles so far misses the real line most, so a peak, a
+  // trough or a second burst is held before any detail. Choosing among close
+  // turns first kept the start of a burst and lost the burst itself.
+  const gap = (pts[end][0] - pts[0][0]) / 8;
+  const keep: number[] = [0, end];
+  // Between points that miss as much, the middle of a wider stretch, so a
+  // long climb is still drawn as one. Never nearer a handle than the gap.
+  const range = Math.max(...pts.map((q) => q[1])) - Math.min(...pts.map((q) => q[1])) || 1;
+  while (keep.length < Math.min(n, 5)) {
+    let pick = -1;
+    let at = -1;
+    let best = -1;
+    for (let k = 0; k + 1 < keep.length; k++) {
+      const [a, b] = [keep[k], keep[k + 1]];
+      const [xa, ya] = pts[a];
+      const [xb, yb] = pts[b];
+      for (let i = a + 1; i < b; i++) {
+        const [x, y] = pts[i];
+        if (x - xa < gap || xb - x < gap) continue;
+        const miss = Math.abs(y - (ya + ((yb - ya) * (x - xa)) / (xb - xa || 1))) / range;
+        // Off the line counts most; between points as far off, the one nearer the middle of a wider stretch.
+        const score = miss + 0.01 * ((xb - xa) / (pts[end][0] - pts[0][0] || 1)) * (1 - Math.abs((x - xa) / (xb - xa || 1) - 0.5));
+        if (score > best) [best, pick, at] = [score, i, k];
+      }
+    }
+    if (pick < 0) break;
+    keep.splice(at + 1, 0, pick);
+  }
+  return keep.slice(0, n).map((i) => pts[i]);
 }
 
 /**
@@ -197,13 +269,24 @@ function pickLines(lines: Line[]): number[] {
 function lineSketch(lines: Line[], pick: number, tick: (x: number) => string = (x) => `${x}`): SketchPlan | null {
   const t = lines[pick];
   const same = lines.filter((o) => o !== t && (o.unit ?? '') === (t.unit ?? ''));
-  const pts = spread(t.points, 6);
+  // A wave that repeats is not sketched: drawing "up, down, up" tests nothing,
+  // and what such a figure teaches is what sets how long a cycle takes and
+  // how far it swings (the owner, 2026-12-11: "testing you on some arbitrary
+  // numbers that arent what matters"). Its reading shows the cycle instead.
+  if (cycleOf(t.points)) return null;
+  const pts = handlesFor(t.points, 6);
   // The scale centred on where the line starts, with room either way, so its
   // range does not tell which way the line goes.
   const start = pts[0][1];
   const reach = Math.max(...t.points.map((p) => Math.abs(p[1] - start))) * 1.5;
-  const { lo, hi, ticks } = niceScale(start - reach, start + reach);
-  const points = pts.map(([x, v]) => ({ x, label: tick(x), truth: v }));
+  // ...but never past the figure's own axis: a firing rate drawn from 0 to 1
+  // was offered from -2 to 2, a negative rate to drag a point to (the phone
+  // check, 2026-12-11). The axis holds the whole line, so nothing is cut.
+  const vs = t.points.map((p) => p[1]);
+  const floor = t.min != null && t.min <= Math.min(...vs) ? t.min : -Infinity;
+  const ceil = t.max != null && t.max >= Math.max(...vs) ? t.max : Infinity;
+  const { lo, hi, ticks } = niceScale(Math.max(start - reach, floor), Math.min(start + reach, ceil));
+  const points = pts.map(([x, v]) => ({ x, label: tick(Number(x.toPrecision(3))), truth: v }));
   const own = pts.map((p) => p[1]);
   const tol = LEVEL * (Math.max(...own) - Math.min(...own));
   const pairs: [number, number][] = [];
@@ -222,6 +305,7 @@ function lineSketch(lines: Line[], pick: number, tick: (x: number) => string = (
     tol,
     pairs,
     context: same.map((o) => ({ label: o.label, points: o.points })),
+    whole: t.points,
   };
 }
 

@@ -117,6 +117,19 @@ describe('analyseCourseHealth — structural problems', () => {
     expect(find(good, 'diagram-undrawable')).toBeUndefined();
   });
 
+  it("flags a graph whose caption measures peak to peak on a plot that shows one peak", () => {
+    // A made-up buoy: one peak at hour 3.7, a cycle every 4.2 hours, the plot ending at 6.5.
+    const points: [number, number][] = [];
+    for (let t = 0; t <= 6.5; t += 0.25) points.push([t, 50 * Math.cos((2 * Math.PI * (t - 3.7)) / 4.2)]);
+    const graph = (caption: string) =>
+      ({ id: 'g1', type: 'graphic', title: 'Buoy height', caption, diagram: { kind: 'process', time: { from: 0, to: 6.5, unit: 'hours' }, traces: [{ id: 'h', label: 'Height', unit: 'cm', min: -60, max: 60, points }] } }) as StudyItem;
+    const bad = analyseCourseHealth(course([graph('From one peak (near hour 3.7) to where the next would be is about 4 hours.')]));
+    expect(find(bad, 'graph-words-mismatch')).toMatchObject({ severity: 'warning', items: ['g1'] });
+    expect(find(bad, 'graph-words-mismatch')!.message).toContain('trough to trough');
+    const good = analyseCourseHealth(course([graph('From one trough to the next is about 4 hours.')]));
+    expect(find(good, 'graph-words-mismatch')).toBeUndefined();
+  });
+
   it('flags a figure marked to know that nothing asks about, and passes it once a question uses it', () => {
     const chain = { kind: 'flow', parts: ['Root', 'Stem', 'Leaf', 'Bud'].map((label) => ({ id: label.toLowerCase(), label })), links: [{ from: 'root', to: 'stem' }, { from: 'stem', to: 'leaf' }, { from: 'leaf', to: 'bud' }] };
     const g = { id: 'g1', type: 'graphic', title: 'Made-up chain', purpose: 'know', diagram: chain } as unknown as StudyItem;

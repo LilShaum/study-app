@@ -11,6 +11,29 @@ The entries before 2026-11-25 (late) were written afterwards, from the
 conversation, as the first examples of the habits this file is meant to
 stop.
 
+### 2026-12-11 (evening) · A graph question that points three ways
+**Their words:** "the writing above and below the graph as well as where the curser is on the graph itself are all giving mixed signals as to what is being asked. I now have to do detective work based on how the answers are worded to try and guess but im assuming the top one is the question". The figure was a transit light curve; the question asked about the third stretch, the cursor sat at the start, the text under the plot read step 1 ("beside the star"), and one wrong option repeated that text.
+**Question or instruction:** a complaint, read as an instruction: a figure under a question must say one thing.
+**What went wrong:** the question showed the figure in its explore form (cursor, step reading, bold step) with the controls only hidden, so the explore state leaked into the question (habit: a mode reused without asking what it shows in the new place).
+**What they are asking:** when a figure is used for a question, everything on it either serves that question or is gone; never make the student guess which text is the question.
+**Expectations, broken down:**
+- *mixed signals*: under a question about the whole graph there is no cursor, dot, bold step or step text; under a question about a moment they all point at that moment / checked by `ProcessView.test.tsx` (no moment, a moment, explored) and by reading `FigureQuestion` for every kind that draws a graph / not: hiding the explore buttons only.
+- *detective work from the options*: no wrong option can be confirmed by text on the figure / checked: the step text is the only text that echoed options, and it no longer shows / not: rewording one option.
+**Rules and ripples:** RIPPLES row for how a graph is drawn or read. The two close dashed lines are the edges of a narrow labelled step in that file, kept.
+**Status:** fixed on `claude/read-graphs`, in a PR.
+
+### 2026-12-11 (evening) · "Sketch it first" teaches nothing on a repeating wave
+**Their words:** "honestly what is this meant to teach me at all. nothing, so janky and not accurate to the actual graph's smoothness, doesnt help test any knowledge because its not accurate to what ur tryna replicate, and its testing you on some arbitrary numbers that arent what matters because the period depends on the star ur looking at and the planet orbiting". The figure: 51 Pegasi's radial velocity, sketched through six handles, the "real line" a zigzag peaking at 40 where the slide peaks at 55.
+**Question or instruction:** a question that is a verdict: the act as built is worthless here.
+**What went wrong:** handles were spread evenly in time, so they missed the turns, and the line drawn back joined six points with straight segments, so the "answer" was wrong about the very graph (habit: an act built because it could be, not checked on a real figure against what the figure teaches). On a wave, the shape is trivial and the numbers belong to one star; what matters is what sets them.
+**What they are asking:** no act that grades numbers that do not matter; a graph drawn true to its shape; practice on the idea (a heavier planet swings its star more, a farther one more slowly).
+**Expectations, broken down:**
+- *not accurate to the smoothness*: every graph over time is drawn as a smooth curve that never overshoots its points, in every view / checked by `reading.test.ts` and in SketchView, ProcessView / not: more points.
+- *arbitrary numbers*: a wave that repeats gets no sketch at all; one-off shapes keep it, with handles on the turns / checked by the sketch tests / not: looser grading.
+- *what matters*: the dependence the slides teach / a proposal in figure-foundation §16 (variants asked as "how does the curve change?"), not built: it needs files to carry a variant / not: a question about this star's numbers.
+**Rules and ripples:** EXPECTATIONS sketch sentence; §16 rating row "Sketch it first: keep, narrowed".
+**Status:** sketch fixed on `claude/read-graphs`; the concept practice waits on the owner's call about the prompt. The phone check of all five PRs found one more case: a wave drawn for less than one cycle read as a one-off shape and still got a sketch, and a caption giving its period was not flagged. Both fixed there (the words saying the line repeats now decide, `statedPeriod`).
+
 ### 2026-12-11 (later) · The proofs of concept are the base, not the goal
 **Their words:** "keep in mind not all of them were perfect or ideal from the proof of concepts … we want to improve them and build from them, not build shit worse than them and work our way up to them. they shouldnt be our peak/goal, they should be our base, and we should see whats wrong with any of them and fix them and see which ones are the highest yield and which are more hyperspecific and which are useful and which are less useful … the ochem stuff is pretty specific to that subject but its also very useful for that subject … weeding out the ones that cant be improved and are low yield for topics and are least useful". Also: the 51 Pegasi graph, whose caption points to a period the plot does not contain.
 **Question or instruction:** instruction: rate, sort, and let the rating set the order.

@@ -23,6 +23,7 @@ export const WHATS_NEW: Change[] = [
     items: [
       'Number tables show on a scale or as a pattern, with order and odd-one-out questions, in lectures made from now; a phone shows only the rows asked.',
       'Pathways: cut a part and send a signal to see where it stops; pathways on separate slides are joined where they share a structure.',
+      'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
       'Tasks done on a figure (rebuild, sketch, fill in) are their own kind in Practice, On a diagram, so Multiple choice is choices only.',
     ],
   },

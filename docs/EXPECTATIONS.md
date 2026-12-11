@@ -1228,6 +1228,26 @@ measured against.
   different units. Each line is named at its end with how much it changed,
   and the reading below lists each value and its change since the start
   (lib/figures/processLayout.ts; the owner, 2026-12-07).
+  Every line is drawn smooth through its points, never past them (a
+  monotone curve, lib/figures/reading.ts), and the dot and readings sit on
+  that curve. A line that repeats has one whole cycle the plot shows
+  marked, turn to the same turn, with how long it takes and how far it
+  swings read out, so the student never reads a gap that runs past the
+  plot's edge (the owner, 2026-12-11, 51 Pegasi). A line repeats when
+  three turns of one kind come evenly, or two do with the stretch between
+  them shaped like one swing (same height, the other turn near halfway,
+  not lying flat), so one heartbeat's two atrial bumps or a receptor's
+  burst at a press and at its release are never called a rhythm. The
+  check on a graph's words reads, on a plot of several lines, only the
+  sentences that name the line. Under a question about
+  the figure as a whole, the graph shows no moment: no cursor, no phase in
+  bold, no reading; under a which-phase question, only the asked moment.
+  The lecture check flags a graph whose caption measures peak to next
+  peak on a plot that shows one, gives a period the line does not repeat
+  at, says the line repeats every so long on a plot shorter than that (less
+  than one whole cycle drawn), or points past the time axis. A line its
+  words call a repeating wave gets no sketch, even when the plot shows
+  less than a cycle and its shape alone cannot tell.
   A figure's own modes (lib/figures/modes.ts, docs/proposals/figure-modes.md;
   the owner, 2026-12-07: "high yield", never interactive for show): a
   pathway that splits, joins or names what travels is rebuilt (its names
@@ -1235,27 +1255,37 @@ measured against.
   sends; tapping an empty place opens the names right under it, so on a
   phone they are beside the place, not below the whole figure); a graph over time is sketched first and the real line drawn
   over, marked on each rise and fall, never on exact values, with nothing
-  on screen that gives the shape away. Both come back like any question,
-  except in the practice test. A comparison is filled in: its telling rows
-  emptied whole, each value dragged or tapped into place, wrong ones
-  marked; a row of amounts stays out among three things or more, where
-  placing it is memorising and the order question asks it, and is kept
-  between two, where which is higher is the contrast. Which one is it asks
-  the other way, a few of one thing's values and the student names the
-  thing, only when it takes two clues or more to single out, never from a
-  row where each thing has its own value (that is a lookup), with the
-  clues and what each ruled out marked after. A
-  table whose rows hold amounts in one unit (lib/figures/amounts) can also
-  be seen on a scale (each amount as a mark, a log scale where they span a
-  hundredfold) and, where the lecture names the `axis` the rows are read
-  against, as a pattern against it; from them come put these in order,
-  which way does this go as the axis grows, and which one breaks the
-  pattern, never a pattern the lecture did not draw an axis for. Which way
-  and which one breaks it show only the axis row and the asked row above
-  the question, so on a phone the two sit together. A filled-in table opens
-  the values to choose under the row of the cell tapped, and every name or
-  value placed, ordered or picked in a figure is a piece at least 44px
-  each way. A question with `on_figure` shows that figure above it.
+  on screen that gives the shape away. A line's handles sit on its start
+  and its end, then each where a line through the handles so far would
+  miss the real line most, so a second burst, or the dip between two, is
+  held before any detail; the real line drawn back is the whole line,
+  smooth; a line that repeats is not sketched, since "up, down, up" tests
+  nothing (the owner, 2026-12-11: "what is this meant to teach me at
+  all"). The sketch's scale stays inside the figure's own axis (no
+  negative firing rate to drag to), and times too close to print apart on
+  a phone show only the later one. No two handles sit closer than a finger
+  can tell apart (an eighth of the plot): a turn that close to a handle
+  gets none and shows in the line drawn back. Both come back like any question, except in the practice test. A
+  comparison is filled in: its telling rows emptied whole, each value
+  dragged or tapped into place, wrong ones marked; a row of amounts stays
+  out among three things or more, where placing it is memorising and the
+  order question asks it, and is kept between two, where which is higher
+  is the contrast. Which one is it asks the other way, a few of one
+  thing's values and the student names the thing, only when it takes two
+  clues or more to single out, never from a row where each thing has its
+  own value (that is a lookup), with the clues and what each ruled out
+  marked after. A table whose rows hold amounts in one unit
+  (lib/figures/amounts) can also be seen on a scale (each amount as a
+  mark, a log scale where they span a hundredfold) and, where the lecture
+  names the `axis` the rows are read against, as a pattern against it;
+  from them come put these in order, which way does this go as the axis
+  grows, and which one breaks the pattern, never a pattern the lecture did
+  not draw an axis for. Which way and which one breaks it show only the
+  axis row and the asked row above the question, so on a phone the two
+  sit together. A filled-in table opens the values to choose under the row
+  of the cell tapped, and every name or value placed, ordered or picked in
+  a figure is a piece at least 44px each way. A question with `on_figure`
+  shows that figure above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a

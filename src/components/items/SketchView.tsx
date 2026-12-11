@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { markSketch, sketchStart, type SketchPlan } from '@/lib/figures/modes';
 import { niceScale, spreadLabels } from '@/lib/figures/processLayout';
+import { smoothPath } from '@/lib/figures/reading';
 
 /**
  * Sketch it first (lib/figures/modes): a graph over time with one measure
@@ -37,13 +38,29 @@ export function SketchView({ plan, onDone, after }: { plan: SketchPlan; onDone: 
   // student's, and the other measures that were held back until now.
   const view = marks
     ? niceScale(
-        Math.min(...plan.points.map((p) => p.truth), ...guess, ...(plan.context ?? []).flatMap((c) => c.points.map((p) => p[1])), line ? Infinity : Math.max(plan.lo, 0)),
-        Math.max(...plan.points.map((p) => p.truth), ...guess, ...(plan.context ?? []).flatMap((c) => c.points.map((p) => p[1]))),
+        Math.min(...plan.points.map((p) => p.truth), ...(plan.whole ?? []).map((p) => p[1]), ...guess, ...(plan.context ?? []).flatMap((c) => c.points.map((p) => p[1])), line ? Infinity : Math.max(plan.lo, 0)),
+        Math.max(...plan.points.map((p) => p.truth), ...(plan.whole ?? []).map((p) => p[1]), ...guess, ...(plan.context ?? []).flatMap((c) => c.points.map((p) => p[1]))),
       )
     : plan;
   const yOf = (v: number) => T + (1 - (v - view.lo) / (view.hi - view.lo)) * (H - T - B);
   const vOf = (y: number) => plan.lo + (1 - (y - T) / (H - T - B)) * (plan.hi - plan.lo);
   const xt = (t: number) => L + ((t - x0) / (x1 - x0 || 1)) * (W - L - R);
+  // Times close together would print on top of each other ("3.53.7" on a
+  // phone): a label is left off when it would touch the one before it, and
+  // the last time is always shown, since the end of the line is a place to aim for.
+  const labelled = new Set<number>();
+  if (line) {
+    const half = (i: number) => (plan.points[i].label.length * 6 + 6) / 2;
+    let last = -1;
+    for (let i = 0; i < n; i++) {
+      if (last >= 0 && xOf(i) - half(i) < xOf(last) + half(last)) {
+        if (i !== n - 1) continue;
+        labelled.delete(last);
+      }
+      labelled.add(i);
+      last = i;
+    }
+  }
 
   const toSvg = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -90,7 +107,8 @@ export function SketchView({ plan, onDone, after }: { plan: SketchPlan; onDone: 
   const wrongPair = new Set(marks ? plan.pairs.filter((_, k) => !marks[k]).map(([a, b]) => `${a}-${b}`) : []);
   const right = marks ? marks.filter(Boolean).length : 0;
 
-  const truthPath = plan.points.map((p, i) => `${i ? 'L' : 'M'}${xOf(i).toFixed(1)},${yOf(p.truth).toFixed(1)}`).join(' ');
+  // The real line as the figure draws it: every point, smooth, not a zigzag through the handles.
+  const truthPath = plan.whole ? smoothPath(plan.whole, xt, yOf) : plan.points.map((p, i) => `${i ? 'L' : 'M'}${xOf(i).toFixed(1)},${yOf(p.truth).toFixed(1)}`).join(' ');
 
   return (
     <div className="w-full">
@@ -122,7 +140,7 @@ export function SketchView({ plan, onDone, after }: { plan: SketchPlan; onDone: 
           </g>
         ))}
         {plan.points.map((p, i) =>
-          line ? (
+          line && labelled.has(i) ? (
             <text key={i} x={xOf(i)} y={H - B + 15} textAnchor="middle" className="fill-text-3" fontSize={10}>
               {p.label}
             </text>
@@ -131,7 +149,7 @@ export function SketchView({ plan, onDone, after }: { plan: SketchPlan; onDone: 
         {!line && <BarLabels plan={plan} band={band} />}
 
         {/* Context: the other measures on this scale, once the real line is drawn, their names kept apart. */}
-        {line && marks && <Context plan={plan} xt={xt} yOf={yOf} />}
+        {line && marks && <Context plan={plan} xt={xt} yOf={yOf} part="lines" />}
 
         {/* The real ones, once checked: drawn in ink, the student's left beside them. */}
         {marks && line && <path d={truthPath} className="stroke-text results-wipe" strokeWidth={2.25} fill="none" />}
@@ -162,6 +180,8 @@ export function SketchView({ plan, onDone, after }: { plan: SketchPlan; onDone: 
             <circle key={i} cx={xOf(i)} cy={yOf(v)} r={i === plan.given ? 4 : 6.5} className={i === plan.given ? 'fill-text' : marks ? 'fill-bg stroke-accent' : 'fill-accent'} strokeWidth={1.75} />
           ))}
         {!line && !marks && guess.map((v, i) => <line key={i} x1={xOf(i) - band * 0.3} x2={xOf(i) + band * 0.3} y1={yOf(v)} y2={yOf(v)} className="stroke-accent" strokeWidth={4} strokeLinecap="round" />)}
+        {/* The lines' names last, over every line, the student's dashed one included (phone check, 2026-12-11). */}
+        {line && marks && <Context plan={plan} xt={xt} yOf={yOf} part="names" />}
       </svg>
 
       {/* Keyboard and screen readers: each point stepped up or down. */}
@@ -250,24 +270,30 @@ function BarLabels({ plan, band }: { plan: SketchPlan; band: number }) {
   );
 }
 
-function Context({ plan, xt, yOf }: { plan: SketchPlan; xt: (t: number) => number; yOf: (v: number) => number }) {
-  // The other measures, dotted, and every line named at its end, the names kept apart.
+function Context({ plan, xt, yOf, part }: { plan: SketchPlan; xt: (t: number) => number; yOf: (v: number) => number; part: 'lines' | 'names' }) {
+  // The other measures, dotted, and every line named at its end, the names kept apart, edged in the page colour
+  // and drawn after every line, so no line, the student's dashed one included, cuts one.
   const ctx = plan.context ?? [];
   const last = plan.points[plan.points.length - 1];
   const names = [...ctx.map((c) => ({ label: c.label, y: c.points[c.points.length - 1][1] })), { label: plan.name ?? '', y: last.truth }];
   const at = spreadLabels(
     names.map((n) => Math.min(H - B - 2, Math.max(T + 4, yOf(n.y) - 5))),
-    names.map(() => 11),
+    names.map(() => 12),
     T,
     H - B,
   );
+  if (part === 'lines')
+    return (
+      <>
+        {ctx.map((c) => (
+          <path key={c.label} clipPath="url(#sketch-plot)" d={smoothPath(c.points, xt, yOf)} className="stroke-text-3" strokeWidth={1.25} fill="none" strokeDasharray="1.5 3" />
+        ))}
+      </>
+    );
   return (
     <>
-      {ctx.map((c) => (
-        <path key={c.label} clipPath="url(#sketch-plot)" d={c.points.map(([t, v], i) => `${i ? 'L' : 'M'}${xt(t).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ')} className="stroke-text-3" strokeWidth={1.25} fill="none" strokeDasharray="1.5 3" />
-      ))}
       {names.map((n, k) => (
-        <text key={n.label + k} x={W - R - 2} y={at[k]} textAnchor="end" className={k === names.length - 1 ? 'fill-text font-display' : 'fill-text-3'} fontSize={k === names.length - 1 ? 10.5 : 9.5}>
+        <text key={n.label + k} x={W - R - 2} y={at[k]} textAnchor="end" className={k === names.length - 1 ? 'fill-text font-display' : 'fill-text-3'} fontSize={k === names.length - 1 ? 10.5 : 9.5} paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
           {n.label}
         </text>
       ))}
