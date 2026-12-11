@@ -20,6 +20,10 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **One universal foundation for interactive figures, proven on real lectures** (2026-12-11, through the main chat: "the most effort should honestly be put into figuring out how to make this universal system"; "keep most of the shell shit in the app and try to make the prompt's part as light weight as possible"; the PSYC 351C spinal lesion figure, "where u got to lesion different parts of the spine … and see if it makes it all the way"; the PSYC test 3 "move the dots on a graph to try and match a bar" task "genuinely sucked"). Recommendation and proof in `docs/proposals/figure-foundation.md` ("facts inside the figure": amounts with scale and pattern lenses, order and odd-one-out acts, Cut and send on any pathway); the dots task removed. On `claude/fill-the-table` in a PR; open until merged and live.
+- **Reaction mechanisms good enough for Orgo 2 and the MCAT** (2026-12-11: "the ochem reaction mechanisms … I have ochem 2 coming up next semester which is rly soon and I also need it for the mcat … it needs A LOT of polishing"). Plan in `docs/proposals/figure-foundation.md` §12, to start right after finals (Dec 22).
+- **A free runtime AI layer, later** (2026-12-11: "maybe we could leverage the cloudflair ai and the free gemini one … get one of them to help with generating the actual graphs in the app"). Design note only, `docs/proposals/figure-foundation.md` §13; nothing built. Revisit with the Cloudflare move after finals.
+
 - **Broad UI/UX craft knowledge, beyond the motion tips** (2026-12-06:
   "How can we get some good Claude skills and tips like this on other
   general ui/ux stuff that this doesn't cover", after sending ten motion

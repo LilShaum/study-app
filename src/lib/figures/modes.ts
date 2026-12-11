@@ -1,4 +1,4 @@
-import type { CompareDiagram, FlowDiagram, ProcessDiagram, ResultsDiagram } from '@/schema/diagram';
+import type { CompareDiagram, FlowDiagram, ProcessDiagram } from '@/schema/diagram';
 import { niceScale } from './processLayout';
 
 /**
@@ -222,70 +222,6 @@ function lineSketch(lines: Line[], pick: number, tick: (x: number) => string = (
     pairs,
     context: same.map((o) => ({ label: o.label, points: o.points })),
   };
-}
-
-/**
- * A study's bars hidden: the student sets them, then the real ones rise
- * beside. Marked on the pairs whose order the data show (a group against
- * the next condition, groups within a condition), never on heights.
- */
-export function sketchResults(d: ResultsDiagram): SketchPlan[] {
-  // Ordered conditions (ages, days) are a line over them: one group hidden, sketched like a graph over time.
-  if (d.line) {
-    const lines = d.series.map((s) => ({
-      label: d.series.length > 1 ? s.label : d.measure,
-      unit: d.unit,
-      points: s.values.flatMap((v, ci): [number, number][] => (v == null || !Number.isFinite(v) ? [] : [[ci, v]])),
-    }));
-    // The scale is the study's measure; the line hidden is one group's.
-    return pickLines(lines).flatMap((i) => {
-      const plan = lineSketch(lines, i, (x) => d.conditions[x] ?? `${x}`);
-      return plan ? [{ ...plan, axis: d.unit ? `${d.measure} (${d.unit})` : d.measure }] : [];
-    });
-  }
-  const points: SketchPoint[] = [];
-  const of: number[] = [];
-  const at: (number | null)[][] = d.series.map(() => []);
-  // Condition by condition, the groups side by side within each, as the slide drew them.
-  d.series.forEach((_, si) => (at[si] = []));
-  d.conditions.forEach((c, ci) =>
-    d.series.forEach((s, si) => {
-      const v = s.values[ci];
-      if (v == null || !Number.isFinite(v)) {
-        at[si][ci] = null;
-        return;
-      }
-      at[si][ci] = points.length;
-      points.push({ x: ci, label: c, truth: v });
-      of.push(si);
-    }),
-  );
-  // More than a dozen bars is a chore on a phone, not a test of the pattern.
-  if (points.length < 2 || points.length > 12) return [];
-  const vs = points.map((p) => p.truth);
-  const { lo, hi, ticks } = niceScale(Math.min(0, ...vs), Math.max(...vs));
-  // Bars are read against their baseline, so a gap counts against the scale's height.
-  const tol = 0.06 * (hi - lo);
-  const pairs: [number, number][] = [];
-  const add = (a: number | null, b: number | null) => {
-    if (a == null || b == null) return;
-    if (dir(points[a].truth, points[b].truth, tol) !== 0) pairs.push([a, b]);
-  };
-  at.forEach((row) => row.forEach((p, ci) => ci > 0 && add(row[ci - 1], p)));
-  d.conditions.forEach((_, ci) => at.forEach((row, si) => si > 0 && add(at[si - 1][ci], row[ci])));
-  if (!pairs.length) return [];
-  return [{
-    shape: 'bars',
-    lo,
-    hi,
-    ticks,
-    axis: d.unit ? `${d.measure} (${d.unit})` : d.measure,
-    points,
-    given: -1,
-    tol,
-    pairs,
-    groups: { of, names: d.series.map((s) => s.label) },
-  }];
 }
 
 /**

@@ -43,7 +43,7 @@ export function McqCard(props: McqCardProps) {
   if (isFigureMcq(w) && w.figure.ask.kind === 'arrows' && w.figure.diagram.kind === 'mechanism') {
     return <ArrowsCard title={w.figure.title} question={w.question} diagram={w.figure.diagram} difficulty={w.difficulty} onAnswered={props.onAnswered} frame={props.frame} />;
   }
-  if (isFigureMcq(w) && (w.figure.ask.kind === 'rebuild' || w.figure.ask.kind === 'sketch' || w.figure.ask.kind === 'fill')) {
+  if (isFigureMcq(w) && (w.figure.ask.kind === 'rebuild' || w.figure.ask.kind === 'sketch' || w.figure.ask.kind === 'fill' || w.figure.ask.kind === 'order' || w.figure.ask.kind === 'trace')) {
     return <FigureTaskCard figure={w.figure} question={w.question} difficulty={w.difficulty} onAnswered={props.onAnswered} onNext={props.onNext} frame={props.frame} />;
   }
   return <ChoiceCard {...props} />;

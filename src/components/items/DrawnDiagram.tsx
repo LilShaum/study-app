@@ -7,6 +7,10 @@ import { ModelView } from './ModelView';
 import { ProcessView } from './ProcessView';
 import { MechanismFigure } from './MechanismFigure';
 import { ResultsView } from './ResultsView';
+import { ScaleView, TrendView } from './AmountViews';
+import { amountRows, trends } from '@/lib/figures/amounts';
+import { canTrace } from '@/lib/figures/trace';
+import { TraceView } from './TraceView';
 
 /**
  * A diagram the app draws from the generator's description
@@ -32,10 +36,10 @@ type Box = { x: number; y: number; w: number; h: number };
  * a what-if already tried, a process stopped at a moment with its phases
  * unnamed.
  */
-export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number>; /** A table: the answer's column and the rows that pinned it, marked once answered. */ mark?: { col: number; rows: number[] } };
+export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number>; /** A table: the answer's column and the rows that pinned it, marked once answered. */ mark?: { col: number; rows: number[] }; /** A table seen through one of its lenses (lib/figures/amounts): an amount row on a scale, or a pattern against the axis. */ lens?: { view: 'scale'; row: number; mark?: number; yours?: number[] } | { view: 'trend'; row: number; showOdd?: boolean } };
 
 export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
-  if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} mark={focus?.mark} />;
+  if (diagram.kind === 'compare') return <CompareLenses diagram={diagram} title={title} still={still} focus={focus} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;
   if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} />;
@@ -57,6 +61,8 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState<number | null>(null);
   const [whatIfAt, setWhatIfAt] = useState<number | null>(whatIf != null && diagram.what_ifs[whatIf] ? whatIf : null);
+  const [tracing, setTracing] = useState(false);
+  const traceable = useMemo(() => !still && canTrace(diagram), [diagram, still]);
 
   const partsById = useMemo(() => new Map(diagram.parts.map((p) => [p.id, p])), [diagram.parts]);
   const effect = useMemo(
@@ -85,6 +91,17 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
     if (selected === id) return 'current';
     return 'rest';
   };
+
+  if (tracing) {
+    return (
+      <div>
+        <TraceView diagram={diagram} title={title} />
+        <button type="button" className="press mt-3" onClick={() => setTracing(false)}>
+          ← Back to the figure
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div data-diagram className="w-full" role="group" aria-label={title}>
@@ -142,6 +159,19 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
                 }}
               >
                 Step through it
+              </button>
+            )}
+            {!stepping && traceable && (
+              <button
+                type="button"
+                className="press"
+                onClick={() => {
+                  setWhatIfAt(null);
+                  setSelected(null);
+                  setTracing(true);
+                }}
+              >
+                Cut and send
               </button>
             )}
           </div>
@@ -496,6 +526,67 @@ function labelSize(lines: string[], probe: SVGTextElement | null): { w: number; 
 /* ------------------------------------------------------------------ */
 /* Compare                                                             */
 /* ------------------------------------------------------------------ */
+
+/**
+ * A table, and when its rows hold amounts, the other ways to see them
+ * (docs/proposals/figure-foundation.md §4c): each amount on a scale, and
+ * the pattern against the axis the lecture named. A toggle on the same
+ * figure, never a figure of its own, so a lecture gets no more figures for it.
+ */
+function CompareLenses({ diagram, title, still, focus }: { diagram: CompareDiagram; title: string; still: boolean; focus?: DiagramFocus }) {
+  const amounts = useMemo(() => amountRows(diagram), [diagram]);
+  const pattern = useMemo(() => trends(diagram), [diagram]);
+  const scalable = diagram.columns.length >= 3 ? amounts : [];
+  const [view, setView] = useState<'table' | 'scale' | 'trend'>('table');
+  const [row, setRow] = useState(0);
+  const lens = focus?.lens;
+  if (lens?.view === 'scale') {
+    const a = amounts.find((x) => x.row === lens.row);
+    if (a) return <ScaleView diagram={diagram} row={a} mark={lens.mark} yours={lens.yours} />;
+  }
+  if (lens?.view === 'trend') {
+    const t = pattern.find((x) => x.y.row === lens.row);
+    if (t) return <TrendView diagram={diagram} trend={t} showOdd={lens.showOdd} />;
+  }
+  if (still || scalable.length === 0) return <CompareView diagram={diagram} title={title} still={still} mark={focus?.mark} />;
+
+  const views: { id: typeof view; label: string }[] = [
+    { id: 'table', label: 'Table' },
+    { id: 'scale', label: 'On a scale' },
+    ...(pattern.length ? [{ id: 'trend' as const, label: 'The pattern' }] : []),
+  ];
+  const choices = view === 'scale' ? scalable.map((a) => ({ key: a.row, label: a.label })) : view === 'trend' ? pattern.map((t) => ({ key: t.y.row, label: t.y.label })) : [];
+  const picked = choices.find((c) => c.key === row)?.key ?? choices[0]?.key;
+  const pick = 'tap-safe px-0.5 text-small';
+  const on = 'text-accent underline decoration-accent decoration-2 underline-offset-4';
+  return (
+    <div className="w-full">
+      <div role="radiogroup" aria-label="How to see the table" className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        {views.map((v) => (
+          <button key={v.id} type="button" role="radio" aria-checked={view === v.id} onClick={() => setView(v.id)} className={`${pick} ${view === v.id ? on : 'text-text-2 hover:text-text'}`}>
+            {v.label}
+          </button>
+        ))}
+      </div>
+      {choices.length > 1 && (
+        <div role="radiogroup" aria-label="Which row" className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-micro">
+          {choices.map((c) => (
+            <button key={c.key} type="button" role="radio" aria-checked={picked === c.key} onClick={() => setRow(c.key)} className={`tap-safe px-0.5 ${picked === c.key ? 'font-semibold text-text' : 'text-text-3 hover:text-text'}`}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === 'table' ? (
+        <CompareView diagram={diagram} title={title} still={still} mark={focus?.mark} />
+      ) : view === 'scale' ? (
+        <ScaleView diagram={diagram} row={scalable.find((a) => a.row === picked) ?? scalable[0]} />
+      ) : (
+        <TrendView diagram={diagram} trend={pattern.find((t) => t.y.row === picked) ?? pattern[0]} />
+      )}
+    </div>
+  );
+}
 
 /**
  * Two to four things set against each other on the same rows. Pick one to

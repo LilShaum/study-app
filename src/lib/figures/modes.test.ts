@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeDiagram, type CompareDiagram, type FlowDiagram, type ProcessDiagram, type ResultsDiagram } from '@/schema/diagram';
-import { canFill, canRebuild, cellId, fillCells, fillRows, markFill, markRebuild, narrowClues, narrowTarget, rebuildBlanks, sketchProcess, sketchResults, markSketch } from './modes';
+import { normalizeDiagram, type CompareDiagram, type FlowDiagram, type ProcessDiagram } from '@/schema/diagram';
+import { canFill, canRebuild, cellId, fillCells, fillRows, markFill, markRebuild, narrowClues, narrowTarget, rebuildBlanks, sketchProcess, markSketch } from './modes';
 
 const flow = (raw: unknown) => normalizeDiagram(raw) as FlowDiagram;
 const chain = (n: number, labels: boolean) =>
@@ -81,13 +81,6 @@ describe('sketch it first', () => {
   it('skips a line that never moves', () => {
     const still = normalizeDiagram({ kind: 'process', time: { from: 0, to: 4, unit: 's' }, traces: [{ id: 'a', label: 'A', min: 0, max: 10, points: [[0, 5], [2, 5], [4, 5]] }] }) as ProcessDiagram;
     expect(sketchProcess(still)).toEqual([]);
-  });
-  it('marks a study on which bar is higher, only where the data differ', () => {
-    const r = normalizeDiagram({ kind: 'results', measure: { label: 'Recall', unit: '%' }, conditions: ['Same room', 'Other room'], series: [{ label: 'Divers', values: [80, 50] }] }) as ResultsDiagram;
-    const p = sketchResults(r)[0];
-    expect(p.pairs.length).toBe(1);
-    expect(markSketch(p, [70, 40])).toEqual([true]);
-    expect(markSketch(p, [40, 70])).toEqual([false]);
   });
 });
 

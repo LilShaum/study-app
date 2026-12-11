@@ -438,6 +438,12 @@ export function labelLines(text: string, maxChars = 16): string[] {
   return [t.slice(0, at), t.slice(at + 1)];
 }
 
+/**
+ * A label past the drawing's edge is cut off mid-word ("sses, medial"), which
+ * reads worse than a label lying across another line, so it costs more.
+ */
+const OUTSIDE = 3000;
+
 /** Room kept clear round a label's words, so a line never grazes a letter. */
 const LABEL_PAD = 3;
 
@@ -486,7 +492,7 @@ function placeInOrder(
             // Two labels side by side between two lines read as either's.
             const own = lineGap(r, shape.line);
             if (allLines.some((line) => line !== shape.line && lineGap(r, line) < own + NEARER)) cost += 1000;
-            if (r.x < 0 || r.y < 0 || r.x + r.w > bounds.w || r.y + r.h > bounds.h) cost += 1000;
+            if (r.x < 0 || r.y < 0 || r.x + r.w > bounds.w || r.y + r.h > bounds.h) cost += OUTSIDE;
             if (cost < best.cost) Object.assign(best, { r, pick, cost, onLine: false });
           }
         }
@@ -505,7 +511,7 @@ function placeInOrder(
           let cost = 500 + ai * 6 + pick * 40;
           if (parts.some((p) => overlaps(r, p)) || [...placed.values()].some((p) => overlaps(r, p.rect))) cost += 10000;
           if (allLines.some((line) => line !== shape.line && line.some((p) => covers(r, p)))) cost += 1000;
-          if (r.x < 0 || r.y < 0 || r.x + r.w > bounds.w || r.y + r.h > bounds.h) cost += 1000;
+          if (r.x < 0 || r.y < 0 || r.x + r.w > bounds.w || r.y + r.h > bounds.h) cost += OUTSIDE;
           if (cost < best.cost) Object.assign(best, { r, pick, cost, onLine: true });
         }
       }

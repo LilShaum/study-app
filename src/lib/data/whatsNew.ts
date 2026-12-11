@@ -19,6 +19,13 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-11',
+    items: [
+      'Number tables can be seen on a scale or as a pattern, with order and odd-one-out questions, for lectures made from now.',
+      'Pathways with more than one start have Cut and send: cut parts, send a signal, see where it stops, then predict it.',
+    ],
+  },
+  {
     date: '2026-12-10',
     items: [
       'A cleaner look: one solid button for the next step, other actions as underlined words, flashcards on a soft rounded card, answers that open in place.',
