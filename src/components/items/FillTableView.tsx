@@ -156,7 +156,7 @@ export function FillTableView({ diagram, title, rows, onDone }: { diagram: Compa
                 // The choices open under the row being filled, so on a phone they are where the
                 // empty cell is, not below the whole table (phone check, 2026-12-11).
                 <div className="mt-2 border-l-2 border-accent pl-3">
-                  <p className="mark text-text-3">Which goes in {diagram.columns[Number(held.cell.split(':')[1])].label}?</p>
+                  <p className="text-small text-text-2">Which goes in {diagram.columns[Number(held.cell.split(':')[1])].label}?</p>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     {tray
                       .filter((id) => !used.has(id))
