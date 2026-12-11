@@ -69,7 +69,16 @@ export async function shareCourse(course: Course): Promise<string> {
   // What one student set aside is theirs; a classmate gets the whole lecture.
   const clean = {
     ...course,
-    sections: course.sections.map((s) => ({ ...s, items: s.items.map(({ set_aside: _mine, ...item }) => (void _mine, item)) })),
+    sections: course.sections.map((s) => ({
+      ...s,
+      items: s.items.map(({ set_aside: _mine, ...item }) => {
+        void _mine;
+        if (item.type !== 'graphic') return item;
+        const { asks_aside: _alsoMine, ...figure } = item;
+        void _alsoMine;
+        return figure;
+      }),
+    })),
   };
   const { data, error } = await sb.from('shared_courses').insert({ course: clean }).select('id').single();
   if (error) throw error;

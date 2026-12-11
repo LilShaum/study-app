@@ -22,7 +22,11 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 - **Not needed on figure questions** (2026-12-11: "there is no way to say
   not needed to any of the diagrams question's/interactive graded
-  "questions""). Built: a figure's question sets the figure aside (PR
+  "questions""). Built: Not needed on a question the app asks on a figure
+  sets that one question aside, the figure and its other questions staying
+  (a fresh review found that setting the whole figure aside took a figure
+  the student needed, and on a join across figures took the first figure
+  only); listed on Set aside with Put back, never sent to Fix (PR
   claude/not-needed-figures). Open until merged and checked live.
 
 - **Broad UI/UX craft knowledge, beyond the motion tips** (2026-12-06:

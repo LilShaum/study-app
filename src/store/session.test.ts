@@ -919,3 +919,14 @@ describe('Not needed on a question the app made from a figure', () => {
     expect(fileItemOf(inFile)).toBe('odd~id');
   });
 });
+
+describe('Not needed on one question asked on a figure', () => {
+  it('drops only that question ahead, not the figure or its other questions', async () => {
+    const { useSessionStore } = await import('./session');
+    const fig = (id: string) => ({ id, type: 'mcq', question: id, options: ['a', 'b'], correct_index: 0, figure: { graphicId: 'g7' } }) as unknown as SessionItem;
+    const g = { id: 'g7', type: 'graphic', title: 'G' } as unknown as SessionItem;
+    useSessionStore.setState({ items: [fig('g7~a'), g, fig('g7~a'), fig('g7~b')], index: 0, answeredIndices: new Set(), results: new Map(), courseId: null });
+    useSessionStore.getState().dropAhead('g7', undefined, 'g7~a');
+    expect(useSessionStore.getState().items.map((i) => i.id)).toEqual(['g7~a', 'g7', 'g7~b']);
+  });
+});

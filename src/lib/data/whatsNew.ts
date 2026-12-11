@@ -20,7 +20,7 @@ export interface Change {
 export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-11',
-    items: ['Not needed? now works on a figure\'s questions: it sets the figure and its questions aside, to put back any time.'],
+    items: ['Not needed? now works on a figure\'s questions: it sets that one question aside and keeps the figure, to put back any time.'],
   },
   {
     date: '2026-12-10',

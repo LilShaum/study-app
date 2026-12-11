@@ -18,8 +18,9 @@ stop.
 **What they are asking:** the same Not needed as every other card, working on every figure question, fitting in rather than bolted on.
 **Expectations, broken down:**
 - *works on every figure question*: sketch, cut and send, which phase, put the names back, joins across figures / checked: every app-made question maps to its figure (`fileItemOf`, tested) / not: a second button only on some kinds.
-- *elegant fit*: the same two choices, the same Set aside page and Undo, a toast that says the figure and its questions went / checked: no new control / not: a per-kind menu.
-**Rules and ripples:** EXPECTATIONS Set aside, Help, What's new.
+- *elegant fit*: the same two choices, the same Set aside page and Undo, a toast that says what went / checked: no new control / not: a per-kind menu.
+- *takes only what was asked* (from a fresh review, same day): the first build set the whole figure aside, so one unwanted sketch question took a figure the student needed, and a join across two figures took the first one / checked: only the question leaves, kept on its figure as `asks_aside`, listed on Set aside with Put back, out of Fix since it is the app's question (tests in questions, session and courses) / not: setting the figure aside and saying so in the toast.
+**Rules and ripples:** EXPECTATIONS Set aside, Help, What's new, the Set aside page, the lecture page's count, shared copies and Fix leave asks_aside out.
 **Status:** PR open (claude/not-needed-figures), not merged.
 
 ### 2026-12-06 (night) · Got it / Missed it: the deck built backwards; holding fails on a PC

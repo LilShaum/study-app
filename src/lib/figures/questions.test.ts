@@ -83,3 +83,27 @@ describe('a question written about a figure', () => {
     expect(withItsFigure({ ...q, on_figure: 'missing' }, graphics)).toEqual({ ...q, on_figure: 'missing' });
   });
 });
+
+describe('a question on a figure set aside by itself (the owner, 2026-12-11)', () => {
+  it('leaves every session, count and test, while the figure and its other questions stay', () => {
+    const ids = figureQuestions(byId('g_money')).map((q) => q.id);
+    expect(ids.length).toBeGreaterThanOrEqual(2);
+    const [gone, kept] = ids;
+    const aside = {
+      ...course,
+      sections: course.sections.map((s) => ({
+        ...s,
+        items: s.items.map((i) => (i.id === 'g_money' ? { ...i, asks_aside: { [gone]: { reason: 'not-needed', at: 1, question: 'Q' } } } : i)),
+      })),
+    } as Course;
+    const quiz = buildSessionItems(aside, 'quiz').map((i) => i.id);
+    expect(quiz).not.toContain(gone);
+    expect(quiz).toContain(kept);
+    const learn = buildSessionItems(aside, 'learn', { sectionId: 's5' }).map((i) => i.id);
+    expect(learn).toContain('g_money');
+    const scored = scoredEntries(aside.sections.flatMap((s) => s.items)).map((e) => e.id);
+    expect(scored).not.toContain(gone);
+    expect(scored).toContain(kept);
+    expect(testPool([{ courseId: 'c', course: aside, covers: 'all' }]).some((q) => q.item.id === gone)).toBe(false);
+  });
+});

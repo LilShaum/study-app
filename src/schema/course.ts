@@ -199,6 +199,17 @@ export const GraphicItemSchema = z.looseObject({
    */
   purpose: z.enum(['know', 'picture']).optional().catch(undefined),
   /**
+   * Questions the app asks on this figure (lib/figures: a sketch, a cut, a
+   * join to another figure, all ids `<this id>~…`) that the student set
+   * aside while studying, by the question's id: the one question, not the
+   * figure, out of study, its words kept to list it on the Set aside page.
+   * Never part of Fix, which rewrites the lecture, not the app's questions.
+   */
+  asks_aside: z
+    .record(z.string().max(200), z.object({ reason: z.enum(['not-needed', 'wrong']), at: z.number(), question: z.string().max(300) }))
+    .optional()
+    .catch(undefined),
+  /**
    * Where the figure is in the student's own material, unit included ("slide
    * 10", "page 4", "figure 3.2"), or the title of its slide when the source
    * has no numbers. Trimmed rather than dropped: a long one ("the slide
