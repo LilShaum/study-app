@@ -11,6 +11,17 @@ The entries before 2026-11-25 (late) were written afterwards, from the
 conversation, as the first examples of the habits this file is meant to
 stop.
 
+### 2026-12-11 · No way to say Not needed on a figure's questions
+**Their words:** "also I noticed this on my psyc studying but there is no way to say not needed to any of the diagrams question's/interactive graded "questions""
+**Question or instruction:** instruction (a gap found while studying).
+**What went wrong:** "Not needed?" showed under figure questions, but those questions are made by the app (ids like `graphic~fig-sketch-0`) and are not items in the lecture, so setting one aside found no item and silently did nothing (habit: a control that renders but was never pressed on that kind of card).
+**What they are asking:** the same Not needed as every other card, working on every figure question, fitting in rather than bolted on.
+**Expectations, broken down:**
+- *works on every figure question*: sketch, cut and send, which phase, put the names back, joins across figures / checked: every app-made question maps to its figure (`fileItemOf`, tested) / not: a second button only on some kinds.
+- *elegant fit*: the same two choices, the same Set aside page and Undo, a toast that says the figure and its questions went / checked: no new control / not: a per-kind menu.
+**Rules and ripples:** EXPECTATIONS Set aside, Help, What's new.
+**Status:** PR open (claude/not-needed-figures), not merged.
+
 ### 2026-12-06 (night) · Got it / Missed it: the deck built backwards; holding fails on a PC
 **Their words:** "you completely reversed my suggestion. I said that the thing with the cards getting put to the back should be in the flashcards only mode … when I brain storm with you or think things through or give you questions or issues that would arise given a certain path, its not instructions, its me giving you my feedback and concerns and for you to go back to the drawing board with them." Also: a big gap between stacked cards; the pile "looks very unpolished and confusing", its "in 7 hours" label switching with the last card; cards appeared already flipped; "hard cards should go to the back like wrong cards"; "will they both exist at the same times?" (the deck and the come-back times); holding to arrange did nothing on their PC.
 **Question or instruction:** both: a correction, and questions to answer in the design (how the two "comes back" fit).

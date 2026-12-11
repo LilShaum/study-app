@@ -20,6 +20,11 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Not needed on figure questions** (2026-12-11: "there is no way to say
+  not needed to any of the diagrams question's/interactive graded
+  "questions""). Built: a figure's question sets the figure aside (PR
+  claude/not-needed-figures). Open until merged and checked live.
+
 - **Broad UI/UX craft knowledge, beyond the motion tips** (2026-12-06:
   "How can we get some good Claude skills and tips like this on other
   general ui/ux stuff that this doesn't cover", after sending ten motion

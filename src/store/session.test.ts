@@ -905,3 +905,17 @@ describe('Flashcards mode is a deck (the owner, 2026-12-06)', () => {
     expect(ids()[5]).toBe(first);
   });
 });
+
+describe('Not needed on a question the app made from a figure', () => {
+  it('names the figure, so setting it aside takes the figure and its other questions', async () => {
+    const { fileItemOf, isFigureMade } = await import('./session');
+    const asked = { id: 'g7~fig-sketch-2', type: 'mcq', question: 'Sketch it.', options: ['Right', 'Not right'], correct_index: 0, figure: { graphicId: 'g7' } } as unknown as SessionItem;
+    const joined = { id: 'g3~join-a-b', type: 'mcq', question: 'A rises.', options: ['x', 'y'], correct_index: 0, chain: { steps: [], figures: [] } } as unknown as SessionItem;
+    const inFile = { id: 'odd~id', type: 'mcq', question: 'Q?', options: ['x', 'y'], correct_index: 0 } as unknown as SessionItem;
+    expect(fileItemOf(asked)).toBe('g7');
+    expect(fileItemOf(joined)).toBe('g3');
+    // A file's own id with a ~ in it is left as it is.
+    expect(isFigureMade(inFile)).toBe(false);
+    expect(fileItemOf(inFile)).toBe('odd~id');
+  });
+});

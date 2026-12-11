@@ -209,11 +209,26 @@ function shifted(s: { answeredIndices: Set<number>; results: Map<number, boolean
   };
 }
 
-/** The course-file item a session card comes from: a typed term is its definition's. */
+/**
+ * The course-file item a session card comes from: a typed term is its
+ * definition's, and a question the app asks on a figure (lib/figures:
+ * questions, chains, pathways, all scored as `<figure id>~…`) is that
+ * figure's. So Not needed on a figure's question sets the figure aside, its
+ * other questions with it, the way it does for any card (the owner,
+ * 2026-12-11: "there is no way to say not needed to any of the diagrams
+ * question's").
+ */
 export function fileItemOf(item: SessionItem): string {
   if (item.type === 'recall') return item.question ? item.id : item.target.id;
   if (item.type === 'preview') return item.target.id;
+  if (isFigureMade(item)) return item.id.slice(0, item.id.indexOf('~'));
   return item.id;
+}
+
+/** A question the app made from a figure rather than one in the file. */
+export function isFigureMade(item: SessionItem): boolean {
+  const made = item as { figure?: unknown; chain?: unknown };
+  return !!(made.figure || made.chain) && item.id.indexOf('~') > 0;
 }
 
 /**

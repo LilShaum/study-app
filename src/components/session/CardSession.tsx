@@ -8,7 +8,7 @@ import { sessionHome, type SessionFrom } from '@/lib/sessions/sessionHome';
 import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Course } from '@/schema/course';
 import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
-import { useSessionStore, restartCardTimer, fileItemOf, isSetAside, lectureOf, cardKey } from '@/store/session';
+import { useSessionStore, restartCardTimer, fileItemOf, isFigureMade, isSetAside, lectureOf, cardKey } from '@/store/session';
 import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
 import { resumesOnOpen, takeReload, useResumeStore } from '@/store/resume';
@@ -548,7 +548,9 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     useCoursesStore.getState().setAside(lecture.id, sectionOf.id, fileId, reason);
     useSessionStore.getState().dropAhead(fileId, lecture.id);
     const where = mixedClass ? `in ${lectureName(lecture.course.metadata.title, mixedClass)}` : 'on the lecture page';
-    toast(reason === 'wrong' ? `Set aside as wrong. It is under Set aside ${where}, and in Fix.` : `Set aside. It is under Set aside ${where}, to put back any time.`, {
+    // A figure's question sets the figure aside, its other questions with it: say so.
+    const what = isFigureMade(card) ? 'The figure and its questions are' : 'It is';
+    toast(reason === 'wrong' ? `Set aside as wrong. ${what} under Set aside ${where}, and in Fix.` : `Set aside. ${what} under Set aside ${where}, to put back any time.`, {
       type: 'success',
       actionLabel: 'Undo',
       onAction: () => useCoursesStore.getState().setAside(lecture.id, sectionOf.id, fileId, null),
