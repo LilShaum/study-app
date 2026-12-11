@@ -1226,6 +1226,17 @@ measured against.
   different units. Each line is named at its end with how much it changed,
   and the reading below lists each value and its change since the start
   (lib/figures/processLayout.ts; the owner, 2026-12-07).
+  Every line is drawn smooth through its points, never past them (a
+  monotone curve, lib/figures/reading.ts), and the dot and readings sit on
+  that curve. A line that repeats has one whole cycle the plot shows
+  marked, turn to the same turn, with how long it takes and how far it
+  swings read out, so the student never reads a gap that runs past the
+  plot's edge (the owner, 2026-12-11, 51 Pegasi). Under a question about
+  the figure as a whole, the graph shows no moment: no cursor, no phase in
+  bold, no reading; under a which-phase question, only the asked moment.
+  The lecture check flags a graph whose caption measures peak to next
+  peak on a plot that shows one, gives a period the line does not repeat
+  at, or points past the time axis.
   A figure's own modes (lib/figures/modes.ts, docs/proposals/figure-modes.md;
   the owner, 2026-12-07: "high yield", never interactive for show): a
   pathway that splits, joins or names what travels is rebuilt (its names
@@ -1233,7 +1244,10 @@ measured against.
   sends); a graph over time, or a study's results with no written
   prediction, is sketched first and the real ones drawn over, marked on
   each rise and fall, never on exact values, with nothing on screen that
-  gives the shape away. Both come back like any question, except in the
+  gives the shape away. A line's handles sit on its start, its turns and
+  its end, and the real line drawn back is the whole line, smooth; a line
+  that repeats is not sketched, since "up, down, up" tests nothing (the
+  owner, 2026-12-11: "what is this meant to teach me at all"). Both come back like any question, except in the
   practice test. A question with `on_figure` shows that figure above it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
