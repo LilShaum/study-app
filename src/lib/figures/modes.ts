@@ -198,24 +198,14 @@ function handlesFor(given: [number, number][], n: number): [number, number][] {
   const end = pts.length - 1;
   // A finger is about an eighth of a phone-wide plot: two handles closer
   // than that cannot be told apart (3.5 and 3.7 were 14px apart, phone check
-  // 2026-12-11). Of two turns that close, the one that swings further from
-  // the handle before it stays; the quick one shows in the real line drawn back.
+  // 2026-12-11). From the start and the end, each next handle goes where the
+  // line through the handles so far misses the real line most, so a peak, a
+  // trough or a second burst is held before any detail. Choosing among close
+  // turns first kept the start of a burst and lost the burst itself.
   const gap = (pts[end][0] - pts[0][0]) / 8;
-  const swing = (i: number, from: number) => Math.abs(pts[i][1] - pts[from][1]);
-  const keep: number[] = [0];
-  for (const i of [...new Set([...turned, end])].sort((a, b) => a - b)) {
-    if (i === 0) continue;
-    const prev = keep[keep.length - 1];
-    if (pts[i][0] - pts[prev][0] >= gap) keep.push(i);
-    else if (i === end) {
-      if (prev !== 0) keep[keep.length - 1] = end;
-      else keep.push(end);
-    } else if (prev !== 0 && swing(i, keep[keep.length - 2]) > swing(prev, keep[keep.length - 2])) keep[keep.length - 1] = i;
-  }
-  // Room left: in each stretch the point the straight line between its
-  // handles misses most (a dip a finger could not separate from its
-  // neighbour lands here once there is room), else the middle of a long
-  // climb, so it is still drawn as one. Never nearer a handle than the gap.
+  const keep: number[] = [0, end];
+  // Between points that miss as much, the middle of a wider stretch, so a
+  // long climb is still drawn as one. Never nearer a handle than the gap.
   const range = Math.max(...pts.map((q) => q[1])) - Math.min(...pts.map((q) => q[1])) || 1;
   while (keep.length < Math.min(n, 5)) {
     let pick = -1;
