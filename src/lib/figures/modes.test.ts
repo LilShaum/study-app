@@ -120,6 +120,8 @@ describe('sketch it first', () => {
     // Without it the line drawn through the two peaks can never fall back to zero.
     expect(quiet.length).toBeGreaterThan(0);
     expect(quiet.every((q) => q.truth === 0)).toBe(true);
+    // And the second burst itself, not only where it starts.
+    expect(p.points.some((q) => q.x > 3 && q.truth >= 0.5)).toBe(true);
   });
   it('skips a line that never moves', () => {
     const still = normalizeDiagram({ kind: 'process', time: { from: 0, to: 4, unit: 's' }, traces: [{ id: 'a', label: 'A', min: 0, max: 10, points: [[0, 5], [2, 5], [4, 5]] }] }) as ProcessDiagram;
