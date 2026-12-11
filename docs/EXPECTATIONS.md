@@ -1247,7 +1247,13 @@ measured against.
   that curve. A line that repeats has one whole cycle the plot shows
   marked, turn to the same turn, with how long it takes and how far it
   swings read out, so the student never reads a gap that runs past the
-  plot's edge (the owner, 2026-12-11, 51 Pegasi). Under a question about
+  plot's edge (the owner, 2026-12-11, 51 Pegasi). A line repeats when
+  three turns of one kind come evenly, or two do with the stretch between
+  them shaped like one swing (same height, the other turn near halfway,
+  not lying flat), so one heartbeat's two atrial bumps or a receptor's
+  burst at a press and at its release are never called a rhythm. The
+  check on a graph's words reads, on a plot of several lines, only the
+  sentences that name the line. Under a question about
   the figure as a whole, the graph shows no moment: no cursor, no phase in
   bold, no reading; under a which-phase question, only the asked moment.
   The lecture check flags a graph whose caption measures peak to next

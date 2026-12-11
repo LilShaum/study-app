@@ -194,8 +194,9 @@ const SECTIONS: HelpSection[] = [
         walked one question at a time, and on a normal or T curve you drag the cut and watch the
         shaded area's probability change. Where the slides give a formula, move its inputs and the
         graph, the numbers and what the slides say follows move with them; where they show
-        something over time, drag along it and read every trace at that moment, and switch to the
-        case the slides contrast. Some figures ask you to predict first, then show you. A figure to
+        something over time, drag along it and read every trace at that moment (a line that repeats
+        also says how long one cycle takes and how far it swings), and switch to the case the slides
+        contrast. Some figures ask you to predict first, then show you. A figure to
         know also comes back later as a question asked on the figure, in Learn, Review, Practice and
         the practice test; once you answer, the figure plays the case you were asked about. A pathway
         also comes back with some names lifted off: tap a name, then its place, and the ones put

@@ -4,7 +4,7 @@
  */
 import type { Course, StudyItem } from '@/schema/course';
 import { normalizeDiagram } from '@/schema/diagram';
-import { cycleOf, readingProblems, turns, type ReadingProblem } from '../figures/reading';
+import { cycleOf, readingProblems, turns, wordsAbout, type ReadingProblem } from '../figures/reading';
 import { analyseCourseGaps, type CourseGaps } from '../prompts/courseGaps';
 import { itemPrompt } from '@/schema/fragment';
 import { coversTokens, normaliseTerm, termTokens } from '../grading/termMatch';
@@ -374,7 +374,8 @@ export function analyseCourseHealth(course: Course): CourseHealth {
     if (d?.kind !== 'process') continue;
     const words = [i.caption, i.why].filter(Boolean).join(' ');
     for (const tr of d.traces) {
-      const problem = readingProblems(words, d.time, cycleOf(tr.points), turns(tr.points))[0];
+      const about = wordsAbout(words, tr.label, d.traces.map((x) => x.label));
+      const problem = readingProblems(about, d.time, cycleOf(tr.points), turns(tr.points))[0];
       if (problem) {
         misread.push({ id: i.id, title: i.title, problem });
         break;
