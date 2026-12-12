@@ -261,7 +261,12 @@ export type Rect = { x: number; y: number; w: number; h: number };
 /** Where a ring's parts sit in a drawing this wide: their centres, the width each may take, and the drawing's height. */
 export function ringPositions(n: number, width: number, roomOutside = false) {
   const w = Math.max(width, 260);
-  const slot = Math.min(176, w * 0.36);
+  // With an odd count the last two parts sit side by side at the bottom, as
+  // far apart as 2·rx·sin(π/n): narrow the parts until that leaves room for
+  // the arrow between them (40px), or five steps on a phone touch and the
+  // arrow between them points the wrong way (a cycle on a 390px phone).
+  const k = n % 2 && n >= 5 ? 2 * Math.sin(Math.PI / n) : 0;
+  const slot = Math.max(84, Math.min(176, w * 0.36, k ? (k * (w / 2) - 40) / (1 + k / 2) : Infinity));
   // Parts linked both ways have a line on the outer side of the ring too,
   // and its label needs room between the ring and the drawing's edge.
   const margin = roomOutside ? Math.min(20, w * 0.05) : 0;

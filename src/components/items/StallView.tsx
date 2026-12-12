@@ -18,7 +18,8 @@ type Look = 'pick' | 'picked' | 'quiet' | 'on' | 'stuck' | 'never' | 'missed';
 const LOOK: Record<Look, string> = {
   // Blue while it can be tapped, as everything blue in the app can.
   pick: 'border-border-strong text-accent hover:text-accent-hover',
-  picked: 'border-text text-text',
+  // Filled, so a tired eye sees the pick at once, not just a darker line.
+  picked: 'rounded-t-sm border-accent bg-accent-light text-text',
   quiet: 'border-border text-text-3',
   on: 'border-text-3 text-text',
   stuck: 'border-warning text-warning',
@@ -111,7 +112,7 @@ export function StallView({ diagram, title, link: linkId, onDone }: { diagram: F
 
       {shown == null && (
         <>
-          <p className="mt-4 text-small text-text-2">{picked ? `Stuck at ${said(picked)}.` : 'Tap the step it gets stuck at.'}</p>
+          <p className="mt-4 text-small text-text-2">{picked ? `Your answer: ${said(picked)}. Run it to check.` : 'Tap the step it gets stuck at.'}</p>
           <div className="mt-3">
             <button type="button" className="press press-ink" disabled={!picked} onClick={() => setShown(0)}>
               {ring ? 'Run the cycle' : 'Run it'}
