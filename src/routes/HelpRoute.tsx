@@ -189,7 +189,8 @@ const SECTIONS: HelpSection[] = [
         raises or lowers what, <strong>Push a part</strong> up or down and watch which way each part
         goes, where the change turns over, and whether a loop pushes it back. A pathway with more
         than one route has <strong>Cut and send</strong>: cut a part, say what still gets through,
-        then send a signal and watch where it stops. A table can be filled in from its own values,
+        then send a signal and watch where it stops. Steps in order ask <strong>Where does it get stuck?</strong>: one
+        step fails, you tap where it stops, then run it and watch. A table can be filled in from its own values,
         and one with amounts can be seen on a scale and put in order. A decision tree can be
         walked one question at a time, and on a normal or T curve you drag the cut and watch the
         shaded area's probability change. Where the slides give a formula, move its inputs and the

@@ -1,4 +1,5 @@
 import type { GraphicItem, McqItem } from '@/schema/course';
+import { stallLink, stallQuestion } from './stall';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
 import { canFill, canRebuild, fillRows, narrowTarget, rebuildBlanks, sketchProcess } from './modes';
@@ -48,6 +49,8 @@ export type FigureAsk =
   | { kind: 'trace'; cut: string[] }
   /** A regulation figure pushed at one part: say which way each asked part goes, then watch the change spread (lib/figures/signs). */
   | { kind: 'push'; from: string; dir: 1 | -1; ask: string[]; whatIf?: number }
+  /** A chain or ring of steps with one blocked: tap where it gets stuck, then watch it run to the block (lib/figures/stall). */
+  | { kind: 'stall'; link: string }
   /** A table's things put in order of one amount, then seen on its scale (lib/figures/amounts). */
   | { kind: 'order'; row: number; rank: number[] }
   /** Which way an amount goes along the table's axis, and how fast when it is a clean law. */
@@ -65,7 +68,7 @@ export type FigureMcq = McqItem & {
 export const isFigureMcq = (item: unknown): item is FigureMcq => !!item && typeof item === 'object' && 'figure' in item && (item as { type?: unknown }).type === 'mcq';
 
 /** What is done on the figure itself rather than picked from options: drawn, placed, filled, ordered, traced, pushed. */
-const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'sketch', 'fill', 'order', 'trace', 'push'];
+const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'sketch', 'fill', 'order', 'trace', 'push', 'stall'];
 
 /**
  * A task done on a figure, not a multiple-choice question: its own kind
@@ -243,6 +246,12 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
   if ((diagram.kind === 'flow' || diagram.kind === 'cycle') && !asDecisionTree(diagram) && canRebuild(diagram)) {
     // Done on the figure, not chosen: the options only let every mode treat it as a question.
     out.push({ ...base(g, diagram, { kind: 'rebuild', blanks: rebuildBlanks(diagram) }, 'rebuild'), question: 'Put the names back in place.', options: ['Right', 'Not right'], correct_index: 0 });
+  }
+
+  if (diagram.kind === 'flow' || diagram.kind === 'cycle') {
+    // A plain chain or ring: block the step that moves it on, and say where it sticks.
+    const blocked = stallLink(diagram);
+    if (blocked) out.push({ ...base(g, diagram, { kind: 'stall', link: blocked.id }, 'stall'), question: stallQuestion(diagram, blocked), options: ['Right', 'Not right'], correct_index: 0 });
   }
 
   if (diagram.kind === 'process') {

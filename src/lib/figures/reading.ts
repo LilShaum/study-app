@@ -269,7 +269,7 @@ const SENTENCE = /(?<!\d)\.|\.(?!\d)|[;\n]/;
 const NEXT = /\b(next|another|following|second)\b/i;
 
 /** A label's words that can name it: four letters or more, cut to their first five, parentheses dropped. */
-const stems = (t: string) => (t.toLowerCase().replace(/\([^)]*\)/g, ' ').match(/[a-z]{4,}/g) ?? []).map((w) => w.slice(0, 5));
+export const stems = (t: string) => (t.toLowerCase().replace(/\([^)]*\)/g, ' ').match(/[a-z]{4,}/g) ?? []).map((w) => w.slice(0, 5));
 
 /**
  * The sentences of a figure's words that speak about one trace. On a plot

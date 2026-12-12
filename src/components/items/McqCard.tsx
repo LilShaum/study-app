@@ -11,7 +11,7 @@ import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
 import { SourceNote } from './SourceNote';
 import { IdeaNote } from './IdeaNote';
-import { isFigureMcq } from '@/lib/figures/questions';
+import { isFigureMcq, isFigureTask } from '@/lib/figures/questions';
 import { FigureQuestion } from './FigureQuestion';
 import { isChainMcq } from '@/lib/figures/chains';
 import { ChainQuestion } from './ChainQuestion';
@@ -33,7 +33,7 @@ interface McqCardProps {
   learning?: boolean;
   /** The explanation the question rests on: open after a miss, folded after a right answer (IdeaNote). */
   idea?: { title: string; text: string } | null;
-  /** For the figure tasks (rebuild, sketch, fill), which move on from their own result. A chosen answer moves on by the bar alone. */
+  /** For the figure tasks (rebuild, sketch, fill, …), which move on from their own result. A chosen answer moves on by the bar alone. */
   onNext?: () => void;
 }
 
@@ -43,7 +43,8 @@ export function McqCard(props: McqCardProps) {
   if (isFigureMcq(w) && w.figure.ask.kind === 'arrows' && w.figure.diagram.kind === 'mechanism') {
     return <ArrowsCard title={w.figure.title} question={w.question} diagram={w.figure.diagram} difficulty={w.difficulty} onAnswered={props.onAnswered} frame={props.frame} />;
   }
-  if (isFigureMcq(w) && (w.figure.ask.kind === 'rebuild' || w.figure.ask.kind === 'sketch' || w.figure.ask.kind === 'fill' || w.figure.ask.kind === 'order' || w.figure.ask.kind === 'trace' || w.figure.ask.kind === 'push')) {
+  // Every other task done on a figure: the one list in lib/figures/questions, so a new kind is never shown as choices.
+  if (isFigureTask(w)) {
     return <FigureTaskCard figure={w.figure} question={w.question} difficulty={w.difficulty} onAnswered={props.onAnswered} onNext={props.onNext} frame={props.frame} />;
   }
   return <ChoiceCard {...props} />;
