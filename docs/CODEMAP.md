@@ -100,7 +100,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FigureQuestion.tsx`: The figure a question is asked on (lib/figures/questions), above its options.
-- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, fill in a comparison, put amounts in order, say what gets through a cut, say which way a push goes.
+- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, fill in a comparison, put amounts in order, say what gets through a cut, say which way a push goes, say where a blocked sequence gets stuck.
 - `FillTableView.tsx`: Fill in a comparison (lib/figures/modes): the rows that tell the things apart are emptied, and their values set out below.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
@@ -125,6 +125,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `SketchView.tsx`: Sketch it first (lib/figures/modes): a graph over time with one measure hidden.
 - `SlidesCard.tsx`: Opens each Learn section with where it sits in the slides and what it builds to.
 - `SourceNote.tsx`: Shows the passage from the student's own notes that an item was made from.
+- `StallView.tsx`: One step of a chain or ring never happens: where does it get stuck?
 - `TraceView.tsx`: Send something through a pathway and cut parts of it, to see where it stops (lib/figures/trace).
 - `TreeView.tsx`: A tree set down the page instead of across it, since a tree spreads sideways faster than a phone is wide (eight ends in three questions).
 

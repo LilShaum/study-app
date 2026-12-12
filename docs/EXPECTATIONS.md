@@ -322,6 +322,12 @@ way each goes (lib/figures/chains), never a chain the lecture did not list.
 A pathway is asked as a lesion (Cut and send, lib/figures/trace): with
 two or more starts, which still get through a cut part; with one start
 that branches, which ends are still reached; never on a chain of causes.
+Steps in order (a cycle or a straight chain of four or more, one way
+through, nothing signed) are asked as a block (Where does it get stuck?,
+lib/figures/stall): the app picks the one cause near the middle whose label
+names something that can fail, not a condition or a plain "leads to", hides
+the causes, the student taps where it stops, and a run lights the steps up
+to that one, the rest left dark, with the stuck step's note.
 A figure whose links say what raises or lowers what (an `effect`, or a
 block), with at least one that lowers, can be pushed (lib/figures/signs,
 figure-foundation §17). In Learn, Push a part sits beside Cut and send:
@@ -603,7 +609,7 @@ sentence; the owner, 2026-11-03: "having it hidden is bad").
 Under a lecture's and a section's Practice row are one-tap links per kind
 (Multiple choice, On a diagram, Flashcards, Written answers, Terms,
 Problems: every card of that kind, in order; a task done on a figure, drawn,
-placed, filled, ordered or traced, is On a diagram, never Multiple choice,
+placed, filled, ordered, traced or blocked, is On a diagram, never Multiple choice,
 so Multiple choice and its header hold choices only) and the practice test. A sitting carries its
 choice in its link (`?p=`), so Continue and a reload keep it. Choices are
 remembered per lecture and per class (`lib/sessions/practiceChoice`, the

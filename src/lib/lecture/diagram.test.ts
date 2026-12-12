@@ -233,3 +233,21 @@ describe('placeLabels round a ring', () => {
     expect(gap).toBeGreaterThan(20);
   });
 });
+
+describe('ringPositions keeps the two bottom parts of an odd ring apart', () => {
+  // Five steps at a phone's width once sat 6px apart, and the arrow between
+  // the two at the bottom pointed back the way the cycle runs.
+  it.each([
+    [5, 320],
+    [5, 350],
+    [7, 350],
+    [5, 600],
+  ])('%i parts at %ipx', (n, W) => {
+    const { points, slot } = ringPositions(n, W);
+    const box = (i: number): Rect => ({ x: points[i].x - slot / 2, y: points[i].y - 20, w: slot, h: 40 });
+    const [a, b] = [Math.floor(n / 2), Math.floor(n / 2) + 1];
+    expect(box(a).x - (box(b).x + slot)).toBeGreaterThanOrEqual(n === 7 ? 25 : 38);
+    const shape = linkShape(box(a), box(b), { center: { x: W / 2, y: 150 } });
+    expect(shape.dir.x).toBeLessThan(0);
+  });
+});

@@ -19,6 +19,12 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-12',
+    items: [
+      'Steps in order, like a cycle, ask where it gets stuck when one step fails: tap the step, then run it and watch the rest stay dark.',
+    ],
+  },
+  {
     date: '2026-12-11',
     items: [
       'Reaction mechanisms are drawn like the textbook: skeletal, with real rings and zigzag chains, laid out by the app. For lectures made from now.',
