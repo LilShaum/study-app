@@ -303,8 +303,8 @@ card's "From your notes" line names its slide ("From your notes, slide
 A figure the generator marked as something to know that no question asks
 about is reported with the slides' findings (`untested-figures`). The app
 asks a few questions on a figure itself (lib/figures/questions: a
-what-if's consequence, a model's prediction, which phase a moment is in, a
-row that tells compared things apart), shown on the figure in Learn's
+what-if's consequence, a model's prediction, which phase a moment is in; never a
+comparison table's cell, which is memorising a grid, owner 2026-12-12), shown on the figure in Learn's
 Apply, Review, Practice and the test like any multiple choice, the figure
 still before the answer and alive in the asked case after; those do not
 stand in for the lecture's own questions on it. A mechanism is asked as

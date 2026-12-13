@@ -232,7 +232,12 @@ export function analyseCourseHealth(course: Course): CourseHealth {
       items: lists.map((c) => c.id),
     });
   }
-  const crowded = written.filter((w) => w.cards.length > WRITTEN_PER_SECTION);
+  // A study's write-up is left out of the count: the prompt writes one per
+  // taught study when the student's example questions ask to describe studies,
+  // so a section of three studies has three, in the exam's own format.
+  const crowded = written
+    .map((w) => ({ ...w, cards: w.cards.filter((c) => !c.tags?.some((t) => /^study:/i.test(t))) }))
+    .filter((w) => w.cards.length > WRITTEN_PER_SECTION);
   if (crowded.length) {
     findings.push({
       id: 'written-many',

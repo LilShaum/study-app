@@ -20,6 +20,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Question quality from PSYC 351, fixed and better, before the BIOL and STAT finals** (2026-12-13: "PLEASE ALSO MAKE SURE THE GOOD QUESTION SHIT FROM PSYC 351 THAT HAS BEEN FAILING IS FIXED AND EVEN BETTER"). Covers the logged flaws: reversal options, wrong-answer notes that diagnose, ungrounded / two-question / circular flashcards, Test 1 forms ignored, off-test filler, table-memorising questions (2026-12-12), one title pattern (2026-12-11). Each change and its reason in `docs/prompt-changelog.md`. In a PR; open until merged and live.
 - **Broad UI/UX craft knowledge, beyond the motion tips** (2026-12-06:
   "How can we get some good Claude skills and tips like this on other
   general ui/ux stuff that this doesn't cover", after sending ten motion

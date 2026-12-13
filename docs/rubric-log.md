@@ -5,6 +5,26 @@ the date, the prompt's commit, the source's profile, the measured scorecard,
 the judged scores with the ids of every 0, the time and size, and what it
 changed. Numbers and ids only: no lecture content, no slide text.
 
+## 2026-12-13 · PSYC Social Cognition pages 1–16: before/after the question-quality changes
+
+Source: the student's own notes (slides with handwriting), pages 1–16 of 45, one slice to save usage. Studies on, study guide and Test 1 key pasted, as on 2026-12-06. Before: the 2026-12-06 raw file (prompt `1e21297`), its items from pages 1–16. After: the PR on `claude/project-thread-17lfox`, Opus 5.5, PDF read as page images, raw reply untouched, 12 min. No OCR in the container this time, so quotes were not looked up word for word.
+
+| | Before | After |
+|---|---|---|
+| Items (MCQ / multi / flashcard / definition / explain / figure) | 114 (45 / 3 / 18 / 21 / 17 / 10) | 127 (52 / 8 / 18 / 23 / 16 / 10) |
+| Wrong-answer notes that diagnose ("picked by…") | 121 of 135 | 0 of 159 |
+| Test 1 forms in MCQs: blanks / NOT-EXCEPT / None-All / five options | 0 / 0 / 1 / 0 | 6 / 5 / 3 / 4 |
+| Studies with a "describe the study" written card | 2 of 7 | 5 of 5 |
+| Flashcards asking two things | 2 (f_phil_horses, f_nac_imaging) | 0 |
+| Cards on the scene-setting philosophers slide | 4 (2 MCQ, 2 flashcards) | 0 (one explain) |
+| Reversed option whose stem did not make direction matter | 1 (q_morris_compare) | 0 |
+| Circular or side-remark "why" flashcards | 4 (f_adrenal_cortex, f_olfactory, f_amygdala_nuclei, f_scr_why) | 2 (f_adrenal_cortex, f_scr_humans) |
+| "Pick the longest" right | n/a (slice) | 9% |
+| Difficulty easy / medium / hard | | 8% / 67% / 25% |
+| App findings | | 1 None-option with an empty note (q_threat_not) |
+
+Changed: `docs/prompt-changelog.md` 2026-12-13. Still open: the two why-cards above (a handwritten "since it's more reliable" and an etymology note became why-cards).
+
 ## 2026-12-06 · PSYC test 3: three lectures with the results chart prompt, raw
 
 Source: three PSYC lectures. Two are the student's own notes (slides with
