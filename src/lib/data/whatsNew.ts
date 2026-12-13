@@ -19,6 +19,12 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-13',
+    items: [
+      'Hand-made interactive figures, where you send a signal or run a cycle yourself, now work inside Learn and Diagrams.',
+    ],
+  },
+  {
     date: '2026-12-10',
     items: [
       'A cleaner look: one solid button for the next step, other actions as underlined words, flashcards on a soft rounded card, answers that open in place.',

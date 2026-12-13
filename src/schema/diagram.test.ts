@@ -245,3 +245,18 @@ describe('normalizeDiagram: curve', () => {
     expect(normalizeDiagram({ kind: 'curve', at: 12 })).toMatchObject({ at: [4, 4] });
   });
 });
+
+describe('interactive diagrams', () => {
+  it('keeps a spec whose kind the figure engine draws', () => {
+    const spec = { kind: 'cycle', title: 'A made-up cycle', steps: [] };
+    expect(normalizeDiagram({ kind: 'interactive', spec })).toEqual({ kind: 'interactive', spec });
+  });
+
+  it('drops a missing, malformed or unknown spec', () => {
+    expect(normalizeDiagram({ kind: 'interactive' })).toBeUndefined();
+    expect(normalizeDiagram({ kind: 'interactive', spec: 'cycle' })).toBeUndefined();
+    expect(normalizeDiagram({ kind: 'interactive', spec: [{ kind: 'cycle' }] })).toBeUndefined();
+    expect(normalizeDiagram({ kind: 'interactive', spec: { kind: 'nope' } })).toBeUndefined();
+    expect(normalizeDiagram({ kind: 'interactive', spec: { title: 'no kind' } })).toBeUndefined();
+  });
+});
