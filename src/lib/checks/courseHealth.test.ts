@@ -342,6 +342,12 @@ describe('analyseCourseHealth: questions to write out', () => {
     expect(find(h, 'written-many')?.items).toEqual(['c', 'd']);
     expect(find(analyseCourseHealth(course([long('a'), long('b')])), 'written-many')).toBeUndefined();
   });
+
+  it("leaves a study's write-up out of the count: one per taught study is the exam's own format", () => {
+    const long = (id: string) => written(id, `(1) ${id} happens because one thing leads to another. (2) And then it finishes for a stated reason.`);
+    const study = (id: string) => ({ ...long(id), tags: [`study:${id} (2001)`] });
+    expect(find(analyseCourseHealth(course([long('a'), study('b'), study('c'), study('d')])), 'written-many')).toBeUndefined();
+  });
 });
 
 describe('analyseCourseHealth — a question that asks two things', () => {
