@@ -46,7 +46,9 @@ the start of the next. Below is what the end of that lecture already covers.
    this lecture's topic), write items only for what it adds.
 3. Put the slides you skipped in \`metadata.source_pages.not_taught\`, e.g.
    { "range": "slides 1–6", "why": "repeat the end of ${previous.metadata.title}" }.
-4. A term from the previous lecture that this lecture uses may still appear
+4. Title this lecture in the same pattern as "${previous.metadata.title}"
+   (its own number, then its own topic), so my lectures line up.
+5. A term from the previous lecture that this lecture uses may still appear
    in this lecture's questions. It just does not get a second definition.
 ${allTerms.length ? `\nEvery term that lecture already defines: ${allTerms.join(', ')}.\n` : ''}
 ${lines.join('\n\n')}

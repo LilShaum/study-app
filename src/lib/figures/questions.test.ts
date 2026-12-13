@@ -43,10 +43,8 @@ describe('questions asked on a figure', () => {
     expect(figureQuestions(byId('g_rx')).filter((q) => q.figure.ask.kind === 'phase')).toHaveLength(0);
   });
 
-  it('asks a comparison only on rows that tell the things apart', () => {
-    const qs = figureQuestions(byId('g_sorts'));
-    expect(qs.map((q) => q.question)).toEqual(['Extra memory: “n”. Which is it?']);
-    expect(qs[0].options[qs[0].correct_index]).toBe('Merge sort');
+  it('never asks a comparison table one cell back: that is memorising a grid (owner, 2026-12-12)', () => {
+    expect(figureQuestions(byId('g_sorts'))).toHaveLength(0);
   });
 
   it('asks nothing of a figure that is only a picture, or one with nothing stated to ask', () => {
