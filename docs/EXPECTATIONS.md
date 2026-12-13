@@ -1242,7 +1242,12 @@ measured against.
   the PSYC study guide asks a study to be known (2026-12-06). Asked on, it
   hides the data until the student predicts the pattern, then the bars
   rise one after another, overlapping; or it shows the data and asks which
-  account they support. A figure with no drawing
+  account they support. An `interactive` diagram (2026-12-13) is a
+  hand-built figure from the figure gallery (docs/proposals/interactive.md),
+  `{kind: 'interactive', spec}` with the spec as the gallery writes it, drawn
+  by lib/figures/gallery/engine.js with its own controls and modes; the
+  generator does not write it yet, so it comes only from a file edited by
+  hand, and a spec the engine can't read says so in its place. A figure with no drawing
   leads with the first sentence of its `why` (its point) and folds the
   rest under "What the picture on slide N shows". Diagrams is a row among
   the ways to study on the lecture page (the fresh-eyes test, 2026-11-27,
