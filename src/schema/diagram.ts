@@ -119,7 +119,7 @@ export type CurveDiagram = {
  * written and drawn by the gallery's own engine; only its kind is checked.
  */
 export type InteractiveDiagram = { kind: 'interactive'; spec: Record<string, unknown> & { kind: InteractiveKind } };
-export const INTERACTIVE_KINDS = ['system', 'loop', 'model', 'simulate', 'process', 'cycle', 'narrow', 'linked', 'mechanism', 'spectrum', 'trace'] as const;
+const INTERACTIVE_KINDS = ['system', 'loop', 'model', 'simulate', 'process', 'cycle', 'narrow', 'linked', 'mechanism', 'spectrum', 'trace'] as const;
 export type InteractiveKind = (typeof INTERACTIVE_KINDS)[number];
 
 export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram | ModelDiagram | ProcessDiagram | MechanismDiagram | ResultsDiagram | InteractiveDiagram;
