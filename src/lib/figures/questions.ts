@@ -14,8 +14,8 @@ import { asDecisionTree } from '@/lib/lecture/diagram';
  * Each is an ordinary multiple-choice question (so every mode, the
  * schedule, "I don't know" and "not sure" already work on it) with a
  * `figure` that says what to draw and how. Made only from what the lecture
- * stated: a what-if's consequence, a phase's name, a model's prediction, a
- * comparison's cell. Nothing here is invented, so a figure the generator
+ * stated: a what-if's consequence, a phase's name, a model's prediction.
+ * Nothing here is invented, so a figure the generator
  * gave nothing to ask about gets no question.
  */
 
@@ -26,8 +26,6 @@ export type FigureAsk =
   | { kind: 'whatif'; index: number }
   /** A process stopped at a moment, its phases unnamed: which phase is it? */
   | { kind: 'phase'; at: number }
-  /** A comparison with one cell asked: which of the things has it? */
-  | { kind: 'compare'; row: number }
   /** A mechanism: the student pushes the arrows, step by step, and the engine marks them. */
   | { kind: 'arrows' }
   /** A study's results: predict the pattern before the data appear. */
@@ -144,18 +142,9 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
     );
   }
 
-  if (diagram.kind === 'compare' && diagram.columns.length >= 2) {
-    // A row whose cells all differ tells the things apart; one asked per such row.
-    diagram.rows.forEach((r, row) => {
-      if (out.length >= 2) return;
-      const vals = r.values.map((v) => v.trim().toLowerCase());
-      if (vals.some((v) => !v) || new Set(vals).size !== vals.length) return;
-      const col = row % diagram.columns.length;
-      const opts = withAnswer(diagram.columns[col].label, diagram.columns.filter((_, j) => j !== col).map((c) => c.label));
-      if (!opts) return;
-      out.push({ ...base(g, diagram, { kind: 'compare', row }, `compare-${row}`), question: `${r.label}: “${r.values[col]}”. Which is it?`, ...opts });
-    });
-  }
+  // A comparison table gets no questions of its own: asking one cell back is
+  // memorising a grid (owner, 2026-12-12). Questions the generator writes on it
+  // (`on_figure`) ask what a difference means.
 
   if (diagram.kind === 'mechanism') {
     // Drawn, not chosen: the options are only there so every mode can treat it as a question.
