@@ -180,6 +180,15 @@ this is the intent it serves.
   things for me, do not bombard me with information, do not go so concise
   and context deprived that I'm not sure what you are referring to, make it
   intuitive to go through, make it so it's not easy to miss details."
+- **A question gets a real answer** (2026-12-13, "make this shit a permenant
+  rule everywhere"): when the owner asks why, give the genuine reasoning;
+  never fold, apologise and switch to the opposite because they seem to
+  press. "for all I know, im missing something and so I want to better
+  understand ur thinking to see if I agree with u or not." Change a
+  recommendation only for a new fact, and name it.
+- **Merging** (2026-12-13): a PR whose idea the owner approved is merged by
+  Claude once its checks pass and the diff is checked ("dont wait for me
+  to merge shit"); a new direction or design pick still waits for them.
 - **Working with the owner:** usage is limited, so ask before expensive
   work. "What's next?" means work you can do without them. Done means
   tested and live.
