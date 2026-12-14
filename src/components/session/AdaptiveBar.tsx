@@ -1,14 +1,57 @@
+import type { Standing } from "@/lib/sessions/adaptivePick";
+
 /**
- * The adaptive quiz's line above the card (docs/proposals/zen.md): the note
- * once everything that was due at the start is done. Each answer is marked
- * as it is given, with its why and passage, so no list of misses is needed
- * (the owner, 2026-11-25, on a Missed list that only repeated that).
+ * The adaptive quiz's line above the card (docs/proposals/zen.md, the
+ * rebuild of 2026-12-14): how the cards the student chose stand, after
+ * every answer. Not asked yet, shaky (missed, unsure, or fading since),
+ * solid. The owner's quiz "covers the whole file": this is where that shows,
+ * as a hairline that inks in, in the page's own voice, not a game's meter.
  */
-export function AdaptiveBar({ dueDone }: { dueDone: boolean }) {
+export function AdaptiveBar({
+  cover,
+  onStop,
+}: {
+  cover: Record<Standing, number> | null;
+  onStop: () => void;
+}) {
+  if (!cover) return null;
+  const total = cover.new + cover.shaky + cover.solid;
+  if (!total) return null;
+  const pct = (n: number) => `${(n / total) * 100}%`;
   return (
-    <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border pb-2 text-small">
-      <span className="mark whitespace-nowrap text-text-3">Adaptive quiz</span>
-      {dueDone && <span className="text-text-3">Everything to review is done. Carry on, or stop here.</span>}
+    <div className="mb-4 border-b border-border pb-2" data-adaptive-bar>
+      <div
+        className="flex h-1.5 w-full rounded-full overflow-hidden bg-border"
+        aria-hidden="true"
+      >
+        <div
+          className="h-full bg-text transition-[width] duration-300 ease-out"
+          style={{ width: pct(cover.solid) }}
+        />
+        <div
+          className="h-full bg-accent transition-[width] duration-300 ease-out"
+          style={{ width: pct(cover.shaky) }}
+        />
+      </div>
+      <div className="mt-1.5 flex items-baseline gap-3">
+        <p className="flex min-w-0 flex-1 flex-wrap gap-x-3 text-xs tabular-nums text-text-3">
+          <span>
+            <span className="text-text">{cover.solid}</span> known
+          </span>
+          <span>
+            <span className="text-accent">{cover.shaky}</span> to revisit
+          </span>
+          <span>{cover.new} new</span>
+        </p>
+        {/* It never runs out: stopping is the way to its end, which says what moved. */}
+        <button
+          type="button"
+          onClick={onStop}
+          className="tap-safe shrink-0 text-xs text-text-2 underline decoration-border-strong underline-offset-4 hover:text-text"
+        >
+          Stop here
+        </button>
+      </div>
     </div>
   );
 }

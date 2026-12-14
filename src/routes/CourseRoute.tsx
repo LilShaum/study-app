@@ -600,11 +600,12 @@ export function CourseRoute() {
               use: 'In the order it was taught, beside your notes.',
             },
             {
-              // docs/proposals/zen.md: questions that keep coming, planned from where you are.
-              to: `/session/${id}/adaptive`,
+              // docs/proposals/zen.md: a quiz on any part, studied or not, picked
+              // after every answer. Its short setup remembers the last choice.
+              to: `/study/${id}/practice?for=adaptive`,
               label: 'Adaptive quiz',
-              unit: counts.due > 0 ? `${counts.due} to review` : null,
-              use: 'Questions keep coming, picked for where you need them.',
+              unit: null,
+              use: 'A quiz that follows how you answer, studied or not.',
             },
             {
               to: `/study/${id}/practice`,

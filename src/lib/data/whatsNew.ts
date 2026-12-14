@@ -19,6 +19,13 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-14',
+    items: [
+      'The adaptive quiz, rebuilt: any lecture or class, studied or not, each question picked from how you answer.',
+      'In the quiz, misses come back until right twice, what you know gets checked, and you tick the kinds and lectures.',
+    ],
+  },
+  {
     date: '2026-12-13',
     items: [
       'Lectures made from now ask questions in your real test\'s format, and each wrong answer\'s note says what is actually true.',
