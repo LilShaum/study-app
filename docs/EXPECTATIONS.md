@@ -513,33 +513,34 @@ unless Continue is pressed (store/resume resumesOnOpen).
 
 ### Adaptive quiz
 
-**Goal.** For once a lot has been covered: questions that keep coming,
-picked for where the student needs them, without choosing anything (the
-owner, 2026-11-20 and 2026-11-22; docs/proposals/zen.md). The master
-prompt's loop inside the app.
+**Goal.** A quiz, never a lesson (the owner, 2026-12-14: "the whole point is
+that based on how well u do, it adapts to what u need to focus on more either
+what u got wrong, or is weak, or u havent learned yet"; "all of this while
+still testing things you supposidly know"). Point it at any lecture or class,
+studied or not; it asks straight away and the why comes after each answer
+(docs/proposals/zen.md, "2026-12-14: the rebuild").
 
-**How it works.** A row on the lecture page and the class page ("Adaptive
-quiz"). It plans ten questions at a time (`buildSessionItems` 'adaptive'):
-what is due first, all of it up to the window less two slots for new cards,
-and at least three slots for due cards and past mistakes (five within a
-week of an exam); new cards only from sections already met (in Learn or
-before), picked at random, easier before harder; with nothing due or new
-left, what is held least well, so it keeps going. In the simulator it did a
-little worse than Today, alone or as extra time (sim/FINDINGS.md,
-2026-11-24), so Today stays the daily way in and the library's Review
-suggestion opens Today. Never a reading card. When
-three are left the next ten are planned (`session.topUp`), leaving out every
-card already in the sitting. A miss comes back three or so cards on (as in
-Learn's requeue). Marked as you go. The line above the card says when
-everything that was due at the start is done ("Carry on, or stop here").
-No list of misses: each answer already shows its why and passage (a
-Missed list was built and taken out, the owner, 2026-11-25). The counter
-has no total. On a class page the lectures are drawn from together
-(`initMixed`).
+**How it works.** The lecture and class pages' "Adaptive quiz" row opens a
+short setup (`PracticeRoute` with `?for=adaptive`): ticks for kinds and for
+lectures and sections, remembered per lecture and class
+(`arborous:practice-built:adaptive:…`), then Start. The session holds every
+card in scope (`buildSessionItems` 'adaptive', the whole pool) and the engine
+(`lib/sessions/adaptivePick` `pickNext`) picks one question after every
+answer: a miss back after 4 others, then about 10 later, put right only when
+right twice (`MISS_GAP`, `SECOND_GAP`); right but unsure back once (8 on);
+one in four (one in three within a week of an exam) a check on what was
+known before, old mistakes first, then most faded, then cards got right
+earlier in the sitting (12+ questions ago); the rest new cards from anywhere
+in scope, a section's apply-it questions held until something on that section
+was asked; with 4 misses open, checks instead of new cards when there are any;
+a card missed 3 times in a sitting, or a problem or several-point written
+answer, waits for a later day. Never the last two cards again. The bar above
+the card: known / to revisit / new over the chosen cards (`coverage`; a
+fresh-eyes student found "solid / shaky" unclear, 2026-12-14); Stop here
+ends it on "Stopped here" with those numbers and what changed. Marked as
+you go, progress shared with Learn and Today.
 
-**Not yet.** A miss re-asked by a different card on the same idea (the plan
-wants one; the same card is re-asked for now); "I wasn't sure" as half a
-miss.
+**Not yet.** A miss re-asked by a different card on the same idea.
 
 ### Practice
 

@@ -62,7 +62,7 @@ export function SessionRoute() {
   useLayoutEffect(() => {
     useSessionStore.getState().setPendingKind(kind ?? null);
     useSessionStore.getState().setPendingStudy(study);
-    useSessionStore.getState().setPendingPractice(mode === 'practice' ? decodeChoice(rawPractice) : null);
+    useSessionStore.getState().setPendingPractice(mode === 'practice' || mode === 'adaptive' ? decodeChoice(rawPractice) : null);
     useSessionStore.getState().setPendingMinutes(min);
   }, [kind, study, mode, rawPractice, min]);
 

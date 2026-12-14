@@ -15,10 +15,7 @@ import { twinsOf } from '@/lib/progress/linkedTerms';
 import { useCoursesStore } from './courses';
 import { onlyStudies } from '@/lib/lecture/studies';
 import { mixLectures } from '@/lib/sessions/mixLectures';
-import { ADAPTIVE_WINDOW } from '@/lib/sessions/buildSessionItems';
-
-/** The adaptive quiz plans its next window when this few cards are left. */
-const ADAPTIVE_TOP_UP = 3;
+import { coverage, pickNext, type Asked, type Candidate, type Standing } from '@/lib/sessions/adaptivePick';
 
 /**
  * When the current card was put in front of the student. Kept outside the
@@ -84,6 +81,16 @@ interface SessionState {
   lectures: string[] | null;
   /** True once the student has advanced past the last item. */
   finished: boolean;
+  /**
+   * The adaptive quiz: every card it may ask (lib/sessions/adaptivePick),
+   * each with its lecture in a class's sitting. `items` holds only what has
+   * been asked, and the next is picked as the last is left.
+   */
+  adaptivePool: SessionItem[];
+  /** How the adaptive quiz's cards stood as it began, for its end to compare. */
+  adaptiveStart: Record<Standing, number> | null;
+  /** Positions answered right but marked Not sure or "I wasn't sure": the adaptive quiz asks those again. */
+  unsure: Set<number>;
   /** True when this session started from a saved bookmark rather than item 1. */
   resumed: boolean;
 
@@ -140,8 +147,6 @@ interface SessionState {
    * answers.
    */
   record: (got: boolean, grade?: Grade, sure?: boolean) => void;
-  /** The adaptive quiz: plan the next window onto the end of the sitting. */
-  topUp: () => void;
   /** Learn only: put a missed card back a few cards on. */
   requeue: (index: number) => void;
   /** Take back a requeued copy that has not been reached, when a miss is overruled. */
@@ -202,9 +207,10 @@ const AGAIN_AFTER = 3;
 export const AGAIN_MAX = 3;
 
 /** The by-position answer records, renumbered after a card is added or taken out. */
-function shifted(s: { answeredIndices: Set<number>; results: Map<number, boolean> }, move: (n: number) => number) {
+function shifted(s: { answeredIndices: Set<number>; results: Map<number, boolean>; unsure?: Set<number> }, move: (n: number) => number) {
   return {
     answeredIndices: new Set([...s.answeredIndices].map(move)),
+    unsure: new Set([...(s.unsure ?? [])].map(move)),
     results: new Map([...s.results].map(([n, got]) => [move(n), got] as [number, boolean])),
   };
 }
@@ -296,6 +302,9 @@ const freshSitting = () => ({
   answeredIndices: new Set<number>(),
   results: new Map<number, boolean>(),
   finished: false,
+  unsure: new Set<number>(),
+  adaptivePool: [] as SessionItem[],
+  adaptiveStart: null as Record<Standing, number> | null,
 });
 
 /**
@@ -333,7 +342,7 @@ function listFor(
     pace: measuredPace(useStudyLogStore.getState().byCourse),
     kind: kind ?? undefined,
     onlyIds: onlyStudies(course, mode === 'practice' ? (practice?.study ?? null) : study),
-    ...(mode === 'practice' && practice
+    ...((mode === 'practice' || mode === 'adaptive') && practice
       ? {
           practice: {
             kinds: new Set(practice.kinds),
@@ -364,6 +373,9 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
   lectures: null,
   finished: false,
   resumed: false,
+  adaptivePool: [],
+  adaptiveStart: null,
+  unsure: new Set(),
   sectionId: null,
   pendingKind: null,
   setPendingKind: (kind) => set({ pendingKind: kind }),
@@ -420,6 +432,7 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
       startByCourse: { [courseId]: progress },
       lectures: null,
     });
+    if (mode === 'adaptive') startAdaptive(items);
   },
 
   initMixed: (courseId, lectures, mode, resume) => {
@@ -457,16 +470,19 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
       startByCourse,
       lectures: lectures.map(([id]) => id),
     });
+    if (mode === 'adaptive') startAdaptive(lists.flatMap((l) => l.items.map((i) => ({ ...i, _courseId: l.courseId }))));
   },
 
   current: () => get().items[get().index] ?? null,
   total: () => get().items.length,
-  hasNext: () => get().index < get().items.length - 1,
+  // The adaptive quiz never runs out while it has cards: the next is picked when asked for.
+  hasNext: () => get().index < get().items.length - 1 || (get().mode === 'adaptive' && get().adaptivePool.length > 0),
   hasPrev: () => get().index > 0,
 
   next: () => {
-    // The adaptive quiz plans its next window before the last one runs out.
-    if (get().mode === 'adaptive' && get().items.length - get().index <= ADAPTIVE_TOP_UP) get().topUp();
+    // The adaptive quiz picks the next question as the last is left, from
+    // every answer so far (lib/sessions/adaptivePick).
+    if (get().mode === 'adaptive' && get().index >= get().items.length - 1) appendAdaptive();
     if (!get().hasNext()) return false;
     logCurrentCard(get());
     set((state) => {
@@ -474,22 +490,6 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
       return { index, activeSectionId: state.items[index]?._sectionId ?? null };
     });
     return true;
-  },
-
-  topUp: () => {
-    const { courseId, items, lectures } = get();
-    if (!courseId) return;
-    const courses = useCoursesStore.getState().courses;
-    const ids = lectures ?? [courseId];
-    // Every card already in this sitting, by lecture: not planned again.
-    const lists = ids.flatMap((id) => {
-      const course = courses[id];
-      if (!course) return [];
-      const exclude = new Set(items.filter((i) => lectureOf(i, courseId) === id).map((i) => i.id));
-      return [{ courseId: id, ...listFor(id, course, 'adaptive', { resuming: false, kind: null, study: null, exclude }) }];
-    });
-    const more = lectures ? mixLectures(lists).slice(0, ADAPTIVE_WINDOW) : (lists[0]?.items ?? []);
-    if (more.length) set((s) => ({ items: [...s.items, ...more] }));
   },
 
   prev: () => {
@@ -518,7 +518,10 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
         ? { got: s.score.got + (got ? 1 : 0), missed: s.score.missed + (got ? 0 : 1) }
         : s.score,
     }));
+    if (sure === false) set((s) => ({ unsure: new Set(s.unsure).add(index) }));
     recordAnswer(lectureOf(item, courseId), item, got, got || grade === 'firm' ? grade : undefined, sure);
+    // The adaptive quiz brings a miss back by its own plan, from the answers.
+    if (state.mode === 'adaptive') return;
     // In Flashcards mode a Hard goes to the back of the deck too (the owner, 2026-12-06).
     if (!got || (grade === 'hard' && state.mode === 'flashcards')) get().requeue(index);
   },
@@ -606,6 +609,7 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     useProgressStore.getState().reviseResult(lecture, item.id, got);
     for (const twin of twinsOf(useCoursesStore.getState().courses, lecture, item.id))
       useProgressStore.getState().reviseResult(twin.courseId, twin.id, got);
+    if (state.mode === 'adaptive') return;
     if (got) get().unqueue(index);
     else get().requeue(index);
   },
@@ -614,6 +618,7 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     const { courseId, index } = get();
     const item = get().current();
     if (!item || !courseId || !get().answeredIndices.has(index)) return;
+    set((s) => ({ unsure: new Set(s.unsure).add(index) }));
     useStudyLogStore.getState().markUnsure(lectureOf(item, courseId), item.id);
   },
 
@@ -635,7 +640,11 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     keep.forEach((k, n) => {
       if (k) moved.set(n, to++);
     });
-    set((s) => ({ items: items.filter((_, n) => keep[n]), ...shifted(s, (n) => moved.get(n) ?? n) }));
+    set((s) => ({
+      items: items.filter((_, n) => keep[n]),
+      adaptivePool: s.adaptivePool.filter((i) => !same(i)),
+      ...shifted(s, (n) => moved.get(n) ?? n),
+    }));
   },
 
   askFirst: (sectionId) => {
@@ -731,6 +740,65 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
  * the student's other lectures. Every way of answering a card goes through
  * here: a study session (record, above) and a practice test (TestRoute).
  */
+/** The adaptive quiz's cards as the engine reads them, each with its record from before the sitting. */
+function adaptiveCandidates(): { cands: Candidate[]; examSoon: boolean; now: number } {
+  const { adaptivePool, startByCourse, courseId } = useSessionStore.getState();
+  const now = Date.now();
+  const courses = useCoursesStore.getState().courses;
+  const rules = new Map<string, ReturnType<typeof examRule> | null>();
+  const ruleFor = (lecture: string) => {
+    if (!rules.has(lecture)) {
+      const course = courses[lecture];
+      rules.set(lecture, course ? examRule(course, startByCourse[lecture] ?? {}, now) : null);
+    }
+    return rules.get(lecture) ?? null;
+  };
+  let examSoon = false;
+  const cands = adaptivePool
+    .filter((item) => !isSetAside(item, courseId))
+    .map((item) => {
+      const lecture = lectureOf(item, courseId ?? '');
+      const examAt = ruleFor(lecture)?.forItem(item.id) ?? null;
+      if (examAt != null && examAt > now && examAt - now <= 7 * 86_400_000) examSoon = true;
+      return { key: cardKey(item), item, record: startByCourse[lecture]?.[item.id], examAt };
+    });
+  return { cands, examSoon, now };
+}
+
+/** The sitting's questions so far, in order, as the engine reads them. */
+function adaptiveAsked(): Asked[] {
+  const { items, results, unsure } = useSessionStore.getState();
+  return items.map((item, n) => ({ key: cardKey(item), got: results.get(n) ?? null, unsure: unsure.has(n) }));
+}
+
+/** How the adaptive quiz's chosen cards stand now: not asked yet, shaky, solid. */
+export function adaptiveCoverage(): Record<Standing, number> {
+  const { cands, now } = adaptiveCandidates();
+  return coverage(cands, adaptiveAsked(), now);
+}
+
+/** Put the engine's next question at the end of the sitting. False when there is nothing to ask. */
+function appendAdaptive(): boolean {
+  const { cands, examSoon, now } = adaptiveCandidates();
+  const asked = adaptiveAsked();
+  const next = pickNext(cands, asked, { now, examSoon });
+  if (!next) return false;
+  // Asked before in this sitting: the tally counts first attempts only.
+  const times = asked.filter((a) => a.key === next.key).length;
+  const item: SessionItem = times ? { ...next.item, _again: times } : next.item;
+  useSessionStore.setState((s) => ({ items: [...s.items, item] }));
+  return true;
+}
+
+/** Begin an adaptive quiz on these cards: nothing asked yet, the first question picked. */
+function startAdaptive(pool: SessionItem[]): void {
+  useSessionStore.setState({ adaptivePool: pool, items: [], index: 0, resumed: false });
+  useSessionStore.setState({ adaptiveStart: adaptiveCoverage() });
+  appendAdaptive();
+  const first = useSessionStore.getState().items[0];
+  useSessionStore.setState({ activeSectionId: first?._sectionId ?? null });
+}
+
 function recordAnswer(courseId: string, item: { id: string; type: string }, got: boolean, grade?: Grade, sure?: boolean): void {
   recordAnswers([{ courseId, item, got, grade, sure }]);
 }

@@ -36,14 +36,6 @@ export const STUDY_MODES = [
 ] as const;
 export type StudyMode = (typeof STUDY_MODES)[number];
 
-/** The adaptive quiz plans this many questions at a time (the owner, 2026-11-22: "thinks of it in batches of 10"). */
-export const ADAPTIVE_WINDOW = 10;
-/** Of each window, the slots for what is fading and past mistakes; more within a week of an exam. */
-export const ADAPTIVE_REVIEW = 3;
-const ADAPTIVE_REVIEW_NEAR_EXAM = 5;
-/** Of each window, the slots kept for new cards while anything new is left. */
-export const ADAPTIVE_NEW_MIN = 2;
-
 /**
  * The first cards of a list that fit in `minutes`, at the seconds each takes
  * (measured on this device when there is enough, lib/scheduling/today.ts). Always at
@@ -587,57 +579,22 @@ export function buildSessionItems(
   // points in the simulator (sim/FINDINGS.md). A card is asked when it is due.
 
   /**
-   * The adaptive quiz (docs/proposals/zen.md): the next window of
-   * ADAPTIVE_WINDOW questions, planned from where the student is now. The
-   * master prompt's mix (the owner's, 2026-11-20): what is fading and past
-   * mistakes in a few slots, more as an exam nears; the rest cards never
-   * answered, picked at random rather than in the lecture's order (the
-   * owner, 2026-11-22: "mixed by default"), the easier before the harder;
-   * then, with nothing due or new left, what is held least well, so the
-   * questions keep coming. A miss is re-asked a few cards on by the session
-   * (store/session requeue), not here. Never a reading card.
+   * The adaptive quiz (docs/proposals/zen.md): every card it may ask, in the
+   * scope and kinds the student chose (`practice`; its "which" and order are
+   * not used). The engine (lib/sessions/adaptivePick) picks from these one
+   * at a time, after every answer. Studied or not: it is a quiz, never a
+   * lesson (the owner, 2026-12-14). Never a reading card.
    */
-  const adaptiveWindow = (list: SessionItem[]): SessionItem[] => {
-    const left = (i: SessionItem) => !exclude?.has(i.id);
-    const pool = asRecall(list).filter(isGradable).filter(left);
-    const answered = (i: SessionItem) => {
-      const r = progress?.[i.id];
-      return !!r && r.got + r.missed > 0;
-    };
-    const due = dueFirst(list).filter(left);
-    const dueIds = new Set(due.map((i) => i.id));
-    const mistakes = pool.filter((i) => !dueIds.has(i.id) && missedIds?.has(i.id));
-    // New cards only from sections already met (some card answered, in Learn
-    // or here): the quiz is "for once a lot has been covered" (the owner,
-    // 2026-11-22), and drawing on sections never studied put every card in
-    // front of the student cold. In the simulator that took a steady student
-    // from 47% to 19% on the exam, and kept Learn from ever teaching those
-    // sections (sim/FINDINGS.md, 2026-11-24).
-    const met = new Set(pool.filter(answered).map((i) => i._sectionId));
-    const fresh = shuffle(pool.filter((i) => !answered(i) && met.has(i._sectionId)));
-    const rest = weakestFirst(pool.filter((i) => answered(i) && !dueIds.has(i.id) && !missedIds?.has(i.id)), now, progress);
-    // Within a week of an exam, review takes more of each window.
-    const examSoon = pool.some((i) => {
-      const at = exam?.forItem(i.id) ?? null;
-      return at != null && at > now && at - now <= 7 * 86_400_000;
-    });
-    // What is due goes first, all of it up to the window less a couple of
-    // new cards: a card is worth most asked when it is due, and three slots
-    // a window let the due ones pile up (the simulator, 2026-11-24: seven
-    // points below Review). Past mistakes not yet due take the review share.
-    const newRoom = fresh.length ? ADAPTIVE_NEW_MIN : 0;
-    const reviewSlots = Math.max(examSoon ? ADAPTIVE_REVIEW_NEAR_EXAM : ADAPTIVE_REVIEW, Math.min(due.length, ADAPTIVE_WINDOW - newRoom));
-    const review = [...due, ...mistakes];
-    const picked = review.slice(0, reviewSlots);
-    const rank = (i: SessionItem) => ({ easy: 0, medium: 1, hard: 2 })[('difficulty' in i && i.difficulty) || 'medium'] ?? 1;
-    const news = fresh.slice(0, ADAPTIVE_WINDOW - picked.length).sort((a, b) => rank(a) - rank(b));
-    const window = [...picked, ...news];
-    for (const more of [review.slice(reviewSlots), rest]) {
-      for (const i of more) if (window.length < ADAPTIVE_WINDOW && !window.includes(i)) window.push(i);
-    }
-    // Reviews among the new, not in a block; one fact never twice in a row.
-    return spaced(shuffle(window));
-  };
+  const adaptivePool = (list: SessionItem[]): SessionItem[] =>
+    asRecall(list)
+      .filter(isGradable)
+      .filter((i) => !exclude?.has(i.id))
+      .filter((i) => {
+        if (!practice) return true;
+        const k = kindOfItem(i);
+        if (!k || !practice.kinds.has(k)) return false;
+        return !practice.sectionIds || practice.sectionIds.has(i._sectionId);
+      });
 
   switch (mode) {
     case 'quiz':
@@ -804,7 +761,7 @@ export function buildSessionItems(
       items = shuffle(asRecall(items).filter((i) => missedIds?.has(i.id)));
       break;
     case 'adaptive':
-      items = adaptiveWindow(items);
+      items = adaptivePool(items);
       break;
     case 'browse':
       // Browse renders straight from course.sections and only uses this

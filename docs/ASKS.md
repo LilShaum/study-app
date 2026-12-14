@@ -217,6 +217,11 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   taken out (it only repeated what each answer already shows; the owner
   meant "easier than implementing a way to see them all at once", 2026-11-25).
   Held on the branch until part 4 ("Hold off again until 4 is done"); part 4 live 2026-11-28 (PR #9).
+  2026-12-11/14: the owner, it must quiz any file studied or not, never teach
+  first, adapt to wrong / weak / unasked and keep checking what is known, with
+  ticks for which items and lectures; the batches were only the chat's limit.
+  Rebuilt 2026-12-14 (docs/proposals/zen.md, "the rebuild"): one question at a
+  time, picked after every answer.
 - **The ways to study fit together, audited as a whole** (2026-11-22: "make
   sure it fits nicely into the ecosystem with the other modes and the daily
   things … would the daily studying be more fitting to be the learn daily

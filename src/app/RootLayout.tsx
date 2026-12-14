@@ -17,7 +17,7 @@ import { pageName, useProfileStore } from '@/store/profile';
  * cannot forget to set it and leave the head lying.
  */
 function useLocationName(): string {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const name = useProfileStore((s) => s.name);
   const params = useParams();
   const id = params.id;
@@ -35,18 +35,23 @@ function useLocationName(): string {
   if (pathname.startsWith('/shared/')) return 'Shared lecture';
   if (pathname.startsWith('/class/') && params.code) {
     if (/^\/class\/[^/]+\/test$/.test(pathname)) return `${params.code} · Practice test`;
-    if (/^\/class\/[^/]+\/practice$/.test(pathname)) return `${params.code} · Practice`;
+    if (/^\/class\/[^/]+\/practice$/.test(pathname)) return `${params.code} · ${practiceName(search)}`;
     return params.code;
   }
   if (pathname.startsWith('/session/')) return title ?? 'Session';
   if (pathname.includes('/progress')) return title ? `${title} · Progress` : 'Progress';
   if (pathname.includes('/diagrams')) return title ? `${title} · Diagrams` : 'Diagrams';
   if (pathname.endsWith('/glossary')) return title ? `${title} · Glossary` : 'Glossary';
-  if (pathname.endsWith('/practice')) return title ? `${title} · Practice` : 'Practice';
+  if (pathname.endsWith('/practice')) return title ? `${title} · ${practiceName(search)}` : practiceName(search);
   if (/^\/study\/[^/]+\/test$/.test(pathname)) return title ? `${title} · Practice test` : 'Practice test';
   if (pathname.endsWith('/set-aside')) return title ? `${title} · Set aside` : 'Set aside';
   if (title) return title;
   return 'The library';
+}
+
+/** The Practice page, or the adaptive quiz's setup on it ("?for=adaptive"). */
+function practiceName(search: string): string {
+  return new URLSearchParams(search).get('for') === 'adaptive' ? 'Adaptive quiz' : 'Practice';
 }
 
 /**
@@ -55,7 +60,7 @@ function useLocationName(): string {
  * all reading "BIOL 365" tells them apart no better than "Arborous" did.
  */
 function useTabTitle(here: string): void {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { id } = useParams();
   const title = useCoursesStore((s) => (id ? s.courses[id]?.metadata.title : undefined));
   let name: string | null = here === 'The library' ? null : pathname === '/help' ? 'Help' : here;
@@ -63,7 +68,7 @@ function useTabTitle(here: string): void {
     if (pathname.includes('/progress')) name = `${title} · Progress`;
     else if (pathname.includes('/diagrams')) name = `${title} · Diagrams`;
     else if (pathname.endsWith('/glossary')) name = `${title} · Glossary`;
-    else if (pathname.endsWith('/practice')) name = `${title} · Practice`;
+    else if (pathname.endsWith('/practice')) name = `${title} · ${practiceName(search)}`;
     else if (/^\/study\/[^/]+\/test$/.test(pathname)) name = `${title} · Practice test`;
     else if (pathname.endsWith('/set-aside')) name = `${title} · Set aside`;
     else name = title;

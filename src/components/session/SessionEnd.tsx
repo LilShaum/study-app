@@ -13,6 +13,7 @@ import { CourseTree } from '@/components/CourseTree';
 import { RichText } from '@/components/items/RichText';
 import { MixedLectures } from './MixedLectures';
 import { MODE_LABELS, type CardMode } from './cardModes';
+import type { Standing } from '@/lib/sessions/adaptivePick';
 
 interface SessionEndProps {
   mode: CardMode;
@@ -28,6 +29,8 @@ interface SessionEndProps {
   mixedClass: string | undefined;
   appointment: string | null;
   moreDue: number;
+  /** The adaptive quiz: how the chosen cards stood when it began, and now. */
+  adaptiveChange?: { before: Record<Standing, number>; after: Record<Standing, number> } | null;
   nextPractice: { title: string; to: string; count: number } | null;
   nextSection: { id: string; title: string } | null;
   nextCourse: CourseToday | null;
@@ -53,6 +56,7 @@ export function SessionEnd({
   mixedClass,
   appointment,
   moreDue,
+  adaptiveChange,
   nextPractice,
   nextSection,
   nextCourse,
@@ -117,13 +121,27 @@ export function SessionEnd({
           what comes next, facing the tree that grew. */}
       <div className={spreadEnd ? 'flex min-w-0 flex-col items-start border-l border-border pl-10 text-left' : 'contents'}>
       <h1 className={`${mixedClass || spreadEnd ? '' : 'mt-5 '}font-display text-title font-semibold text-text`}>
-        {MODE_LABELS[mode]} finished
+        {mode === 'adaptive' ? 'Stopped here' : `${MODE_LABELS[mode]} finished`}
       </h1>
       <div className="mt-3 flex justify-center gap-5 text-small tabular-nums">
         <span className="text-success">{score.got} correct</span>
         <span className="text-error">{score.missed} missed</span>
         {attempted > 0 && <span className="text-text-2">{pct}%</span>}
       </div>
+      {adaptiveChange && (
+        // What the quiz moved: the owner's "covers the whole file", in numbers.
+        <p className="mt-3 flex flex-wrap justify-center gap-x-4 text-small tabular-nums text-text-2">
+          {(['solid', 'shaky', 'new'] as const).map((k) => {
+            const d = adaptiveChange.after[k] - adaptiveChange.before[k];
+            return (
+              <span key={k}>
+                <span className="text-text">{adaptiveChange.after[k]}</span> {k === 'new' ? 'new' : k === 'solid' ? 'known' : 'to revisit'}
+                {d !== 0 && k !== 'new' && <span className="text-text-3"> ({d > 0 ? '+' : ''}{d})</span>}
+              </span>
+            );
+          })}
+        </p>
+      )}
       {mixedClass && <MixedLectures classCode={mixedClass} />}
       {appointment && <p className="mt-3 max-w-prose text-small text-text-2">{appointment}</p>}
       {moreDue > 0 && (

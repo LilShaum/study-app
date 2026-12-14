@@ -37,7 +37,7 @@ const MODE_ROWS: { name: string; what: string; scored: boolean }[] = [
   },
   {
     name: 'Adaptive quiz',
-    what: 'Questions keep coming for as long as you want, ten planned at a time from where you are: what is fading or you got wrong before first, then questions you have not answered yet from parts you have already studied, in no fixed order, easier before harder. For a lecture you have not studied, use Learn first. A question you miss comes back a few questions later. When everything to review is done, it says so: carry on, or stop. On a class page it draws from every lecture of the class.',
+    what: 'A quiz on any lecture or class, studied or not, that follows how you answer. Pick the kinds of question and the lectures or sections; it remembers your choice. Questions come one at a time and never teach first: the why and the slide show after you answer. A miss comes back a few questions later and again later on, until you get it right twice; one you were unsure of comes back once; new ones keep coming in; and about one in four checks something you already know, so it stays. With several misses open it checks what you know instead of adding more. The bar on top shows your choice as known, to revisit and new. It never runs out: Stop here shows what moved.',
     scored: true,
   },
   {

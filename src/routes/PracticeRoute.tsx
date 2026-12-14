@@ -122,8 +122,11 @@ function itemsFor(
  */
 export function PracticeRoute() {
   const { id, code } = useParams<{ id?: string; code?: string }>();
-  // A fresh page for each lecture and class, so one's choices never carry to the other.
-  return <PracticePage key={id ? `lecture:${id}` : `class:${code ?? ''}`} />;
+  const [params] = useSearchParams();
+  const adaptive = params.get('for') === 'adaptive';
+  // A fresh page for each lecture and class, so one's choices never carry to
+  // the other; and for the adaptive quiz's setup, which keeps its own.
+  return <PracticePage key={`${adaptive ? 'adaptive:' : ''}${id ? `lecture:${id}` : `class:${code ?? ''}`}`} />;
 }
 
 function PracticePage() {
@@ -141,7 +144,15 @@ function PracticePage() {
     () => (id ? (course ? [[id, course]] : []) : code ? lecturesOf(courses, code) : []),
     [id, code, course, courses],
   );
-  const scope = id ? `lecture:${id}` : `class:${code ?? ''}`;
+  /**
+   * "?for=adaptive": the adaptive quiz's setup (docs/proposals/zen.md, the
+   * rebuild of 2026-12-14), the same ticks for kinds and sections without
+   * Practice's cards and order, which the quiz decides answer by answer. The
+   * owner, 2026-12-14: "at least basic qol and customization … what items and
+   * from what lectures". It remembers the last choice, so it is usually Start.
+   */
+  const adaptive = params.get('for') === 'adaptive';
+  const scope = `${adaptive ? 'adaptive:' : ''}${id ? `lecture:${id}` : `class:${code ?? ''}`}`;
   const present = useMemo(() => kindsIn(lectures.map(([, c]) => c)), [lectures]);
   const studies = useMemo(
     () => lectures.flatMap(([courseId, c]) => studiesIn(c).map((s) => ({ ...s, courseId, lecture: lectureName(c.metadata.title, code) }))),
@@ -176,7 +187,13 @@ function PracticePage() {
     }
   }, [scope, kinds, which, order, soon, where, study]);
 
-  const choice: PracticeChoice = { kinds, which, order, ...(where ? { where } : {}), ...(study ? { study } : {}) };
+  const choice: PracticeChoice = {
+    kinds,
+    // The quiz draws on every card in scope, in its own order.
+    ...(adaptive ? { which: ALL_WHICH, order: 'mixed' as const } : { which, order }),
+    ...(where ? { where } : {}),
+    ...(study ? { study } : {}),
+  };
 
   // Per lecture: the sitting as chosen, and the same with each row's own
   // choice opened up, so every tick can say how many cards it holds.
@@ -203,7 +220,7 @@ function PracticePage() {
     });
     // The choice's parts are what it depends on; `choice` itself is new each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lectures, byCourse, now, kinds, which, where, study]);
+  }, [lectures, byCourse, now, kinds, which, where, study, adaptive]);
 
   const test = useMemo(() => {
     const scopes = lectures.map(([courseId, c]) => ({ courseId, course: c, covers: 'all' as const }));
@@ -230,7 +247,12 @@ function PracticePage() {
   const reached = counts.filter((c) => c.n > 0);
   const first = reached[0];
   const mixing = !id && order === 'mixed' && reached.length > 1;
-  const to = first ? choiceLink(first.lid, choice, id ? undefined : code, mixing) : '';
+  const to = !first
+    ? ''
+    : adaptive
+      ? // The quiz draws on every lecture ticked at once.
+        choiceLink(first.lid, choice, id ? undefined : code, !id && reached.length > 1).replace('/practice?', '/adaptive?') + (id ? '' : '&from=class')
+      : choiceLink(first.lid, choice, id ? undefined : code, mixing);
   const firstTitle = first ? lectureName(courses[first.lid]?.metadata.title ?? '', code) : '';
 
   const classCode = course ? classOf(course) : code;
@@ -291,8 +313,13 @@ function PracticePage() {
       : `${lecturesChosen} of ${lectures.length} lectures, ${sectionsChosen} of ${sectionsTotal} sections`;
 
   const orderUse = ORDERS.find((o) => o.value === order)?.use;
-  const status =
-    !kinds.length || !which.length
+  const status = adaptive
+    ? !kinds.length
+      ? 'Tick at least one kind.'
+      : n === 0
+        ? 'No card matches these ticks.'
+        : `${plural(n, 'card')} to draw from: ${PRACTICE_KINDS.filter((k) => kinds.includes(k.value)).map((k) => k.label.toLowerCase()).join(', ')}${reached.length > 1 ? `, across ${reached.length} lectures` : ''}.`
+    : !kinds.length || !which.length
       ? 'Tick at least one kind and one set of cards.'
       : n === 0
         ? 'No card matches these ticks.'
@@ -325,16 +352,18 @@ function PracticePage() {
           ← {code}
         </Link>
       )}
-      <h1 className="mt-4 font-display text-display font-semibold text-text">Practice</h1>
+      <h1 className="mt-4 font-display text-display font-semibold text-text">{adaptive ? 'Adaptive quiz' : 'Practice'}</h1>
       {!id && (
         <p className="mark mt-1 text-text-3">
           {code} · {lectures.length} lecture{lectures.length === 1 ? '' : 's'}
         </p>
       )}
       <p className="mt-2 max-w-prose text-small text-text-2">
-        Each answer is marked as you give it.
+        {adaptive
+          ? 'Questions keep coming, picked from how you answer. Misses and unsure answers come back, new ones come in, and what you know is checked now and then. Studied or not.'
+          : 'Each answer is marked as you give it.'}
       </p>
-      {nothingStudied && (
+      {nothingStudied && !adaptive && (
         <p className="mt-3 max-w-prose text-small text-text-2">
           Nothing studied yet. Start with{' '}
           <Link to={id ? `/session/${id}/learn` : `/class/${encodeURIComponent(code!)}`} className="text-accent underline-offset-4 hover:underline">
@@ -345,8 +374,8 @@ function PracticePage() {
       )}
       {id && classCode && classSize > 1 && (
         <p className="mt-3 text-small text-text-2">
-          Or practise every lecture in {classCode}:{' '}
-          <Link to={`/class/${encodeURIComponent(classCode)}/practice`} className="text-accent underline-offset-4 hover:underline">
+          {adaptive ? 'Or quiz' : 'Or practise'} every lecture in {classCode}:{' '}
+          <Link to={`/class/${encodeURIComponent(classCode)}/practice${adaptive ? '?for=adaptive' : ''}`} className="text-accent underline-offset-4 hover:underline">
             the whole class
           </Link>
           .
@@ -355,7 +384,7 @@ function PracticePage() {
     </>
   );
 
-  const readyList = presets.length > 0 && (
+  const readyList = !adaptive && presets.length > 0 && (
     <section className="mt-6">
       <h2 className="mark mb-1 text-text-3">Ready-made</h2>
       <ul className="border-t border-border">
@@ -384,11 +413,11 @@ function PracticePage() {
   const kindsTicks = (
     <Ticks label="Kinds" options={kindOptions} value={kinds} onToggle={(v) => setKinds((ks) => toggle(ks, v))} stacked={wide} />
   );
-  const whichTicks = (
+  const whichTicks = !adaptive && (
     <Ticks label="Cards" options={whichOptions} value={which} onToggle={(v) => setWhich((ws) => toggle(ws, v))} stacked={wide} />
   );
 
-  const orderRow = (
+  const orderRow = !adaptive && (
     <div className={`flex flex-col gap-y-1 ${wide ? '' : 'sm:flex-row sm:items-baseline sm:gap-x-3'}`}>
       <span className={`mark shrink-0 text-text-3 ${wide ? '' : 'sm:w-20'}`}>Order</span>
       <div className="min-w-0">
@@ -510,7 +539,7 @@ function PracticePage() {
     </div>
   );
 
-  const testBlock = (
+  const testBlock = !adaptive && (
     <section className="mt-10 border-t border-border pt-5">
       <h2 className="mark text-text-3">Practice test</h2>
       <p className="mt-2 max-w-prose text-small text-text-2">
@@ -548,12 +577,12 @@ function PracticePage() {
             aria-label="What you have picked"
             className="sticky top-6 flex max-h-[calc(100vh-3rem)] w-[22rem] shrink-0 flex-col self-start pt-1"
           >
-            <h2 className="mark mb-1 shrink-0 text-text-3">Your sitting</h2>
+            <h2 className="mark mb-1 shrink-0 text-text-3">{adaptive ? 'Your quiz' : 'Your sitting'}</h2>
             <ul className="shrink-0 border-t border-border">
               {line('Gives', <span className="font-display text-heading tabular-nums">{n}</span>)}
               {line('Kinds', kinds.length ? kindOptions.filter((k) => kinds.includes(k.value)).map((k) => k.label).join(', ') : 'None')}
-              {line('Cards', which.length ? whichOptions.filter((w) => which.includes(w.value)).map((w) => w.label).join(', ') : 'None')}
-              {line('Order', ORDERS.find((o) => o.value === order)?.label)}
+              {!adaptive && line('Cards', which.length ? whichOptions.filter((w) => which.includes(w.value)).map((w) => w.label).join(', ') : 'None')}
+              {!adaptive && line('Order', ORDERS.find((o) => o.value === order)?.label)}
               {studyName && line('Studies', studyName)}
             </ul>
             <h3 className="mark mb-1 mt-4 shrink-0 text-text-3">{whereLine}</h3>
@@ -577,7 +606,7 @@ function PracticePage() {
             {head}
             {readyList}
             <section className="mt-8">
-              <h2 className="mark mb-1 text-text-3">Choose it yourself</h2>
+              <h2 className="mark mb-1 text-text-3">{adaptive ? 'What it asks from' : 'Choose it yourself'}</h2>
               <div className="space-y-6 border-y border-border py-5">
                 <div className="grid grid-cols-2 gap-x-10">
                   {kindsTicks}
@@ -600,7 +629,7 @@ function PracticePage() {
       {head}
       {readyList}
       <section className="mt-8">
-        <h2 className="mark mb-1 text-text-3">Choose it yourself</h2>
+        <h2 className="mark mb-1 text-text-3">{adaptive ? 'What it asks from' : 'Choose it yourself'}</h2>
         <div className="space-y-5 border-y border-border py-5">
           {kindsTicks}
           {whichTicks}
