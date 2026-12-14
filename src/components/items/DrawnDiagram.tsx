@@ -7,6 +7,7 @@ import { ModelView } from './ModelView';
 import { ProcessView } from './ProcessView';
 import { MechanismFigure } from './MechanismFigure';
 import { ResultsView } from './ResultsView';
+import { InteractiveFigure } from './InteractiveFigure';
 
 /**
  * A diagram the app draws from the generator's description
@@ -35,6 +36,7 @@ type Box = { x: number; y: number; w: number; h: number };
 export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number> };
 
 export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
+  if (diagram.kind === 'interactive') return <InteractiveFigure diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'compare') return <CompareView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;

@@ -111,7 +111,18 @@ export type CurveDiagram = {
   /** Let the student switch which area is shaded (a p-value's side follows H₁). */
   choose_side: boolean;
 };
-export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram | ModelDiagram | ProcessDiagram | MechanismDiagram | ResultsDiagram;
+/**
+ * A hand-built interactive figure in the gallery's spec format
+ * (lib/figures/gallery): break a part, push a variable round a loop, scrub a
+ * process, slide a model, narrow down, step a cycle. Written by hand for one
+ * student's files, not by the generator, so its spec is passed through as
+ * written and drawn by the gallery's own engine; only its kind is checked.
+ */
+export type InteractiveDiagram = { kind: 'interactive'; spec: Record<string, unknown> & { kind: InteractiveKind } };
+const INTERACTIVE_KINDS = ['system', 'loop', 'model', 'simulate', 'process', 'cycle', 'narrow', 'linked', 'mechanism', 'spectrum', 'trace'] as const;
+export type InteractiveKind = (typeof INTERACTIVE_KINDS)[number];
+
+export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram | ModelDiagram | ProcessDiagram | MechanismDiagram | ResultsDiagram | InteractiveDiagram;
 
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined);
 
@@ -140,6 +151,14 @@ function normalizeCurve(d: Record<string, unknown>): CurveDiagram | undefined {
   return { kind: 'curve', dist, mean, sd, df, shade, at, symmetric, variable, compare_z: dist === 't' && d.compare_z === true, choose_side: d.choose_side === true };
 }
 
+function normalizeInteractive(d: Record<string, unknown>): InteractiveDiagram | undefined {
+  const spec = d.spec;
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return undefined;
+  const k = (spec as { kind?: unknown }).kind;
+  if (!(INTERACTIVE_KINDS as readonly unknown[]).includes(k)) return undefined;
+  return { kind: 'interactive', spec: spec as InteractiveDiagram['spec'] };
+}
+
 /** Turns what the generator wrote into something the app can draw, or `undefined`. */
 export function normalizeDiagram(raw: unknown): Diagram | undefined {
   const kind = raw && typeof raw === 'object' ? (raw as { kind?: unknown }).kind : undefined;
@@ -148,6 +167,7 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
   if (kind === 'process') return normalizeProcess(raw as Record<string, unknown>);
   if (kind === 'mechanism') return normalizeMechanism(raw as Record<string, unknown>);
   if (kind === 'results') return normalizeResults(raw as Record<string, unknown>);
+  if (kind === 'interactive') return normalizeInteractive(raw as Record<string, unknown>);
   const parsed = RawDiagramSchema.safeParse(raw);
   if (!parsed.success) return undefined;
   const d = parsed.data;

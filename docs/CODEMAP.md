@@ -104,6 +104,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
 - `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/sessions/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
+- `InteractiveFigure.tsx`: A hand-built interactive figure (schema/diagram InteractiveDiagram), drawn by the figure gallery's engine into a box the engine owns.
 - `ItemRenderer.tsx`: Picks the right card for an item by its type.
 - `McqCard.tsx`: Shows a multiple choice question, shuffles the options, and marks the pick with its reasons.
 - `MechanismFigure.tsx`: A mechanism where it is read or browsed: stepped through with its arrows, and, where the figure is live, "Push the arrows yourself" to draw them.

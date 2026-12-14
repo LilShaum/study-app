@@ -26,6 +26,15 @@ export const WHATS_NEW: Change[] = [
     ],
   },
   {
+    date: '2026-12-13',
+    items: [
+      'Lectures made from now ask questions in your real test\'s format, and each wrong answer\'s note says what is actually true.',
+      'Flashcards made from now ask one clear thing, with no cards on scene-setting slides.',
+      'No more questions that ask you to recall one cell of a table.',
+      'Hand-made interactive figures, where you send a signal or run a cycle yourself, now work inside Learn and Diagrams.',
+    ],
+  },
+  {
     date: '2026-12-10',
     items: [
       'A cleaner look: one solid button for the next step, other actions as underlined words, flashcards on a soft rounded card, answers that open in place.',

@@ -303,8 +303,8 @@ card's "From your notes" line names its slide ("From your notes, slide
 A figure the generator marked as something to know that no question asks
 about is reported with the slides' findings (`untested-figures`). The app
 asks a few questions on a figure itself (lib/figures/questions: a
-what-if's consequence, a model's prediction, which phase a moment is in, a
-row that tells compared things apart), shown on the figure in Learn's
+what-if's consequence, a model's prediction, which phase a moment is in; never a
+comparison table's cell, which is memorising a grid, owner 2026-12-12), shown on the figure in Learn's
 Apply, Review, Practice and the test like any multiple choice, the figure
 still before the answer and alive in the asked case after; those do not
 stand in for the lecture's own questions on it. A mechanism is asked as
@@ -1243,7 +1243,12 @@ measured against.
   the PSYC study guide asks a study to be known (2026-12-06). Asked on, it
   hides the data until the student predicts the pattern, then the bars
   rise one after another, overlapping; or it shows the data and asks which
-  account they support. A figure with no drawing
+  account they support. An `interactive` diagram (2026-12-13) is a
+  hand-built figure from the figure gallery (docs/proposals/interactive.md),
+  `{kind: 'interactive', spec}` with the spec as the gallery writes it, drawn
+  by lib/figures/gallery/engine.js with its own controls and modes; the
+  generator does not write it yet, so it comes only from a file edited by
+  hand, and a spec the engine can't read says so in its place. A figure with no drawing
   leads with the first sentence of its `why` (its point) and folds the
   rest under "What the picture on slide N shows". Diagrams is a row among
   the ways to study on the lecture page (the fresh-eyes test, 2026-11-27,
