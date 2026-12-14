@@ -36,16 +36,16 @@ export const MISS_GAP = 4;
 /** Questions between a miss's first right re-test and its second. */
 export const SECOND_GAP = 10;
 /** Questions before an unsure right answer is asked again. */
-export const SHAKY_GAP = 8;
+const SHAKY_GAP = 8;
 /** One question in this many checks what is already known. */
 export const CHECK_EVERY = 4;
-export const CHECK_EVERY_NEAR_EXAM = 3;
+const CHECK_EVERY_NEAR_EXAM = 3;
 /** With this many misses still open, no new cards while anything known can be checked instead. */
 export const OPEN_MISS_BRAKE = 4;
 /** A card missed this many times in one sitting is left for a later day, as in Learn (store/session AGAIN_MAX). */
-export const MISSES_PER_SITTING = 3;
+const MISSES_PER_SITTING = 3;
 /** A card got right this sitting can be checked again this many questions later. */
-export const RECHECK_AFTER = 12;
+const RECHECK_AFTER = 12;
 
 /** A card the quiz may ask: its identity in the sitting, the card, and its record before the sitting. */
 export interface Candidate {
@@ -76,14 +76,14 @@ export type SittingMark = Open | Settled;
  * a list memorised on the spot (as Learn's re-ask, store/session requeue):
  * those wait for a later day.
  */
-export function retestable(item: SessionItem): boolean {
+function retestable(item: SessionItem): boolean {
   if (item.type === 'problem') return false;
   if (item.type === 'flashcard' && (answerPoints(item)?.points.length ?? 0) >= 2) return false;
   return true;
 }
 
 /** What this sitting has made of each card it asked, from its answers in order. */
-export function sittingMarks(asked: readonly Asked[], byKey: ReadonlyMap<string, Candidate>): Map<string, SittingMark> {
+function sittingMarks(asked: readonly Asked[], byKey: ReadonlyMap<string, Candidate>): Map<string, SittingMark> {
   const marks = new Map<string, SittingMark>();
   const missCount = new Map<string, number>();
   let n = 0;
@@ -118,7 +118,7 @@ function isMissed(r: ItemResult | undefined): boolean {
 const answeredBefore = (c: Candidate) => !!c.record && c.record.got + c.record.missed > 0;
 
 /** Where a card stands now: this sitting's mark if it has one, else its record. */
-export function standing(c: Candidate, mark: SittingMark | undefined, now: number): Standing {
+function standing(c: Candidate, mark: SittingMark | undefined, now: number): Standing {
   if (mark) return mark.kind === 'solid' ? 'solid' : 'shaky';
   if (!answeredBefore(c)) return 'new';
   if (isMissed(c.record) || isDueFor(c.record, now, c.examAt)) return 'shaky';
