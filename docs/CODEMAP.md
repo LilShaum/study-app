@@ -128,7 +128,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 
 The study screen: the card session, browsing, the rail and glossary.
 
-- `AdaptiveBar.tsx`: The adaptive quiz's line above the card (docs/proposals/zen.md): the note once everything that was due at the start is done.
+- `AdaptiveBar.tsx`: The adaptive quiz's line above the card (docs/proposals/zen.md, the rebuild of 2026-12-14): how the cards the student chose stand, after every answer.
 - `BrowseItem.tsx`: The form without its own box: inside a sheet the sheet is the page.
 - `BrowseSession.tsx`: Browse mode: every item of a lecture in order, with section navigation, editable in place.
 - `cardHelpers.ts`: What the card session works out about a card: when it comes back, its explanation, a short name for it.
@@ -156,7 +156,7 @@ Zustand stores: lectures, progress, the study log, settings. Everything saved on
 - `progress.ts`: Records, per item, how often the student got it right or wrong and the memory state behind it.
 - `reminders.ts`: What the student wants to be reminded of (docs/proposals/notifications.md).
 - `resume.ts`: Stores a bookmark per course so Continue returns to where each study mode left off.
-- `session.ts`: The adaptive quiz plans its next window when this few cards are left.
+- `session.ts`: When the current card was put in front of the student.
 - `studyLog.ts`: What studying actually looks like on this device: how long cards take, and how answers go after a gap.
 - `syncMeta.ts`: When each course was last changed or deleted on this device, for sync.
 - `theme.ts`: The store for light or dark mode, or following the operating system.
@@ -194,6 +194,7 @@ When things come back: the memory model, Today and its minutes, exams, reminders
 
 What a sitting asks and in what order: Learn steps, Practice, the practice test, mixed lectures.
 
+- `adaptivePick.ts`: The adaptive quiz's engine (docs/proposals/zen.md, "2026-12-14: the rebuild").
 - `buildSessionItems.ts`: Builds the list of cards for a sitting in each study mode: Learn, Practice, Review, Today and the rest.
 - `learnSteps.ts`: Learn, in steps.
 - `mixLectures.ts`: One lecture's practice list, as its own session would ask it.
