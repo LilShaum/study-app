@@ -256,6 +256,13 @@ this is the intent it serves.
   piece ... not a one and done"). New items go next to what they build on,
   core idea then applied, with explanations that point to the neighbouring
   idea.
+- **Build it in before bolting it on** (2026-12-14: "instead of ...
+  sticking on whole new individual features ... see first ... if we can
+  cleanly, efficiently, and effectively integrate it"). Before any change
+  stands alone, look for the existing part it can join, judged by at least
+  three tests: clean (breaks no other system), efficient (no bloat, above
+  all in the prompt, so the AI's effort goes where it matters), effective
+  (no worse than the other routes, ideally better for what it touches).
 
 **Part 4 codes** (2026-11-25): if the owner types `P4-1`, `P4-2` or `P4-3`,
 read `docs/proposals/part4-brief.md` and do that stage.
