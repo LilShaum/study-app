@@ -263,6 +263,12 @@ this is the intent it serves.
   three tests: clean (breaks no other system), efficient (no bloat, above
   all in the prompt, so the AI's effort goes where it matters), effective
   (no worse than the other routes, ideally better for what it touches).
+- **Read his long messages like a poet's** (2026-12-15: "really analyze
+  my yapping sessions like im a poet or philosopher ... why i use so many
+  adjectives or descriptive words, dont just take them at face value").
+  Each descriptive word is reaching for something: work out what and why
+  before writing a rule, a brief or a roadmap line, and keep that meaning
+  in it. A summary that drops it is how his visions get flattened.
 
 **Part 4 codes** (2026-11-25): if the owner types `P4-1`, `P4-2` or `P4-3`,
 read `docs/proposals/part4-brief.md` and do that stage.
