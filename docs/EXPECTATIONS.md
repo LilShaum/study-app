@@ -281,7 +281,10 @@ option that has none), a wrong option's short reason that only says the
 notes don't mention it (`rationale-cites-source`: Fix says what is wrong
 about the subject), questions that ask two things at once ("What happens,
 and how else…?", `two-questions`; "…, and why?" is one: Fix splits it,
-2026-10-26), questions to write out that are lists (names,
+2026-10-26; a second part that follows from the first, shown by a right
+answer joined with "so", "because", "which" or a colon, and one question
+asked of two things to compare, pass: the owner wants integrated
+questions, 2026-12-14), questions to write out that are lists (names,
 labels or questions, nothing explaining why or how: `written-list`) or crowd a section past two (`written-many`), which
 Fix turns into multiple choice, terms never defined, sections that only test recall, figures the AI could not read,
 and sections with far fewer or far more items for their slides than the
