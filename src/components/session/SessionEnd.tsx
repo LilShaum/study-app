@@ -190,7 +190,7 @@ export function SessionEnd({
             Next: {nextSection.title}
           </Link>
         )}
-        {missedNow > 0 && (
+        {missedNow > 0 && mode !== 'adaptive' && (
           <button
             type="button"
             onClick={retryMissed}

@@ -130,7 +130,7 @@ function sittingMarks(asked: readonly Asked[], byKey: ReadonlyMap<string, Candid
       marks.set(a.key, park ? { kind: 'missed' } : { kind: 'miss', streak: 0, dueAt: n + MISS_GAP });
     } else if (was?.kind === 'miss') {
       marks.set(a.key, was.streak >= 1 ? { kind: 'solid', at: n, rechecks: 0, fixed: true } : { kind: 'miss', streak: 1, dueAt: n + SECOND_GAP });
-    } else if (a.unsure) {
+    } else if (a.unsure && was?.kind !== 'shaky') {
       marks.set(a.key, { kind: 'shaky', dueAt: n + SHAKY_GAP });
     } else if (was?.kind === 'solid') {
       // A recheck passed: the next one waits longer.
@@ -215,7 +215,8 @@ export function pickNext(
     .sort((a, b) => (a.m.kind === b.m.kind ? 0 : a.m.kind === 'miss' ? -1 : 1) || a.m.dueAt - b.m.dueAt);
   if (ready.length) return ready[0].c;
 
-  const unasked = cands.filter((c) => !marks.has(c.key));
+  // Fresh too: a skipped card has no mark, and must not come straight back.
+  const unasked = cands.filter((c) => !marks.has(c.key) && fresh(c));
   const newOnes = unasked.filter((c) => !answeredBefore(c));
   // 2. A check on what is known, only where one is worth it: a standing
   // mistake from before; a card put right this sitting whose growing gap has
@@ -257,6 +258,10 @@ export function pickNext(
   // With the brake on and nothing known to check, a new card rather than a
   // miss asked again before its time.
   if (newOnes.length) {
+    // A miss first pulls in one other question from its slide, so the idea
+    // is met again from another side rather than the same card recalled.
+    const sib = siblingOfMiss(asked, byKey, open, newOnes);
+    if (sib) return sib;
     const touched = new Set(cands.filter((c) => marks.has(c.key) || answeredBefore(c)).map((c) => sectionOf(c)));
     const easyFirst = newOnes.filter((c) => phaseOfItem(c.item) !== 'apply' || touched.has(sectionOf(c)));
     const from = easyFirst.length ? easyFirst : newOnes;
@@ -281,8 +286,43 @@ export function pickNext(
   if (soonest) return soonest.c;
   const lastAsked = new Map<string, number>();
   asked.forEach((x, i) => lastAsked.set(x.key, i));
-  const oldest = cands.filter(fresh).sort((a, b) => (lastAsked.get(a.key) ?? -1) - (lastAsked.get(b.key) ?? -1))[0];
-  return oldest ?? cands[0];
+  // A card parked after three misses waits for a later day, unless it is all there is.
+  const notParked = cands.filter((c) => fresh(c) && marks.get(c.key)?.kind !== 'missed');
+  const oldest = (notParked.length ? notParked : cands.filter(fresh)).sort((a, b) => (lastAsked.get(a.key) ?? -1) - (lastAsked.get(b.key) ?? -1))[0];
+  const last = asked.at(-1)?.key;
+  return oldest ?? cands.find((c) => c.key !== last) ?? cands[0];
+}
+
+/**
+ * One card never asked from the same slide as a miss still open, the latest
+ * miss first; none once a card from that slide has been asked since the
+ * miss, so one miss brings one more question on it, not the whole slide.
+ */
+function siblingOfMiss(
+  asked: readonly Asked[],
+  byKey: ReadonlyMap<string, Candidate>,
+  open: readonly { c: Candidate; m: Open }[],
+  newOnes: readonly Candidate[],
+): Candidate | null {
+  const openMiss = new Set(open.filter((e) => e.m.kind === 'miss').map((e) => e.c.key));
+  if (!openMiss.size) return null;
+  const slideOf = (c: Candidate | undefined) => {
+    const p = c && 'source_page' in c.item && typeof c.item.source_page === 'string' ? c.item.source_page.trim() : '';
+    return c && p ? `${c.item._courseId ?? ''}\u0000${p}` : null;
+  };
+  const doneSlides = new Set<string>();
+  for (let i = asked.length - 1; i >= 0; i--) {
+    const a = asked[i];
+    const slide = slideOf(byKey.get(a.key));
+    if (!slide) continue;
+    if (a.got === false && openMiss.has(a.key) && !doneSlides.has(slide)) {
+      const pick = newOnes.find((c) => slideOf(c) === slide && phaseOfItem(c.item) !== 'apply')
+        ?? newOnes.find((c) => slideOf(c) === slide);
+      if (pick) return pick;
+    }
+    doneSlides.add(slide);
+  }
+  return null;
 }
 
 function sectionOf(c: Candidate): string {

@@ -545,9 +545,17 @@ answer, waits for a later day. Never the last two cards again. The bar above
 the card: known / to revisit / new over the chosen cards (`coverage`; a
 fresh-eyes student found "solid / shaky" unclear, 2026-12-14); Stop here
 ends it on "Stopped here" with those numbers and what changed. Marked as
-you go, progress shared with Learn and Today.
+you go, progress shared with Learn and Today. A miss brings in one card not
+yet asked from the same slide (`source_page`) as the next new card, so the
+idea is met from another side, never the whole slide. A skipped card is not
+asked again straight away; an unsure card comes back once, not each time it
+is answered unsure; a parked card is not drawn again when new cards run out.
+No "Try the missed again" at the end (the quiz brings misses back itself),
+and the quiz never saves a bookmark over the lecture's Learn one. A reload
+starts a new sitting: every answer is already saved, only the sitting's
+plan is lost.
 
-**Not yet.** A miss re-asked by a different card on the same idea.
+**Not yet.** A term linked across lectures can be asked once in each.
 
 ### Practice
 
