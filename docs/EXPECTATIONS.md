@@ -50,8 +50,10 @@ These hold for every feature.
   tells nothing: one generated lecture had every right answer first. A
   question that comes back has its right answer in a new place
   (`orderForShowing`): a plain reshuffle repeated it one time in four. A
-  practice test keeps one order through a reload. An option that points at
-  the others ("all of the above", "A and C") keeps the written order.
+  practice test keeps one order through a reload. An option that names
+  others by letter ("A and C") keeps the written order; "all/none of the
+  other options" is shuffled out of the way and always goes last
+  (`optionOrder.ts`).
 
 **Content** (the owner's rules, 2026-10-13 to 10-15)
 
@@ -100,16 +102,19 @@ file in one AI chat.
 
 The file can carry `metadata.notes_for_student`: what the AI needs the
 student to check (a note that disagreed with its slide and which was used,
-slides missing from what was sent). Shown once as "Notes from the AI" on
-import, and under About this lecture. Questions have four options, five at
+slides missing from what was sent). On import a one-line notice with Read
+(`notesFromAI.ts`), and in full as "Notes from the AI" under About this
+lecture. Questions have four options, five at
 most; "None of the other options" and "All of the other options" are
 allowed and shown last (prompt round of 2026-11-22,
 docs/proposals/prompt-rewrite.md). Example questions the student gives
 (a past test, a study guide) set the types and style of the questions; an
 explanation says why the answer is right, never the answer again; the
 prompt's guide to types is guidance the AI may depart from where another
-type tests better (the owner, 2026-11-22). The same rules reach the Add,
-Add questions, Fix and even-out prompts.
+type tests better (the owner, 2026-11-22). The same rules reach the Add and
+Add questions prompts; Fix carries the quality bar only, even-out has its
+own short rules, and Add explanations carries the explain and narration
+rules.
 
 **Which class** (2026-11-25): from the library, step 1 first asks which
 class it is for (the classes in the library, Another to type a code, or
@@ -166,7 +171,7 @@ the AI): ticked, the prompt asks for an explanation for every key and
 supporting idea the slides state without the how or why, a figure note for
 every figure, and a gloss for each unexplained term, all labelled
 "Outside the slides" and none scored (lib/prompts/moreContext).
-"My exams ask about the studies on the slides" is off unless ticked
+"My exams ask about the studies in my material" is off unless ticked
 (the owner, 2026-10-26: in depth by default wasted their usage on a class
 that never asks): ticked, each study is taught in full (question, method,
 result, what it shows) and one the slides only cite is filled in from the
@@ -238,7 +243,7 @@ existing ones are known.
 **How it works.** A prompt with the lecture's excerpts and the course
 check's gaps as priorities: sparse sections first, thin key terms, an MCQ
 mix that is too easy, too few gradable items. What to make starts at
-multiple choice and flashcards, with problems too in a lecture that has
+multiple choice, select-all and flashcards, with problems too in a lecture that has
 them; written answers only when ticked.
 
 **Working means.** New angles on the same material, never rewordings of
@@ -310,8 +315,8 @@ still before the answer and alive in the asked case after; those do not
 stand in for the lecture's own questions on it. A mechanism is asked as
 arrows to push (lib/figures/mechanism checks what the arrows do, in any
 order, and explains a step that breaks chemistry), right only if every
-step was right first time; the practice test leaves it out, since it marks
-at the end. Where a figure's `joins` names a connection the lecture makes,
+step was right first time; the practice test leaves it out, with the
+rebuild and sketch tasks, since it marks at the end. Where a figure's `joins` names a connection the lecture makes,
 the app finds its steps through the figures' shared `term`s and asks which
 way each goes (lib/figures/chains), never a chain the lecture did not list.
 
@@ -380,8 +385,9 @@ on, so a sitting runs on the keyboard alone (the owner, 2026-12-07, which
 replaces 2026-11-20's "Enter only checks"). A held key's repeats and a
 second press within 350ms of the check are ignored, so a double tap cannot
 skip the feedback; a focused button keeps its own Enter; → moves on too. The pause between steps
-and sections has ← Back, to the card that ended the step, beside Next and
-Stop here (the owner, 2026-11-20).
+and sections has ← Last card, to the card that ended the step, beside Next
+("Next step", "Next section" or "Start learning") and Stop here (the owner,
+2026-11-20; "Last card" because the page's own ← Back leaves the sitting).
 
 Prev (in any sitting) goes back to a card as it was left: the option
 picked in the order shown, the words written, the verdict and the why, for
@@ -470,8 +476,9 @@ questions, and a card on it (most of its words in the explanation) never
 comes a step before it. One that names no term is read with the first card
 it teaches, or first of all. A card whose answer it prints waits at least
 five cards, as after a definition. It does not change which terms place the
-cards, nor count toward a section's density in the lecture check. Skip the
-reading leaves explanations out; Review and Practice never show them.
+cards, nor count toward a section's density in the lecture check. Questions
+first ("Read it already?") leaves explanations out; Review and Practice never
+show them.
 
 A card that practises a worked example (most of its words in the example)
 comes after the example, never a step before it. So does a problem: the
@@ -509,7 +516,8 @@ two-card dead ends.
 whichever way it is opened again (Back, Learn on the lecture page, a reload
 after switching apps), and says so, with Start from the beginning. Today
 does the same within the day. Practice modes reshuffle, so they start fresh
-unless Continue is pressed (store/resume resumesOnOpen).
+unless Continue is pressed (store/resume resumesOnOpen); a reload soon after
+leaving resumes any mode (store/resume `RELOAD_KEEPS_MS`).
 
 ### Adaptive quiz
 
@@ -534,8 +542,8 @@ where one is worth it: a standing mistake from before, a card put right this sit
 (after a miss or unsure) 15 then about 37 questions on, what the memory model
 says is fading by the exam, a card right first time 25 then about 62 on, every
 gap stretched or shrunk by how that section is going this sitting (x0.5 at
-none right, about x1.2 at 70%, x2 at all right); at most two rechecks a
-sitting; new cards drawn more from the sections going worst, and never a card held well and not due (the
+none right, about x1.2 at 70%, x2 at all right); at most two rechecks of a
+card a sitting (`MAX_RECHECKS`); new cards drawn more from the sections going worst, and never a card held well and not due (the
 owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere
 in scope, a section's apply-it questions held until something on that section
@@ -567,14 +575,14 @@ bus. Each answer is marked as it is given (docs/proposals/practice.md).
 on its page under Today (on the class page it was a link inside a
 sentence; the owner, 2026-11-03: "having it hidden is bad").
 
-- **Ready-made** sittings on top, one tap each, with their counts: Due
-  now (weakest first), Mistakes, Flashcards (Anki's way: every flashcard
+- **Ready-made** sittings on top, one tap each, with their counts: To
+  review (weakest first), Mistakes, Flashcards (Anki's way: every flashcard
   already met that is due or a mistake, weakest first, then up to ten new
   in the lecture's order; `PracticeChoice.newCap`), and Problems when
   there are any.
 - **Choose it yourself**: ticks for the kinds (multiple choice, flashcards,
   written answers, terms, problems; written answers apart from flashcards
-  and unticked by default), ticks for which cards (due now, mistakes,
+  and unticked by default), ticks for which cards (to review, mistakes,
   new, already strong: any of them), ticks for the sections, and for a
   class each lecture with its sections, behind one line ("3 of 12
   sections"). Studies, when there are any: every card, every study's, or
@@ -646,8 +654,9 @@ is.
 Answers are given at the end, always: nothing is marked while it is taken,
 and an answer can be changed (feedback held to the end of a test teaches
 as well as or better than feedback after each answer, and any feedback
-beats none: docs/evidence.md). The setup says where marking as you go is:
-"Want each answer marked as you give it? That is Practice." The end gives
+beats none: docs/evidence.md). Help says where marking as you go is:
+"Want each answer marked as you give it? That is Practice." (the test's
+setup does not). The end gives
 the score, each section weakest first, and every miss with its reasons and
 the passage; a written answer is ticked point by point there first, and a
 missed one shows each point ✓ or ✗; a missed problem names the mistake
@@ -802,8 +811,9 @@ so. A lecture with code in its strings reads, pasted or uploaded.
 
 **How it works.** Each card's memory is R = exp(−t/S); it is due below
 0.75. A right answer grows S more the more had faded; a flip card's Hard
-grows it half as much (Flip cards). A miss resets to the strength of first
-learning and is due again after about 3 hours. The forgetting rate is fitted to the student's own
+grows it half as much (Flip cards). A miss halves the card's strength (a
+floor of 1 day; `LAPSE_KEEPS`), and the catch-up rule brings it back after
+about 3 hours (`CATCH_UP_HOURS`). The forgetting rate is fitted to the student's own
 answers as they build up, starting from the default (`lib/scheduling/personalScale.ts`),
 and card times are measured on the device.
 
@@ -843,8 +853,7 @@ class heads its lectures: a lecture's dots drag it anywhere, under another
 class too, which moves it there; a class's dots move it with its lectures;
 tapping a name opens rename, move and put away. It replaced two kinds of
 row each with its own grip and EDIT, which the owner found "broken and
-weird". It
-turns the list into rows with a grip to drag and Edit. The lecture order is
+weird". The lecture order is
 the courses record's own order (store/courses `reorder`), so every list
 that walks it follows: library, class page, Today, practice, exams, numbers.
 The class order and what is put away live in store/library, synced as one
@@ -983,6 +992,9 @@ removed lecture keeps its days, class code and title (studyLog `retire`,
 kept by sync), so its time stays under its class. No streak nudges, no
 forecast ahead.
 
+**Working means.** "2 of the last 3 days" for a student who began three
+days ago; a finished class removed from the library still counts.
+
 ### Settings
 
 **What it is for.** One place for everything a student sets once (the
@@ -1001,9 +1013,6 @@ What's new: `#/help?s=new` opens that section). `#/sync` opens Settings.
 
 **Working means.** The theme, the name and the account are found without
 being told where; nothing set once sits on a page that shows something else.
-
-**Working means.** "2 of the last 3 days" for a student who began three
-days ago; a finished class removed from the library still counts.
 
 ### Reminders
 
