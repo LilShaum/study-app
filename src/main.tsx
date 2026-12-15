@@ -15,6 +15,7 @@ import { applyPersonalScale } from '@/lib/scheduling/personalScale';
 import { watchStatusBar } from '@/lib/ui/statusBarFallback';
 import { watchForUpdates } from '@/lib/data/appUpdate';
 import { guardLaunch } from '@/lib/ui/crashGuard';
+import { watchInputModality } from '@/lib/ui/inputModality';
 import '@/styles/index.css';
 
 // Let the storage layer surface write failures (quota, blocked site data)
@@ -32,6 +33,7 @@ watchForRestore();
 // After a restore in this tab: says so, with Undo.
 announceRestore();
 startAutoSync();
+watchInputModality();
 watchStatusBar();
 // A new deploy reaches an app left open for days (lib/data/appUpdate).
 watchForUpdates();
