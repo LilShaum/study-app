@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemResult } from '@/store/progress';
 import type { SessionItem } from './buildSessionItems';
-import { CHECK_EVERY, coverage, MISS_GAP, OPEN_MISS_BRAKE, pickNext, SECOND_GAP, type Asked, type Candidate } from './adaptivePick';
+import { coverage, MISS_GAP, OPEN_MISS_BRAKE, pickNext, SECOND_GAP, type Asked, type Candidate } from './adaptivePick';
 
 const NOW = new Date('2026-12-14T10:00:00').getTime();
 const DAY = 86_400_000;
@@ -62,9 +62,9 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     expect(asked.filter((a) => a.key === target)).toHaveLength(2);
   });
 
-  it('checks what was known before about one question in four, most faded first', () => {
+  it('checks what was known before, most faded first (one in six while every answer is right)', () => {
     const cands = [...fresh(30), known('k-faded', 30), known('k-recent', 1)];
-    const asked = run(cands, CHECK_EVERY * 2, () => true);
+    const asked = run(cands, 12, () => true);
     const checks = asked.filter((a) => a.key.startsWith('k-'));
     expect(checks.map((c) => c.key)).toEqual(['k-faded', 'k-recent']);
   });
@@ -108,6 +108,50 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     const asked = run(fresh(80), 40, (_c, t) => t < 15);
     const firstRight = new Set(asked.slice(0, 15).map((a) => a.key));
     expect(asked.slice(15).some((a) => firstRight.has(a.key))).toBe(true);
+  });
+
+  it('rechecks a card got right at gaps that grow (the owner, 2026-12-15)', () => {
+    const cands = fresh(200);
+    const right = (key: string): Asked => ({ key, got: true, unsure: false });
+    // All right, so on fire: the first recheck of a card right first time is about 50 on.
+    const asked: Asked[] = [right('s1q0'), ...cands.slice(1, 53).map((c) => right(c.key))];
+    expect(pickNext(cands.slice(0, 53), asked.slice(0, 40), { now: NOW, rand: () => 0 })?.key).not.toBe('s1q0');
+    expect(pickNext(cands.slice(0, 53), asked, { now: NOW, rand: () => 0 })?.key).toBe('s1q0');
+    // Got right again: the next waits 2.5 times as long, so not 40 later.
+    asked.push(right('s1q0'), ...cands.slice(53, 93).map((c) => right(c.key)));
+    expect(pickNext(cands.slice(0, 93), asked, { now: NOW, rand: () => 0 })?.key).not.toBe('s1q0');
+  });
+
+  it('adapts to the student: on fire moves through more new cards, struggling gets more re-asks and checks', () => {
+    const cands = [...fresh(150), ...Array.from({ length: 20 }, (_, i) => known(`k${i}`, 20))];
+    const newSeen = (asked: Asked[]) => new Set(asked.filter((a) => a.key.startsWith('s1')).map((a) => a.key)).size;
+    const onFire = run(cands, 80, () => true);
+    const struggling = run(cands, 80, (_c, t) => t % 5 >= 2);
+    expect(newSeen(onFire)).toBeGreaterThan(newSeen(struggling) + 10);
+    const checks = (asked: Asked[]) => asked.filter((a) => a.key.startsWith('k')).length;
+    expect(checks(struggling)).toBeGreaterThan(checks(onFire));
+  });
+
+  it('rechecks a card put right after a miss sooner than one right first time', () => {
+    let missed = '';
+    let known = '';
+    const asked = run(fresh(200), 80, (c, t) => {
+      if (t === 0) {
+        missed = c.key;
+        return false;
+      }
+      if (t === 1) known = c.key;
+      return true;
+    });
+    const nth = (k: string, i: number) => asked.map((a, j) => (a.key === k ? j : -1)).filter((j) => j >= 0)[i];
+    // After it is put right, its first recheck comes after a shorter gap than a first-time right's.
+    expect(nth(missed, 3) - nth(missed, 2)).toBeLessThan(nth(known, 1) - nth(known, 0));
+  });
+
+  it('does not spend checks on cards held well and not due', () => {
+    const cands = [...fresh(30), known('k-strong', 1, 400)];
+    const asked = run(cands, 20, () => true);
+    expect(asked.some((a) => a.key === 'k-strong')).toBe(false);
   });
 
   it('keeps going once everything is solid', () => {
