@@ -541,7 +541,7 @@ sitting; new cards drawn more from the sections going worst, and never a card he
 owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere
 in scope, a section's apply-it questions held until something on that section
-was asked; with 4 misses open, checks instead of new cards when there are any;
+was asked; with 6 misses open (4 held back over half the new cards in a cram, 2026-12-15), checks instead of new cards when there are any;
 a card missed 3 times in a sitting, or a problem or several-point written
 answer, waits for a later day. Never the last two cards again. The bar above
 the card: known / to revisit / new over the chosen cards (`coverage`; a

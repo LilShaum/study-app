@@ -19,7 +19,7 @@ import type { SessionItem } from './buildSessionItems';
  *   three within a week of an exam);
  * - the rest are cards never asked, from anywhere in the chosen scope, a
  *   section's "apply it" questions held until an easier one on it was asked;
- * - with four misses still open, what is known is checked in place of new
+ * - with six misses still open, what is known is checked in place of new
  *   cards until some are put right (on a lecture never studied, what was
  *   got right earlier in the sitting);
  * - a card missed three times in a sitting waits for a later day.
@@ -40,8 +40,13 @@ const SHAKY_GAP = 8;
 /** One question in this many checks what is already known. */
 const CHECK_EVERY = 4;
 const CHECK_EVERY_NEAR_EXAM = 3;
-/** With this many misses still open, no new cards while anything known can be checked instead. */
-export const OPEN_MISS_BRAKE = 4;
+/**
+ * With this many misses still open, no new cards while anything known can be
+ * checked instead. Was 4: at 70% right on new cards that held back more than
+ * half the new cards in a simulated 200-question cram (31 new against 81),
+ * the "not moving through the content" the owner felt (2026-12-15).
+ */
+export const OPEN_MISS_BRAKE = 6;
 /** A card missed this many times in one sitting is left for a later day, as in Learn (store/session AGAIN_MAX). */
 const MISSES_PER_SITTING = 3;
 /**
