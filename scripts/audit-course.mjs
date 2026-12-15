@@ -313,6 +313,50 @@ if (course.metadata?.item_counts) {
   check(off.length === 0, `metadata.item_counts matches reality${off.length ? ` — off on ${off.map((k) => `${k}: says ${declared[k] ?? 0}, really ${actual[k] ?? 0}`).join('; ')}` : ''}`);
 }
 
+
+/* ---- the owner's standing rules (docs/FEEDBACK.md, WORKING-WITH-ARSHAUM) ----
+   Each of these reached him in a finished file on 2026-12-14/15 although the
+   generator prompt already forbade it. A rule in the prompt is not a check, so
+   these run on every file before it is handed over. They read only the text a
+   student sees, never source_excerpt (the slide's own words). */
+const SKIP_KEYS = new Set(['id', 'source_excerpt', 'source', 'source_range', 'svg', 'on_figure', 'section_id', 'source_page']);
+const studentText = (node, out = [], key = '') => {
+  if (typeof node === 'string') { if (!SKIP_KEYS.has(key)) out.push(node); }
+  else if (Array.isArray(node)) node.forEach((v) => studentText(v, out, key));
+  else if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) if (!SKIP_KEYS.has(k)) studentText(v, out, k);
+  return out;
+};
+const textOf = (i) => studentText(i).join(' ‖ ');
+const units = [...items, ...(Array.isArray(course.figures) ? course.figures : []), ...sections.flatMap((s) => (Array.isArray(s.figures) ? s.figures : []))];
+const hits = (re) => units.filter((u) => re.test(textOf(u))).map((u) => u.id ?? '(no id)');
+
+// PDF page numbers mean nothing in his OneNote; slides are what he can find.
+const pageRefs = hits(/\b(page|pp?\.|pg\.?)\s*\d+/i);
+check(pageRefs.length === 0, `no PDF "page N" in student text (cite slides)${pageRefs.length ? ` — ${pageRefs.join(', ')}` : ''}`);
+// The app prints source_page under each item ("From your notes, page N"). A
+// manual's or printed notes' page is real; a page of a slide-deck PDF is not.
+const pagedSources = items.filter((i) => /\b(page|pp?\.|pg\.?)\s*\d+/i.test(String(i.source_page ?? ''))).length;
+check(pagedSources === 0, `source_page cites slides${pagedSources ? ` — ${pagedSources} items cite "page N": fine for a manual or printed notes, wrong for a slide deck` : ''}`, warn);
+// Stacked slides were called "left"/"right".
+const sideRefs = hits(/\b(left|right)(-hand)?\s+(graph|panel|slide|figure|image|diagram|picture|plot)\b/i);
+check(sideRefs.length === 0, `no "left/right graph" wording (his pages stack slides top to bottom)${sideRefs.length ? ` — ${sideRefs.join(', ')}` : ''}`, warn);
+// Written answers never show a figure in Review, Practice or the quiz.
+const figureAbove = items.filter((i) => i.type === 'problem' && /\b(figure|graph|diagram) (above|below|shown)\b|\bthe (figure|graph) above\b/i.test(textOf(i))).map((i) => i.id);
+check(figureAbove.length === 0, `no written answer points at a figure "above" (the app shows none there)${figureAbove.length ? ` — ${figureAbove.join(', ')}` : ''}`);
+// Plain stand-ins for course terms, flagged only when the item's own slide text
+// does not use the plain word (his Digestion slide does say "one-way gut").
+const STANDINS = [/\bS[- ]curve\b|\bS[- ]shaped\b/i, /\bone[- ]way\b/i];
+const standins = items.filter((i) => STANDINS.some((re) => re.test(textOf(i)) && !re.test(String(i.source_excerpt ?? '')))).map((i) => i.id);
+check(standins.length === 0, `course terms, not plain stand-ins the slide doesn't use (S curve, one-way)${standins.length ? ` — check: ${standins.join(', ')}` : ''}`, warn);
+// Two questions in one stem: a recall pair is a flaw, an integrated
+// cause-then-effect or comparison is wanted. Listed for a person to judge.
+const twoStems = mcqs.filter((m) => /,\s*and\s+(what|how|which|when|where|who)\b[^?]*\?\s*$/i.test(m.question ?? '') || ((m.question ?? '').match(/\?/g)?.length ?? 0) >= 2).map((m) => m.id);
+check(twoStems.length === 0, `no two-part stems${twoStems.length ? ` — judge each: recall pair (fix) or integrated/comparison (keep): ${twoStems.join(', ')}` : ''}`, warn);
+// The right answer standing out by length.
+const longest = mcqs.filter((m) => Array.isArray(m.options) && m.options.length > 1 && m.options.every((o, k) => k === m.correct_index || String(o).length < String(m.options[m.correct_index]).length));
+const share = mcqs.length ? longest.length / mcqs.length : 0;
+check(!(mcqs.length >= 16 && share > 0.35), `right answer is the longest option in ${longest.length}/${mcqs.length} MCQs (${Math.round(share * 100)}%; over 35% is a tell)`, warn);
+
 /* ---- report ---- */
 const byType = {};
 for (const i of items) byType[i.type] = (byType[i.type] ?? 0) + 1;

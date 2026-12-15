@@ -242,6 +242,20 @@ this is the intent it serves.
   lay out the real options, argue each for and against, pick one with the
   reason it wins, and only then write the build plan. Written down in
   `docs/proposals/`, so the reasoning outlives the session.
+- **His constraints are the spec, time first** (2026-12-15, before a
+  final: "WHEN I SAY MY CONSTRAINTS, TIME IS ONE OF THEM"). Every brief
+  and plan opens with his deadline, the time he has, the size cap and what
+  he has already done; "high effort" never overrides them. Give real
+  estimates, not padded caps.
+- **Check, then deliver once** (2026-12-15: "I don't want to import it for
+  the millionth fucking time"). A file or change is checked by someone who
+  did not make it before he sees it; "covered" or "done" needs a list of
+  every source item against where it is handled. Rules in a prompt are not
+  checks: run `scripts/audit-course.mjs` and the `course-file-check` skill.
+- **Build a picture, not a pile** (2026-12-15: "building a picture piece by
+  piece ... not a one and done"). New items go next to what they build on,
+  core idea then applied, with explanations that point to the neighbouring
+  idea.
 
 **Part 4 codes** (2026-11-25): if the owner types `P4-1`, `P4-2` or `P4-3`,
 read `docs/proposals/part4-brief.md` and do that stage.
@@ -299,6 +313,7 @@ Load these skills when the work matches; don't wait until halfway through:
 | Anything a student sees or feels, before showing the owner; or "it feels cheap / ugly / slop / unintuitive" | `taste-review` |
 | Any feedback, correction or expectation from the owner (screenshots, review-page notes, "you didn't listen") | `owner-feedback`, before replying or building |
 | Anything a student sees: screens, labels, toasts, Help, the tree | `arborous-design` and `app-making` |
+| Making, editing, gap-filling or re-delivering any `.study.json`, before calling it done or covered | `course-file-check` |
 | Building or judging anything a student sees or feels: motion, loading, states, touch, type, answer feedback | `interface-craft` |
 | Scheduling, Review, Learn, Today, the memory model, any "will this help students" question | `simulate` |
 | Before shipping a code change | `code-review` |
