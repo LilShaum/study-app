@@ -55,7 +55,8 @@ const MISSES_PER_SITTING = 3;
  * should probably scale"): first after RECHECK_FIXED questions for a card
  * put right after a miss or an unsure answer, RECHECK_KNOWN for one right
  * first time; each later gap RECHECK_GROWTH times the last; at most
- * MAX_RECHECKS times a sitting. After that it is the memory model's, on a
+ * MAX_RECHECKS times a sitting (one since 2026-12-15, the owner: repeats of
+ * what he got right were "slowing me down"). After that it is the memory model's, on a
  * later day: asking a card known three times over is the mud a cram has no
  * time for.
  */
@@ -78,7 +79,7 @@ const paceOf = (acc: number) => 0.5 + 1.5 * acc * acc;
 const RECHECK_FIXED = 25;
 const RECHECK_KNOWN = 25;
 const RECHECK_GROWTH = 2.5;
-const MAX_RECHECKS = 2;
+const MAX_RECHECKS = 1;
 
 /** A card the quiz may ask: its identity in the sitting, the card, and its record before the sitting. */
 export interface Candidate {
@@ -143,7 +144,10 @@ function sittingMarks(asked: readonly Asked[], byKey: ReadonlyMap<string, Candid
     } else {
       // Right and sure: solid. Fixed if it was shaky here, or a standing mistake from before.
       const record = byKey.get(a.key)?.record;
-      marks.set(a.key, { kind: 'solid', at: n, rechecks: 0, fixed: was?.kind === 'shaky' || isMissed(record) });
+      // Unsure, then right when it came back: right twice already, so no
+      // more this sitting (the owner, 2026-12-15: repeats of what he got
+      // right were "slowing me down").
+      marks.set(a.key, { kind: 'solid', at: n, rechecks: was?.kind === 'shaky' ? 1 : 0, fixed: was?.kind === 'shaky' || isMissed(record) });
     }
   }
   return marks;
@@ -235,9 +239,11 @@ export function pickNext(
     // gap grown (the owner, 2026-12-15: a card missed once then right every
     // time came back four times, "too soon"; with a weak section the pace
     // had shrunk its first recheck below the gap before it).
-    if (m?.kind !== 'solid' || m.fixed !== fixed || m.rechecks >= (fixed ? 1 : MAX_RECHECKS) || !fresh(c)) return null;
+    if (m?.kind !== 'solid' || m.fixed !== fixed || m.rechecks >= MAX_RECHECKS || !fresh(c)) return null;
     const paced = (fixed ? RECHECK_FIXED : RECHECK_KNOWN) * RECHECK_GROWTH ** m.rechecks * paceOf(accOf(c));
-    const gap = fixed ? Math.max(paced, SECOND_GAP * RECHECK_GROWTH) : paced;
+    // Never sooner than 25 questions on, however the section is going: a
+    // card got right is not what a struggling student needs more of.
+    const gap = Math.max(paced, fixed ? SECOND_GAP * RECHECK_GROWTH : RECHECK_KNOWN);
     const over = n - m.at - gap;
     return over >= 0 ? over : null;
   };

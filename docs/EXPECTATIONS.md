@@ -534,9 +534,9 @@ where one is worth it: a standing mistake from before, a card put right this sit
 (after a miss or unsure) once, at least 25 questions on (never sooner than
 the gap before it; the owner, 2026-12-15: a card missed once then right every
 time came back "too soon"), what the memory model
-says is fading by the exam, a card right first time 25 then about 62 on, every
+says is fading by the exam, a card right first time once, 25 or more on (a card unsure then right not again; one recheck a sitting since 2026-12-15, the owner: repeats of what he got right were "slowing me down"), every
 gap stretched or shrunk by how that section is going this sitting (x0.5 at
-none right, about x1.2 at 70%, x2 at all right); at most two rechecks a
+none right, about x1.2 at 70%, x2 at all right); at most one recheck a
 sitting; new cards drawn more from the sections going worst, and never a card held well and not due (the
 owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere

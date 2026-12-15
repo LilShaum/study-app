@@ -182,6 +182,24 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     }
   });
 
+  it('a card right first time, or unsure then right, comes back at most once, 25+ on (the owner, 2026-12-15)', () => {
+    for (const acc of [0.3, 0.7]) {
+      let first = '';
+      let unsure = '';
+      const asked = run(fresh(300), 150, (c, t) => {
+        if (t === 0) first = c.key;
+        if (t === 1) unsure = c.key;
+        if (c.key === first) return true;
+        if (c.key === unsure) return 'unsure';
+        return (t * 7919) % 100 < acc * 100;
+      });
+      const at = (k: string) => asked.map((a, j) => (a.key === k ? j : -1)).filter((j) => j >= 0);
+      expect(at(first).length).toBeLessThanOrEqual(2);
+      if (at(first).length === 2) expect(at(first)[1] - at(first)[0]).toBeGreaterThanOrEqual(25);
+      expect(at(unsure).length).toBeLessThanOrEqual(2);
+    }
+  });
+
   it('does not spend checks on cards held well and not due', () => {
     const cands = [...fresh(30), known('k-strong', 1, 400)];
     const asked = run(cands, 20, () => true);
