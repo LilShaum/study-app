@@ -531,7 +531,9 @@ right twice (`MISS_GAP`, `SECOND_GAP`); right but unsure back once (8 on);
 a check one question in four (one in six while the last 12 answers are 85%+
 right, one in three under 60%, one fewer within a week of an exam), only
 where one is worth it: a standing mistake from before, a card put right this sitting
-(after a miss or unsure) 15 then about 37 questions on, what the memory model
+(after a miss or unsure) once, at least 25 questions on (never sooner than
+the gap before it; the owner, 2026-12-15: a card missed once then right every
+time came back "too soon"), what the memory model
 says is fading by the exam, a card right first time 25 then about 62 on, every
 gap stretched or shrunk by how that section is going this sitting (x0.5 at
 none right, about x1.2 at 70%, x2 at all right); at most two rechecks a

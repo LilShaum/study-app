@@ -164,20 +164,22 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     expect(checks(struggling)).toBeGreaterThan(checks(onFire));
   });
 
-  it('rechecks a card put right after a miss sooner than one right first time', () => {
-    let missed = '';
-    let known = '';
-    const asked = run(fresh(200), 80, (c, t) => {
-      if (t === 0) {
-        missed = c.key;
-        return false;
-      }
-      if (t === 1) known = c.key;
-      return true;
-    });
-    const nth = (k: string, i: number) => asked.map((a, j) => (a.key === k ? j : -1)).filter((j) => j >= 0)[i];
-    // After it is put right, its first recheck comes after a shorter gap than a first-time right's.
-    expect(nth(missed, 3) - nth(missed, 2)).toBeLessThan(nth(known, 1) - nth(known, 0));
+  it('a card missed once then right every time comes back at most three times, each gap longer (the owner, 2026-12-15)', () => {
+    for (const acc of [0.3, 0.6, 1]) {
+      let missed = '';
+      const asked = run(fresh(300), 150, (c, t) => {
+        if (t === 0) {
+          missed = c.key;
+          return false;
+        }
+        if (c.key === missed) return true;
+        // The rest of the section going badly shrinks the pace; it must not shrink these gaps.
+        return (t * 7919) % 100 < acc * 100;
+      });
+      const at = asked.map((a, j) => (a.key === missed ? j : -1)).filter((j) => j >= 0);
+      expect(at.length).toBeLessThanOrEqual(4);
+      for (let i = 2; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThan(at[i - 1] - at[i - 2]);
+    }
   });
 
   it('does not spend checks on cards held well and not due', () => {

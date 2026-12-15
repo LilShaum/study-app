@@ -70,7 +70,7 @@ const SECTION_MIN = 3;
 const NEUTRAL_ACCURACY = 0.7;
 /** Recheck gaps times this: 0.5 at no right answers, about 1.2 at 70%, 2 at all right. */
 const paceOf = (acc: number) => 0.5 + 1.5 * acc * acc;
-const RECHECK_FIXED = 15;
+const RECHECK_FIXED = 25;
 const RECHECK_KNOWN = 25;
 const RECHECK_GROWTH = 2.5;
 const MAX_RECHECKS = 2;
@@ -225,8 +225,14 @@ export function pickNext(
   // and not due: asking it again is time not spent on what is shaky.
   const recheckDue = (c: Candidate, fixed: boolean) => {
     const m = marks.get(c.key);
-    if (m?.kind !== 'solid' || m.fixed !== fixed || m.rechecks >= MAX_RECHECKS || !fresh(c)) return null;
-    const gap = (fixed ? RECHECK_FIXED : RECHECK_KNOWN) * RECHECK_GROWTH ** m.rechecks * paceOf(accOf(c));
+    // A miss put right has already been got right twice, the last time
+    // SECOND_GAP on: one more check this sitting, and never sooner than that
+    // gap grown (the owner, 2026-12-15: a card missed once then right every
+    // time came back four times, "too soon"; with a weak section the pace
+    // had shrunk its first recheck below the gap before it).
+    if (m?.kind !== 'solid' || m.fixed !== fixed || m.rechecks >= (fixed ? 1 : MAX_RECHECKS) || !fresh(c)) return null;
+    const paced = (fixed ? RECHECK_FIXED : RECHECK_KNOWN) * RECHECK_GROWTH ** m.rechecks * paceOf(accOf(c));
+    const gap = fixed ? Math.max(paced, SECOND_GAP * RECHECK_GROWTH) : paced;
     const over = n - m.at - gap;
     return over >= 0 ? over : null;
   };
