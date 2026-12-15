@@ -326,6 +326,9 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     // Opening a sitting right after another saved the last sitting's card as
     // this lecture's bookmark, losing its Continue (shakedown, 2026-11-29).
     if (storeCourseId !== courseId || storeMode !== mode) return;
+    // The adaptive quiz never resumes from a card (it re-plans each sitting),
+    // so it must not take the place of this lecture's Learn bookmark.
+    if (mode === 'adaptive') return;
     // A mixed sitting keeps its bookmark in the lecture it was opened in, as
     // any sitting does (so it never takes the place of another lecture's own
     // bookmark), and notes which lecture the card is from.

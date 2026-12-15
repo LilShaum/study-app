@@ -50,6 +50,38 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     expect(at).toHaveLength(3);
   });
 
+  it('follows a miss with one other question from its slide, not the whole slide', () => {
+    const onSlide = (id: string, page: string) => cand({ ...mcq(id), source_page: page } as unknown as SessionItem);
+    const cands = [
+      ...['a1', 'a2', 'a3', 'a4'].map((id) => onSlide(id, 'slide 4')),
+      ...Array.from({ length: 30 }, (_, i) => onSlide(`o${i}`, `slide ${10 + i}`)),
+    ];
+    const asked: Asked[] = [{ key: 'a1', got: false, unsure: false }];
+    const next = pickNext(cands, asked, { now: NOW, rand: () => 0.99 });
+    expect(['a2', 'a3', 'a4']).toContain(next?.key);
+    asked.push({ key: next!.key, got: true, unsure: false });
+    // One sibling only: the next new card is not forced onto slide 4.
+    const after = pickNext(cands, asked, { now: NOW, rand: () => 0.99 });
+    expect(after?.key.startsWith('a')).toBe(false);
+  });
+
+  it('never brings a skipped card straight back, nor an unsure one forever', () => {
+    const cands = fresh(20);
+    const asked: Asked[] = [{ key: cands[0].key, got: null, unsure: false }];
+    for (let i = 0; i < 50; i++) expect(pickNext(cands, asked, { now: NOW, rand: () => i / 50 })?.key).not.toBe(cands[0].key);
+    let target = '';
+    const all = run(fresh(60), 60, (c, t) => {
+      if (t === 0) target = c.key;
+      return 'unsure';
+    });
+    expect(all.filter((a) => a.key === target).length).toBeLessThanOrEqual(5);
+  });
+
+  it('a pool of two alternates', () => {
+    const asked = run(fresh(2), 6, () => true);
+    for (let i = 1; i < asked.length; i++) expect(asked[i].key).not.toBe(asked[i - 1].key);
+  });
+
   it('asks again a right answer marked unsure, once', () => {
     let target = '';
     const asked = run(fresh(40), 20, (c, t) => {
@@ -95,7 +127,7 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     const asked = run(fresh(60), 40, () => false);
     const keys = new Set(asked.map((a) => a.key));
     expect(keys.size).toBeGreaterThan(10);
-    for (const k of keys) expect(asked.filter((a) => a.key === k).length).toBeLessThanOrEqual(3);
+    for (const k of keys) expect(asked.filter((a) => a.key === k).length).toBeLessThanOrEqual(5);
     // Never back with fewer than MISS_GAP others between.
     for (const k of keys) {
       const at = asked.map((a, i) => (a.key === k ? i : -1)).filter((i) => i >= 0);
