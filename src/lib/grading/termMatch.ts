@@ -64,5 +64,24 @@ export function coversTokens(have: Set<string>, want: Set<string>): boolean {
 export function someTextCoversTerm(texts: readonly string[], term: string): boolean {
   const want = termTokens(term);
   if (!want.size) return false;
-  return texts.some((text) => coversTokens(termTokens(text), want));
+  return texts.some((text) => coversTokens(textTokens(text), want));
+}
+
+/**
+ * The tokens of a text being searched, kept: the lecture check asks this of
+ * every term against every question, so the same few hundred texts were
+ * tokenised hundreds of times, half a second on a 387 KB lecture
+ * (2026-12-15, "lagging a lot on my PC"). Kept sets are never handed out.
+ */
+const TEXT_TOKENS = new Map<string, Set<string>>();
+const TEXT_TOKENS_MAX = 20_000;
+
+function textTokens(text: string): Set<string> {
+  let tokens = TEXT_TOKENS.get(text);
+  if (!tokens) {
+    if (TEXT_TOKENS.size >= TEXT_TOKENS_MAX) TEXT_TOKENS.clear();
+    tokens = termTokens(text);
+    TEXT_TOKENS.set(text, tokens);
+  }
+  return tokens;
 }
