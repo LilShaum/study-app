@@ -267,3 +267,29 @@ rather than a miss asked early.
 
 Built: `lib/sessions/adaptivePick.ts`, the setup on the Practice page
 (`?for=adaptive`), the bar, Stop here. See EXPECTATIONS "Adaptive quiz".
+
+## 2026-12-15: rechecks that grow
+
+The owner, before cramming a final with it: rechecks of what was got right
+felt "too linear … should probably scale", and the quiz must not feel "stuck
+in mud"; not a cram setting, the way it should always work (cramming by
+spamming questions until they stick is where the idea came from). Changed:
+a card got right is rechecked at gaps that grow 2.5 times (15 then ~37
+questions for one put right after a miss or unsure, 25 then ~62 for one right
+first time), at most twice a sitting, after which the memory model takes it
+on a later day; and a check is never spent on a card held well and not due
+(before, the check slot fell back to "whatever is held least well" and to
+every card got right 12+ questions ago, oldest first, which re-asked known
+cards at a flat rate). Untouched sections were already open to it.
+
+Then (the owner, 2026-12-15): "there should be good churn on questions but
+still have the occasional test that scales … ADAPTIVE to the user … someone
+on fire will move through content with less frequent previous correct
+answers/topics retested whereas someone who struggles more will have the quiz
+adapt to be showing them more of what they should be focusing on". So the
+sitting's own accuracy drives three dials: recheck gaps scale by the card's
+section accuracy (0.5 + 1.5 x acc squared: x2 at all right, x0.5 at none);
+how often a check comes round (one in six at 85%+ over the last 12, one in
+three under 60%); and new cards are drawn more from the sections going worst.
+Misses keep their fixed 4 and 10: a miss is worth re-asking soon whoever
+missed it.

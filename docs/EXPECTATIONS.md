@@ -528,9 +528,16 @@ card in scope (`buildSessionItems` 'adaptive', the whole pool) and the engine
 (`lib/sessions/adaptivePick` `pickNext`) picks one question after every
 answer: a miss back after 4 others, then about 10 later, put right only when
 right twice (`MISS_GAP`, `SECOND_GAP`); right but unsure back once (8 on);
-one in four (one in three within a week of an exam) a check on what was
-known before, old mistakes first, then most faded, then cards got right
-earlier in the sitting (12+ questions ago); the rest new cards from anywhere
+a check one question in four (one in six while the last 12 answers are 85%+
+right, one in three under 60%, one fewer within a week of an exam), only
+where one is worth it: a standing mistake from before, a card put right this sitting
+(after a miss or unsure) 15 then about 37 questions on, what the memory model
+says is fading by the exam, a card right first time 25 then about 62 on, every
+gap stretched or shrunk by how that section is going this sitting (x0.5 at
+none right, about x1.2 at 70%, x2 at all right); at most two rechecks a
+sitting; new cards drawn more from the sections going worst, and never a card held well and not due (the
+owner, 2026-12-15: rechecks "too linear … should probably scale", and no
+feeling "stuck in mud"); the rest new cards from anywhere
 in scope, a section's apply-it questions held until something on that section
 was asked; with 4 misses open, checks instead of new cards when there are any;
 a card missed 3 times in a sitting, or a problem or several-point written
