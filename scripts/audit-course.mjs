@@ -350,7 +350,17 @@ const standins = items.filter((i) => STANDINS.some((re) => re.test(textOf(i)) &&
 check(standins.length === 0, `course terms, not plain stand-ins the slide doesn't use (S curve, one-way)${standins.length ? ` — check: ${standins.join(', ')}` : ''}`, warn);
 // Two questions in one stem: a recall pair is a flaw, an integrated
 // cause-then-effect or comparison is wanted. Listed for a person to judge.
-const twoStems = mcqs.filter((m) => /,\s*and\s+(what|how|which|when|where|who)\b[^?]*\?\s*$/i.test(m.question ?? '') || ((m.question ?? '').match(/\?/g)?.length ?? 0) >= 2).map((m) => m.id);
+// Same rule as the app's lecture check (lib/checks/courseHealth asksTwoThings):
+// an integrated second half (the answer joins with so/because/which or a colon)
+// and a short comparison tail pass.
+const LINKED = /\b(so|because|therefore|thus|hence|which|meaning|unless|as a result|so that|since)\b/i;
+const asksTwo = (q, right) => {
+  const joined = q.match(/,\s*and\s+(what|how|which|when|where|who)\b([^?]*)\?\s*$/i);
+  if (!joined && (q.match(/\?/g)?.length ?? 0) < 2) return false;
+  if (joined && joined[2].trim().split(/\s+/).filter(Boolean).length <= 4) return false;
+  return !LINKED.test(right) && !right.includes(':');
+};
+const twoStems = mcqs.filter((m) => asksTwo(m.question ?? '', m.options?.[m.correct_index] ?? '')).map((m) => m.id);
 check(twoStems.length === 0, `no two-part stems${twoStems.length ? ` — judge each: recall pair (fix) or integrated/comparison (keep): ${twoStems.join(', ')}` : ''}`, warn);
 // The right answer standing out by length.
 const longest = mcqs.filter((m) => Array.isArray(m.options) && m.options.length > 1 && m.options.every((o, k) => k === m.correct_index || String(o).length < String(m.options[m.correct_index]).length));
