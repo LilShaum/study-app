@@ -20,7 +20,7 @@ export interface Change {
 export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-16',
-    items: ['Every lecture says how much of it you have studied ("41% studied"), on the library, the class page and under its title, instead of an unlabelled accuracy.'],
+    items: ['Lectures now say how much you have studied ("41% studied") on the library, the class page and the lecture itself, not an unlabelled score.'],
   },
   {
     date: '2026-12-15',
