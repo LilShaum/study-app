@@ -928,7 +928,9 @@ ones you missed" or anything else that brings misses back (the owner,
   front of everything, since every leaf is painted over every branch and
   the pale leaves otherwise hid the branch you were touching. The large
   tree starts at its crown.
-- **The lecture page** opens on the tree, the title and Today's Start: the
+- **The lecture page** opens on the tree, the title (with how much is
+  studied under it: "41% studied", "Not started", "All studied", in the
+  class page's words) and Today's Start: the
   file's own details (description, code, subject, exam, contents, tags)
   fold behind "About this lecture ▸" (design audit 3C). What the whole
   lecture builds to is the first thing inside the fold. Today is the

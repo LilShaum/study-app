@@ -19,6 +19,10 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-16',
+    items: ['A lecture shows how much of it you have studied, under its title.'],
+  },
+  {
     date: '2026-12-15',
     items: [
       'The quiz follows how you are doing: on a roll it moves on faster; struggling, it asks more of your weak parts.',
