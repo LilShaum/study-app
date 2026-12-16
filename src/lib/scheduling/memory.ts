@@ -215,7 +215,7 @@ export const CATCH_UP_HOURS = 3;
 export const CATCH_UP_HARD_HOURS = 1.5;
 
 /** How long after this record's latest answer its catch-up falls. */
-export function catchUpHours(r: ItemResult | undefined): number {
+function catchUpHours(r: ItemResult | undefined): number {
   return r?.lastHard ? CATCH_UP_HARD_HOURS : CATCH_UP_HOURS;
 }
 
