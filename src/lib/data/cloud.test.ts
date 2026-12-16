@@ -69,38 +69,16 @@ describe('syncNow', () => {
     await syncNow();
 
     // Another device adds a course and saves.
-    const { readSnapshot, packSnapshot } = await import('./cloud');
-    const other = readSnapshot(row.data);
+    const other = JSON.parse(JSON.stringify(row.data));
     other.courses.b = course('B');
     other.editedAt.b = Date.now();
-    Object.assign(row, { data: packSnapshot(other), updated_at: `t${++clock}` });
+    Object.assign(row, { data: other, updated_at: `t${++clock}` });
 
     await syncNow();
     expect(calls.downloads).toBe(1);
     expect(Object.keys(useCoursesStore.getState().courses).sort()).toEqual(['a', 'b']);
     // A course arriving by sync is not a local edit.
     expect(useSyncMetaStore.getState().editedAt.b).toBe(other.editedAt.b);
-  });
-
-  it('saves the copy compressed, and still reads one saved plain before that', async () => {
-    const { syncNow, readSnapshot } = await import('./cloud');
-    const { useCoursesStore } = await import('@/store/courses');
-    const big = { ...course('Big'), sections: [{ id: 's', title: 'S', items: Array.from({ length: 300 }, (_, i) => ({ id: `d${i}`, type: 'definition', term: `term ${i}`, definition: 'a fairly long definition that repeats across items' })) }] } as unknown as Course;
-    useCoursesStore.setState({ courses: { a: big } });
-    await syncNow();
-    const saved = row.data as { packed?: string };
-    expect(typeof saved.packed).toBe('string');
-    expect(saved.packed!.length).toBeLessThan(JSON.stringify(readSnapshot(saved)).length / 4);
-    expect(readSnapshot(saved).courses.a.metadata.title).toBe('Big');
-
-    // A copy saved by the app before it compressed: plain JSON.
-    const plain = readSnapshot(saved);
-    plain.courses.b = course('B');
-    plain.editedAt.b = Date.now();
-    Object.assign(row, { data: plain, updated_at: `t${++clock}` });
-    await syncNow();
-    expect(Object.keys(useCoursesStore.getState().courses).sort()).toEqual(['a', 'b']);
-    expect(typeof (row.data as { packed?: string }).packed).toBe('string');
   });
 
   it('stamps local edits and deletions so the other device can tell them apart', async () => {
