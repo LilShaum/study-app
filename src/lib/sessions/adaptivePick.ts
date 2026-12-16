@@ -19,7 +19,7 @@ import type { SessionItem } from './buildSessionItems';
  *   three within a week of an exam);
  * - the rest are cards never asked, from anywhere in the chosen scope, a
  *   section's "apply it" questions held until an easier one on it was asked;
- * - with four misses still open, what is known is checked in place of new
+ * - with six misses still open, what is known is checked in place of new
  *   cards until some are put right (on a lecture never studied, what was
  *   got right earlier in the sitting);
  * - a card missed three times in a sitting waits for a later day.
@@ -40,8 +40,13 @@ const SHAKY_GAP = 8;
 /** One question in this many checks what is already known. */
 const CHECK_EVERY = 4;
 const CHECK_EVERY_NEAR_EXAM = 3;
-/** With this many misses still open, no new cards while anything known can be checked instead. */
-export const OPEN_MISS_BRAKE = 4;
+/**
+ * With this many misses still open, no new cards while anything known can be
+ * checked instead. Was 4: at 70% right on new cards that held back more than
+ * half the new cards in a simulated 200-question cram (31 new against 81),
+ * the "not moving through the content" the owner felt (2026-12-15).
+ */
+export const OPEN_MISS_BRAKE = 6;
 /** A card missed this many times in one sitting is left for a later day, as in Learn (store/session AGAIN_MAX). */
 const MISSES_PER_SITTING = 3;
 /**
@@ -50,7 +55,8 @@ const MISSES_PER_SITTING = 3;
  * should probably scale"): first after RECHECK_FIXED questions for a card
  * put right after a miss or an unsure answer, RECHECK_KNOWN for one right
  * first time; each later gap RECHECK_GROWTH times the last; at most
- * MAX_RECHECKS times a sitting. After that it is the memory model's, on a
+ * MAX_RECHECKS times a sitting (one since 2026-12-15, the owner: repeats of
+ * what he got right were "slowing me down"). After that it is the memory model's, on a
  * later day: asking a card known three times over is the mud a cram has no
  * time for.
  */
@@ -70,10 +76,10 @@ const SECTION_MIN = 3;
 const NEUTRAL_ACCURACY = 0.7;
 /** Recheck gaps times this: 0.5 at no right answers, about 1.2 at 70%, 2 at all right. */
 const paceOf = (acc: number) => 0.5 + 1.5 * acc * acc;
-const RECHECK_FIXED = 15;
+const RECHECK_FIXED = 25;
 const RECHECK_KNOWN = 25;
 const RECHECK_GROWTH = 2.5;
-const MAX_RECHECKS = 2;
+const MAX_RECHECKS = 1;
 
 /** A card the quiz may ask: its identity in the sitting, the card, and its record before the sitting. */
 export interface Candidate {
@@ -138,7 +144,10 @@ function sittingMarks(asked: readonly Asked[], byKey: ReadonlyMap<string, Candid
     } else {
       // Right and sure: solid. Fixed if it was shaky here, or a standing mistake from before.
       const record = byKey.get(a.key)?.record;
-      marks.set(a.key, { kind: 'solid', at: n, rechecks: 0, fixed: was?.kind === 'shaky' || isMissed(record) });
+      // Unsure, then right when it came back: right twice already, so no
+      // more this sitting (the owner, 2026-12-15: repeats of what he got
+      // right were "slowing me down").
+      marks.set(a.key, { kind: 'solid', at: n, rechecks: was?.kind === 'shaky' ? 1 : 0, fixed: was?.kind === 'shaky' || isMissed(record) });
     }
   }
   return marks;
@@ -225,8 +234,16 @@ export function pickNext(
   // and not due: asking it again is time not spent on what is shaky.
   const recheckDue = (c: Candidate, fixed: boolean) => {
     const m = marks.get(c.key);
+    // A miss put right has already been got right twice, the last time
+    // SECOND_GAP on: one more check this sitting, and never sooner than that
+    // gap grown (the owner, 2026-12-15: a card missed once then right every
+    // time came back four times, "too soon"; with a weak section the pace
+    // had shrunk its first recheck below the gap before it).
     if (m?.kind !== 'solid' || m.fixed !== fixed || m.rechecks >= MAX_RECHECKS || !fresh(c)) return null;
-    const gap = (fixed ? RECHECK_FIXED : RECHECK_KNOWN) * RECHECK_GROWTH ** m.rechecks * paceOf(accOf(c));
+    const paced = (fixed ? RECHECK_FIXED : RECHECK_KNOWN) * RECHECK_GROWTH ** m.rechecks * paceOf(accOf(c));
+    // Never sooner than 25 questions on, however the section is going: a
+    // card got right is not what a struggling student needs more of.
+    const gap = Math.max(paced, fixed ? SECOND_GAP * RECHECK_GROWTH : RECHECK_KNOWN);
     const over = n - m.at - gap;
     return over >= 0 ? over : null;
   };

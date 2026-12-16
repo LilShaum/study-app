@@ -180,7 +180,7 @@ export function analyseCourseHealth(course: Course): CourseHealth {
   // the right answer is two facts glued together and a wrong option can fail
   // on either half. The owner read one as an answer "completely unrelated to
   // the question" (2026-10-26).
-  const twoAsked = mcqs.filter((m) => asksTwoThings(m.question ?? ''));
+  const twoAsked = mcqs.filter((m) => asksTwoThings(m.question ?? '', m.options?.[m.correct_index] ?? ''));
   if (twoAsked.length) {
     findings.push({
       id: 'two-questions',
@@ -686,12 +686,31 @@ export function findingGroup(f: Pick<HealthFinding, 'id' | 'severity'>): Finding
 }
 
 /**
- * A stem that asks two things: a second question joined on with "and"
- * ("What happens, and how else…?"), or two question marks. "…, and why?"
- * is one: the answer and its reason.
+ * A stem that asks two unrelated things: a second question joined on with
+ * "and" ("What happens, and how else…?"), or two question marks, whose
+ * right answer is two facts side by side. "…, and why?" is one: the answer
+ * and its reason.
+ *
+ * Two kinds look the same and are what the owner asked for (2026-12-14: "I
+ * specifically have asked for integrated concept questions"), so they pass:
+ * - the second part follows from the first, which the right answer says by
+ *   joining its halves with a reason ("Nine times as long, so B must add
+ *   bulk flow"; "Hemocyanin, which binds oxygen with copper"; a colon);
+ * - one question asked of two things to compare ("Which signal sets breathing
+ *   in a trout, and which in a dog?"): the second part is a few words.
+ * On the owner's eight finals lectures the old pattern flagged 26; this
+ * leaves one, two facts side by side after a semicolon.
  */
-function asksTwoThings(question: string): boolean {
-  return /,\s*and\s+(what|how|which|when|where|who)\b[^?]*\?\s*$/i.test(question) || (question.match(/\?/g)?.length ?? 0) >= 2;
+const LINKED = /\b(so|because|therefore|thus|hence|which|meaning|unless|as a result|so that|since)\b/i;
+
+function asksTwoThings(question: string, rightAnswer: string): boolean {
+  const joined = question.match(/,\s*and\s+(what|how|which|when|where|who)\b([^?]*)\?\s*$/i);
+  const twoMarks = (question.match(/\?/g)?.length ?? 0) >= 2;
+  if (!joined && !twoMarks) return false;
+  if (joined && joined[2].trim().split(/\s+/).filter(Boolean).length <= 4) return false;
+  // A colon is a link too: the second half spells out the first ("Tonic:
+  // sustained, fatigue-resistant contractions").
+  return !LINKED.test(rightAnswer) && !rightAnswer.includes(':');
 }
 
 const FROM_SOURCE = /\bnot (described|mentioned|stated|listed|discussed|covered|given|shown|named)\b|\b(notes|slides?|lecture|source)\s+(do(es)?\s*n[o']?t|never)\b/i;

@@ -19,10 +19,16 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-16',
+    items: ['A lecture shows how much of it you have studied, under its title.'],
+  },
+  {
     date: '2026-12-15',
     items: [
-      'Adaptive quiz: what you get right comes back at growing gaps, and no longer re-asks what you know well.',
       'The quiz follows how you are doing: on a roll it moves on faster; struggling, it asks more of your weak parts.',
+      'Adaptive quiz: what you get right comes back at most once in a sitting, 25 or more questions later; unsure then right, not again.',
+      'Adaptive quiz: new questions keep coming while you have a few misses open, so you move through the material faster.',
+      'Adaptive quiz: a miss you have since got right twice comes back once more, later, not again and again.',
       'Adaptive quiz: a miss is followed by another question from the same slide, so you meet the idea from a new side.',
     ],
   },

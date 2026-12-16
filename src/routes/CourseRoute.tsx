@@ -366,6 +366,18 @@ export function CourseRoute() {
   const titleBlock = (
     <div className="min-w-0 flex-1">
       <h1 className="font-display text-display font-semibold text-text">{course.metadata.title}</h1>
+      {/* How far in, in the class page's words, under the title: the owner
+          saw "41% studied" on the class page and found it nowhere on the
+          lecture itself, where it sat folded under About (2026-12-14). */}
+      {counts.gradable > 0 && (
+        <p className="mark mt-2 text-text-2">
+          {counts.studied === 0
+            ? 'Not started'
+            : counts.studied >= counts.gradable
+              ? 'All studied'
+              : `${Math.round((counts.studied / counts.gradable) * 100)}% studied`}
+        </p>
+      )}
       {/* The file's own details fold behind one line.
           Open, the description and the specimen label filled the first phone
           screen and pushed Today's Start to its foot — so the page every

@@ -10,6 +10,20 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-15 — Fix keeps integrated questions (`buildFixPrompt.ts`, not the generator)
+
+The lecture check's `two-questions` finding now passes a question whose
+second half follows from the first, or that asks one thing of two subjects
+to compare. Fix's instruction for the finding adds: leave a question whose
+second half follows from the first.
+- Goal: Fix never splits the integrated questions the owner asked for
+  (2026-12-14: "I specifically have asked for integrated concept questions").
+- Why: the check flagged 26 questions on his finals lectures, 25 of them
+  integrated or comparisons; Fix would have split them.
+- Replaced: nothing; one sentence added.
+
+---
+
 ## 2026-12-13 — question quality from PSYC 351 (PR on `claude/project-thread-17lfox`)
 
 Asked by the owner 2026-12-13 ("make sure the good question shit from PSYC

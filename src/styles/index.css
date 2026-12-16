@@ -498,7 +498,18 @@
      This is the affordance on top of the ring, not instead of it. */
   .field:focus {
     border-bottom-color: var(--color-accent);
-    box-shadow: 0 1px 0 0 var(--color-accent);
+    box-shadow: 0 2px 0 0 var(--color-accent);
+  }
+  /* A text field matches :focus-visible on a tap as well, so the global
+     ring boxed every answer rule in blue the moment you tapped it, and in a
+     narrow column its left edge was cut off (the owner, 2026-12-06 and
+     12-14: "is that blue just native selection visual or is it something
+     you added?"). After a tap (lib/ui/inputModality) the rule is the
+     indicator: it thickens to 3px in the accent, and the caret blinks on
+     it. From the keyboard the ring is drawn as everywhere else. */
+  html[data-input='pointer'] input.field:focus-visible,
+  html[data-input='pointer'] textarea.field:focus-visible {
+    outline-color: transparent;
   }
   .field::placeholder {
     color: var(--color-text-3);

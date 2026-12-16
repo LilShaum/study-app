@@ -84,7 +84,25 @@ function withAnswer(right: string, wrong: string[]): { options: string[]; correc
   return others.length >= 1 ? { options: [right, ...others], correct_index: 0 } : null;
 }
 
+/**
+ * Kept per figure: every count of what is scored (lib/progress/scored) asks
+ * for these, and the library asks for every lecture's on each visit, so each
+ * figure was read and its questions written again hundreds of times
+ * (2026-12-15, PC lag). Lectures are never changed in place, so a figure
+ * object always has the same questions; a changed figure is a new object.
+ */
+const QUESTIONS = new WeakMap<GraphicItem, FigureMcq[]>();
+
 export function figureQuestions(g: GraphicItem): FigureMcq[] {
+  let kept = QUESTIONS.get(g);
+  if (!kept) {
+    kept = writeFigureQuestions(g);
+    QUESTIONS.set(g, kept);
+  }
+  return kept;
+}
+
+function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
   // A figure only there to paint the picture is not asked about.
   if (g.purpose === 'picture' || g.set_aside) return [];
   const diagram = normalizeDiagram(g.diagram);

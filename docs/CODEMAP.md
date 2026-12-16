@@ -318,6 +318,7 @@ Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motio
 
 - `crashGuard.ts`: A page that crashes on opening must not crash every time the app opens.
 - `followPointer.ts`: Follows one press until it lets go, wherever its element goes.
+- `inputModality.ts`: Whether the student last used a pointer (finger, mouse) or the keyboard, as `data-input` on <html>, for the one style that needs it.
 - `motion.ts`: Whether the reader has asked for less movement.
 - `plural.ts`: "1 card", "3 cards"; pass `pluralWord` where adding "s" is wrong.
 - `qrPath.ts`: One SVG path for a QR code: every dark module, offset by the quiet zone.
@@ -406,6 +407,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `prompt-rewrite.md`: The generator prompt, round of 2026-11-22: what the PSYC run taught
 - `settings.md`: A Settings place
 - `swipes.md`: Swipes in a sitting on a phone
+- `sync-rows.md`: Sync: a row per lecture
 - `terms.md`: The app's own words
 - `tree.md`: The tree: how it is grown, how it moves and speaks, how it looks
 - `trust.md`: Trusting a lecture the AI made

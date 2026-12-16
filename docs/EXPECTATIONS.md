@@ -286,7 +286,10 @@ option that has none), a wrong option's short reason that only says the
 notes don't mention it (`rationale-cites-source`: Fix says what is wrong
 about the subject), questions that ask two things at once ("What happens,
 and how else…?", `two-questions`; "…, and why?" is one: Fix splits it,
-2026-10-26), questions to write out that are lists (names,
+2026-10-26; a second part that follows from the first, shown by a right
+answer joined with "so", "because", "which" or a colon, and one question
+asked of two things to compare, pass: the owner wants integrated
+questions, 2026-12-14), questions to write out that are lists (names,
 labels or questions, nothing explaining why or how: `written-list`) or crowd a section past two (`written-many`), which
 Fix turns into multiple choice, terms never defined, sections that only test recall, figures the AI could not read,
 and sections with far fewer or far more items for their slides than the
@@ -539,15 +542,17 @@ right twice (`MISS_GAP`, `SECOND_GAP`); right but unsure back once (8 on);
 a check one question in four (one in six while the last 12 answers are 85%+
 right, one in three under 60%, one fewer within a week of an exam), only
 where one is worth it: a standing mistake from before, a card put right this sitting
-(after a miss or unsure) 15 then about 37 questions on, what the memory model
-says is fading by the exam, a card right first time 25 then about 62 on, every
+(after a miss or unsure) once, at least 25 questions on (never sooner than
+the gap before it; the owner, 2026-12-15: a card missed once then right every
+time came back "too soon"), what the memory model
+says is fading by the exam, a card right first time once, 25 or more on (a card unsure then right not again; one recheck a sitting since 2026-12-15, the owner: repeats of what he got right were "slowing me down"), every
 gap stretched or shrunk by how that section is going this sitting (x0.5 at
-none right, about x1.2 at 70%, x2 at all right); at most two rechecks of a
-card a sitting (`MAX_RECHECKS`); new cards drawn more from the sections going worst, and never a card held well and not due (the
+none right, about x1.2 at 70%, x2 at all right); at most one recheck a
+sitting; new cards drawn more from the sections going worst, and never a card held well and not due (the
 owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere
 in scope, a section's apply-it questions held until something on that section
-was asked; with 4 misses open, checks instead of new cards when there are any;
+was asked; with 6 misses open (4 held back over half the new cards in a cram, 2026-12-15), checks instead of new cards when there are any;
 a card missed 3 times in a sitting, or a problem or several-point written
 answer, waits for a later day. Never the last two cards again. The bar above
 the card: known / to revisit / new over the chosen cards (`coverage`; a
@@ -935,7 +940,9 @@ ones you missed" or anything else that brings misses back (the owner,
   front of everything, since every leaf is painted over every branch and
   the pale leaves otherwise hid the branch you were touching. The large
   tree starts at its crown.
-- **The lecture page** opens on the tree, the title and Today's Start: the
+- **The lecture page** opens on the tree, the title (with how much is
+  studied under it: "41% studied", "Not started", "All studied", in the
+  class page's words) and Today's Start: the
   file's own details (description, code, subject, exam, contents, tags)
   fold behind "About this lecture ▸" (design audit 3C). What the whole
   lecture builds to is the first thing inside the fold. Today is the
