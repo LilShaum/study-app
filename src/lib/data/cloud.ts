@@ -15,6 +15,7 @@ import { useFallenStore } from '@/store/fallen';
 import { applyingSync, useSyncMetaStore } from '@/store/syncMeta';
 import { mergeSnapshots, type Snapshot } from './syncMerge';
 import { BASE_PATH } from './basePath';
+import { pack, unpack } from './packedStorage';
 
 /**
  * Share links and sync, through the project's Supabase backend.
@@ -142,6 +143,31 @@ export function fingerprint(s: Snapshot): number {
   return h;
 }
 
+/**
+ * The saved copy goes up compressed. Sent as plain JSON, every lecture and
+ * all progress in one row reached several megabytes with twenty lectures, and
+ * the database gave up writing it ("Sync failed: canceling statement due to
+ * statement timeout", the owner, 2026-12-14). Packed, twenty real lectures
+ * went from 2.8 MB to about 1 MB, and the database stores one string instead
+ * of taking apart a deep document. A copy saved before this is plain and is
+ * still read. The lasting fix is a row per lecture, sending only what changed
+ * (a database change, docs/proposals/sync-rows.md).
+ */
+interface PackedSnapshot {
+  packed: string;
+}
+
+export function packSnapshot(s: Snapshot): PackedSnapshot {
+  return { packed: pack(JSON.stringify(s)) };
+}
+
+export function readSnapshot(data: unknown): Snapshot {
+  if (data && typeof data === 'object' && typeof (data as PackedSnapshot).packed === 'string') {
+    return JSON.parse(unpack((data as PackedSnapshot).packed)) as Snapshot;
+  }
+  return data as Snapshot;
+}
+
 let running: Promise<void> | null = null;
 
 /**
@@ -167,7 +193,7 @@ export function syncNow(): Promise<void> {
     if (remoteAt && remoteAt !== meta.remoteSeenAt) {
       const { data, error } = await sb.from('user_state').select('data').eq('user_id', userId).single();
       if (error) throw error;
-      merged = mergeSnapshots(merged, data.data as Snapshot);
+      merged = mergeSnapshots(merged, readSnapshot(data.data));
       applySnapshot(merged);
     }
 
@@ -180,7 +206,7 @@ export function syncNow(): Promise<void> {
     const updatedAt = new Date().toISOString();
     const { data: saved, error: saveError } = await sb
       .from('user_state')
-      .upsert({ user_id: userId, data: merged, updated_at: updatedAt })
+      .upsert({ user_id: userId, data: packSnapshot(merged), updated_at: updatedAt })
       .select('updated_at')
       .single();
     if (saveError) throw saveError;
