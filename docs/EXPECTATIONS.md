@@ -1249,7 +1249,7 @@ measured against.
   prediction, is sketched first and the real ones drawn over, marked on
   each rise and fall, never on exact values, with nothing on screen that
   gives the shape away. Both come back like any question, except in the
-  practice test. A question with `on_figure` shows that figure above it.
+  practice test. A question with `on_figure` shows that figure above it, its title hidden until the answer (it can state the answer, 2026-12-16).
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a
