@@ -808,7 +808,9 @@ so. A lecture with code in its strings reads, pasted or uploaded.
 **How it works.** Each card's memory is R = exp(−t/S); it is due below
 0.75. A right answer grows S more the more had faded; a flip card's Hard
 grows it half as much (Flip cards). A miss resets to the strength of first
-learning and is due again after about 3 hours. The forgetting rate is fitted to the student's own
+learning and is due again after about 3 hours; put right on a retry in
+the same sitting and graded Hard, after 1.5 hours, so Hard comes back
+sooner than Got it (the owner, 2026-12-16). The forgetting rate is fitted to the student's own
 answers as they build up, starting from the default (`lib/scheduling/personalScale.ts`),
 and card times are measured on the device.
 

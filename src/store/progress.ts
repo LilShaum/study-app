@@ -38,6 +38,12 @@ export interface ItemResult {
    * (lib/scheduling/memory.ts, missedThisSitting).
    */
   missedAt?: number;
+  /**
+   * The latest answer was right but graded Hard on a flip card. A Hard after
+   * a miss this sitting comes back sooner than a Got it (lib/scheduling/memory.ts,
+   * catchUpHours): both came back "in 3 hours" (the owner, 2026-12-16).
+   */
+  lastHard?: true;
 }
 
 /**
@@ -119,6 +125,7 @@ export function answered(was: ItemResult | undefined, got: boolean, now: number,
     stability: nextStability(before, got, now, grade),
     before,
     lastGot: got,
+    ...(got && grade === 'hard' ? { lastHard: true as const } : {}),
     ...(got ? (prev.missedAt != null ? { missedAt: prev.missedAt } : {}) : { missedAt: now }),
     // A mix-up is kept until the term is got right on a later day.
     // It used to be dropped by the next answer of any kind, so a pair
@@ -169,8 +176,9 @@ export const useProgressStore = create<ProgressState>()(
           if (from <= 0) return state;
           // The latest answer is the one revised: an overruled miss did not
           // happen, and a miss recorded on review did.
-          const { missedAt: _wasMissedAt, ...rest } = prev;
+          const { missedAt: _wasMissedAt, lastHard: _wasHard, ...rest } = prev;
           void _wasMissedAt;
+          void _wasHard;
           const next: ItemResult = {
             ...rest,
             ...(got ? (prev.missedAt != null && prev.missedAt !== prev.lastSeen ? { missedAt: prev.missedAt } : {}) : prev.lastSeen != null ? { missedAt: prev.lastSeen } : {}),
