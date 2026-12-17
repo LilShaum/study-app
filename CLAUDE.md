@@ -7,6 +7,14 @@ to do (read the entry before changing a feature, and update it if the
 behaviour changes), and `docs/HANDOFF.md` for the state of the work, what
 is open, and how the owner likes to work.
 
+## Before you say it's done
+
+Run the self-check in `docs/CHECKLIST.md` (the owner's rules on one page and
+the loop) and end the report with a **Self-check** list. A Stop hook sends a
+turn that changed files back once if the list is missing.
+
+@docs/CHECKLIST.md
+
 ## Never put course content in this repo
 
 The repo is public. A student's courses and lecture material are theirs and
