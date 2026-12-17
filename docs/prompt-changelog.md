@@ -10,6 +10,48 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-17 — the plan goes into the file; hard is built, not labelled
+
+- Goal: the owner's Dec 14 and Dec 17 asks for big changes to how the
+  prompt works, not more patches: the note-reading step deciding from the
+  teacher's goals what gets cards and how many, hard questions hard because
+  of the thinking ("questions are made and then they are tagged with
+  difficulty"), and order that builds a picture. The plan, the options
+  argued and the critic's review are in `docs/proposals/prompt-ideas.md`.
+- What: (1) Pass 3 now starts by writing the plan into the file: each
+  section's `ideas` (id, title in the slides' terms, weight
+  key/supporting/background/scene, slides, builds_on earlier ideas only).
+  Every item carries `idea`, the latest idea it relies on, its wrong options
+  included, and is filed in that idea's section. (2) The weight table is
+  now the `weight` each idea is written with. (3) A hard question is built
+  from two passages on two slides, both quoted and both named, or it is
+  medium; wording never makes a question hard. (4) Pass 4 and the last
+  check walk the plan (cards per weight, every `idea` listed in its own
+  section, hard questions quoting two passages). (5) The false line that
+  the app looks each quote up on its slide is gone (that check is planned,
+  `trust.md` step B, not built). (6) The figure, select-all and problem
+  rules sit in their own blocks, sent only when that kind is ticked (about
+  15 KB less without Diagrams).
+- Why: the planning step already existed (Pass 1 map, the weight table) but
+  none of it reached the file, so nothing could hold the cards to it; the
+  Nov 22 round found that what the model writes per item sticks and what it
+  must remember does not; every finals lecture needed 10 to 15 hard
+  questions added by hand; and the order thread measured 25 of 25
+  cross-section cards reaching ahead of a later definition.
+- Replaced: "Turn the inventory into items" opening, the Pass 4 calibration
+  paragraph ("add up what each idea's weight calls for"), "For every entry
+  in your inventory, decide its weight first", "the app looks the quote up
+  there, so a quote that is not on its slide marks the card as
+  untrustworthy", and "using, comparing or calculating is medium or hard".
+- Checked by: the lecture check (`src/lib/checks/ideaPlan.ts`: key ideas
+  asked too little, hard questions from one slide, cards filed ahead of
+  their idea or naming a term a later section defines, plan order,
+  scene-setting ideas with questions, too many key ideas; and
+  `slideWording.ts`: page numbers, left/right, a figure "above"), which the
+  Fix prompt now repairs.
+
+---
+
 ## 2026-12-16 — the course's own terms; slides, not PDF pages
 
 - Goal: (1) the source's own term everywhere, never a plain stand-in (the

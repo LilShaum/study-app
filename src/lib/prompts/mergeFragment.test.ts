@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Course, StudyItem } from '@/schema/course';
-import { parseFragment } from '@/schema/fragment';
+import { parseFragment, type Fragment } from '@/schema/fragment';
 import { planMerge, applyMerge } from './mergeFragment';
 import { allItems } from '@/schema/fragment';
 
@@ -398,5 +398,62 @@ describe('what a section builds to, in a reply', () => {
     const plan = planMerge(course(), reply([{ id: 's1', items: [] }]));
     expect(plan.sections).toHaveLength(0);
     expect(plan.totalFramed).toBe(0);
+  });
+});
+
+describe('a reply that brings ideas (the plan, prompts/generator.md Pass 3)', () => {
+  const base: Course = {
+    schema_version: '1.0',
+    metadata: { title: 'L' },
+    sections: [
+      {
+        id: 's1',
+        title: 'One',
+        ideas: [{ id: 'gas-exchange', title: 'Gas moves down its gradient', weight: 'key' }],
+        items: [{ id: 'f1', type: 'flashcard', front: 'What drives gas exchange?', back: 'Partial pressure gradients', source_excerpt: 'x', idea: 'gas-exchange' }],
+      },
+    ],
+  } as Course;
+
+  it('adds new ideas to their section and never lists one twice', () => {
+    const fragment = {
+      sections: [
+        {
+          id: 's1',
+          ideas: [
+            { id: 'gas-exchange', title: 'again', weight: 'key' },
+            { id: 'tidal-ventilation', title: 'Air in and out the same way', weight: 'supporting', builds_on: ['gas-exchange'] },
+          ],
+          items: [{ id: 'f2', type: 'flashcard', front: 'How does tidal ventilation move air?', back: 'In and out the same path', source_excerpt: 'y', idea: 'tidal-ventilation' }],
+        },
+        {
+          id: 's2',
+          title: 'Two',
+          ideas: [{ id: 'counter-current', title: 'Water and blood flow opposite ways', weight: 'key' }],
+          items: [{ id: 'f3', type: 'flashcard', front: 'Why is counter-current flow efficient?', back: 'A gradient all along', source_excerpt: 'z', idea: 'counter-current' }],
+        },
+      ],
+    } as unknown as Fragment;
+    const merged = applyMerge(base, planMerge(base, fragment));
+    expect(merged.sections[0].ideas?.map((i) => i.id)).toEqual(['gas-exchange', 'tidal-ventilation']);
+    expect(merged.sections[0].ideas?.[0].title).toBe('Gas moves down its gradient');
+    expect(merged.sections[1].ideas?.map((i) => i.id)).toEqual(['counter-current']);
+  });
+});
+
+describe("the plan in the prompts that write more items", () => {
+  it('lists each section’s ideas, and nothing for a lecture without a plan', async () => {
+    const { ideaListBlock } = await import('./ideaList');
+    const planned = {
+      schema_version: '1.0',
+      metadata: { title: 'L' },
+      sections: [{ id: 's1', title: 'One', ideas: [{ id: 'gas-exchange', title: 'Gas moves down its gradient', weight: 'key' }], items: [] }],
+    } as unknown as Course;
+    expect(ideaListBlock(planned)).toMatch(/Section "s1" — One\n {2}- gas-exchange \(key\): Gas moves down its gradient/);
+    expect(ideaListBlock({ ...planned, sections: [{ ...planned.sections[0], ideas: undefined }] } as Course)).toBe('');
+    const { buildFixPrompt } = await import('./buildFixPrompt');
+    const { buildPractisePrompt } = await import('./buildPractisePrompt');
+    expect(buildFixPrompt(planned)).toContain("THE LECTURE'S PLAN");
+    expect(buildPractisePrompt(planned)).toContain("THE LECTURE'S PLAN");
   });
 });

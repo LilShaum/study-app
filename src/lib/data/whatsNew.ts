@@ -21,6 +21,8 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-18',
     items: [
+      'Lectures made from now on are planned first: each card is written for one of the lecture\'s ideas, and hard questions join two slides.',
+      'The lecture check now says when a key idea is asked too little, or a card asks about something taught later.',
       'A lecture with no definitions of its own now has a glossary, from the terms its class\'s other lectures define; mixed practice has one too.',
       'Upload takes several lecture files at once.',
       'Arranging on a phone keeps folded classes folded, and Done sits at the foot of the screen.',

@@ -257,7 +257,7 @@ const IdeaSchema = z.looseObject({
 export type Idea = z.infer<typeof IdeaSchema>;
 
 /** A section's ideas, in teaching order: a malformed entry is dropped, never the list or the section. */
-const IdeasField = z.preprocess(
+export const IdeasField = z.preprocess(
   (v) => (Array.isArray(v) ? v.filter((e) => IdeaSchema.safeParse(e).success) : undefined),
   z.array(IdeaSchema).optional(),
 );

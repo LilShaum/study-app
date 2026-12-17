@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Course, StudyItem } from '@/schema/course';
-import { generatorSpec, hasStudies, ITEM_TYPES_SPEC, NARRATION_SPEC, QUALITY_BAR_SPEC, specSection } from './generatorSpec';
+import { generatorSpec, GRAPHIC_SPEC, hasStudies, ITEM_TYPES_SPEC, NARRATION_SPEC, QUALITY_BAR_SPEC, specSection } from './generatorSpec';
 import { buildNewCoursePrompt } from './buildNewCoursePrompt';
 import { buildAddPrompt } from './buildAddPrompt';
 import { buildPractisePrompt } from './buildPractisePrompt';
@@ -53,7 +53,7 @@ describe('the sections the prompts quote from prompts/generator.md', () => {
     expect(QUALITY_BAR_SPEC).toMatch(/A pathway is content, not an example/);
     expect(QUALITY_BAR_SPEC).toMatch(/Taught pathway\. Write these/);
     expect(QUALITY_BAR_SPEC).toMatch(/Parts of one system are taught together/);
-    expect(QUALITY_BAR_SPEC).toMatch(/\| \*\*Background\*\* \|/);
+    expect(QUALITY_BAR_SPEC).toMatch(/\| \*\*Background\*\* \(`background`\) \|/);
     expect(QUALITY_BAR_SPEC).toMatch(/At most three cards on one term at its first meeting/);
     expect(QUALITY_BAR_SPEC).toMatch(/At least one MCQ in\s+four is hard/);
     // A question that asked two things read as an unrelated answer (the owner, 2026-10-26).
@@ -63,7 +63,8 @@ describe('the sections the prompts quote from prompts/generator.md', () => {
   });
 
   it('is quoted verbatim, so the prompts cannot drift from the spec', () => {
-    const spec = fs.readFileSync(path.resolve(__dirname, '../../../prompts/generator.md'), 'utf8');
+    // The markers around rules for one kind of item are not part of the text.
+    const spec = fs.readFileSync(path.resolve(__dirname, '../../../prompts/generator.md'), 'utf8').replace(/<!-- (kind:[a-z]+|end kind) -->\r?\n/g, '');
     expect(spec).toContain(QUALITY_BAR_SPEC);
     expect(spec).toContain(ITEM_TYPES_SPEC);
   });
@@ -195,7 +196,7 @@ describe('generatorSpec: the narration', () => {
 
   it('no longer throws away what the map finds', () => {
     expect(GENERATOR_RAW).not.toMatch(/map is not part of the output/);
-    expect(on).toMatch(/Part of the map goes into the file/);
+    expect(on).toMatch(/The map goes into the file/);
   });
 
   it('asks for what a section builds to, a figure note and an implied comparison, in one place', () => {
@@ -222,5 +223,44 @@ describe('generatorSpec: the narration', () => {
     // Examples in the spec are made up, and from no student's material.
     expect(NARRATION_SPEC).toMatch(/buyer/);
     expect(NARRATION_SPEC).not.toMatch(/retina|ganglion|optic|thalamus/i);
+  });
+});
+
+describe('generatorSpec: only the ticked kinds’ rules', () => {
+  const all = generatorSpec(false);
+  const textOnly = generatorSpec(false, ['mcq', 'flashcard', 'terms', 'explain']);
+
+  it('sends the figure, select-all and problem rules only when those kinds are ticked', () => {
+    expect(all).toMatch(/\*\*`graphic`\*\* — a figure the lecture/);
+    expect(all).toMatch(/\*\*Which to draw\.\*\*/);
+    expect(all).toMatch(/\*\*`multi`\*\* — select all/);
+    expect(all).toMatch(/\*\*`problem`\*\* — a problem to work out/);
+    expect(textOnly).not.toMatch(/\*\*`graphic`\*\* — a figure the lecture/);
+    expect(textOnly).not.toMatch(/\*\*Which to draw\.\*\*/);
+    expect(textOnly).not.toMatch(/\*\*`multi`\*\* — select all/);
+    expect(textOnly).not.toMatch(/\*\*`problem`\*\* — a problem to work out/);
+    expect(textOnly.length).toBeLessThan(all.length - 15000);
+  });
+
+  it('keeps every rule every kind shares, and leaves no markers', () => {
+    for (const spec of [all, textOnly]) {
+      expect(spec).not.toMatch(/<!--/);
+      expect(spec).toContain(QUALITY_BAR_SPEC);
+      expect(spec).toMatch(/First the plan: each section's `ideas`/);
+      expect(spec).toMatch(/\*\*An implied comparison\*\*/);
+    }
+  });
+
+  it('still gives the whole spec to the prompts that quote one part', () => {
+    expect(GRAPHIC_SPEC).toMatch(/^\*\*`graphic`\*\*/);
+    expect(GRAPHIC_SPEC).not.toMatch(/<!--/);
+    expect(ITEM_TYPES_SPEC).not.toMatch(/<!--/);
+    expect(NARRATION_SPEC).toMatch(/\*\*Which to draw\.\*\*/);
+    expect(NARRATION_SPEC).not.toMatch(/<!--/);
+  });
+
+  it('hands the ticks to the new-lecture prompt', () => {
+    expect(buildNewCoursePrompt(undefined, undefined, false, ['mcq', 'flashcard'])).not.toMatch(/\*\*Which to draw\.\*\*/);
+    expect(buildNewCoursePrompt()).toMatch(/\*\*Which to draw\.\*\*/);
   });
 });

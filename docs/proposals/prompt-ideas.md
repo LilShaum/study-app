@@ -162,6 +162,14 @@ of them; the card itself reaches ahead. Slide order stays the order of
 ideas, not of single cards, and the lecture check flags a card whose idea
 comes before a term it names.
 
+Agreed with the order thread on 2026-12-17: an idea lives in exactly one
+section, where its slides are taught, and **every card is filed in the
+section of its idea**, so the app never moves cards between sections.
+Every item carries `idea`, reading cards (definitions, explanations,
+examples, figures) included: each idea's reading opens its step in Learn.
+The lecture check flags a card whose idea is unknown or listed in another
+section.
+
 Your hierarchy idea (definitions under explanations under angle-specific
 hard questions) is already in the app as Learn's read, recall and apply, read
 from each card's type. It doesn't need a new label; it needs to know which

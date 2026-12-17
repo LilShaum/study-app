@@ -51,6 +51,11 @@ two-part stems (judge each: a recall pair is a flaw, an integrated cause-and-
 effect or comparison is wanted), and the right answer being the longest option.
 Then import the file through the app's own parser (`src/schema/parseCourse.ts`)
 and get item counts, figure counts and minutes from the result, not from a list.
+Read the app's lecture check on it too (`analyseCourseHealth`): for a file with
+a plan (`ideas`) it holds the cards to the plan (key ideas asked too little,
+"hard" questions from one slide, cards asking ahead of where their idea or
+term is taught), and on any file it flags page numbers, left/right and a
+figure "above". A finding there is what he will see on import.
 
 Also remember what the app adds by itself: a figure with `purpose: "know"` gets
 extra sketch and phase tasks in Learn, so count them in the time.

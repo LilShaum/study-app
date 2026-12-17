@@ -3,10 +3,12 @@
  * Asks for additions and corrections, never a regenerated lecture file.
  */
 import type { Course, StudyItem } from '@/schema/course';
+import { ideaListBlock } from './ideaList';
 import { sortedSections } from '../lecture/sortedSections';
 import { freshIdPrefix } from './idPrefix';
 import { runsOf, sourceCoverage } from '../checks/sourceCoverage';
 import { analyseCourseHealth } from '../checks/courseHealth';
+import { ideaPlan } from '../checks/ideaPlan';
 import { QUALITY_BAR_SPEC } from './generatorSpec';
 import { teacherNotesBlock } from './teacherNotes';
 import { kindsOf, makeOnlyBlock } from './makeKinds';
@@ -46,6 +48,10 @@ const CORRECTABLE = [
   'mcq-restates-definition',
   'same-fact',
   'gives-away',
+  'hard-one-place',
+  'figure-above',
+  'left-right',
+  'page-numbers',
 ];
 const RANK = new Map(CORRECTABLE.map((id, n) => [id, n]));
 
@@ -87,6 +93,14 @@ const FAULT_LABELS: Record<string, string> = {
     'it asks a term back from its own definition, which the app already does by having me type the term. Keep the id and the idea, but make it a medium or hard question on what the definition leaves out or buries: an exception or qualifier ("usually", "most", "only when"), the case that separates it from its nearest neighbour, what follows when it is blocked or missing, or why it works as it does. Distractors are the specific wrong answers a half-reader would give, and difficulty is set to what it now asks',
   'same-fact':
     'it asks the same fact as another card in its section, in nearly the same words, so the second one tests memory of the first wording more than the idea. Keep the fact, but ask it from a different side: use it in a new case, tell it apart from its neighbour, predict from it, or explain why. New wording, not a rephrasing of the other card',
+  'hard-one-place':
+    "it is marked hard but comes from one slide, so it does not join two things taught apart. Keep the id. Either rebuild it as a real join: find the second passage it needs on another slide, quote both in `source_excerpt` joined with ` … `, name both slides in `source_page`, and ask what only putting them together answers; or keep the question and set `difficulty` to medium",
+  'figure-above':
+    'it points to a figure "above" or "shown", but this card is shown without one. Ask it so it can be answered without the figure, or name the slide the figure is on',
+  'left-right':
+    'it says "the left" or "the right" graph or slide, but slides printed together sit one above the other. Name the figure by its slide or by what it shows',
+  'page-numbers':
+    'it points to a "page", but I follow the lecture by slide and a page of my handout holds several. Name the slide instead',
   'gives-away':
     "this definition uses its own term's words (\"signaling\" in a definition of \"cell signaling\"), so the app can never ask me to name the term from it. Rewrite the definition to explain the idea without the term's words or their word family, keeping the term exactly as it is; if the idea cannot be stated without them, say so",
 };
@@ -107,6 +121,8 @@ interface FixPromptPlan {
   untestedTerms: string[];
   /** Key terms only one MCQ or flashcard asks about (courseGaps.thinKeyTerms). */
   thinKeyTerms: string[];
+  /** Key ideas of the lecture's plan asked by too few cards or from one side (lib/checks/ideaPlan). */
+  thinKeyIdeas: { id: string; title: string; section: string }[];
   /** Slides nothing came from and the AI gave no reason for ("slides 19–21, 30"), or empty. */
   missingSlides: string;
   /** "42 slides": the material's size, as the file states it. */
@@ -152,6 +168,10 @@ export function planFixes(course: Course): FixPromptPlan {
   const missingTerms = health.declaredTermCoverage?.missing ?? [];
   const untestedTerms = health.gaps.untestedTerms;
   const thinKeyTerms = health.gaps.thinKeyTerms;
+  const homeOf = new Map(course.sections.flatMap((sec) => (sec.ideas ?? []).map((i) => [i.id, sec.id] as const)));
+  const thinKeyIdeas = health.findings.some((f) => f.id === 'thin-key-ideas')
+    ? ideaPlan(course).thinKey.map((k) => ({ id: k.idea, title: k.title, section: homeOf.get(k.idea) ?? '' }))
+    : [];
   const coverage = sourceCoverage(course);
   const missingSlides = coverage?.missing.length
     ? `${coverage.unit}${coverage.missing.length === 1 ? '' : 's'} ${runsOf(coverage.missing)}`
@@ -165,11 +185,12 @@ export function planFixes(course: Course): FixPromptPlan {
     missingTerms,
     untestedTerms,
     thinKeyTerms,
+    thinKeyIdeas,
     missingSlides,
     slideCount: coverage ? `${coverage.count} ${coverage.unit}${coverage.count === 1 ? '' : 's'}` : '',
     totalFaulty: faultyItems.length,
     faultyItems: faultyItems.slice(0, MAX_FAULTY_ITEMS),
-    empty: missingTerms.length === 0 && untestedTerms.length === 0 && thinKeyTerms.length === 0 && !missingSlides && faultyItems.length === 0,
+    empty: missingTerms.length === 0 && untestedTerms.length === 0 && thinKeyTerms.length === 0 && thinKeyIdeas.length === 0 && !missingSlides && faultyItems.length === 0,
   };
 }
 
@@ -273,6 +294,24 @@ export function buildFixPrompt(course: Course, notes = course.metadata.student_n
         'tell it from its nearest neighbour, use it on a case the notes set up,',
         'predict from it, or explain why. Never another wording of the card it',
         'already has. If the notes say too little about one to ask more, say so.',
+      ].join('\n'),
+    );
+  }
+
+  if (fix.thinKeyIdeas.length) {
+    blocks.push(
+      [
+        `## ${blocks.length + 1}. Key ideas asked too little (${fix.thinKeyIdeas.length})`,
+        '',
+        "The lecture's plan marks these ideas key, and fewer than three cards, or",
+        'cards of one kind only, ask about each.',
+        '',
+        fix.thinKeyIdeas.map((k) => `  - ${k.title} (idea \`${k.id}\`, section \`${k.section}\`)`).join('\n'),
+        '',
+        'For each, write the cards it is missing, from the sides it lacks (name',
+        'it, say it, tell it apart, use it, predict, explain why), into its',
+        'section, each with that idea in `idea`. Never another wording of a card',
+        'it already has. If the notes say too little to ask more, say so.',
       ].join('\n'),
     );
   }
@@ -393,7 +432,7 @@ checks the result against. Anything you write or correct should meet them.
 
 ${QUALITY_BAR_SPEC}
 
-${makeOnlyBlock(kindsOf(course))}${teacherNotesBlock(notes)}════════ THE COURSE ════════
+${makeOnlyBlock(kindsOf(course))}${ideaListBlock(course)}${teacherNotesBlock(notes)}════════ THE COURSE ════════
 
 Title: ${course.metadata.title}${course.metadata.course_code ? `\nCourse code: ${course.metadata.course_code}` : ''}
 

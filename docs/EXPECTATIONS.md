@@ -116,6 +116,18 @@ Add questions prompts; Fix carries the quality bar only, even-out has its
 own short rules, and Add explanations carries the explain and narration
 rules.
 
+**The plan is in the file** (2026-12-17, docs/proposals/prompt-ideas.md):
+the AI writes each section's ideas first (`ideas`: a short id, a title in
+the slides' terms, a weight of key, supporting, background or scene, the
+slides, and the earlier ideas it builds on), then every card from it, each
+naming its `idea` (the latest idea it relies on) and filed in that idea's
+section. A hard question is built from two passages on two slides, both
+quoted and named. The lecture check holds the cards to the plan (below),
+and the Fix, Add questions, Add material and Add explanations prompts
+list the plan so new cards join it. A file without a plan works as before.
+The prompt carries the figure, select-all and problem rules only when that
+kind is ticked.
+
 **Which class** (2026-11-25): from the library, step 1 first asks which
 class it is for (the classes in the library, Another to type a code, or
 nothing picked); the pick is stamped on the lecture whatever the AI wrote,
@@ -295,6 +307,21 @@ Fix turns into multiple choice, terms never defined, sections that only test rec
 and sections with far fewer or far more items for their slides than the
 rest of the lecture (`lib/checks/sectionDensity.ts`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
+
+Against the lecture's own plan (`lib/checks/ideaPlan.ts`, a file with
+`ideas` only): a key idea asked by fewer than three cards or one kind
+(`thin-key-ideas`, Fix writes the missing sides), a hard question that cites
+one slide (`hard-one-place`, Fix rebuilds the join or marks it medium), a
+card filed before its idea is taught (`asks-ahead`), an idea built on a
+later one (`plan-order`), cards naming no idea (`unplanned-cards`), a
+scene-setting idea with questions (`scene-asked`), and more key ideas than
+about one for every two slides (`too-many-key`). On any file: a card that
+names a term only a later section defines (`asks-ahead`, a term named by
+over 15% of cards being the lecture's subject). From the owner's standing
+corrections (`lib/checks/slideWording.ts`, first only in
+`scripts/audit-course.mjs`): "page N" in a lecture made from slides,
+"the left/right graph", and a written card pointing at a figure "above";
+Fix repairs each.
 
 Every slide accounted for (`lib/checks/sourceCoverage.ts`, docs/proposals/trust.md):
 the file says how many slides there are (`metadata.source_pages`) and which

@@ -44,11 +44,11 @@ and a `source_page`**. The excerpt is the passage it comes from, quoted word
 for word (a few words cut with `…` is fine; a paraphrase is only for a spoken
 transcript or handwriting, where there is no printed text to quote). The page
 says where that passage is, unit included: `"slide 12"`, `"slides 12–13"`,
-`"page 4"`. The student checks the card against that slide, and the app looks
-the quote up there, so a quote that is not on its slide marks the card as
-untrustworthy. Write each card from its passage, not from memory of it.
+`"page 4"`. The student checks the card against that slide, so a quote that
+is not on its slide is a card they cannot trust. Write each card from its
+passage, not from memory of it.
 That is why `source_page` and `source_excerpt` come first in every item:
-know the idea the card is for and its weight (Quality bar, part 2), quote
+know the idea the card is for and its weight (your plan, Pass 3), quote
 the passage that states that idea, and only then write the card from the
 quote. A fragment that means nothing alone ("linked to this distinction")
 is quoted with the line that says what it refers to. A
@@ -234,12 +234,14 @@ Clues to that job:
 The map sets each idea's weight (Quality bar, part 2). What the student
 says their teacher stressed or dismissed outranks the map.
 
-**Part of the map goes into the file.** Slides are a narrated lecture with
+**The map goes into the file.** Slides are a narrated lecture with
 the narration missing: the bullets are pieces of a picture, and the sentences
 that joined them into a mechanism, a comparison or a point were spoken and
 never written down. A student reading your file may never have heard them.
 So what you have just worked out is written out, and Pass 3 says how:
 
+- **the ideas themselves, their weight and what each builds on**: each
+  section's `ideas`, the plan every card is written from;
 - **what the whole lecture builds to**: `metadata.builds_to`;
 - **what each run of slides builds to**: the section's `builds_to`;
 - **why each figure was shown, and what to see in it**: the figure's `why`,
@@ -302,9 +304,40 @@ Capture:
   other options", five options, one-term options; for written ones, the
   labelled parts and the marks. Pass 3 writes to this list.
 
-### Pass 3 — Turn the inventory into items
+### Pass 3 — Write the plan, then the items
 
-Work through the inventory and convert it. These are requirements, not
+**First the plan: each section's `ideas`.** Before any item, turn the map and
+the inventory into the ideas the student must come away with, and write them
+at the top of each section in the order the slides teach them. An idea is
+one thing to understand: a mechanism, a comparison, a principle, a term the
+lecture builds on, what a figure or study shows. It is not a slide, and not
+every term: a term explained once and used once belongs to the idea it
+serves. Give each idea:
+
+- `id`: a short name for it, unique in the file (`"tidal-ventilation"`);
+- `title`: one line, in the slides' own terms, saying what is understood,
+  not only the topic;
+- `weight`: `key`, `supporting`, `background` or `scene` (Quality bar,
+  part 2). Key is for what the lecture is about, rarely more than one idea
+  for every two slides: if most ideas are key, the map has not chosen;
+- `slides`: where it is taught, unit included;
+- `builds_on`: the ids of the ideas taught before it, in this section or an
+  earlier one, that it cannot be understood without. Never a later one: an
+  idea that needs a later one is in the wrong place, or the link is wrong.
+
+An idea lives in one section, where its slides are. A scene-setting idea is
+listed with no cards, so what was left out, and why, can be seen.
+
+**Then every item is written from the plan**, as many as each idea's weight
+calls for, and carries its idea's id in `idea`: reading cards (definitions,
+explanations, examples, figures) as well as questions. A card's idea is the
+**latest idea it relies on, its wrong options included**, and the card is
+filed in that idea's section. A question on this section's idea whose
+options name a term taught two sections on belongs to the later idea and
+goes there, after that term is taught; asked here, it tests a word the
+student has not met.
+
+The inventory still sets what must be covered. These are requirements, not
 suggestions:
 
 | Inventory entry | Must produce |
@@ -347,12 +380,10 @@ definition by showing the meaning and having the student type the name:
 
 These go in `inventory.mentioned`, not `terms`.
 
-One passage can yield several items: a paragraph defining a key term,
-giving its formula and working an example is three or four items, because
-recall, application and recognition are different skills. How many is set
-by the idea's weight (Quality bar, part 2), not by the passage. Padding is
-inventing content that is not there, or more cards than the weight calls
-for.
+One passage can yield several items, because recall, application and
+recognition are different skills; how many is set by its idea's weight, not
+by the passage. Padding is inventing content that is not there, or more
+cards than the weight calls for.
 
 #### Writing the narration
 
@@ -387,6 +418,7 @@ title reworded, never a summary of the cards. Leave it out for a section that
 is a loose bundle of slides building to nothing: a made-up arc is worse than
 none.
 
+<!-- kind:graphic -->
 **A figure's `why`**: one to three sentences on why it is on the screen and
 what to look at in it. Name the thing to see, and say what its axes, colours,
 line styles or rows stand for where the slide leaves them unsaid, the way a
@@ -429,6 +461,7 @@ student's material: its place, unit included ("slide 10", "page 4", "figure
 3.2"), or the title of its slide when the source has no numbers. A note and
 a pointer to the real figure are worth more than a crude copy.
 
+<!-- end kind -->
 **An implied comparison**: slides often set two things against each other
 without ever putting them side by side: one is taught on three slides, the
 other on three more, and the contrast is left for the student to make. Find
@@ -455,11 +488,13 @@ a repeat, a question for the class, a slide you could not read. Those go in
 slide and shows the student any that is in neither, so a slide left out
 here reads to them as a gap in their lecture.
 
-As a calibration check, add up what each idea's weight calls for (Quality
-bar, part 2) and compare your draft with it, never with how many pages or
-words the source happens to be. Far below it, you have skipped content: go
-back to the inventory. If the inventory itself is genuinely short, a small
-course is the right answer.
+Then walk your plan, idea by idea. Each has the cards its weight calls
+for (Quality bar, part 2): a key idea three to five from different sides,
+one of them a medium or hard multiple-choice question where those are made;
+a scene-setting idea none. Every item's `idea` is an id listed in its own
+section. That plan, not how many pages or words the source happens to be,
+is what the course's size answers to: if the plan itself is genuinely
+short, a small course is the right answer.
 
 ## Sources differ in shape, not in what you owe them
 
@@ -542,6 +577,10 @@ out item counts and totals as well; the app counts.
       "order": number?,
       "source_range": string?,       // where it is in the source, unit included, ≤ 60 chars: "slides 12–18", "pages 4–6"
       "builds_to": string?,          // what this run of slides builds to (Pass 3, "Writing the narration")
+      "ideas": [                     // the plan (Pass 3): this section's ideas, in the order taught
+        { "id": string, "title": string, "weight": "key" | "supporting" | "background" | "scene",
+          "slides": string?, "builds_on": string[]? }   // builds_on: ids of earlier ideas only
+      ],
       "items": [ /* see item types below */ ]
     }
   ]
@@ -551,7 +590,8 @@ out item counts and totals as well; the app counts.
 If your reply is cut off before the end, the app keeps every complete item
 before the cut. If you are then asked to continue, send **only the items you
 had not written yet**, as `{"sections": [{"id", "title", "items": [...]}]}`
-with the same section ids — never the course again from the start.
+with the same section ids (and a section's `ideas` where the section is
+new) — never the course again from the start.
 
 Mirror the structure of the source material in your sections — if the notes
 have chapters/lectures/weeks/topics, each becomes a section, in that order.
@@ -570,6 +610,8 @@ Every item, of any type, carries these common fields:
 
 - `id` (string, required) — unique within the file, slug-like (e.g. `"q_km_1"`)
 - `type` (required) — one of `mcq` | `multi` | `flashcard` | `definition` | `explain` | `example` | `problem` | `graphic`
+- `idea` (string, required) — the `id` of the idea in this section's
+  `ideas` that the item is written for: the latest idea it relies on (Pass 3)
 - `source_excerpt` (string, **required**) — see obligation 1
 - `source_page` (string, **required** when the source numbers its slides or
   pages) — where the excerpt is, unit included: `"slide 12"`. Cite the
@@ -578,7 +620,9 @@ Every item, of any type, carries these common fields:
   (the second slide on page 3 of a two-per-page handout is slide 6). Use
   pages only for a source without slides (a textbook, typed notes). Name
   the file when there are several: `"Part 2, slide 14"`. Slides stacked on
-  one page are the upper and the lower, never "left" and "right"
+  one page are the upper and the lower, never "left" and "right". A hard
+  question names both of its places (`"slides 12, 31"`) and its excerpt
+  quotes both passages, joined with ` … ` (Quality bar, part 3)
 - `difficulty` (`"easy" | "medium" | "hard"`, optional but strongly encouraged)
 - `tags` (string[], optional) — consistent keywords for later filtering; reuse
   the same tag spelling across items instead of inventing near-duplicates.
@@ -667,6 +711,7 @@ option.
   an ordinary option. Never one that names other options by letter or place
   ("A and C only", "Both B and D"): that is what a `multi` is for.
 
+<!-- kind:multi -->
 **`multi`** — select all that apply: one question, four to six
 statements, any number of them true.
 ```
@@ -701,6 +746,7 @@ statement is or is not one to tick. Use it where what something does not
 do is the point, not to vary for its own sake. No statement points at the
 others ("all of the above", "both 1 and 3"): each is judged on its own.
 
+<!-- end kind -->
 **`flashcard`** — one question, one fact, front as a question/prompt (not just a bare term).
 ```
 { "id", "type": "flashcard", "source_page", "source_excerpt", "front", "back", "hint"?,
@@ -776,6 +822,7 @@ source never uses does not belong in it.
   "takeaway"?, "difficulty", "tags", "source_excerpt", "source_page" }
 ```
 
+<!-- kind:problem -->
 **`problem`** — a problem to work out, set as the exam sets it: a
 calculation, code to trace or write, a reaction to predict, a proof. The
 student works it on paper or in their head, then types the answer.
@@ -818,6 +865,8 @@ with no method to carry out gets no problems.
 - `difficulty`: easy is one formula used once; medium chains two or three
   steps; hard needs the method chosen, or one result carried into another.
 
+<!-- end kind -->
+<!-- kind:graphic -->
 **`graphic`** — a figure the lecture turns on, or a mechanism or comparison
 the slides describe that a picture makes clearer (Pass 3). Don't manufacture
 a diagram for content that's just as clear as text.
@@ -1030,6 +1079,7 @@ a dark mode), `fill="none"` for interiors, a literal colour only when the
 colour is the information, a `viewBox` and no `width` or `height`. No
 `<script>`, `on*` attributes or external images: they are stripped.
 
+<!-- end kind -->
 ## Quality bar
 
 Read this section before writing anything. Parts 1 to 5 decide **what**
@@ -1080,16 +1130,16 @@ well made. Every rule here is one the app checks, measures, or acts on.
 
 ### 2. Plan each idea before you write it
 
-For every entry in your inventory, decide its weight first, then its cards.
-Never write "one of every type because it can".
+Every idea in your plan (Pass 3) takes its `weight` from this table, and
+the weight sets its cards. Never write "one of every type because it can".
 
 | Weight | How to recognise it | Cards to write |
 |---|---|---|
-| **Key** | A stated objective; flagged, repeated or emphasised; what later slides build on or come back to; a formula, mechanism or comparison; what the student says their teacher stressed | 3 to 5, **each from a different side** (list below) |
-| **Supporting** | Explained once and used once | 1 or 2 |
-| **Background** | Taught in passing, or common ground the course repeats in every lecture (what a cell membrane is, what diffusion is) | The definition only, or one card |
-| **Scene-setting** | Said to set the scene, not to be learned: the history of an idea and who held which view, a number given for perspective, how a study or mission was run, why something is hard to study, an aside to the class | No cards of its own: use it where it frames what is learned (an `explain`, a `builds_to`, a figure's `why`). Cards only where later slides come back to it, the teacher notes stress it, or the example questions ask that kind of thing |
-| **Illustration detail** | A value, name or label that only belongs to how one worked example, figure or table was drawn (not a pathway, step or value the lecture teaches; see part 3) | None, unless the source or the teacher notes say it must be known |
+| **Key** (`key`) | A stated objective; flagged, repeated or emphasised; what later slides build on or come back to; a formula, mechanism or comparison; what the student says their teacher stressed | 3 to 5, **each from a different side** (list below) |
+| **Supporting** (`supporting`) | Explained once and used once | 1 or 2 |
+| **Background** (`background`) | Taught in passing, or common ground the course repeats in every lecture (what a cell membrane is, what diffusion is) | The definition only, or one card |
+| **Scene-setting** (`scene`) | Said to set the scene, not to be learned: the history of an idea and who held which view, a number given for perspective, how a study or mission was run, why something is hard to study, an aside to the class | No cards of its own: use it where it frames what is learned (an `explain`, a `builds_to`, a figure's `why`). Cards only where later slides come back to it, the teacher notes stress it, or the example questions ask that kind of thing |
+| **Illustration detail** (not an idea: it has no place in the plan) | A value, name or label that only belongs to how one worked example, figure or table was drawn (not a pathway, step or value the lecture teaches; see part 3) | None, unless the source or the teacher notes say it must be known |
 
 The sides of an idea, one card each:
 
@@ -1193,6 +1243,16 @@ one change followed through two mechanisms taught on different slides, or
 a result weighed against two competing explanations. If a student who
 had memorised the slide's diagram could answer without thinking, it is
 not hard.
+
+**So a hard question is built hard, never labelled hard afterwards.** Start
+from two passages the source keeps apart, on two slides (or two places in
+a source without slides), whose ideas meet in a case the source never
+states. Quote both in `source_excerpt`, name both places in `source_page`,
+file it under the later of the two ideas, and only then write the stem and
+the wrong chains. If you cannot point to its two passages, it is medium.
+Wording never makes a question hard: a hidden "not", options that differ
+by one word or a stem that is hard to read add difficulty and teach
+nothing.
 
 ### 4. Wording
 
@@ -1392,8 +1452,9 @@ question. Explanations, examples and diagrams are read, not scored.
 takes its slide's title (`study:Sleep and word recall`). The app gathers these so the student can
   practise the studies on their own.
 - Give every item a `difficulty` by what it asks (part 3's table): recalling
-  a fact as stated is easy; using, comparing or calculating is medium or
-  hard. Never split evenly for appearance.
+  a fact as stated is easy; using, comparing or calculating is medium;
+  hard is built from two passages (part 3). Never split evenly for
+  appearance.
 
 ## Before you output
 
@@ -1408,8 +1469,10 @@ student wrong, so check these, and only these:
 2. **The answer keys.** Does every `correct_index` and `correct` point at
    the right option, counted from 0? Does every `distractor_rationale` and
    `option_rationale` have one entry per option, in the same order?
-3. **Coverage** (Pass 4): every term in `terms` defined, every slide either
-   the source of something or in `not_taught`.
+3. **Coverage and the plan** (Pass 4): every term in `terms` defined,
+   every slide either the source of something or in `not_taught`, every
+   idea given the cards its weight calls for, every item's `idea` listed in
+   its own section, every hard question quoting its two passages.
 4. **Valid JSON**: no trailing commas, no comments, matching quotes, each
    item on one line and no indentation.
 

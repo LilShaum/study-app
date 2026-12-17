@@ -17,6 +17,8 @@ import { runsOf, sourceCoverage } from './sourceCoverage';
 import { kindsOf } from '../prompts/makeKinds';
 import { answerReached } from '../grading/problemAnswer';
 import { multiKey, multiReasons } from '../grading/multiKey';
+import { ideaPlan } from './ideaPlan';
+import { slideWording } from './slideWording';
 
 export type HealthSeverity = 'problem' | 'warning';
 
@@ -481,6 +483,99 @@ export function analyseCourseHealth(course: Course): CourseHealth {
     });
   }
 
+  /* ---- the lecture's own plan (lib/checks/ideaPlan, prompts/generator.md Pass 3) ---- */
+  const asking = (['mcq', 'multi', 'flashcard', 'terms', 'problem', 'written'] as const).filter((k) => make.includes(k)).length;
+  const plan = ideaPlan(course, asking > 1);
+  const few = (ids: string[]) => ids.slice(0, 12);
+  if (plan.thinKey.length && questions) {
+    const n = plan.thinKey.length;
+    findings.push({
+      id: 'thin-key-ideas',
+      severity: 'warning',
+      message: `${n === 1 ? 'One idea this lecture is about is' : `${n} ideas this lecture is about are`} asked by fewer than three cards or from one side only: ${plan.thinKey
+        .slice(0, 3)
+        .map((k) => k.title)
+        .join('; ')}${n > 3 ? `; +${n - 3} more` : ''}. Add questions asks ${n === 1 ? 'it' : 'them'} from other sides.`,
+    });
+  }
+  if (plan.hardOnePlace.length && make.includes('mcq')) {
+    const n = plan.hardOnePlace.length;
+    findings.push({
+      id: 'hard-one-place',
+      severity: 'warning',
+      message: `${n} question${n === 1 ? ' is' : 's are'} marked hard but come${n === 1 ? 's' : ''} from one slide. A hard question joins two things taught apart, so ${n === 1 ? 'this one is' : 'these are'} likely medium, labelled hard.`,
+      items: few(plan.hardOnePlace),
+    });
+  }
+  if (plan.misfiled.length || plan.termAhead.length) {
+    const ids = [...new Set([...plan.misfiled.map((m) => m.item), ...plan.termAhead.map((t) => t.item)])];
+    const terms = [...new Set(plan.termAhead.map((t) => t.term))];
+    findings.push({
+      id: 'asks-ahead',
+      severity: 'warning',
+      message: `${ids.length} card${ids.length === 1 ? ' asks' : 's ask'} about something this lecture only teaches in a later section${terms.length ? ` (${terms.slice(0, 4).join(', ')}${terms.length > 4 ? ', …' : ''})` : ''}, so in Learn ${ids.length === 1 ? 'it comes' : 'they come'} before ${ids.length === 1 ? 'its' : 'their'} answer is taught.`,
+      items: few(ids),
+    });
+  }
+  if (plan.leansAhead.length) {
+    findings.push({
+      id: 'plan-order',
+      severity: 'warning',
+      message: `The lecture's plan has ${plan.leansAhead.length} idea${plan.leansAhead.length === 1 ? '' : 's'} built on one that comes later or isn't listed (${plan.leansAhead
+        .slice(0, 3)
+        .map((l) => `${l.idea} on ${l.on}`)
+        .join('; ')}).`,
+    });
+  }
+  if (plan.unplanned.length) {
+    findings.push({
+      id: 'unplanned-cards',
+      severity: 'warning',
+      message: `${plan.unplanned.length} card${plan.unplanned.length === 1 ? " doesn't" : "s don't"} say which idea of the lecture's plan ${plan.unplanned.length === 1 ? 'it is' : 'they are'} for, so the app orders ${plan.unplanned.length === 1 ? 'it' : 'them'} by guesswork.`,
+      items: few(plan.unplanned),
+    });
+  }
+  if (plan.sceneAsked.length && questions) {
+    findings.push({
+      id: 'scene-asked',
+      severity: 'warning',
+      message: `${plan.sceneAsked.length} idea${plan.sceneAsked.length === 1 ? ' is' : 's are'} marked as only setting the scene, but still ${plan.sceneAsked.length === 1 ? 'has' : 'have'} questions: ${plan.sceneAsked.slice(0, 3).join(', ')}. If your exam doesn't ask about ${plan.sceneAsked.length === 1 ? 'it' : 'them'}, Not needed keeps those cards out of your sittings.`,
+    });
+  }
+  if (plan.slides && plan.key > Math.max(4, plan.slides / 2)) {
+    findings.push({
+      id: 'too-many-key',
+      severity: 'warning',
+      message: `${plan.key} of this lecture's ideas are marked key, for ${plan.slides} slides. When nearly everything is key, nothing is: the weights may not say what your teacher stressed.`,
+    });
+  }
+
+  const wording = slideWording(course);
+  if (wording.pageNumbers.length) {
+    findings.push({
+      id: 'page-numbers',
+      severity: 'warning',
+      message: `${wording.pageNumbers.length} card${wording.pageNumbers.length === 1 ? ' points' : 's point'} to a "page" of a lecture made from slides. A page of a handout holds several slides, so look for it by slide.`,
+      items: few(wording.pageNumbers),
+    });
+  }
+  if (wording.leftRight.length) {
+    findings.push({
+      id: 'left-right',
+      severity: 'warning',
+      message: `${wording.leftRight.length} card${wording.leftRight.length === 1 ? ' says' : 's say'} "the left" or "the right" graph or slide. Slides printed together sit one above the other, so it may mean the upper or lower one.`,
+      items: few(wording.leftRight),
+    });
+  }
+  if (wording.figureAbove.length) {
+    findings.push({
+      id: 'figure-above',
+      severity: 'warning',
+      message: `${wording.figureAbove.length} card${wording.figureAbove.length === 1 ? ' points' : 's point'} to a figure "above" or "shown", but ${wording.figureAbove.length === 1 ? 'it shows' : 'they show'} none. Open the figure on its slide to answer.`,
+      items: few(wording.figureAbove),
+    });
+  }
+
   /* ---- what the questions actually ask ---- */
   const quality = analyseQuestionQuality(course);
 
@@ -678,6 +773,11 @@ const GROUPS: Record<string, FindingGroup> = {
   'sparse-sections': 'slides',
   'dense-sections': 'slides',
   'declared-terms-missing': 'slides',
+  'thin-key-ideas': 'fix',
+  'hard-one-place': 'fix',
+  'figure-above': 'fix',
+  'left-right': 'fix',
+  'page-numbers': 'fix',
 };
 
 export function findingGroup(f: Pick<HealthFinding, 'id' | 'severity'>): FindingGroup {
