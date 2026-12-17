@@ -22,3 +22,26 @@ describe('one term in two lectures', () => {
     expect(twinsOf(courses, 'z', 'c1~recall')).toEqual([]);
   });
 });
+
+describe('one question in two lectures (a lecture and its exam-review file)', () => {
+  const mcq = (id: string, question: string, options: string[], correct_index: number) => ({ id, type: 'mcq', question, options, correct_index }) as unknown as StudyItem;
+  const q = 'Which enzyme begins the digestion of starch in the mouth?';
+
+  it('links the same stem with the same right answer, whatever the options or file', () => {
+    const courses = {
+      full: course([mcq('d12', q, ['Pepsin', 'Salivary amylase', 'Lipase', 'Trypsin'], 1)]),
+      must: course([mcq('m3', `${q.toUpperCase()}  `, ['Salivary amylase', 'Maltase', 'Lactase', 'Pepsin'], 0)]),
+    };
+    expect(twinsOf(courses, 'full', 'd12')).toEqual([{ courseId: 'must', id: 'm3' }]);
+    expect(twinsOf(courses, 'must', 'm3')).toEqual([{ courseId: 'full', id: 'd12' }]);
+  });
+
+  it('never links a stem whose right answer differs, nor two cards in one lecture', () => {
+    const courses = {
+      a: course([mcq('a1', q, ['Pepsin', 'Salivary amylase'], 1), mcq('a2', q, ['Pepsin', 'Salivary amylase'], 1)]),
+      b: course([mcq('b1', q, ['Pepsin', 'Salivary amylase'], 0)]),
+    };
+    expect(twinsOf(courses, 'a', 'a1')).toEqual([]);
+    expect(twinsOf(courses, 'b', 'b1')).toEqual([]);
+  });
+});

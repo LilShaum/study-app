@@ -1,6 +1,6 @@
 /**
  * A study's results: one measure across conditions, for one or more groups,
- * read off the slide's bar or line chart (docs/proposals/results.md).
+ * read off the slide's bar or line chart (see docs/proposals/figure-modes.md).
  *
  * In a lecture built on experiments (psychology, biology, medicine,
  * economics, education) the most common figure is a results plot, and its

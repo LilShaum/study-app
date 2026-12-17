@@ -30,7 +30,7 @@ import { sortedSections } from '../lecture/sortedSections';
  */
 
 /** A written question: a flashcard asked as a short or long answer, or a problem checked against its steps. */
-export type WrittenItem = FlashcardItem;
+type WrittenItem = FlashcardItem;
 /**
  * A problem whose answer the app checks: a number, or a short exact answer
  * (lib/grading/problemAnswer). An exam that sets calculations is practised by
@@ -177,7 +177,7 @@ export function lecturesIn(pool: TestQuestion[]): number {
   return new Set(pool.map((q) => q.courseId)).size;
 }
 
-export interface TestResult {
+interface TestResult {
   got: number;
   total: number;
   /** Per section, in the order they first appear in the test. */

@@ -150,3 +150,37 @@ describe('a reload on the sitting picks it up (shakedown, 2026-11-29)', () => {
     expect(takeReload()).toBe(false);
   });
 });
+
+describe('Learn picks up where it was, not at the earliest gap (the owner, 2026-12-17)', () => {
+  const sec = (n: number) => ({
+    id: `s${n}`,
+    title: `Part ${n}`,
+    order: n,
+    items: [
+      { id: `e${n}`, type: 'explain', title: `Idea ${n}`, text: 'Text.' },
+      { id: `q${n}a`, type: 'mcq', question: `First on ${n}?`, options: ['1', '2'], correct_index: 0 },
+      { id: `q${n}b`, type: 'mcq', question: `Second on ${n}?`, options: ['1', '2'], correct_index: 0 },
+      { id: `q${n}c`, type: 'mcq', question: `Third on ${n}?`, options: ['1', '2'], correct_index: 0 },
+    ],
+  });
+  const three = { schema_version: '1.0', metadata: { title: 'L' }, sections: [sec(1), sec(2), sec(3)] } as unknown as Course;
+  const done = { got: 1, missed: 0, lastSeen: Date.now() - 60_000, stability: 2, lastGot: true };
+
+  it('resumes after the card on screen when that card was answered before leaving', async () => {
+    const { useProgressStore } = await import('./progress');
+    // Part 1 has one question skipped; part 2 is done; in part 3 the first was answered, then the app was closed.
+    useProgressStore.setState({ byCourse: { L: { q1a: done, q1c: done, q2a: done, q2b: done, q2c: done, q3a: done } } });
+    useSessionStore.getState().init('L', three, 'learn', undefined, 'q3a');
+    const { items, index } = useSessionStore.getState();
+    expect(items[index].id).toBe('q3b');
+    useProgressStore.setState({ byCourse: {} });
+  });
+
+  it('keeps Learn’s place when another way of studying saves its own bookmark in between', () => {
+    useResumeStore.getState().save('L', bookmark({ itemId: 'q3b', index: 9 }));
+    useResumeStore.getState().save('L', bookmark({ mode: 'flashcards', itemId: 'q1a', index: 0 }));
+    expect(useResumeStore.getState().getBookmark('L')).toMatchObject({ mode: 'flashcards', learnAt: { itemId: 'q3b', sectionId: null } });
+    useResumeStore.getState().save('L', bookmark({ mode: 'quiz', itemId: 'q2a', index: 0 }));
+    expect(useResumeStore.getState().getBookmark('L')?.learnAt).toEqual({ itemId: 'q3b', sectionId: null });
+  });
+});

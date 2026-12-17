@@ -1,3 +1,6 @@
+/**
+ * The Practice page: the student ticks the kinds, sections and order to study, and starts a session.
+ */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';

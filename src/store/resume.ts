@@ -39,6 +39,12 @@ export interface Bookmark {
    * of that, and survives the course being edited around it.
    */
   itemId: string;
+  /**
+   * Where Learn was, kept when another way of studying this lecture saves
+   * its own bookmark over Learn's: a round of flashcards in between used to
+   * send Learn back to the lecture's earliest gap (the owner, 2026-12-17).
+   */
+  learnAt?: { itemId: string; sectionId: string | null };
   /** Position at the time of saving — display only ("item 47 of 151"). */
   index: number;
   total: number;
@@ -66,7 +72,13 @@ export const useResumeStore = create<ResumeState>()(
       getBookmark: (courseId) => get().byCourse[courseId] ?? null,
 
       save: (courseId, bookmark) => {
-        set((state) => ({ byCourse: { ...state.byCourse, [courseId]: bookmark } }));
+        set((state) => {
+          const prev = state.byCourse[courseId];
+          const learnAt = bookmark.mode === 'learn' ? undefined : prev?.mode === 'learn' ? { itemId: prev.itemId, sectionId: prev.sectionId } : prev?.learnAt;
+          const { learnAt: _drop, ...rest } = bookmark;
+          void _drop;
+          return { byCourse: { ...state.byCourse, [courseId]: learnAt ? { ...rest, learnAt } : rest } };
+        });
       },
 
       clear: (courseId) => {

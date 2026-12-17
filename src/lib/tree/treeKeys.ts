@@ -9,7 +9,7 @@ interface Point {
 }
 
 /** Where a section's number sits on the plate, and the branch tip it keys. */
-export interface TreeKey {
+interface TreeKey {
   sectionId: string;
   /** Its place in the lecture, from 1. */
   n: number;

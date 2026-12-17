@@ -14,7 +14,7 @@
 /** A course with no exam date counts as one this far off. */
 export const NO_EXAM_DAYS = 30;
 
-export interface ShareCourse {
+interface ShareCourse {
   id: string;
   /** Whole days to the exam, or null with no date (or once it has passed). */
   examDays: number | null;

@@ -1,18 +1,6 @@
 import { useMemo, useState } from 'react';
-import { filterGlossary, type GlossaryEntry } from '@/lib/lecture/glossary';
+import { cardTexts, filterGlossary, type GlossaryEntry } from '@/lib/lecture/glossary';
 import { someTextCoversTerm } from '@/lib/grading/termMatch';
-
-/** Every piece of text on a card: its question, options, answer and explanation, however its type names them. */
-function cardTexts(card: unknown): string[] {
-  const out: string[] = [];
-  if (!card || typeof card !== 'object') return out;
-  for (const [key, value] of Object.entries(card)) {
-    if (key.startsWith('_') || key === 'id' || key === 'type') continue;
-    if (typeof value === 'string') out.push(value);
-    else if (Array.isArray(value)) for (const v of value) if (typeof v === 'string') out.push(v);
-  }
-  return out;
-}
 
 /**
  * The lecture's glossary beside a sitting (the owner, 2026-11-16: "sometimes

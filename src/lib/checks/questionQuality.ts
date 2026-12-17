@@ -1,5 +1,6 @@
 import type { Course, StudyItem } from '@/schema/course';
 import { multiKey } from '../grading/multiKey';
+import { isChoiceOrFlashcard } from '../lecture/kinds';
 
 /**
  * Checks on what the questions ASK, as opposed to whether the file is
@@ -19,7 +20,8 @@ import { multiKey } from '../grading/multiKey';
  */
 
 const isMcq = (i: StudyItem): i is Extract<StudyItem, { type: 'mcq' }> => i.type === 'mcq';
-const isGradable = (i: StudyItem) => i.type === 'mcq' || i.type === 'flashcard' || i.type === 'multi';
+// Not isAsked: problems are left out here, as before.
+const isGradable = isChoiceOrFlashcard;
 
 /** What a gradable item asks, whichever type it is. */
 function stemOf(item: StudyItem): string {

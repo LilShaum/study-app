@@ -16,7 +16,7 @@ import { dueCount } from './today';
  *
  * Never a streak, never "you haven't studied": each one says what is there.
  */
-export interface Reminder {
+interface Reminder {
   kind: 'daily' | 'second-look' | 'exam';
   sendAt: number;
   title: string;

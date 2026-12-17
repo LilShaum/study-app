@@ -528,6 +528,36 @@ function joinSmall(steps: SessionItem[][]): SessionItem[][] {
 }
 
 /**
+ * A step left with only reading in it, once spacing has moved its questions
+ * on, reads with the next step instead. Learn serves only steps with
+ * something new to ask (buildSessionItems newOnly), so on its own such a
+ * step was skipped, reading and all: in a real statistics lecture
+ * (2026-12-17) the definitions of "test statistic" and "p-value", two
+ * explanations and a figure were never shown, and the next step asked
+ * about them. Read with the next step, they come just before its questions.
+ * When every question on them was held for the next sitting (the second
+ * look), they are read then, with those questions (Frank–Starling in a real
+ * circulatory lecture).
+ */
+export function withReadingAhead(steps: SessionItem[][]): SessionItem[][] {
+  const out: SessionItem[][] = [];
+  let carry: SessionItem[] = [];
+  steps.forEach((step, k) => {
+    const own = [...carry, ...step];
+    carry = [];
+    const next = steps[k + 1];
+    if (next && own.every((i) => phaseOf(i.type) === 'read')) {
+      // Into the second look too, when that is where its questions went:
+      // read in the next sitting, just before they are asked.
+      carry = own.map((i) => (next[0]?._second ? { ...i, _second: true } : i));
+      return;
+    }
+    out.push(own);
+  });
+  return out;
+}
+
+/**
  * One section's items as a sequence of steps.
  *
  * Each item comes back carrying `_step`, `_steps` and `_block`, which the
@@ -778,7 +808,7 @@ export function stepSection(group: SessionItem[], progress?: Record<string, Item
     parts.forEach((p, k) => cut.push([...(k === 0 ? reads : []), ...p.asks]));
   }
   // A step can end up empty: every term known and nothing else placed in it.
-  const steps = joinSmall(cut.filter((s) => s.length));
+  const steps = withReadingAhead(joinSmall(cut.filter((s) => s.length)));
   // Last, after every other rule has moved cards about: in every step, the
   // second look included, a card to write comes after everything else. The
   // second look opens the next sitting, and it used to open with the written

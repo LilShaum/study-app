@@ -11,7 +11,7 @@ import type { Course } from '@/schema/course';
  * was skipped without a word: the student should look at it.
  */
 
-export interface SourceCoverage {
+interface SourceCoverage {
   /** How many slides or pages the material has, as the file states. */
   count: number;
   /** "slide" or "page". */

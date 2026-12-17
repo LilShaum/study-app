@@ -10,7 +10,7 @@
  * day always draws the same leaf.
  */
 
-export interface DayLeaf {
+interface DayLeaf {
   /** The filled blade, or the bud on a day without study. */
   blade: string;
   /** The stalk, a stroke. */

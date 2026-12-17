@@ -13,7 +13,7 @@
 const BACKED_UP_KEY = 'arborous:backed-up';
 
 /** What the last backup held, to tell whether anything has changed since. */
-export interface BackedUp {
+interface BackedUp {
   at: number;
   lectures: number;
   answers: number;
