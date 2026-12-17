@@ -818,7 +818,9 @@ so. A lecture with code in its strings reads, pasted or uploaded.
 0.75. A right answer grows S more the more had faded; a flip card's Hard
 grows it half as much (Flip cards). A miss halves the card's strength (a
 floor of 1 day; `LAPSE_KEEPS`), and the catch-up rule brings it back after
-about 3 hours (`CATCH_UP_HOURS`). The forgetting rate is fitted to the student's own
+about 3 hours (`CATCH_UP_HOURS`); put right on a retry in the same sitting
+and graded Hard, after 1.5 hours, so Hard comes back sooner than Got it
+(the owner, 2026-12-16). The forgetting rate is fitted to the student's own
 answers as they build up, starting from the default (`lib/scheduling/personalScale.ts`),
 and card times are measured on the device.
 
@@ -1258,7 +1260,7 @@ measured against.
   prediction, is sketched first and the real ones drawn over, marked on
   each rise and fall, never on exact values, with nothing on screen that
   gives the shape away. Both come back like any question, except in the
-  practice test. A question with `on_figure` shows that figure above it.
+  practice test. A question with `on_figure` shows that figure above it, its title hidden until the answer (it can state the answer, 2026-12-16).
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
   back; four long columns fall back to a list per row. A `curve` is a

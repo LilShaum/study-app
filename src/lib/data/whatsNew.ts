@@ -20,7 +20,11 @@ export interface Change {
 export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-16',
-    items: ['Lectures now say how much you have studied ("41% studied") on the library, the class page and the lecture itself, not an unlabelled score.'],
+    items: [
+      'Lectures now say how much you have studied ("41% studied") on the library, the class page and the lecture itself, not an unlabelled score.',
+      'A flashcard you missed and then marked Hard comes back sooner than one you marked Got it.',
+      'A figure above a question keeps its title hidden until you answer, since the title can give the answer away.',
+    ],
   },
   {
     date: '2026-12-15',
