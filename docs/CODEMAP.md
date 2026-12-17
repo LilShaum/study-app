@@ -401,6 +401,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `heatmap.md`: A heatmap of study each day
 - `icon.md`: The app icon
 - `interactive.md`: Interactive figures for any course: a general framework
+- `item-order.md`: The order questions are taught in (2026-12-17)
 - `learn.md`: Learn: what it lacks
 - `modes.md`: Every mode: why it is here, and how well it does it
 - `multi-select.md`: Multi-select questions ("select all that apply")

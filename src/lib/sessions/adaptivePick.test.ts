@@ -219,3 +219,46 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     expect(c).toEqual({ new: 1, shaky: 2, solid: 2 });
   });
 });
+
+describe('the adaptive quiz by the lecture’s ideas (docs/proposals/item-order.md)', () => {
+  const onIdea = (id: string, idea: string, needs?: string[]) => cand({ ...mcq(id), _idea: idea, ...(needs ? { _needs: needs } : {}) } as unknown as SessionItem);
+
+  it('asks an idea before the ideas built on it, while still ranging over the lecture', () => {
+    const cands = [
+      ...Array.from({ length: 10 }, (_, i) => onIdea(`b${i}`, 'b', ['a'])),
+      ...Array.from({ length: 3 }, (_, i) => onIdea(`a${i}`, 'a')),
+    ];
+    const asked = run(cands, 6, () => true);
+    // The first card is on what the rest builds on; after it, either may come.
+    expect(asked[0].key.startsWith('a')).toBe(true);
+    expect(asked.some((a) => a.key.startsWith('b'))).toBe(true);
+  });
+
+  it('does not wait on an idea the quiz has no cards for (another kind, or not ticked)', () => {
+    const asked = run(Array.from({ length: 5 }, (_, i) => onIdea(`b${i}`, 'b', ['a'])), 3, () => true);
+    expect(asked).toHaveLength(3);
+  });
+
+  it('draws less from an idea got right every time and more from one with a miss (the owner, 2026-12-14)', () => {
+    const cands = [
+      ...Array.from({ length: 20 }, (_, i) => onIdea(`s${i}`, 'strong')),
+      ...Array.from({ length: 20 }, (_, i) => onIdea(`w${i}`, 'weak')),
+    ];
+    // Two right on one idea, one missed on the other, then the next new card.
+    const asked: Asked[] = [
+      { key: 's0', got: true, unsure: false },
+      { key: 's1', got: true, unsure: false },
+      { key: 'w0', got: false, unsure: false },
+    ];
+    let strong = 0;
+    let weak = 0;
+    for (let k = 0; k < 200; k++) {
+      const x = (k + 0.5) / 200;
+      const next = pickNext(cands, asked, { now: NOW, rand: () => x });
+      if (next?.key.startsWith('s')) strong++;
+      else if (next?.key.startsWith('w') && next.key !== 'w0') weak++;
+    }
+    expect(weak).toBeGreaterThan(strong * 2);
+    expect(strong).toBeGreaterThan(0);
+  });
+});

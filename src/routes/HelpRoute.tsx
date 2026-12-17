@@ -37,7 +37,7 @@ const MODE_ROWS: { name: string; what: string; scored: boolean }[] = [
   },
   {
     name: 'Adaptive quiz',
-    what: 'A quiz on any lecture or class, studied or not, that follows how you answer. Pick the kinds of question and the lectures or sections; it remembers your choice. Questions come one at a time and never teach first: the why and the slide show after you answer. A miss comes back a few questions later and again later on, until you get it right twice; one you were unsure of comes back once; new ones keep coming in; and about one in four checks something you already know, so it stays. With several misses open it checks what you know instead of adding more. The bar on top shows your choice as known, to revisit and new. It never runs out: Stop here shows what moved.',
+    what: 'A quiz on any lecture or class, studied or not, that follows how you answer. Pick the kinds of question and the lectures or sections; it remembers your choice. Questions come one at a time and never teach first: the why and the slide show after you answer. A miss comes back a few questions later and again later on, until you get it right twice; one you were unsure of comes back once; new ones keep coming in, in the order Learn teaches them, fewer on what you get right every time and more where you miss; and about one in four checks something you already know, so it stays. With several misses open it checks what you know instead of adding more. The bar on top shows your choice as known, to revisit and new. It never runs out: Stop here shows what moved.',
     scored: true,
   },
   {

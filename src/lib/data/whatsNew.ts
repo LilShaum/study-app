@@ -21,6 +21,7 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-18',
     items: [
+      'Practice in order and the adaptive quiz follow the order Learn teaches in; the quiz adds fewer new cards where you are strong, more where you miss.',
       'A lecture with no definitions of its own now has a glossary, from the terms its class\'s other lectures define; mixed practice has one too.',
       'Upload takes several lecture files at once.',
       'Arranging on a phone keeps folded classes folded, and Done sits at the foot of the screen.',

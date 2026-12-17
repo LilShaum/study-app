@@ -417,7 +417,14 @@ statistics lectures read terms and named them on the spot). A step left
 with only reading once spacing has moved its questions on is read with the
 next step, or in the second look when its questions all went there; it is
 never skipped (2026-12-17: "test statistic" and "p-value" were never shown
-in a real statistics lecture). Where every question on a
+in a real statistics lecture). A lecture that writes down its plan of
+ideas (each section's `ideas`, each card's `idea`: the latest idea it
+relies on) is taught idea by idea instead, in the plan's order: each card
+with its idea, small ideas sharing a step, an idea never split, an idea
+with only terms read with the step before; the word matching, the
+3-cards-a-term budget and the joins above apply only to lectures without a
+plan (2026-12-17, docs/proposals/item-order.md: the owner's tidal
+ventilation question came a section before its definition). Where every question on a
 term only restates its definition, the question still waits five cards
 after it, and the typed terms are what comes between; a term named in a
 question waits five cards before it is typed, so in a short section it can
@@ -561,8 +568,13 @@ none right, about x1.2 at 70%, x2 at all right); at most one recheck a
 sitting; new cards drawn more from the sections going worst, and never a card held well and not due (the
 owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere
-in scope, a section's apply-it questions held until something on that section
-was asked; with 6 misses open (4 held back over half the new cards in a cram, 2026-12-15), checks instead of new cards when there are any;
+in scope in the order Learn teaches (`withTeachingOrder`), an idea's
+apply-it questions held until something on that idea was asked, and a card
+held until the ideas it builds on were met where the lecture has a plan; an
+idea got right every time (twice or more) draws new cards less (x0.4), one
+with a miss more (x1.5) (the owner, 2026-12-14: strong on a topic, its
+unseen cards need not rush in); an idea is the lecture's own, or Learn's
+step for a lecture without a plan (2026-12-17, docs/proposals/item-order.md); with 6 misses open (4 held back over half the new cards in a cram, 2026-12-15), checks instead of new cards when there are any;
 a card missed 3 times in a sitting, or a problem or several-point written
 answer, waits for a later day. Never the last two cards again. The bar above
 the card: known / to revisit / new over the chosen cards (`coverage`; a
@@ -608,7 +620,8 @@ sentence; the owner, 2026-11-03: "having it hidden is bad").
   sections"). Studies, when there are any: every card, every study's, or
   one study's. Each tick shows how many cards it holds.
 - **Order**, one of: Mixed (shuffled, cards on one fact kept apart),
-  In order (as taught; a class's lectures one after another, each end
+  In order (as taught: the order Learn teaches in, the same for every
+  mode, not the order of the file; a class's lectures one after another, each end
   offering the next), Weakest first. A class mixes its lectures by default
   in the last week before one of its exams and says why ("Mixed because
   Midterm 2 is in 3 days"); a pick holds in the situation it was made in.
