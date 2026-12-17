@@ -1,3 +1,6 @@
+/**
+ * The app's routes: which screen each hash path opens.
+ */
 import { createHashRouter, Navigate } from 'react-router-dom';
 import { RootLayout } from '@/app/RootLayout';
 import { RouteError } from '@/app/RouteError';

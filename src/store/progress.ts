@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/data/safeStorage';
+import { byCourseStorage } from '@/lib/data/byCourseStorage';
 import { memoryBefore, nextStability, type Grade } from '@/lib/scheduling/memory';
 
 export interface ItemResult {
@@ -94,7 +94,7 @@ interface ProgressState {
   recordResult: (courseId: string, itemId: string, got: boolean) => void;
   /** Several answers in one write (a practice test's whole batch), each as recordResult would. */
   /** `grade`: how well a right answer was known, when the student said (lib/scheduling/memory Grade). */
-  recordResults: (courseId: string, results: { itemId: string; got: boolean; grade?: Grade }[]) => void;
+  recordResults: (courseId: string, results: { itemId: string; got: boolean; grade?: Grade }[], at?: number) => void;
   /**
    * Correct an attempt already recorded, rather than record another one.
    *
@@ -137,6 +137,33 @@ export function answered(was: ItemResult | undefined, got: boolean, now: number,
   };
 }
 
+/**
+ * A card's record with its latest answer overruled (reviseResult), or null
+ * when there is nothing to revise: no record, or no attempt the other way to
+ * move. The answer log replays it the same way (lib/data/answerLog).
+ */
+export function revised(prev: ItemResult | undefined, got: boolean): ItemResult | null {
+  // Nothing to revise: the caller should have recorded instead.
+  if (!prev) return null;
+  const from = got ? prev.missed : prev.got;
+  if (from <= 0) return null;
+  // The latest answer is the one revised: an overruled miss did not
+  // happen, and a miss recorded on review did.
+  const { missedAt: _wasMissedAt, lastHard: _wasHard, ...rest } = prev;
+  void _wasMissedAt;
+  void _wasHard;
+  return {
+    ...rest,
+    ...(got ? (prev.missedAt != null && prev.missedAt !== prev.lastSeen ? { missedAt: prev.missedAt } : {}) : prev.lastSeen != null ? { missedAt: prev.lastSeen } : {}),
+    got: prev.got + (got ? 1 : -1),
+    missed: prev.missed + (got ? -1 : 1),
+    lastGot: got,
+    // Redo the latest update the other way. A record from before the
+    // model has no snapshot to redo it from, and keeps what it has.
+    ...(prev.before !== undefined && prev.lastSeen != null ? { stability: nextStability(prev.before, got, prev.lastSeen) } : {}),
+  };
+}
+
 export const useProgressStore = create<ProgressState>()(
   persist(
     (set, get) => ({
@@ -156,11 +183,11 @@ export const useProgressStore = create<ProgressState>()(
 
       recordResult: (courseId, itemId, got) => get().recordResults(courseId, [{ itemId, got }]),
 
-      recordResults: (courseId, results) => {
+      recordResults: (courseId, results, at) => {
         if (!results.length) return;
         set((state) => {
           const course = { ...(state.byCourse[courseId] ?? {}) };
-          const now = Date.now();
+          const now = at ?? Date.now();
           for (const { itemId, got, grade } of results) course[itemId] = answered(course[itemId], got, now, grade);
           return { byCourse: { ...state.byCourse, [courseId]: course } };
         });
@@ -169,28 +196,8 @@ export const useProgressStore = create<ProgressState>()(
       reviseResult: (courseId, itemId, got) => {
         set((state) => {
           const course = state.byCourse[courseId];
-          const prev = course?.[itemId];
-          // Nothing to revise: the caller should have recorded instead.
-          if (!prev) return state;
-          const from = got ? prev.missed : prev.got;
-          if (from <= 0) return state;
-          // The latest answer is the one revised: an overruled miss did not
-          // happen, and a miss recorded on review did.
-          const { missedAt: _wasMissedAt, lastHard: _wasHard, ...rest } = prev;
-          void _wasMissedAt;
-          void _wasHard;
-          const next: ItemResult = {
-            ...rest,
-            ...(got ? (prev.missedAt != null && prev.missedAt !== prev.lastSeen ? { missedAt: prev.missedAt } : {}) : prev.lastSeen != null ? { missedAt: prev.lastSeen } : {}),
-            got: prev.got + (got ? 1 : -1),
-            missed: prev.missed + (got ? -1 : 1),
-            lastGot: got,
-            // Redo the latest update the other way. A record from before the
-            // model has no snapshot to redo it from, and keeps what it has.
-            ...(prev.before !== undefined && prev.lastSeen != null
-              ? { stability: nextStability(prev.before, got, prev.lastSeen) }
-              : {}),
-          };
+          const next = revised(course?.[itemId], got);
+          if (!next) return state;
           return { byCourse: { ...state.byCourse, [courseId]: { ...course, [itemId]: next } } };
         });
       },
@@ -233,7 +240,8 @@ export const useProgressStore = create<ProgressState>()(
     }),
     {
       name: 'arborous:progress',
-      storage: safeJSONStorage,
+      // A lecture to a key, and only the lecture answered is written (lib/data/byCourseStorage).
+      storage: byCourseStorage<{ byCourse: Record<string, CourseProgress> }>(),
       partialize: (state) => ({ byCourse: state.byCourse }),
     },
   ),

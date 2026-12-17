@@ -2,7 +2,7 @@ import type { SessionItem } from './buildSessionItems';
 import type { ItemResult } from '@/store/progress';
 
 /** One lecture's practice list, as its own session would ask it. */
-export interface LectureList {
+interface LectureList {
   courseId: string;
   items: SessionItem[];
   /** The lecture's progress: a typed term asked straight after one it was mistaken for stays with it. */

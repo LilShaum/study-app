@@ -393,7 +393,6 @@ export const CourseSchema = z.looseObject({
   sections: z.array(SectionSchema),
 });
 
-export type CourseMetadata = z.infer<typeof CourseMetadataSchema>;
 export type ClassExam = z.infer<typeof ClassExamSchema>;
 export type Section = z.infer<typeof SectionSchema>;
 export type StudyItem = z.infer<typeof StudyItemSchema>;

@@ -5,7 +5,7 @@ import { ClassExamSchema, CourseSchema, InventorySchema, SCHEMA_VERSION, SourceP
 import { formatZodError } from './formatZodError';
 import { cutMessage, readReply } from '@/lib/prompts/readReply';
 
-export type ParseCourseResult =
+type ParseCourseResult =
   | { ok: true; course: Course; warning?: string }
   | { ok: false; error: string };
 

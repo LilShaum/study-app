@@ -50,7 +50,7 @@ export const FragmentSchema = z
 
 export type Fragment = z.infer<typeof FragmentSchema>;
 
-export type ParseFragmentResult = { ok: true; fragment: Fragment } | { ok: false; error: string };
+type ParseFragmentResult = { ok: true; fragment: Fragment } | { ok: false; error: string };
 
 /**
  * Parses pasted JSON as something to merge into an existing course.

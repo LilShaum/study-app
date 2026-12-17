@@ -9,9 +9,11 @@ import type { Course } from '@/schema/course';
 import { exportCourse } from '@/lib/lecture/exportCourse';
 import { cloudError, hasSavedSignIn, shareCourse } from '@/lib/data/cloud';
 import { sortedSections } from '@/lib/lecture/sortedSections';
+import { lectureGlossaryOf } from '@/lib/lecture/glossary';
 import { sectionStats } from '@/lib/progress/sectionStats';
 import { studiedLabel } from '@/lib/progress/studied';
 import { scoredEntries } from '@/lib/progress/scored';
+import { accuracyOf, courseDue } from '@/lib/progress/due';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { bookmarkResolves, useResumeStore } from '@/store/resume';
 import { toast } from '@/store/toast';
@@ -27,7 +29,7 @@ import { kindsOf } from '@/lib/prompts/makeKinds';
 import { CourseHealthPanel } from '@/components/CourseHealthPanel';
 import { analyseCourseHealth, findingGroup } from '@/lib/checks/courseHealth';
 import { CourseDetailsDialog } from '@/components/CourseDetailsDialog';
-import { CATCH_UP_HOURS, isDueFor, missedThisSitting } from '@/lib/scheduling/memory';
+import { CATCH_UP_HOURS, missedThisSitting } from '@/lib/scheduling/memory';
 import { nextSectionToLearn } from '@/lib/scheduling/nextToLearn';
 import { examRule } from '@/lib/scheduling/exam';
 import { buildSessionItems } from '@/lib/sessions/buildSessionItems';
@@ -150,20 +152,23 @@ export function CourseRoute() {
   const [now] = useState(Date.now);
   const nextUp = useMemo(() => (course ? nextSectionToLearn(course, progress, now) : null), [course, progress, now]);
 
+  // Its own terms and the ones it uses that its class's other lectures define (lib/lecture/glossary).
+  const allCourses = useCoursesStore((s) => s.courses);
+  const glossaryCount = useMemo(() => (id && course ? lectureGlossaryOf(allCourses, id).length : 0), [allCourses, id, course]);
   const counts = useMemo<Counts>(() => {
     const items = course?.sections.flatMap((s) => s.items) ?? [];
     const byType = (type: string) => items.filter((i) => i.type === type).length;
     const gradableIds = scoredEntries(items).map((e) => e.id);
     const exam = course ? examRule(course, progress, now) : null;
     let got = 0;
-    let attempts = 0;
+    let missed = 0;
     let studied = 0;
     for (const itemId of gradableIds) {
       const r = progress[itemId];
       if (!r) continue;
       if (r.got + r.missed > 0) studied++;
       got += r.got;
-      attempts += r.got + r.missed;
+      missed += r.missed;
     }
     return {
       total: items.length,
@@ -173,8 +178,8 @@ export function CourseRoute() {
       graphic: byType('graphic'),
       gradable: gradableIds.length,
       studied,
-      due: gradableIds.filter((itemId) => isDueFor(progress[itemId], now, exam?.forItem(itemId) ?? null)).length,
-      accuracy: attempts > 0 ? Math.round((got / attempts) * 100) : null,
+      due: courseDue(gradableIds, progress, now, exam),
+      accuracy: accuracyOf(got, missed),
     };
   }, [course, progress, now]);
 
@@ -450,7 +455,7 @@ export function CourseRoute() {
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 sm:gap-x-5">
               <ToolLink to={`/study/${id}/progress`}>Progress</ToolLink>
               <ToolLink to={`/session/${id}/browse`}>Browse and edit</ToolLink>
-              {counts.definition > 0 && <ToolLink to={`/study/${id}/glossary`}>Glossary ({counts.definition})</ToolLink>}
+              {glossaryCount > 0 && <ToolLink to={`/study/${id}/glossary`}>Glossary ({glossaryCount})</ToolLink>}
               {/* Shown whenever anything is set aside, so a card set aside by
                   mistake is always one tap from coming back. */}
               {setAsideCount > 0 && <ToolLink to={`/study/${id}/set-aside`}>Set aside ({setAsideCount})</ToolLink>}

@@ -37,7 +37,7 @@ const MODE_ROWS: { name: string; what: string; scored: boolean }[] = [
   },
   {
     name: 'Adaptive quiz',
-    what: 'A quiz on any lecture or class, studied or not, that follows how you answer. Pick the kinds of question and the lectures or sections; it remembers your choice. Questions come one at a time and never teach first: the why and the slide show after you answer. A miss comes back a few questions later and again later on, until you get it right twice; one you were unsure of comes back once; new ones keep coming in; and about one in four checks something you already know, so it stays. With several misses open it checks what you know instead of adding more. The bar on top shows your choice as known, to revisit and new. It never runs out: Stop here shows what moved.',
+    what: 'A quiz on any lecture or class, studied or not, that follows how you answer. Pick the kinds of question and the lectures or sections; it remembers your choice. Questions come one at a time and never teach first: the why and the slide show after you answer. A miss comes back a few questions later and again later on, until you get it right twice; one you were unsure of comes back once; new ones keep coming in, in the order Learn teaches them, fewer on what you get right every time and more where you miss; and about one in four checks something you already know, so it stays. With several misses open it checks what you know instead of adding more. The bar on top shows your choice as known, to revisit and new. It never runs out: Stop here shows what moved.',
     scored: true,
   },
   {
@@ -62,7 +62,7 @@ const MODE_ROWS: { name: string; what: string; scored: boolean }[] = [
   },
   {
     name: 'Glossary',
-    what: 'Every term in the lecture, with its meaning, to look things up. Find it under View on the lecture page.',
+    what: 'Every term in the lecture, with its meaning, to look things up, and the meaning of any term it uses that another lecture of its class defines. Find it under View on the lecture page, or beside a card once it is answered.',
     scored: false,
   },
   {
@@ -127,7 +127,7 @@ const SECTIONS: HelpSection[] = [
         </ol>
         <p className="mt-2">
           If someone gives you a <span className="font-mono">.study.json</span> file, use{' '}
-          <strong>Upload</strong>.
+          <strong>Upload</strong>. You can pick several files at once.
         </p>
       </>
     ),
@@ -342,7 +342,8 @@ const SECTIONS: HelpSection[] = [
       <p>
         On a computer, <strong>Arrange</strong> on the library or a class page; on a phone, <strong>hold a lecture or a
         class</strong> and drag it. In the list each class heads its lectures: drag a lecture by its dots, under another
-        class to move it there, or a class by its dots to move it with its lectures. The order is used everywhere, so
+        class to move it there, or a class by its dots to move it with its lectures. A folded class stays folded;
+        its arrow shows its lectures. On a phone, Done is at the foot of the screen. The order is used everywhere, so
         Today, the numbers and a class&rsquo;s practice follow it. When a class&rsquo;s lecture names carry numbers
         (Sets 10&ndash;12, Week 3), <strong>Put in order</strong> sorts them in one tap. Tapping a
         name renames it, moves a lecture to another class or a new one, or puts it away. Renaming a class to a code

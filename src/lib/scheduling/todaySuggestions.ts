@@ -11,7 +11,7 @@ import { classExams, classOf, lectureExam, lectureName } from '../progress/class
  * then where Learn left off, then a lecture not yet started. Nothing
  * splits a daily time across lectures.
  */
-export interface Suggestion {
+interface Suggestion {
   /** Stable, for React. */
   key: string;
   /** The class code, or the lecture's title when it has no class. */

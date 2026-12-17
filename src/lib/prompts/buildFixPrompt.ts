@@ -104,7 +104,7 @@ function itemJson(item: StudyItem): string {
     .join('\n');
 }
 
-export interface FixPromptPlan {
+interface FixPromptPlan {
   missingTerms: string[];
   untestedTerms: string[];
   /** Key terms only one MCQ or flashcard asks about (courseGaps.thinKeyTerms). */

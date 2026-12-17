@@ -13,7 +13,7 @@ feature is meant to do is in `docs/EXPECTATIONS.md`; the docs are listed in
 Entry point, router and service worker.
 
 - `main.tsx`: The app's entry point: runs the startup watchers and migration, then mounts the router.
-- `router.tsx`: Hash routing (createHashRouter) is required, not a preference — GitHub Pages serves this as a static site with no server-side rewrite, so a path-based SPA router 404s on refresh/deep-link.
+- `router.tsx`: The app's routes: which screen each hash path opens.
 - `sw.ts`: injectManifest source — see tsconfig.sw.json for this file's (WebWorker, not DOM) type scope.
 
 ## src/app/
@@ -27,15 +27,15 @@ The root layout and the error screen.
 
 One component per screen (the hash route it serves is in src/router.tsx).
 
-- `AccountRoute.tsx`: Wide enough for a whole year of weeks at a readable size.
+- `AccountRoute.tsx`: The account page: the student's name, study heatmap and time studied by class.
 - `ClassRoute.tsx`: "I–III, V, part of VI": the lectures an exam covers, by their numbers on this page.
 - `CourseRoute.tsx`: The lecture page: its tree, sections, and the ways to study it.
-- `DiagramsRoute.tsx`: Lectures whose row of sections has already shown it moves, this visit.
+- `DiagramsRoute.tsx`: The diagrams page: a lecture's figures in one gallery, to flick through and read.
 - `GlossaryRoute.tsx`: The glossary page: every term in a lecture, indexed by letter and searchable.
 - `HelpRoute.tsx`: The Help page: what the app does, including the parts that are not obvious.
 - `LibraryRoute.tsx`: The classes open on the library, on this device.
-- `PracticeRoute.tsx`: A group of ticks longer than this folds on a phone.
-- `ProgressRoute.tsx`: The latest mix-ups shown; the rest are counted.
+- `PracticeRoute.tsx`: The Practice page: the student ticks the kinds, sections and order to study, and starts a session.
+- `ProgressRoute.tsx`: The lecture's progress page: accuracy, weakest sections, recent mix-ups and the study heatmap.
 - `SectionRoute.tsx`: "/study/:id/section/:sectionId" — one section on its own.
 - `SessionRoute.tsx`: The route that starts a study session for a lecture in a given mode and shows it.
 - `SetAsideRoute.tsx`: The page listing cards a student set aside, by reason, each with a way to put it back.
@@ -47,7 +47,7 @@ One component per screen (the hash route it serves is in src/router.tsx).
 
 Dialogs, panels and pieces shared by several screens.
 
-- `AddToCourseDialog.tsx`: What More practice can make: questions, not reading.
+- `AddToCourseDialog.tsx`: The dialog for adding to a lecture: hands out a prompt for the AI, then previews and merges the file it returns.
 - `ArrangeSheet.tsx`: What can be done to one lecture or one class while arranging: rename it, move a lecture to another class, put it away or bring it back, remove a lecture.
 - `ArrangeTree.tsx`: The library, arranged: one list in which each class heads its lectures, the way the library shows them (the owner, 2026-12-06, on the old view of two kinds of row each with its own grip and EDIT: "feels broken and weird … are these supposed to all be movable?").
 - `Backup.tsx`: The buttons that save everything to a backup file and restore from one.
@@ -143,7 +143,7 @@ The study screen: the card session, browsing, the rail and glossary.
 - `MixedLectures.tsx`: The end of a class's mixed Practice, lecture by lecture: each one's tree with what the sitting grew on it, and how its cards went.
 - `SectionJump.tsx`: Modes whose item list is still grouped by section.
 - `SessionEnd.tsx`: The end of a card session: the lecture's tree with what the sitting grew, the score, what is still to get right, and what to do next.
-- `SessionGlossary.tsx`: Every piece of text on a card: its question, options, answer and explanation, however its type names them.
+- `SessionGlossary.tsx`: The lecture's glossary beside a sitting (the owner, 2026-11-16: "sometimes i wanna go back and double check the definition of certain terms to fully understand a new one and i dont wanna have to exit the mode").
 - `SessionRail.tsx`: The strip that shows where a sitting is, by part, and how far along the student is.
 - `StepLine.tsx`: The line above a Learn card: which step of the section it is in (read, recall, apply), and the switch to questions first.
 
@@ -221,8 +221,9 @@ How far along a student is: per section and per lecture, the heatmap, classes an
 - `classExams.ts`: A class's exams: a midterm or two and a final, each covering some lectures and some of their sections.
 - `computeCourseStats.ts`: Turns a lecture's items and the student's progress into the totals and accuracy rows the stats screen shows.
 - `dayLeaf.ts`: A day of study drawn as a leaf (look L3 of docs/proposals/heatmap.md §6): the more time that day, the larger and deeper the leaf; a day without is a small bud.
+- `due.ts`: How many items are due in a section or a lecture, and the accuracy share: the one place each is worked out.
 - `heatmap.ts`: A day counts as studied from one minute.
-- `linkedTerms.ts`: One term taught in two lectures, scored once.
+- `linkedTerms.ts`: One term taught in two lectures, scored once; and one question asked in two lectures, answered once.
 - `scored.ts`: The id a definition's typed-recall question is scored under.
 - `sectionMemory.ts`: How much of a section counts as learned, 0..1.
 - `sectionStats.ts`: Computes per-section progress (studied, got, missed, accuracy) from the stored item results.
@@ -284,6 +285,7 @@ Reading a lecture file: glossary, studies, figures, ids, sections, export, diagr
 - `figurePurpose.ts`: What a figure is for, said plainly.
 - `generateId.ts`: Short, reasonably-unique id for a client-created item (prefix_ab12cd34).
 - `glossary.ts`: Builds a lecture's glossary from its definitions, indexed by letter, and filters it by search.
+- `kinds.ts`: Which item types are one kind of thing: the lists that were written out by hand in several files.
 - `notesFromAI.ts`: The AI's notes to the student (metadata.notes_for_student), blanks dropped.
 - `prepareSvg.ts`: Prepares a course's inline `svg` for rendering: makes it theme-legible and strips anything executable.
 - `roman.ts`: The entry's number in the contents list.
@@ -307,10 +309,12 @@ The tree and the sprig: how a lecture is drawn and how a section reads in its te
 
 Keeping and moving data: storage, backup, sync and share links, push, the app version, What is new.
 
+- `answerLog.ts`: Every answer, kept whole: the grading report's rework 5, "the answers are the truth" (docs/proposals/grade-2026-11-16.md).
 - `appUpdate.ts`: The commit this copy of the app was built from, short, for Help ("dev" locally).
 - `autoSync.ts`: Leaving the app more often than this does not sync again.
 - `backup.ts`: Everything this device has saved, as one file, and the way back in.
 - `basePath.ts`: The path this app is served from.
+- `byCourseStorage.ts`: Storage for a store kept by lecture (`byCourse`: progress, the study log), one key per lecture, and only a lecture that changed is written.
 - `cloud.ts`: Share links and sync through the Supabase backend: shares a lecture, fetches a shared one, merges devices.
 - `keepSafe.ts`: Whether the library should say something about keeping the student's work safe, and what.
 - `packedStorage.ts`: Lectures kept compressed, one storage key each.
@@ -351,6 +355,7 @@ The study simulator (see .claude/skills/simulate and sim/FINDINGS.md).
 - `course.ts`: Synthetic courses for the simulator.
 - `engine.ts`: The study simulator: runs a month of simulated study through the app and scores it against a model of forgetting.
 - `lecture.sim.ts`: Simulation of days of study on a real lecture through the app's own Learn, Review and Today code.
+- `order-audit.sim.ts`: Order audit: in Learn's real order for a whole lecture, how often is a card asked before the definition of a term it uses has been read?
 - `random.ts`: A small seeded generator, so every run with the same seed is the same run.
 - `report.ts`: Summarises simulator runs per scenario and renders them as a markdown table against a baseline.
 - `run.sim.ts`: npm run sim                       the whole suite, 3 seeds, compared with sim/baseline.json SIM_ONLY=steady-30,busy-20 npm run sim SIM_SEEDS=5 npm run sim npm run sim:baseline              run and save the result as the new baseline
@@ -404,6 +409,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `heatmap.md`: A heatmap of study each day
 - `icon.md`: The app icon
 - `interactive.md`: Interactive figures for any course: a general framework
+- `item-order.md`: The order questions are taught in (2026-12-17)
 - `learn.md`: Learn: what it lacks
 - `mechanisms.md`: Reaction mechanisms good enough for Orgo 2 (2026-12-11)
 - `modes.md`: Every mode: why it is here, and how well it does it

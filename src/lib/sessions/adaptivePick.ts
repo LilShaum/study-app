@@ -47,6 +47,11 @@ const CHECK_EVERY_NEAR_EXAM = 3;
  * the "not moving through the content" the owner felt (2026-12-15).
  */
 export const OPEN_MISS_BRAKE = 6;
+/** A new card's weight when its idea was got right every time (twice or more), and when it has a miss. */
+const IDEA_STRONG = 0.4;
+const IDEA_WEAK = 1.5;
+/** New cards wait until this many questions have passed since one from their slide. */
+export const SLIDE_SPACING = 6;
 /** A card missed this many times in one sitting is left for a later day, as in Learn (store/session AGAIN_MAX). */
 const MISSES_PER_SITTING = 3;
 /**
@@ -275,18 +280,53 @@ export function pickNext(
   // With the brake on and nothing known to check, a new card rather than a
   // miss asked again before its time.
   if (newOnes.length) {
-    // A miss first pulls in one other question from its slide, so the idea
-    // is met again from another side rather than the same card recalled.
-    const sib = siblingOfMiss(asked, byKey, open, newOnes);
-    if (sib) return sib;
-    const touched = new Set(cands.filter((c) => marks.has(c.key) || answeredBefore(c)).map((c) => sectionOf(c)));
-    const easyFirst = newOnes.filter((c) => phaseOfItem(c.item) !== 'apply' || touched.has(sectionOf(c)));
-    const from = easyFirst.length ? easyFirst : newOnes;
+    // By idea: the lecture's own plan, or Learn's step for a lecture without
+    // one (buildSessionItems withTeachingOrder); the section when neither is known.
+    const met = cands.filter((c) => marks.has(c.key) || answeredBefore(c));
+    const touched = new Set(met.map(ideaKeyOf));
+    // An idea's apply-it questions wait for an easier one on it, where it has one.
+    const easier = new Set(newOnes.filter((c) => phaseOfItem(c.item) !== 'apply').map(ideaKeyOf));
+    const easyFirst = newOnes.filter((c) => phaseOfItem(c.item) !== 'apply' || touched.has(ideaKeyOf(c)) || !easier.has(ideaKeyOf(c)));
+    // And what an idea builds on is asked before it, where the lecture says
+    // (an idea's builds_on): the quiz still ranges over the whole lecture, but
+    // a card is not the student's first meeting with the idea under it.
+    const present = new Set(cands.map(ideaKeyOf));
+    const ready = easyFirst.filter((c) => (c.item._needs ?? []).every((n) => touched.has(ideaKey(c, n)) || !present.has(ideaKey(c, n))));
+    // Not from a slide just asked about: a dense slide's cards are often
+    // versions of one another, and back to back they are the answer just
+    // seen, asked again (the owner, 2026-12-17: it "bunches near-duplicate
+    // items from the same slide together"; Digestion has 117 of 140
+    // questions sharing a slide). Spaced, the second is real recall.
+    const nearSlides = new Set(
+      asked
+        .slice(-SLIDE_SPACING)
+        .map((a) => slideOf(byKey.get(a.key)))
+        .filter((x): x is string => !!x),
+    );
+    const spaced = (list: Candidate[]) => list.filter((c) => !nearSlides.has(slideOf(c) ?? ''));
+    const from = [spaced(ready), ready, spaced(easyFirst), easyFirst, spaced(newOnes), newOnes].find((l) => l.length)!;
+    // How each idea stands, from this sitting and before: got right every
+    // time (twice or more), or missed at least once.
+    const byIdea = new Map<string, { got: number; missed: number }>();
+    for (const c of met) {
+      const m = marks.get(c.key);
+      const right = m ? m.kind === 'solid' : !isMissed(c.record);
+      const e = byIdea.get(ideaKeyOf(c)) ?? { got: 0, missed: 0 };
+      if (right) e.got++;
+      else e.missed++;
+      byIdea.set(ideaKeyOf(c), e);
+    }
     // Weighted toward the sections going worst: a section at 40% draws about
-    // twice as often as an untried one, one at 100% a little less.
+    // twice as often as an untried one, one at 100% a little less. Then by
+    // idea (the owner, 2026-12-14: strong on a topic, its unseen cards that
+    // add nothing new need not rush in): an idea got right every time draws
+    // less, one with a miss more.
     const weight = (c: Candidate) => {
       const e = bySection.get(sectionOf(c));
-      return e && e.all >= SECTION_MIN ? 0.6 + 2 * (1 - e.got / e.all) : 1;
+      const section = e && e.all >= SECTION_MIN ? 0.6 + 2 * (1 - e.got / e.all) : 1;
+      const i = byIdea.get(ideaKeyOf(c));
+      const idea = !i ? 1 : i.missed > 0 ? IDEA_WEAK : i.got >= 2 ? IDEA_STRONG : 1;
+      return section * idea;
     };
     const total = from.reduce((t, c) => t + weight(c), 0);
     let r = rand() * total;
@@ -310,36 +350,19 @@ export function pickNext(
   return oldest ?? cands.find((c) => c.key !== last) ?? cands[0];
 }
 
-/**
- * One card never asked from the same slide as a miss still open, the latest
- * miss first; none once a card from that slide has been asked since the
- * miss, so one miss brings one more question on it, not the whole slide.
- */
-function siblingOfMiss(
-  asked: readonly Asked[],
-  byKey: ReadonlyMap<string, Candidate>,
-  open: readonly { c: Candidate; m: Open }[],
-  newOnes: readonly Candidate[],
-): Candidate | null {
-  const openMiss = new Set(open.filter((e) => e.m.kind === 'miss').map((e) => e.c.key));
-  if (!openMiss.size) return null;
-  const slideOf = (c: Candidate | undefined) => {
-    const p = c && 'source_page' in c.item && typeof c.item.source_page === 'string' ? c.item.source_page.trim() : '';
-    return c && p ? `${c.item._courseId ?? ''}\u0000${p}` : null;
-  };
-  const doneSlides = new Set<string>();
-  for (let i = asked.length - 1; i >= 0; i--) {
-    const a = asked[i];
-    const slide = slideOf(byKey.get(a.key));
-    if (!slide) continue;
-    if (a.got === false && openMiss.has(a.key) && !doneSlides.has(slide)) {
-      const pick = newOnes.find((c) => slideOf(c) === slide && phaseOfItem(c.item) !== 'apply')
-        ?? newOnes.find((c) => slideOf(c) === slide);
-      if (pick) return pick;
-    }
-    doneSlides.add(slide);
-  }
-  return null;
+/** The slide a card is from, within its lecture, or null when the file does not say. */
+function slideOf(c: Candidate | undefined): string | null {
+  const p = c && 'source_page' in c.item && typeof c.item.source_page === 'string' ? c.item.source_page.trim() : '';
+  return c && p ? `${c.item._courseId ?? ''}\u0000${p}` : null;
+}
+
+/** The idea a card serves, within its lecture (buildSessionItems withTeachingOrder), or its section. */
+function ideaKeyOf(c: Candidate): string {
+  return ideaKey(c, c.item._idea ?? `section:${c.item._sectionId}`);
+}
+
+function ideaKey(c: Candidate, idea: string): string {
+  return `${c.item._courseId ?? ''}\u0000${idea}`;
 }
 
 function sectionOf(c: Candidate): string {

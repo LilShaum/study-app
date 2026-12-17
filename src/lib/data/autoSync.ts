@@ -23,7 +23,7 @@ function attempt(quietly: boolean) {
 
 /**
  * Syncs when the app opens and whenever it is put away, for students who
- * signed in (see routes/SyncRoute). Opening is when the other device's work
+ * signed in (signing in is in routes/SettingsRoute). Opening is when the other device's work
  * is wanted; leaving is when this device's work needs to get out.
  */
 export function startAutoSync(): void {

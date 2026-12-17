@@ -19,13 +19,23 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-18',
+    items: [
+      'Practice in order and the adaptive quiz follow the order Learn teaches in; the quiz adds fewer new cards where you are strong, more where you miss.',
+      'A lecture with no definitions of its own now has a glossary, from the terms its class\'s other lectures define; mixed practice has one too.',
+      'Upload takes several lecture files at once.',
+      'Arranging on a phone keeps folded classes folded, and Done sits at the foot of the screen.',
+      'Figures: cut or push a part, find where a cycle gets stuck, smooth graphs, textbook mechanisms, and arrows that go round names.',
+    ],
+  },
+  {
     date: '2026-12-17',
     items: [
-      'Steps in order, like a cycle, ask where it gets stuck when one step fails: tap the step, then run it and watch the rest stay dark.',
-      'Cut a part of a pathway, or push one on a figure that says what raises what, and watch where the change spreads, stops or corrects itself.',
-      'Reaction mechanisms are drawn like the textbook: skeletal, with real rings and zigzag chains, laid out by the app. For lectures made from now.',
-      'Graphs are smooth curves, a graph question shows only what it asks about, and arrows on a figure go round the names, never through them.',
-      'Tasks on a figure (rebuild, sketch, cut, push) are their own kind, On a diagram; Not needed? on one sets it aside and keeps the figure.',
+      'Learn opens where you left it, not back at the first question you skipped, even after a round of flashcards in between.',
+      'Learn no longer skips a step\'s reading when its questions moved to a later step: every term is shown before it is asked about.',
+      'Adaptive quiz: questions from the same slide are spread apart instead of coming back to back.',
+      'The same question in two of your lectures (a lecture and its review file) is answered once: getting it right in one counts for both.',
+      'Answering and moving on stay quick however much you have studied: each answer saves only its own lecture.',
     ],
   },
   {

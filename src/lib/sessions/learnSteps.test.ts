@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Course, StudyItem } from '@/schema/course';
 import { buildSessionItems, recallId, type SessionItem } from './buildSessionItems';
-import { explanationFor, MIN_GAP, phaseOf, phaseOfItem, PROBLEMS_PER_STEP, STEP_CARDS, STEP_TERMS, TERM_BUDGET } from './learnSteps';
+import { explanationFor, withReadingAhead, MIN_GAP, phaseOf, phaseOfItem, PROBLEMS_PER_STEP, STEP_CARDS, STEP_TERMS, TERM_BUDGET } from './learnSteps';
 
 const TERMS = ['Adenylyl cyclase', 'Gs protein', 'Protein kinase A', 'Phosphodiesterase', 'Calmodulin', 'Inositol trisphosphate', 'Diacylglycerol', 'Protein kinase C'];
 
@@ -592,5 +593,128 @@ describe('Learn: select all that apply', () => {
   it('is asked in a multiple-choice sitting and in Practice under Multiple choice', () => {
     const m = multi('m', 'Which are true of Gs protein?', ['a1', 'a2', 'a3', 'a4'], [0]);
     expect(buildSessionItems(course([defs[0], mcq('q', 'What?'), m, card('f', 'F?')]), 'quiz').map((i) => i.id)).toEqual(['q', 'm']);
+  });
+});
+
+describe('Learn never skips reading', () => {
+  const read = (id: string, second = false) => ({ id, type: 'definition', term: id, definition: id, ...(second ? { _second: true } : {}) }) as unknown as SessionItem;
+  const ask = (id: string, second = false) => ({ id, type: 'mcq', question: id, options: ['a', 'b'], correct_index: 0, ...(second ? { _second: true } : {}) }) as unknown as SessionItem;
+
+  it('reads a step left with no question with the next step, just before its questions', () => {
+    // A real statistics lecture (2026-12-17): spacing moved every question
+    // out of the step that defines "test statistic" and "p-value", and Learn,
+    // which serves only steps with something to ask, skipped their reading.
+    const out = withReadingAhead([[read('a'), read('b')], [read('c'), ask('q')]]);
+    expect(out.map((s) => s.map((i) => i.id))).toEqual([['a', 'b', 'c', 'q']]);
+  });
+
+  it('reads it in the next sitting when every question on it waits for then', () => {
+    const out = withReadingAhead([[ask('p')], [read('a')], [ask('q', true)]]);
+    expect(out.map((s) => s.map((i) => i.id))).toEqual([['p'], ['a', 'q']]);
+    expect(out[1].every((i) => i._second)).toBe(true);
+  });
+
+  it('shows every definition of a lecture, in the first sitting or the second look', () => {
+    for (const name of ['biochem', 'clean', 'explained', 'problems', 'mechanisms', 'figures', 'ideas']) {
+      const c = JSON.parse(readFileSync(`scripts/__fixtures__/${name}.study.json`, 'utf8')) as Course;
+      const first = buildSessionItems(c, 'learn', { progress: {} });
+      const answered = Object.fromEntries(first.filter((i) => phaseOf(i.type) !== 'read').map((i) => [i.id, { got: 1, missed: 0, lastSeen: 1 }]));
+      const shown = new Set([...first, ...buildSessionItems(c, 'learn', { progress: answered, now: Date.now() + 864e5 * 2 })].filter((i) => i.type === 'definition').map((i) => i.id));
+      const defsOf = c.sections.flatMap((s) => s.items.filter((i) => i.type === 'definition' && !i.set_aside).map((i) => i.id));
+      expect(defsOf.filter((id) => !shown.has(id)), name).toEqual([]);
+    }
+  });
+});
+
+describe('Learn by the lecture’s plan of ideas (docs/proposals/item-order.md)', () => {
+  // A made-up respiration section: three ideas, each building on the one before.
+  const plan = [
+    { id: 'ventilation', title: 'Moving air in and out', weight: 'key' },
+    { id: 'tidal', title: 'Tidal versus flow-through breathing', weight: 'key', builds_on: ['ventilation'] },
+    { id: 'counter', title: 'Countercurrent exchange in gills', weight: 'supporting', builds_on: ['tidal'] },
+  ];
+  const d = (id: string, term: string, idea: string): StudyItem => ({ id, type: 'definition', term, definition: `what ${term} means`, idea }) as unknown as StudyItem;
+  const q = (id: string, question: string, idea?: string, difficulty = 'medium'): StudyItem =>
+    ({ ...mcq(id, question), difficulty, ...(idea ? { idea } : {}) }) as unknown as StudyItem;
+  const f = (id: string, front: string, idea: string): StudyItem => ({ ...card(id, front), idea }) as unknown as StudyItem;
+  const withPlan = (items: StudyItem[], ideas: unknown = plan): Course =>
+    ({ schema_version: '1.0', metadata: { title: 'T' }, sections: [{ id: 's', title: 'S', ideas, items }] }) as unknown as Course;
+  const learnPlan = (items: StudyItem[], ideas?: unknown) =>
+    buildSessionItems(withPlan(items, ideas), 'learn', { progress: {} }).filter((i) => i.type !== 'slides');
+  const ideaCards = (idea: string, n: number): StudyItem[] => [
+    d(`${idea}-d`, `${idea} term`, idea),
+    ...Array.from({ length: n }, (_, k) => q(`${idea}-q${k}`, `A question on the ${idea} idea, number ${k}?`, idea)),
+    f(`${idea}-f`, `Recall the ${idea} idea`, idea),
+  ];
+
+  it('teaches the ideas in the plan’s order, whatever order the file lists them in', () => {
+    const items = learnPlan([...ideaCards('counter', 4), ...ideaCards('tidal', 4), ...ideaCards('ventilation', 4)]);
+    const first = (idea: string) => items.findIndex((i) => i.id.startsWith(idea));
+    expect(first('ventilation')).toBeLessThan(first('tidal'));
+    expect(first('tidal')).toBeLessThan(first('counter'));
+    // Each idea a step of its own here: enough to ask in each.
+    expect(new Set(items.filter((i) => i.id.startsWith('tidal')).map((i) => i._step)).size).toBe(1);
+    expect(stepOf(items, 'ventilation-d')).toBeLessThan(stepOf(items, 'tidal-d')!);
+  });
+
+  it('asks a question after the reading of its idea, even when it never says the term', () => {
+    // The owner's Respiration lecture (2026-12-14): "breathes in and out
+    // through the same opening" is tidal ventilation in other words, so word
+    // matching put it a section early. Filed with its idea, it waits for it.
+    const paraphrase = q('in-out', 'Why does Ventilation in and out through the same opening never empty the lungs?', 'tidal', 'hard');
+    // Enough terms before it that the old way cuts them into two steps.
+    const more = ['Operculum', 'Spiracle', 'Alveolus'].map((t) => d(`ventilation-${t}`, t, 'ventilation'));
+    const vent = [d('ventilation-d', 'Ventilation', 'ventilation'), ...more, ...ideaCards('ventilation', 4).slice(1)];
+    const tidal = [d('tidal-d', 'Tidal ventilation', 'tidal'), ...ideaCards('tidal', 2).slice(1)];
+    const items = learnPlan([paraphrase, ...vent, ...tidal]);
+    const at = (id: string) => items.findIndex((i) => i.id === id);
+    expect(at('tidal-d')).toBeLessThan(at('in-out'));
+    expect(stepOf(items, 'in-out')).toBeGreaterThanOrEqual(stepOf(items, 'tidal-d')!);
+  });
+
+  it('never splits an idea between steps, and lets small ideas share one', () => {
+    const items = learnPlan([d('v', 'Ventilation', 'ventilation'), q('v1', 'Which moves air?', 'ventilation'), d('t', 'Tidal ventilation', 'tidal'), q('t1', 'Which is tidal?', 'tidal'), ...ideaCards('counter', 4)]);
+    expect(stepOf(items, 'v1')).toBe(stepOf(items, 't1'));
+    expect(new Set(items.filter((i) => i.id.startsWith('counter')).map((i) => i._step)).size).toBe(1);
+  });
+
+  it('reads an idea with nothing to ask but its term with the step before, never names it on the spot', () => {
+    const items = learnPlan([...ideaCards('ventilation', 4), d('c', 'Countercurrent exchange', 'counter')]);
+    expect(stepOf(items, 'c')).toBe(stepOf(items, 'ventilation-q0'));
+    const at = (id: string) => items.findIndex((i) => i.id === id);
+    // Read with the step's reading, then named a few cards on, as any term.
+    expect(at('c')).toBeLessThan(at('ventilation-q0'));
+  });
+
+  it('on a whole made-up lecture, reads every idea before any card on it, in the plan’s order', () => {
+    const c = JSON.parse(readFileSync('scripts/__fixtures__/ideas.study.json', 'utf8')) as Course;
+    const items = buildSessionItems(c, 'learn', { progress: {} });
+    const ideaOfId = new Map(c.sections.flatMap((s) => s.items.map((i) => [i.id, (i as { idea?: string }).idea])));
+    const ideaAt = (i: SessionItem) => ideaOfId.get(i.type === 'recall' ? i.target.id : i.id);
+    const read = new Set<string>();
+    const late: string[] = [];
+    items.forEach((i) => {
+      if (i.type === 'definition') read.add(i.id);
+      else if (phaseOf(i.type) !== 'read' && i.type !== 'slides') {
+        // Every definition of the card's idea that this sitting shows is read before it.
+        const own = items.filter((d) => d.type === 'definition' && ideaAt(d) === ideaAt(i) && ideaAt(i));
+        if (own.some((d) => !read.has(d.id))) late.push(i.id);
+      }
+    });
+    expect(late).toEqual([]);
+    // Each planned section starts its ideas in the plan's order.
+    for (const section of c.sections) {
+      const plan = ((section as { ideas?: { id: string }[] }).ideas ?? []).map((e) => e.id);
+      if (!plan.length) continue;
+      const seen = [...new Set(items.filter((i) => i._sectionId === section.id).map(ideaAt).filter(Boolean))];
+      expect(seen, section.id).toEqual(plan.filter((id) => seen.includes(id)));
+    }
+  });
+
+  it('keeps the word matching for a lecture without a plan, or one whose cards mostly name no idea', () => {
+    const plain = [...defs, mcq('early', 'What does Adenylyl cyclase make?'), mcq('late', 'What does Diacylglycerol switch on?')];
+    const ids = (list: SessionItem[]) => list.map((i) => `${i.id}@${i._step}`);
+    expect(ids(learnPlan(plain, undefined))).toEqual(ids(learn(plain)));
+    expect(ids(learnPlan(plain))).toEqual(ids(learn(plain)));
   });
 });

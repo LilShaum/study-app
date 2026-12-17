@@ -169,7 +169,7 @@ ${blocks}
 `;
 }
 
-export interface EvenOptionsResult {
+interface EvenOptionsResult {
   /** The questions with their new wrong options, ready to merge as corrections. */
   corrections: McqItem[];
   /** Ids in the reply that could not be used, with why. */
@@ -252,7 +252,7 @@ export function withCorrections(course: Course, corrections: McqItem[]): Course 
   };
 }
 
-export interface ClassEvenOptionsResult {
+interface ClassEvenOptionsResult {
   lectures: { id: string; title: string; corrections: McqItem[]; skipped: { id: string; why: string }[]; before: number; after: number; error?: string }[];
   /** Lecture ids in the reply this class does not have. */
   unknown: string[];

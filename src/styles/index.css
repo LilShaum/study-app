@@ -211,8 +211,10 @@
       text-decoration-color 120ms ease,
       opacity 120ms ease;
   }
-  .press:hover:not(:disabled) {
-    text-decoration-color: var(--color-text);
+  @media (hover: hover) and (pointer: fine) {
+    .press:hover:not(:disabled) {
+      text-decoration-color: var(--color-text);
+    }
   }
   .press:active:not(:disabled) {
     opacity: 0.6;
@@ -241,8 +243,10 @@
       transform 120ms var(--ease-out),
       opacity 120ms ease;
   }
-  .press-ink:hover:not(:disabled) {
-    opacity: 0.88;
+  @media (hover: hover) and (pointer: fine) {
+    .press-ink:hover:not(:disabled) {
+      opacity: 0.88;
+    }
   }
   .press-ink:active:not(:disabled) {
     opacity: 1;
@@ -259,13 +263,17 @@
     color: var(--color-error);
     text-decoration-color: var(--color-error);
   }
-  .press-yes:hover:not(:disabled) {
-    color: var(--color-success-hover);
-    text-decoration-color: var(--color-success-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .press-yes:hover:not(:disabled) {
+      color: var(--color-success-hover);
+      text-decoration-color: var(--color-success-hover);
+    }
   }
-  .press-no:hover:not(:disabled) {
-    color: var(--color-error-hover);
-    text-decoration-color: var(--color-error-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .press-no:hover:not(:disabled) {
+      color: var(--color-error-hover);
+      text-decoration-color: var(--color-error-hover);
+    }
   }
   /* An ink block keeps its block when it is also a verdict. */
   .press-ink.press-yes {
@@ -279,9 +287,11 @@
     color: var(--color-text-2);
     text-decoration-color: transparent;
   }
-  .press-quiet:hover:not(:disabled) {
-    color: var(--color-text);
-    text-decoration-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    .press-quiet:hover:not(:disabled) {
+      color: var(--color-text);
+      text-decoration-color: currentColor;
+    }
   }
 
   /* The cue card: the one rounded object in a sitting, a card you hold

@@ -13,13 +13,35 @@
   ],
   "ignore": [
     "sim/node.d.ts",
-    "src/lib/tree/sprigMark.ts",
     "src/lib/figures/gallery/engine.d.ts"
   ],
   "ignoreDependencies": [
     "playwright"
   ],
-  "rules": {
-    "types": "off"
+  "ignoreIssues": {
+    "src/lib/sessions/buildSessionItems.ts": [
+      "types"
+    ],
+    "src/lib/sessions/adaptivePick.ts": [
+      "types"
+    ],
+    "src/lib/sessions/sessionSections.ts": [
+      "types"
+    ],
+    "sim/engine.ts": [
+      "types"
+    ],
+    "src/components/items/DrawnDiagram.tsx": [
+      "types"
+    ],
+    "src/lib/figures/expr.ts": [
+      "types"
+    ],
+    "src/lib/figures/mechanism.ts": [
+      "types"
+    ],
+    "src/lib/figures/processLayout.ts": [
+      "types"
+    ]
   }
 }

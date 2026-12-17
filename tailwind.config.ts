@@ -9,6 +9,10 @@ import type { Config } from 'tailwindcss';
  */
 export default {
   darkMode: ['selector', '[data-theme="dark"]'],
+  // Hover styles only where there is a real pointer: on a phone the last
+  // thing tapped kept its hover colour, a name stayed blue after the tap
+  // (2026-12-17; the owner disliked the blue left by a tap, PR 46).
+  future: { hoverOnlyWhenSupported: true },
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {

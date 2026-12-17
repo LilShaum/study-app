@@ -1,3 +1,6 @@
+/**
+ * The lecture's progress page: accuracy, weakest sections, recent mix-ups and the study heatmap.
+ */
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { sectionMemory } from '@/lib/progress/sectionMemory';

@@ -40,7 +40,7 @@ export function termPicked(course: Course, item: McqItem, picked: number): strin
   return right && byName.get(normalise(right))?.id === named.id ? undefined : named.id;
 }
 
-export interface MixUp {
+interface MixUp {
   /** The card's id in the lecture. */
   id: string;
   /** What was asked, as the student would name it: the term, or the question. */

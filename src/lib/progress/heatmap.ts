@@ -122,7 +122,7 @@ export function dayLine(cell: HeatCell): string {
   return `${name}: ${plural(Math.round(cell.seconds / 60), 'minute')}, ${plural(cell.lectures, 'lecture')}.`;
 }
 
-export interface StudyStats {
+interface StudyStats {
   /** Days with at least a minute of study, ever. */
   days: number;
   /** All the time studied, in seconds. */
@@ -168,7 +168,7 @@ export function timeStudied(seconds: number): string {
   return hours < 10 ? `${Number(hours.toFixed(1))} hour${hours === 1 ? '' : 's'}` : plural(Math.round(hours), 'hour');
 }
 
-export interface ClassTime {
+interface ClassTime {
   /** The class code, "Other" or "Removed lectures". */
   label: string;
   seconds: number;

@@ -18,7 +18,7 @@ import { ItemRenderer } from '@/components/items/ItemRenderer';
 import { SectionJump } from './SectionJump';
 import { SessionGlossary } from './SessionGlossary';
 import { AdaptiveBar } from './AdaptiveBar';
-import { glossaryOf } from '@/lib/lecture/glossary';
+import { classGlossaryOf, lectureGlossaryOf } from '@/lib/lecture/glossary';
 import { SessionRail } from './SessionRail';
 import type { CardStage } from '@/lib/ui/useReportStage';
 import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
@@ -105,9 +105,14 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   const mixedClass = practiceClass && mixed && !single ? practiceClass : undefined;
   // Its ways out go back to the page it was started from (lib/sessions/sessionHome).
   const { home, homeLabel } = sessionHome({ courseId, classCode, practiceClass, from });
-  // The lecture's glossary, beside the card on a wide screen. A mixed sitting
-  // spans several lectures, so it has none.
-  const glossary = useMemo(() => (mixedClass ? [] : glossaryOf(course)), [course, mixedClass]);
+  // The lecture's glossary, beside the card on a wide screen, with the terms it
+  // uses that its class's other lectures define; a mixed sitting has the whole
+  // class's (it had none, the owner, 2026-12-15: "the glossary has been gone forever").
+  const allCourses = useCoursesStore((s) => s.courses);
+  const glossary = useMemo(
+    () => (mixedClass ? classGlossaryOf(allCourses, mixedClass) : lectureGlossaryOf({ ...allCourses, [courseId]: course }, courseId)),
+    [allCourses, course, courseId, mixedClass],
+  );
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   /** The card whose answered question had the margin's glossary opened (1280px up). */
   // The margin glossary is the student's to open, on every card, and stays
@@ -292,8 +297,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     // Continue, or a mode that picks up where it was left (store/resume resumesOnOpen).
     const saved = useResumeStore.getState().getBookmark(courseId);
     const bookmark = saved && (resume || resumesOnOpen(mode, saved, Date.now(), takeReload())) ? saved : null;
-    const usable =
-      bookmark &&
+    // Learn's own place, kept under another mode's bookmark (store/resume learnAt).
+    const learnAt = mode === 'learn' && saved && saved.mode !== 'learn' && !mixedClass ? saved.learnAt : undefined;
+    const atLearn = !!learnAt && (learnAt.sectionId ?? undefined) === sectionId;
+    const usable = atLearn ? learnAt!.itemId
+      : bookmark &&
       bookmark.mode === mode &&
       (bookmark.sectionId ?? undefined) === sectionId &&
       (bookmark.kind ?? null) === useSessionStore.getState().pendingKind &&
@@ -315,7 +323,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     }
     const atStart = courses[courseId];
     if (atStart) init(courseId, atStart, mode, sectionId, usable);
-    keepScore(usable ? bookmark : null);
+    // Another mode's count is not Learn's.
+    keepScore(usable && !atLearn ? bookmark : null);
   }, [courseId, mode, sectionId, resume, init, mixedClass]);
 
   // Remember where you are, so closing the tab 60 cards into a 151-card
@@ -990,7 +999,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
               <button type="button" disabled={!hasPrev} onClick={prev} className="press tap-safe">
                 ← Prev
               </button>
-              {glossary.length > 0 && !mixedClass && (
+              {glossary.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setPhoneGlossary(true)}

@@ -3,6 +3,7 @@
  */
 import type { Course, StudyItem } from '@/schema/course';
 import { sortedSections } from '../lecture/sortedSections';
+import { isAsked } from '../lecture/kinds';
 import { someTextCoversTerm } from '../grading/termMatch';
 import { multiKey } from '../grading/multiKey';
 
@@ -38,9 +39,6 @@ export interface CourseGaps {
   /** Share of items that are MCQ or flashcard, 0-1. */
   gradableRatio: number;
 }
-
-/** An authored question: multiple choice of either sort, a flashcard or a problem. */
-const isAsked = (i: StudyItem) => i.type === 'mcq' || i.type === 'multi' || i.type === 'flashcard' || i.type === 'problem';
 
 /** A select-all question's true statements (none when its key is broken, lib/grading/multiKey). */
 const trueStatements = (item: Extract<StudyItem, { type: 'multi' }>): string[] =>
@@ -150,7 +148,7 @@ export function analyseCourseGaps(course: Course): CourseGaps {
       if (tags.length) {
         // Its own section's questions only: a topic tag every item carries
         // would otherwise mark every figure in the lecture as asked about.
-        const near = section.items.filter((q) => q.type === 'mcq' || q.type === 'flashcard' || q.type === 'problem' || q.type === 'multi');
+        const near = section.items.filter(isAsked);
         const onQuestions = new Set(near.flatMap((q) => (q.tags ?? []).map((t) => t.trim().toLowerCase())));
         return !tags.some((t) => onQuestions.has(t));
       }

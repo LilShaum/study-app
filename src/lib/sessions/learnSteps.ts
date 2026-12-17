@@ -528,6 +528,96 @@ function joinSmall(steps: SessionItem[][]): SessionItem[][] {
 }
 
 /**
+ * A step left with only reading in it, once spacing has moved its questions
+ * on, reads with the next step instead. Learn serves only steps with
+ * something new to ask (buildSessionItems newOnly), so on its own such a
+ * step was skipped, reading and all: in a real statistics lecture
+ * (2026-12-17) the definitions of "test statistic" and "p-value", two
+ * explanations and a figure were never shown, and the next step asked
+ * about them. Read with the next step, they come just before its questions.
+ * When every question on them was held for the next sitting (the second
+ * look), they are read then, with those questions (Frank–Starling in a real
+ * circulatory lecture).
+ */
+export function withReadingAhead(steps: SessionItem[][]): SessionItem[][] {
+  const out: SessionItem[][] = [];
+  let carry: SessionItem[] = [];
+  steps.forEach((step, k) => {
+    const own = [...carry, ...step];
+    carry = [];
+    const next = steps[k + 1];
+    if (next && own.every((i) => phaseOf(i.type) === 'read')) {
+      // Into the second look too, when that is where its questions went:
+      // read in the next sitting, just before they are asked.
+      carry = own.map((i) => (next[0]?._second ? { ...i, _second: true } : i));
+      return;
+    }
+    out.push(own);
+  });
+  return out;
+}
+
+/** The idea a card says it serves (docs/proposals/prompt-ideas.md), or null. A typed term serves its definition's. */
+export function ideaOf(item: SessionItem | AnyItem): string | null {
+  const from = item.type === 'recall' ? item.target : item;
+  const raw = (from as { idea?: unknown }).idea;
+  return typeof raw === 'string' && raw.trim() ? raw.trim() : null;
+}
+
+/** A step this small that already asks something is closed before the next idea joins it. */
+const IDEA_STEP_MIN = 6;
+
+/**
+ * A section taught idea by idea, in the order its plan lists them
+ * (docs/proposals/item-order.md): each idea's reading, then recall, then
+ * apply, as any step. The lecture says which idea each card serves, the
+ * latest one it relies on, so a card never comes before what it builds on;
+ * the old way guessed that from the words a card shares with a term, and
+ * "tidally" or a paraphrase slipped past (9 real lectures, 2026-12-17).
+ *
+ * Small ideas share a step until it asks something and has about six cards;
+ * an idea is never split between steps here (a long one is cut after its
+ * reading later on, as any long step). Null when the section has no plan
+ * or most of its cards name no idea in it: those keep the word matching.
+ */
+function ideaSteps(group: readonly SessionItem[], order: readonly string[], progress?: Record<string, ItemResult>): SessionItem[][] | null {
+  const at = new Map(order.map((id, k) => [id, k]));
+  const known = group.filter((i) => {
+    const id = ideaOf(i);
+    return id != null && at.has(id);
+  }).length;
+  if (!order.length || known * 2 < group.length) return null;
+  const perIdea: SessionItem[][] = order.map(() => []);
+  // A card naming no idea, or one not in this section, goes with the card before it.
+  let last = 0;
+  for (const item of group) {
+    const id = ideaOf(item);
+    const k = id != null ? at.get(id) : undefined;
+    if (k !== undefined) last = k;
+    if (item.type === 'definition' && knows(item, progress)) continue;
+    perIdea[k ?? last].push(item);
+  }
+  const asks = (i: SessionItem) => i.type === 'mcq' || i.type === 'multi' || i.type === 'flashcard' || i.type === 'problem';
+  const steps: SessionItem[][] = [];
+  let acc: SessionItem[] = [];
+  for (const items of perIdea) {
+    if (!items.length) continue;
+    if (acc.some(asks) && (sizeOf(acc) >= IDEA_STEP_MIN || sizeOf([...acc, ...items]) > STEP_CARDS)) {
+      steps.push(inOrder(acc));
+      acc = [];
+    }
+    acc.push(...items);
+  }
+  // Ideas at the end with nothing to ask but their terms are read with the
+  // step before, never read and named on the spot.
+  if (acc.length) {
+    if (!acc.some(asks) && steps.length) steps.push(inOrder([...steps.pop()!, ...acc]));
+    else steps.push(inOrder(acc));
+  }
+  return steps;
+}
+
+/**
  * One section's items as a sequence of steps.
  *
  * Each item comes back carrying `_step`, `_steps` and `_block`, which the
@@ -546,7 +636,7 @@ function joinSmall(steps: SessionItem[][]): SessionItem[][] {
  * next step (see apart), so it is answered from memory of the subject and not
  * of the card before.
  */
-export function stepSection(group: SessionItem[], progress?: Record<string, ItemResult>): SessionItem[] {
+export function stepSection(group: SessionItem[], progress?: Record<string, ItemResult>, ideaOrder?: readonly string[]): SessionItem[] {
   const defs = group.filter((i): i is SessionItem & Def => i.type === 'definition');
   const others = group.filter((i) => i.type !== 'definition' && i.type !== 'recall' && i.type !== 'preview');
   const texts = new Map(others.map((i) => [i, termTokens(textOf(i))]));
@@ -689,11 +779,14 @@ export function stepSection(group: SessionItem[], progress?: Record<string, Item
     return out;
   };
 
+  // A lecture that writes down its plan of ideas is taught idea by idea
+  // (ideaSteps); one without is cut by its terms, as before.
+  const byIdea = ideaOrder ? ideaSteps(group, ideaOrder, progress) : null;
   // A section with no terms is cut by count instead, about ten cards a step.
   let defSteps = defs.length ? Math.ceil(defs.length / STEP_TERMS) : Math.max(1, Math.ceil(others.length / (STEP_TERMS * 2.5)));
-  let built = place(defSteps);
+  let built = byIdea ?? place(defSteps);
   // Fewer terms a step while a step runs long, down to one term each.
-  while (defs.length && defSteps < defs.length && Math.max(...built.map(sizeOf)) > STEP_CARDS) {
+  while (!byIdea && defs.length && defSteps < defs.length && Math.max(...built.map(sizeOf)) > STEP_CARDS) {
     built = place(++defSteps);
   }
   // A first meeting asks at most TERM_BUDGET cards on one term (in step
@@ -737,20 +830,26 @@ export function stepSection(group: SessionItem[], progress?: Record<string, Item
     held.push(...problems.filter((p) => !keep.has(p)));
     return step.filter((i) => i.type !== 'problem' || keep.has(i));
   });
-  built = built.map((step) =>
-    step.filter((item) => {
-      // A problem is not a term's question in another format: it has its own limit, above.
-      if (phaseOf(item.type) === 'read' || item.type === 'problem') return true;
-      const k = item.type === 'recall' ? readAt.get(item.target.id) : termsOf.get(item)?.at(-1);
-      if (k === undefined) return true;
-      const n = (perTerm.get(k) ?? 0) + 1;
-      perTerm.set(k, n);
-      if (n <= TERM_BUDGET) return true;
-      held.push(item);
-      return false;
-    }),
-  );
-  built = reordered(apart(withQuestions(built, (item) => (item.type === 'recall' ? [readAt.get(item.target.id) ?? -1] : (termsOf.get(item) ?? [])))));
+  // By terms only: an idea's few cards, each from another side, are the
+  // plan (the prompt's "plan each idea"), not one term asked over and over.
+  if (!byIdea) {
+    built = built.map((step) =>
+      step.filter((item) => {
+        // A problem is not a term's question in another format: it has its own limit, above.
+        if (phaseOf(item.type) === 'read' || item.type === 'problem') return true;
+        const k = item.type === 'recall' ? readAt.get(item.target.id) : termsOf.get(item)?.at(-1);
+        if (k === undefined) return true;
+        const n = (perTerm.get(k) ?? 0) + 1;
+        perTerm.set(k, n);
+        if (n <= TERM_BUDGET) return true;
+        held.push(item);
+        return false;
+      }),
+    );
+  }
+  // Ideas already join a step with no question to the next (ideaSteps).
+  if (!byIdea) built = withQuestions(built, (item) => (item.type === 'recall' ? [readAt.get(item.target.id) ?? -1] : (termsOf.get(item) ?? [])));
+  built = reordered(apart(built));
   if (held.length) built.push(held.map((item) => ({ ...item, _second: true })));
   // A step still too long (one term with many questions, or the last step of
   // what fits no term) asks the rest in a step of its own, after its reading,
@@ -778,7 +877,7 @@ export function stepSection(group: SessionItem[], progress?: Record<string, Item
     parts.forEach((p, k) => cut.push([...(k === 0 ? reads : []), ...p.asks]));
   }
   // A step can end up empty: every term known and nothing else placed in it.
-  const steps = joinSmall(cut.filter((s) => s.length));
+  const steps = withReadingAhead(joinSmall(cut.filter((s) => s.length)));
   // Last, after every other rule has moved cards about: in every step, the
   // second look included, a card to write comes after everything else. The
   // second look opens the next sitting, and it used to open with the written

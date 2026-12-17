@@ -56,7 +56,7 @@ const CARD_SECONDS: Record<string, number> = {
 export const cardSeconds = (item: { type: string }, pace?: Record<string, number>) =>
   pace?.[item.type] ?? CARD_SECONDS[item.type] ?? 20;
 
-export interface Sitting {
+interface Sitting {
   reviewMinutes: number;
   learnMinutes: number;
   /** Due now, and still to learn (for the exam when it has a scope). */

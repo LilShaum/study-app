@@ -57,7 +57,7 @@ export interface MergePlan {
   totalAccounted: number;
 }
 
-export interface MergeOptions {
+interface MergeOptions {
   /** When false, items whose prompt already exists are added anyway. */
   skipDuplicates?: boolean;
 }

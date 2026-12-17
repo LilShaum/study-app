@@ -11,7 +11,7 @@ export interface StatRow {
   attempts: number;
 }
 
-export interface CourseStats {
+interface CourseStats {
   studiedCount: number;
   gradableCount: number;
   totalGot: number;

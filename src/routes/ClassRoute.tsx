@@ -286,7 +286,7 @@ export function ClassRoute() {
           <button
             type="button"
             onClick={() => setArranging(!arranging)}
-            className={`press tap-safe ${arranging ? 'press-ink' : mouse && lectures.length > 1 ? '' : 'sr-only focus:not-sr-only'}`}
+            className={`press tap-safe ${arranging ? (wide ? 'press-ink' : 'sr-only focus:not-sr-only') : mouse && lectures.length > 1 ? '' : 'sr-only focus:not-sr-only'}`}
           >
             {arranging ? 'Done' : 'Arrange'}
           </button>
@@ -388,7 +388,19 @@ export function ClassRoute() {
         </>
       )}
 
-      {!wide && first && !startInView && (
+      {/* Arranging on a phone: Done at the foot, in thumb reach (the owner,
+          2026-12-06: Done at the top was hard to find). */}
+      {!wide && arranging && (
+        <ThumbBar>
+          <div className="flex items-center gap-4">
+            <span className="min-w-0 flex-1 text-small text-text-2">Changes keep as you go.</span>
+            <button type="button" onClick={() => setArranging(false)} className="press press-ink tap-safe shrink-0">
+              Done
+            </button>
+          </div>
+        </ThumbBar>
+      )}
+      {!wide && !arranging && first && !startInView && (
         <ThumbBar>
           <div className="flex items-center gap-4">
             <span className="min-w-0 flex-1 truncate text-small text-text-2">
