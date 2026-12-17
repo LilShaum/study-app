@@ -16,6 +16,7 @@ import { applyingSync, useSyncMetaStore } from '@/store/syncMeta';
 import { mergeSnapshots, type Snapshot } from './syncMerge';
 import { BASE_PATH } from './basePath';
 import { pack, unpack } from './packedStorage';
+import { changedRows, joinRows, rowHash } from './lectureRows';
 
 /**
  * Share links and sync, through the project's Supabase backend.
@@ -135,23 +136,14 @@ function applySnapshot(s: Snapshot): void {
   });
 }
 
-/** A cheap fingerprint of a snapshot, to tell whether anything changed since the last upload. */
-export function fingerprint(s: Snapshot): number {
-  const text = JSON.stringify(s);
-  let h = 5381;
-  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
-  return h;
-}
-
 /**
- * The saved copy goes up compressed. Sent as plain JSON, every lecture and
- * all progress in one row reached several megabytes with twenty lectures, and
- * the database gave up writing it ("Sync failed: canceling statement due to
- * statement timeout", the owner, 2026-12-14). Packed, twenty real lectures
- * went from 2.8 MB to about 1 MB, and the database stores one string instead
- * of taking apart a deep document. A copy saved before this is plain and is
- * still read. The lasting fix is a row per lecture, sending only what changed
- * (a database change, docs/proposals/sync-rows.md).
+ * The old single saved copy (`user_state`): every lecture and all progress
+ * in one row, compressed since 2026-12-15 because plain it timed out ("Sync
+ * failed: canceling statement due to statement timeout", the owner,
+ * 2026-12-14). Sync now keeps a row per lecture (syncNow below) and only
+ * reads this one: once for the move, and when an older app saves it. Both
+ * forms are read, packed and plain; never drop the packed reader, or every
+ * device on an older app breaks.
  */
 interface PackedSnapshot {
   packed: string;
@@ -168,11 +160,43 @@ export function readSnapshot(data: unknown): Snapshot {
   return data as Snapshot;
 }
 
+/** One lecture a row (lib/data/lectureRows), and the plan's total and layout in a row of their own. */
+const ROWS = 'user_lectures';
+/**
+ * Rows saved this long before the newest one seen are listed again: two
+ * saves a moment apart can be committed out of order. Listing costs little;
+ * a row this device already has is not downloaded.
+ */
+const OVERLAP_MS = 120_000;
+/** Rows sent in one request: a whole library in one went over the server's time limit (2026-12-14). */
+const BATCH = 4;
+
+interface PackedRow {
+  packed: string;
+}
+
+export function packRow(row: unknown): PackedRow {
+  return { packed: pack(JSON.stringify(row)) };
+}
+
+export function readRow(data: unknown): unknown {
+  if (data && typeof data === 'object' && typeof (data as PackedRow).packed === 'string') return JSON.parse(unpack((data as PackedRow).packed));
+  return data;
+}
+
+const later = (a: string | null, b: string | null | undefined) => (!a ? (b ?? null) : !b ? a : Date.parse(b) > Date.parse(a) ? b : a);
+
 let running: Promise<void> | null = null;
 
 /**
- * Merges this device with the saved copy and saves the result back, so both
- * end up the same. Does nothing when signed out. One at a time.
+ * Brings this device and the cloud level (docs/proposals/sync-rows.md):
+ * reads the rows other devices changed since the last sync, merges them in
+ * (lib/data/syncMerge), and sends the rows that differ from the cloud's.
+ *
+ * The old single row (`user_state`) is never written again. It is read once
+ * for the move, and again whenever a device still on an older app saves it,
+ * so nothing studied there is lost before that device updates. It stays as
+ * it was, a backup.
  */
 export function syncNow(): Promise<void> {
   running ??= (async () => {
@@ -181,36 +205,66 @@ export function syncNow(): Promise<void> {
     const userId = session.session?.user.id;
     if (!userId) return;
     const meta = useSyncMetaStore.getState();
-
-    // The whole saved copy is a megabyte or two, and the free plan's
-    // bandwidth is metered: ask first whether it changed since this device
-    // last saw it, and download only then.
-    const head = await sb.from('user_state').select('updated_at').eq('user_id', userId).maybeSingle();
-    if (head.error) throw head.error;
-    const remoteAt = (head.data?.updated_at as string | undefined) ?? null;
-
+    const sent = { ...meta.sent };
+    const rowAt = { ...meta.rowAt };
+    let rowsSeenAt = meta.rowsSeenAt;
     let merged = localSnapshot();
-    if (remoteAt && remoteAt !== meta.remoteSeenAt) {
+    let fetched = false;
+
+    // The old single copy: the move, or an older app's save since.
+    const old = await sb.from('user_state').select('updated_at').eq('user_id', userId).maybeSingle();
+    if (old.error) throw old.error;
+    const legacyAt = (old.data?.updated_at as string | undefined) ?? null;
+    if (legacyAt && legacyAt !== meta.legacySeenAt) {
       const { data, error } = await sb.from('user_state').select('data').eq('user_id', userId).single();
       if (error) throw error;
       merged = mergeSnapshots(merged, readSnapshot(data.data));
-      applySnapshot(merged);
+      fetched = true;
     }
 
-    // And upload only what changed since this device last did.
-    const hash = fingerprint(merged);
-    if (remoteAt && remoteAt === meta.remoteSeenAt && hash === meta.pushedHash) {
-      useSyncMetaStore.getState().setLastSync(Date.now(), remoteAt, hash);
-      return;
+    // The rows other devices saved since this one last looked.
+    let list = sb.from(ROWS).select('lecture_id, updated_at').eq('user_id', userId);
+    if (rowsSeenAt) list = list.gt('updated_at', new Date(Date.parse(rowsSeenAt) - OVERLAP_MS).toISOString());
+    const listed = await list;
+    if (listed.error) throw listed.error;
+    const rows = (listed.data ?? []) as { lecture_id: string; updated_at: string }[];
+    const wanted = rows.filter((r) => rowAt[r.lecture_id] !== r.updated_at).map((r) => r.lecture_id);
+    const remote = new Map<string, unknown>();
+    for (let i = 0; i < wanted.length; i += BATCH) {
+      const { data, error } = await sb.from(ROWS).select('lecture_id, updated_at, data').eq('user_id', userId).in('lecture_id', wanted.slice(i, i + BATCH));
+      if (error) throw error;
+      for (const r of (data ?? []) as { lecture_id: string; updated_at: string; data: unknown }[]) {
+        const row = readRow(r.data);
+        remote.set(r.lecture_id, row);
+        sent[r.lecture_id] = rowHash(row);
+        rowAt[r.lecture_id] = r.updated_at;
+      }
     }
-    const updatedAt = new Date().toISOString();
-    const { data: saved, error: saveError } = await sb
-      .from('user_state')
-      .upsert({ user_id: userId, data: packSnapshot(merged), updated_at: updatedAt })
-      .select('updated_at')
-      .single();
-    if (saveError) throw saveError;
-    useSyncMetaStore.getState().setLastSync(Date.now(), (saved?.updated_at as string | undefined) ?? updatedAt, hash);
+    for (const r of rows) rowsSeenAt = later(rowsSeenAt, r.updated_at);
+    if (remote.size) {
+      merged = mergeSnapshots(merged, joinRows(remote));
+      fetched = true;
+    }
+    if (fetched) applySnapshot(merged);
+
+    // What differs from the cloud's copy, a few rows at a time.
+    const changes = changedRows(merged, sent);
+    for (let i = 0; i < changes.length; i += BATCH) {
+      const chunk = changes.slice(i, i + BATCH);
+      const { data, error } = await sb
+        .from(ROWS)
+        .upsert(chunk.map(({ id, row }) => ({ user_id: userId, lecture_id: id, data: packRow(row) })))
+        .select('lecture_id, updated_at');
+      if (error) throw error;
+      for (const { id, hash } of chunk) sent[id] = hash;
+      for (const r of (data ?? []) as { lecture_id: string; updated_at: string }[]) {
+        rowAt[r.lecture_id] = r.updated_at;
+        rowsSeenAt = later(rowsSeenAt, r.updated_at);
+      }
+      // Kept as each batch lands, so a sync cut off half way resumes where it was.
+      useSyncMetaStore.setState({ sent: { ...sent }, rowAt: { ...rowAt }, rowsSeenAt });
+    }
+    useSyncMetaStore.setState({ lastSyncAt: Date.now(), legacySeenAt: legacyAt, rowsSeenAt, rowAt, sent });
   })().finally(() => {
     running = null;
   });

@@ -33,6 +33,33 @@ alter table public.user_state enable row level security;
 create policy "own state" on public.user_state
   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- Sync a lecture at a time (docs/proposals/sync-rows.md, 2026-12-17): one row
+-- per lecture (its content, progress and per-lecture stores), and one row with
+-- an empty lecture_id for the plan's total and the library's layout. The app
+-- sends only rows that changed. user_state above is no longer written: the
+-- app reads it once to move it here, and again when an older app saves it.
+create table public.user_lectures (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  lecture_id text not null,
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, lecture_id),
+  constraint lecture_id_size check (char_length(lecture_id) <= 200),
+  constraint lecture_row_size check (pg_column_size(data) < 5000000)
+);
+alter table public.user_lectures enable row level security;
+create policy "own lectures" on public.user_lectures
+  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create index user_lectures_changed on public.user_lectures (user_id, updated_at);
+
+-- The save time is the server's, so devices with clocks apart still see each
+-- other's saves in order.
+create function public.user_lectures_stamp() returns trigger
+language plpgsql set search_path = public
+as $$ begin new.updated_at := now(); return new; end $$;
+create trigger user_lectures_stamp before insert or update on public.user_lectures
+  for each row execute function public.user_lectures_stamp();
+
 -- ---------------- reminders by web push (docs/proposals/notifications.md) ----------------
 -- Each device's push subscription, and the reminders it planned for the week.
 -- The function arborous-push (supabase/functions/arborous-push) sends what is
