@@ -44,7 +44,7 @@ const words = (s: unknown) => String(s ?? '').toLowerCase().replace(/[^\p{L}\p{N
  * as itself (a definition is its typed term, matched by sameTerm), and for a
  * stem too short to tell apart.
  */
-export function questionKey(item: StudyItem): string | null {
+function questionKey(item: StudyItem): string | null {
   let key: string | null = null;
   if (item.type === 'mcq') key = `q|${words(item.question)}|${words(item.options[item.correct_index])}`;
   else if (item.type === 'multi') key = `m|${words(item.question)}|${item.correct.map((i) => words(item.options[i])).sort().join('|')}`;

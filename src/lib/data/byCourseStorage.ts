@@ -23,7 +23,7 @@ import { safeLocalStorage, trySetItem } from './safeStorage';
 
 type ByCourse = { byCourse: Record<string, unknown> };
 
-export const shardPrefix = (name: string) => `${name}/`;
+const shardPrefix = (name: string) => `${name}/`;
 
 function shardIds(name: string): string[] {
   const prefix = shardPrefix(name);
