@@ -162,13 +162,15 @@ PR 30's table questions and their views are gone. Under C they stay:
 push a part (regulation), where it gets stuck (cycles), cut and send
 (pathways that really are routes, such as a nerve tract), smooth graphs
 and the caption check, textbook mechanisms, Not needed on figure
-questions. Fixes owed before they ship: route lines around labels, never
-break a word, and stop the cut drawing its own answer.
+questions. Done on the branch (2026-12-17): lines keep to the gaps
+between rows and feedback lines come in from above, so none runs through a
+name; names never break mid-word; long units drop their bracketed note
+instead of being cut; the cut no longer draws its own answer.
 
 ## 7. Build order and real estimates
 
-1. Engine fixes for flows (routing round labels, no mid-word breaks, the
-   cut's give-away), then merge the stack: about half a day.
+1. Engine fixes for flows (done 12-17), then merge the stack once he
+   picks a direction.
 2. The scene kind in the app (schema, drawing, steps, the three
    questions, Learn, Review and Practice, tests on made-up scenes from
    other subjects): one and a half to two days.
