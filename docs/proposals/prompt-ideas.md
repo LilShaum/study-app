@@ -31,8 +31,10 @@ built for one class or one example.
   can only use what is written in the file), then the student.
 - **Evidence:**
   - The flow chart: Pass 1 and the weight table already are the planning
-    step you described. The AI decides each idea's weight and its cards,
-    then writes none of it down. The file has no field for an idea.
+    step you described. Part of the plan reaches the file (what the lecture
+    and each section build to, each figure's why, the term lists in
+    `inventory`), but the ideas themselves, their weights and which cards
+    serve which idea do not. The file has no field for an idea.
   - The Nov 22 prompt round (`prompt-rewrite.md`) found the same thing from
     the other side: across eight rounds of fixes, rules were skipped under
     load, and what stuck was something written per item (the quote, the
@@ -44,6 +46,7 @@ built for one class or one example.
     nothing can tell a real "join" from a tagged recall question.
   - Learn has to guess which step a question belongs to by matching words
     between cards (`learnSteps.ts`), which is one root of "out of order".
+    Another: every card names its slide, and Learn doesn't use it to order.
   - The whole 89 KB is sent every time. With Diagrams unticked, 15 KB of
     diagram rules still go (`makeKinds.ts` only adds "don't write graphics").
   - The final self-check covers four things and tells the AI not to re-read
@@ -64,9 +67,9 @@ evidence says doesn't stick. It also leaves the plan invisible, so order and
 "hard" stay guesses.
 
 **B. The plan goes into the file.** The AI writes its plan first, as a short
-list of the lecture's ideas, and every card says which idea it serves and
-which side of it it tests. A hard question also names the two ideas it
-joins. Nothing else about the reply changes: still one prompt, one reply,
+list of the lecture's ideas (its Pass 2 inventory, grown into ideas), and
+every card says which idea it serves. A hard question is built from two
+passages: it quotes both and names both slides. Nothing else about the reply changes: still one prompt, one reply,
 one file.
 For: it is your "fold it into the note-reading step" idea, made concrete.
 The AI already makes these decisions; writing them down costs little and
@@ -77,6 +80,14 @@ lecture (estimated on Respiration: about 40 ideas and two short fields on
 264 items), a format change that every other prompt and check must learn,
 and the AI can tag an idea wrong (so the app treats the fields as a guide
 and falls back when they are missing or broken).
+
+*Checked by an independent critic before this went to you.* It caught that
+my first draft also had each card label "which side it tests" and a hard
+card label "which ideas it joins". Those are tags written after the card,
+the same "written then tagged" failure you named, and a recall question can
+carry two tags. So both labels are gone. What stays is what shapes the card
+as it is written: the idea it serves, and for a hard question two quoted
+passages, which a script can verify.
 
 **C. Two replies: a plan, then the cards.** The student sends the prompt,
 gets an idea map back, then sends "write the cards".
@@ -107,10 +118,10 @@ Tested by your three measures:
 - **Clean:** new fields are optional. Old lectures, files from other AIs
   and the Fix and More practice prompts keep working; the app falls back to
   today's behaviour when a card has no idea.
-- **Efficient:** the weight table and the "sides of an idea" stop being
-  prose the AI must remember and become two words it writes. Figure,
-  problem and example rules leave the prompt when their box is unticked.
-  Net: a shorter prompt, about 5% more output.
+- **Efficient:** the weight table stops being prose the AI must remember and
+  becomes a word it writes per idea. Figure, problem and example rules leave
+  the prompt when their box is unticked (15 KB for figures alone). Net: a
+  shorter prompt for most lectures, about 5% more output.
 - **Effective:** each logged flaw gets a check that can fail (table below),
   and the order thread gets a real ordering key.
 
@@ -131,17 +142,24 @@ order:
 ```
 and on every card, read cards included:
 ```
-"idea": "i7",                          // one idea; a card that joins two names the later one
-"side": "name" | "say" | "tell_apart" | "use" | "predict" | "why" | "join",
-"joins": ["i3", "i7"]                   // a join (hard) card only: the two ideas it joins
+"idea": "tidal-ventilation",            // one idea; a card that joins two names the later one
 ```
+Ids are a short name of the idea, not "i7": a name survives 250 cards and a
+reply that is cut off and continued; a number drifts. An id the app doesn't
+know is dropped, never the card.
+
+A hard question is built from two places: its `source_page` names both
+("slides 12, 31") and its `source_excerpt` quotes both passages. The AI has
+to find both before writing, which is what makes the question a join, and
+the grounding check can confirm each quote. Recall vs apply keeps coming from
+the card's type and difficulty, as Learn already does.
 One rule comes with it: a card relies only on what its idea and the ideas
 it builds on teach, its wrong options included.
 
-`side` is the hierarchy you suggested (definitions under explanations under
-angle-specific hard questions), made general: name and say are recall, tell
-apart, use, predict and why are applying, join is hard. Difficulty then
-follows from the side instead of being a separate guess.
+Your hierarchy idea (definitions under explanations under angle-specific
+hard questions) is already in the app as Learn's read, recall and apply, read
+from each card's type. It doesn't need a new label; it needs to know which
+idea each card is on, which this adds.
 
 A scene-setting idea with no cards is listed with its weight, so
 keep-vs-skip (your Dec 7 philosophers ask) is visible and checkable rather
@@ -151,10 +169,11 @@ than a silent drop.
 
 | Your logged problem | What catches or fixes it |
 |---|---|
-| Too few real hard questions | Lecture check: a "hard" card must name two different ideas, from different slides; key ideas need one. Counted, not trusted |
-| Key ideas asked from one angle only | Lecture check: each key idea has 3 or more different sides |
-| Off-test filler | Scene-setting ideas have no cards; a card on one is flagged |
-| Out of order | Learn teaches an idea's `builds_on` first (for the order thread to use) |
+| Too few real hard questions | Lecture check: a "hard" card quotes two passages from two places; the share of hard stays at least 1 in 4. The quotes can be checked against the slides, so the AI's word isn't taken for it |
+| Key ideas asked from one angle only | Lecture check: a key idea with fewer than 3 cards, or only one kind of card, is listed |
+| Off-test filler | Scene-setting ideas have no cards; a card on one is a warning |
+| Everything marked key | A warning when key ideas outnumber about one per two slides; your teacher notes outrank the weights |
+| Out of order | The order thread's engine: slide order first, ideas and `builds_on` to fix what slide order gets wrong |
 | A guaranteed key-items deck (Dec 7) | One card per key idea of a unit, from its definition and flashcards, made by the app whatever was ticked |
 | Missing a definition, then "why does this matter?" (your web idea) | After a missed definition is relearned, the quiz can bring up a card that builds on it. Later, and only if the quiz work wants it |
 | Stand-in terms, page numbers, left/right, figure "above" | The source-free ones move from `audit-course.mjs` into the lecture check, so every student gets them |
@@ -164,9 +183,9 @@ than a silent drop.
 
 1. Format: the optional fields, read and checked on import (with tests).
 2. Prompt: Pass 1 to 3 rewritten around writing the idea list first; the
-   weight table and sides become the format; hard defined as a join with
-   `joins`; the last self-check checks against the list; the false quote
-   claim fixed. Net shorter. Logged in `docs/prompt-changelog.md`.
+   weight table becomes the format; a hard question built from two quoted
+   passages; the last self-check walks the idea list; the false quote claim
+   fixed. Net shorter. Logged in `docs/prompt-changelog.md`.
 3. The app assembles only the parts the ticks need (D).
 4. Lecture check: the new idea checks, the source-free audit checks, and
    the audit script's five-option bug fixed.
@@ -175,8 +194,10 @@ than a silent drop.
    EXPECTATIONS, RIPPLES, What's new.
 6. Proof before it ships: one lecture you have already studied and logged
    flaws on (Respiration), generated with the old and the new prompt on
-   Opus 5.5 at high effort, compared on real hard questions, sides per key
-   idea, order, your repeat flaws and length. That costs about two
+   Opus 5.5 at high effort, compared on what can be checked: hard questions
+   whose two quotes are really on two slides, cards per key idea, cards that
+   rely on a later idea, your repeat flaws, and length. One run each is a
+   small sample, so it shows big differences only. That costs about two
    lectures' worth of your usage, so it waits for your yes.
 7. The order thread then uses `idea` and `builds_on`; the key-items deck
    ships after the proof.
