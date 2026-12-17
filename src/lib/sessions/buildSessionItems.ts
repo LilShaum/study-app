@@ -329,7 +329,7 @@ function learnOrder(
  * one (docs/proposals/prompt-ideas.md): the ids only, read loosely so a file
  * from before the plan, or a malformed entry, simply has none.
  */
-export function ideasOf(course: Course): Map<string, string[]> {
+function ideasOf(course: Course): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const section of course.sections) {
     const raw = (section as { ideas?: unknown }).ideas;
