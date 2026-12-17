@@ -283,11 +283,8 @@ Capture:
   inventory. Include terms used in passing and terms inside figures and
   captions. A formula's symbols belong with the
   formula, not in the term list. Be thorough — this is the list people most
-  often truncate. Wherever you write afterwards (stems, options, notes,
-  figure labels, narration), use each term as the source writes it: a plain
-  gloss may go beside it once, never in its place ("unidirectional
-  (one-way) flow", not "one-way flow"; "sigmoid", not "S curve"). Where the
-  slide itself says the plain word, so do you.
+  often truncate. Every card then uses each term as the source writes it
+  (Quality bar, part 4, point 7).
 - **Every mechanism or process** with ordered steps or a causal chain.
 - **Every formula or equation**, plus what each symbol means and the units.
 - **Every worked example or calculation** performed in the source.
@@ -1256,7 +1253,9 @@ meet in a case the source never states: usually on two slides, on one only
 where it sets a result against two explanations or a model. Quote both in
 `source_excerpt`, name both places in `source_page` where the source has
 numbers, file it under the later of the two ideas, and only then write the
-stem and the wrong chains. If you cannot point to its two passages, it is
+stem and the wrong chains, each wrong option a whole chain as long as the
+right one: a join carries its reasoning, so the right answer grows unless
+the wrong ones carry theirs. If you cannot point to its two passages, it is
 medium; a second quote stapled onto a medium question does not make it
 hard, so the one-in-four share is met by building more joins. Wording
 never makes a question hard: a hidden "not", options that differ by one
@@ -1304,6 +1303,15 @@ word or a stem that is hard to read add difficulty and teach nothing.
    in any field between a line of three backticks and another, exactly as
    printed; the app sets both as code. A problem's own code goes in its
    `code`.
+7. **The course's own term, every time.** The exam asks in the slides'
+   words, so a card that says it another way teaches a word the student
+   will not meet. Wherever you write (idea titles, stems, options, reasons,
+   notes, figure labels, narration), use each term as the source writes
+   it: a plain gloss may go beside it once, never in its place
+   ("unidirectional (one-way) flow", not "one-way flow"; "sigmoid", not "S
+   curve"). This is the slip that survives the most: a term written out in
+   full once tempts its everyday short form on every later card. Where the
+   slide itself says the plain word, so do you.
 
 ### 5. What the slide asks students to know
 
