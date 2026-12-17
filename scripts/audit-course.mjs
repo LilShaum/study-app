@@ -208,8 +208,11 @@ if (SRC) {
 
 /* ---- MCQ contract ---- */
 const mcqs = items.filter((i) => i.type === 'mcq');
-const badOpts = mcqs.filter((m) => !Array.isArray(m.options) || m.options.length !== 4);
-check(badOpts.length === 0, `every MCQ has exactly 4 options (${mcqs.length} MCQs)${badOpts.length ? ` — bad: ${badOpts.map((m) => m.id).join(', ')}` : ''}`);
+// Four options, five where a fifth earns its place (prompts/generator.md, `mcq`):
+// a class whose tests use five (a "None of the other options" beside four) is
+// matched on purpose, so five is not a fault.
+const badOpts = mcqs.filter((m) => !Array.isArray(m.options) || m.options.length < 4 || m.options.length > 5);
+check(badOpts.length === 0, `every MCQ has 4 or 5 options (${mcqs.length} MCQs)${badOpts.length ? ` — bad: ${badOpts.map((m) => m.id).join(', ')}` : ''}`);
 const badIdx = mcqs.filter((m) => !Number.isInteger(m.correct_index) || m.correct_index < 0 || m.correct_index >= (m.options?.length ?? 0));
 check(badIdx.length === 0, `every correct_index is in range${badIdx.length ? ` — bad: ${badIdx.map((m) => `${m.id}=${m.correct_index}`).join(', ')}` : ''}`);
 const badRat = mcqs.filter((m) => !Array.isArray(m.distractor_rationale) || m.distractor_rationale.length !== (m.options?.length ?? 0));

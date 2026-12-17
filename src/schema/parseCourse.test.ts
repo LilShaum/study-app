@@ -226,3 +226,37 @@ describe('the narration in a lecture file', () => {
     expect((CourseSchema.parse(file({}, { why: 'Look here.' })).sections[0].items[0] as GraphicItem).svg).toBeUndefined();
   });
 });
+
+describe("a lecture's plan of ideas (docs/proposals/prompt-ideas.md)", () => {
+  const file = (section: Record<string, unknown>, item: Record<string, unknown> = {}) => ({
+    schema_version: '1.0',
+    metadata: { title: 'T' },
+    sections: [{ id: 's', title: 'S', ...section, items: [{ id: 'f', type: 'flashcard', front: 'Q?', back: 'A.', ...item }] }],
+  });
+
+  it('keeps each idea, in order, and the idea a card is for', () => {
+    const ideas = [
+      { id: 'ventilation-rate', title: 'How often air is moved in and out', weight: 'background', slides: 'slide 3' },
+      { id: 'tidal-ventilation', title: 'Air moves in and out the same way', weight: 'key', builds_on: ['ventilation-rate'] },
+    ];
+    const c = CourseSchema.parse(file({ ideas }, { idea: 'tidal-ventilation' }));
+    expect(c.sections[0].ideas?.map((i) => i.id)).toEqual(['ventilation-rate', 'tidal-ventilation']);
+    expect(c.sections[0].ideas?.[1].builds_on).toEqual(['ventilation-rate']);
+    expect(c.sections[0].items[0].idea).toBe('tidal-ventilation');
+  });
+
+  it('drops a broken idea or field, never the list, the card or the lecture', () => {
+    const ideas = [{ id: 'a', title: 'Kept', weight: 'crucial', builds_on: 'b' }, { title: 'No id' }, 'loose text', { id: 'c', title: 'Also kept' }];
+    const c = CourseSchema.parse(file({ ideas }, { idea: 42 }));
+    expect(c.sections[0].ideas?.map((i) => i.id)).toEqual(['a', 'c']);
+    expect([c.sections[0].ideas?.[0].weight, c.sections[0].ideas?.[0].builds_on]).toEqual([undefined, undefined]);
+    expect(c.sections[0].items[0].idea).toBeUndefined();
+    expect(CourseSchema.parse(file({ ideas: 'not a list' })).sections[0].ideas).toBeUndefined();
+  });
+
+  it('reads an older file with no plan exactly as before', () => {
+    const c = CourseSchema.parse(file({}));
+    expect(c.sections[0].ideas).toBeUndefined();
+    expect(c.sections[0].items[0].idea).toBeUndefined();
+  });
+});
