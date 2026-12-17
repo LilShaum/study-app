@@ -4,8 +4,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PracticeKinds } from '@/components/PracticeKinds';
-import { scoredEntries } from '@/lib/progress/scored';
-import { isDueFor } from '@/lib/scheduling/memory';
+import { sectionDue } from '@/lib/progress/due';
 import type { Course, Section } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import { availableModes, sectionStats } from '@/lib/progress/sectionStats';
@@ -50,12 +49,10 @@ export function SectionDetail({
   const stats = sectionStats(section, progress);
   const modes = availableModes(section);
 
-  const scored = scoredEntries(section.items);
-  const examAt = examRule(course, progress, now).forSection(section.id);
-  const due = scored.filter(({ id: itemId }) => isDueFor(progress[itemId], now, examAt)).length;
+  const due = sectionDue(section, progress, now, examRule(course, progress, now));
 
-  // Learn leads; Practice holds the rest (the page that replaced the six
-  // format-named modes), opened with this section chosen.
+  // Learn leads; Practice holds the rest (quiz, flashcards, definitions and
+  // problems are reached through it), opened with this section chosen.
   const practice = `/study/${courseId}/practice?section=${encodeURIComponent(section.id)}`;
   const MODE_LINKS: {
     to: string;

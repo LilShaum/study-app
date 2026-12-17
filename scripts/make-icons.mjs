@@ -156,15 +156,10 @@ fs.writeFileSync(
  * or the header mark and the app icon stop being the same drawing.
  */
 export const SPRIG_VIEWBOX = '0 0 512 512';
-export const SPRIG_STROKE_WIDTH = ${STEM_W};
 export const SPRIG_LEAF_STROKE_WIDTH = ${LEAF_W};
-export const SPRIG_RIB_STROKE_WIDTH = ${RIB_W};
 export const SPRIG_STEM = '${stem}';
 export const SPRIG_LEAVES = [
 ${leaves.map((l) => `  '${l.o}',`).join('\n')}
-];
-export const SPRIG_RIBS = [
-${leaves.map((l) => `  '${l.rib}',`).join('\n')}
 ];
 `,
 );

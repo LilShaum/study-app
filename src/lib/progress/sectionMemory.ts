@@ -1,8 +1,9 @@
 import type { Section } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import type { ExamRule } from '../scheduling/exam';
-import { DUE_BELOW, isDueFor, retrievability } from '../scheduling/memory';
+import { DUE_BELOW, retrievability } from '../scheduling/memory';
 import { scoredEntries } from './scored';
+import { sectionDue } from './due';
 import { sectionStats } from './sectionStats';
 
 /**
@@ -49,7 +50,7 @@ export function heldShare(section: Section, progress: Record<string, ItemResult>
   return n ? sum / n : 1;
 }
 
-export interface SectionMemory {
+interface SectionMemory {
   learned: number;
   /** learned × heldShare: what the tree shows in leaf. */
   held: number;
@@ -70,11 +71,10 @@ export function sectionMemory(
 ): SectionMemory {
   const stats = sectionStats(section, progress);
   const learned = learnedShare(stats.studied, stats.gradable, stats.accuracy);
-  const examAt = exam?.forSection(section.id) ?? null;
   return {
     learned,
     held: learned * heldShare(section, progress, now),
-    due: scoredEntries(section.items).filter(({ id }) => isDueFor(progress[id], now, examAt)).length,
+    due: sectionDue(section, progress, now, exam),
     studied: stats.studied,
   };
 }

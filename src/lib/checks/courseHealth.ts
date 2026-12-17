@@ -29,7 +29,7 @@ export interface HealthFinding {
   items?: string[];
 }
 
-export interface CourseHealth {
+interface CourseHealth {
   findings: HealthFinding[];
   problems: number;
   warnings: number;
@@ -653,7 +653,7 @@ export function analyseCourseHealth(course: Course): CourseHealth {
  *   itself out, keeps repeats apart), or it would only make a good lecture
  *   a little better.
  */
-export type FindingGroup = 'fix' | 'slides' | 'minor';
+type FindingGroup = 'fix' | 'slides' | 'minor';
 
 const GROUPS: Record<string, FindingGroup> = {
   'length-tell': 'fix',

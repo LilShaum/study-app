@@ -5,8 +5,9 @@
 import type { Course, Section } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import { scoredEntries } from './scored';
+import { accuracyOf } from './due';
 
-export interface SectionStats {
+interface SectionStats {
   id: string;
   title: string;
   total: number;
@@ -42,7 +43,6 @@ export function sectionStats(section: Section, progress: Record<string, ItemResu
     missed += r.missed;
   }
 
-  const attempts = got + missed;
   const byType: Record<string, number> = {};
   for (const item of section.items) byType[item.type] = (byType[item.type] ?? 0) + 1;
 
@@ -54,7 +54,7 @@ export function sectionStats(section: Section, progress: Record<string, ItemResu
     studied,
     got,
     missed,
-    accuracy: attempts > 0 ? Math.round((got / attempts) * 100) : null,
+    accuracy: accuracyOf(got, missed),
     byType,
   };
 }

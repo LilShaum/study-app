@@ -4,6 +4,7 @@
 import type { Course } from '@/schema/course';
 import { type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
 import { explanationFor } from '@/lib/sessions/learnSteps';
+import { isChoice } from '@/lib/lecture/kinds';
 import { AGAIN_MAX } from '@/store/session';
 import { answered, useProgressStore } from '@/store/progress';
 import type { ComesBack } from '@/components/items/FlashcardCard';
@@ -41,7 +42,7 @@ export function comesBackFor(item: SessionItem, lectureId: string, lecture: Cour
 
 /** A question's explanation, from its section of its own lecture (lib/sessions/learnSteps explanationFor). */
 export function ideaFor(item: SessionItem, lecture: Course | undefined): { title: string; text: string } | null {
-  if ((item.type !== 'mcq' && item.type !== 'multi') || !lecture) return null;
+  if (!isChoice(item) || !lecture) return null;
   const section = lecture.sections.find((s) => s.id === item._sectionId);
   const ex = section ? explanationFor(item, section.items as SessionItem[]) : null;
   return ex ? { title: ex.title, text: ex.text } : null;

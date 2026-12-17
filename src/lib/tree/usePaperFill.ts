@@ -13,7 +13,7 @@ import { useEffect, useState, type RefObject } from 'react';
  * tree is drawn. Null until it can be measured (and under test, where
  * nothing is drawn): the leaves then fall back to the flat paper colour.
  */
-export interface PaperFill {
+interface PaperFill {
   /**
    * The paper, colour and grain, baked into one picture: a tile `px` CSS
    * pixels square. Painting the grain's images, each a turbulence filter with

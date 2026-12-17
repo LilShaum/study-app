@@ -16,7 +16,7 @@ import type { FlashcardItem, ProblemItem } from '@/schema/course';
  * term's can: no checker is perfect.
  */
 
-export type AnswerKind = 'number' | 'text' | 'self';
+type AnswerKind = 'number' | 'text' | 'self';
 
 /** How far off a number may be, as a share of it, unless the problem says. */
 const DEFAULT_TOLERANCE = 0.01;

@@ -155,7 +155,7 @@ export function readBackup(text: string): { ok: true; backup: Backup } | { ok: f
 }
 
 /** What a backup, or this device, holds: the restore sheet's comparison. */
-export interface Holdings {
+interface Holdings {
   /** Lecture id → title. */
   lectures: Record<string, string>;
   /** Cards answered, every time counted. */

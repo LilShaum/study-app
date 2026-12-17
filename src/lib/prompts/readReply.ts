@@ -14,7 +14,7 @@
  * closed after its last complete item — everything written before the cut is
  * kept, and the caller says what is missing.
  */
-export type ReadReply =
+type ReadReply =
   | { ok: true; json: unknown; cut: null }
   | { ok: true; json: unknown; cut: { lastSection: string | null } }
   | { ok: false; error: string };
@@ -22,7 +22,7 @@ export type ReadReply =
 /**
  * The text most likely to be the JSON: a fenced block if there is one, else
  * from the first bracket. A fence opens at the start of a line: a lecture's
- * own code (a problem's, an MCQ's, lib/RichText) sits inside its JSON
+ * own code (a problem's, an MCQ's, components/items/RichText) sits inside its JSON
  * strings, where a line break is written \n, so it never starts a line, and
  * reading it as the reply's fence lost the whole lecture.
  */

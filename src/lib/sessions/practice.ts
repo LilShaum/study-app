@@ -5,6 +5,7 @@ import { examRule, PROTECT_FROM_DAYS, type ExamRule } from '../scheduling/exam';
 import { classExams } from '../progress/classExams';
 import { daysToExam } from '../scheduling/libraryToday';
 import { onlyStudies } from '../lecture/studies';
+import { isScoredCard } from '../lecture/kinds';
 import { encodeChoice, sectionsFor, type PracticeChoice } from './practiceChoice';
 
 /**
@@ -45,7 +46,7 @@ export function choiceOf(mode: StudyMode, kind: CardKind | null): { cards: Cards
 }
 
 /** Where in a lecture: the whole of it, one section, or its studies ('all' or one study's key). */
-export interface From {
+interface From {
   sectionId?: string;
   study?: string;
 }
@@ -55,7 +56,7 @@ export interface From {
  * sixteen choices: the studies filter scans every card, the exam rule every
  * exam.
  */
-export interface CountBasis {
+interface CountBasis {
   course: Course;
   progress: Record<string, ItemResult>;
   missedIds: ReadonlySet<string>;
@@ -83,15 +84,13 @@ function listOf(basis: CountBasis, cards: Cards, kind: Kind, minutes: number, pa
   return buildSessionItems(course, s.mode, { progress, now, exam, minutes, pace, sectionId, onlyIds, kind: s.kind, missedIds });
 }
 
-const answered = (i: { type: string }) => i.type === 'mcq' || i.type === 'multi' || i.type === 'flashcard' || i.type === 'recall' || i.type === 'problem';
-
 /** The cards a choice would give in one lecture to answer, all of them (unlimited minutes is how the app counts everything due). */
 export function practiceCount(basis: CountBasis, cards: Cards, kind: Kind): number {
-  return listOf(basis, cards, kind, Infinity).filter(answered).length;
+  return listOf(basis, cards, kind, Infinity).filter(isScoredCard).length;
 }
 
 /** How a class's Practice takes its lectures: one after another, or mixed in one sitting. */
-export type Lectures = 'in-turn' | 'mixed';
+type Lectures = 'in-turn' | 'mixed';
 
 /**
  * The class's next exam when it is in the last week (`PROTECT_FROM_DAYS`,
@@ -105,7 +104,7 @@ export function examSoon(lectures: [string, Course][], now: number): { name: str
 }
 
 /** A student's pick of how to take a class's lectures, and whether an exam was close when it was made. */
-export interface LecturesPick {
+interface LecturesPick {
   value: Lectures;
   nearExam: boolean;
 }

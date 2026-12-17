@@ -16,7 +16,7 @@ import { answers, askedOf, MIN_GAP, shownOf } from './learnSteps';
 
 const READING = new Set(['definition', 'explain', 'preview', 'example', 'graphic', 'slides']);
 
-export interface SessionAudit {
+interface SessionAudit {
   cards: number;
   reading: number;
   asked: number;

@@ -1,3 +1,6 @@
+/**
+ * The diagrams page: a lecture's figures in one gallery, to flick through and read.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
