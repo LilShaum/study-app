@@ -32,11 +32,12 @@ src/
   routes/       one component per screen
   components/   dialogs and shared pieces; items/ (one card per item type),
                 session/ (the study screen)
-  store/        Zustand stores: lectures, progress, study log, settings
+  store/        Zustand stores: lectures, progress, plan, study log, resume,
+                library, settings and more (docs/CODEMAP.md lists them)
   schema/       Zod schema and parser for the .study.json format
   lib/          logic with no screen, one folder per job: scheduling,
                 sessions, progress, grading, prompts, checks, lecture,
-                tree, data, ui
+                figures, library, tree, data, ui
   styles/       design tokens (theme.css) and global rules
   sw.ts         service worker (vite-plugin-pwa, injectManifest)
 sim/            the study simulator
@@ -70,18 +71,19 @@ inferred from it) — that file is the source of truth. `prompts/generator.md` i
 generates `.study.json` files from a student's notes, not instructions for
 working on this app.
 
-## Starting a course
+## Starting a lecture
 
 The app ships with no content and no assumption that you already have a
-`.study.json`. **New course** on the library page hands you the generator
+`.study.json`. **New lecture** on the library page asks what kinds of item to
+make, then hands you the generator
 prompt — `prompts/generator.md` verbatim, via a `?raw` import, so it cannot drift from
 the format the app parses — to paste into an AI chat with your slides
 attached. Paste the JSON it returns straight back into the same dialog, or
 open a saved file if you kept one.
 
-## Adding to a course
+## Adding to a lecture
 
-"Add material" on a course page is a two-step, no-API-key flow: it copies a
+"Add material" on a lecture page is a two-step, no-API-key flow: it copies a
 prompt preloaded with that course's section ids, taken item ids, tag
 vocabulary and already-covered prompts; you paste that into an AI chat with
 your new notes and paste the returned JSON straight back. The paste is
@@ -109,28 +111,25 @@ out can't drift from the format it parses — edit `prompts/generator.md` and bo
 
 ## Study modes
 
-Eight modes, all built from the items the course already contains — nothing
-calls a model at study time. Six are filters over one item type or all of
-them (Quiz, Flashcards, Definitions, Mixed, Browse, Review Missed); two are
-orderings, which is the more useful idea:
+Every way to study is built from the items the lecture already contains;
+nothing calls a model at study time. What each is for, and how it behaves in
+detail, is in `docs/EXPECTATIONS.md`. On a lecture's page:
 
-- **Learn** sequences a section the way it would be taught — definitions and
-  worked examples first, then flashcards, then MCQs — and finishes one section
-  before starting the next. It drops nothing, so the course page's Learn tile
-  always shows the full item count, and a banner names the stage you are in
-  (`LEARN_STAGES` in `src/lib/sessions/buildSessionItems.ts` is the single definition
-  of that sequence; the banner reads it).
-- **Weakest First** ranks the gradable items by your own accuracy. It is not
-  Review Missed with a different name: Review Missed is the binary filter
-  `missed > got`, which silently drops an item you get right three times in
-  five — exactly the item most likely to cost marks. Never-attempted items
-  sort between what you fail and what you have nailed, which also means the
-  mode is never empty on a fresh course.
+- **Today**: the one button, sized to the time you have, from what is fading
+  and what is next.
+- **Learn**: the lecture in the slides' order, step by step: Read, then
+  Recall (easy multiple choice, flashcards, name the term), then Apply
+  (conceptual multiple choice, written answers). `src/lib/sessions/learnSteps.ts`.
+- **Adaptive quiz**: questions one at a time on any lecture, studied or not,
+  re-planned after every answer from what was missed, what is shaky and what
+  is new. `src/lib/sessions/adaptivePick.ts`.
+- **Practice** and the **practice test**: ticks for kinds, cards and sections;
+  Practice marks as you go, the test marks at the end.
+- **Diagrams**, **Browse** and the **Glossary** for reading.
 
-Only MCQs and flashcards are scored; definitions, examples and diagrams are
-read, so they never move an accuracy figure. `#/study/:id/diagrams` collects
-every diagram in a course onto one page, grouped by section — the link appears
-on the course page only when the course actually has diagrams.
+Scored: multiple choice, select-all, flashcards, a definition's typed recall,
+written answers and the questions the app asks on a figure; `scoredEntries`
+in `src/lib/progress/scored.ts` is the one place that decides it.
 
 `#/help` documents all of this in the app, including the things that are not
 discoverable by clicking: what the two add-to-course prompts differ on, what

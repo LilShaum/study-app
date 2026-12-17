@@ -28,7 +28,7 @@ The root layout and the error screen.
 One component per screen (the hash route it serves is in src/router.tsx).
 
 - `AccountRoute.tsx`: Wide enough for a whole year of weeks at a readable size.
-- `ClassRoute.tsx`: How far into a lecture the student is: never opened, partway, every item answered once.
+- `ClassRoute.tsx`: "I–III, V, part of VI": the lectures an exam covers, by their numbers on this page.
 - `CourseRoute.tsx`: The lecture page: its tree, sections, and the ways to study it.
 - `DiagramsRoute.tsx`: Lectures whose row of sections has already shown it moves, this visit.
 - `GlossaryRoute.tsx`: The glossary page: every term in a lecture, indexed by letter and searchable.
@@ -220,6 +220,7 @@ How far along a student is: per section and per lecture, the heatmap, classes an
 - `scored.ts`: The id a definition's typed-recall question is scored under.
 - `sectionMemory.ts`: How much of a section counts as learned, 0..1.
 - `sectionStats.ts`: Computes per-section progress (studied, got, missed, accuracy) from the stored item results.
+- `studied.ts`: How far into a lecture the student is, in words: "not started", "41% studied", "all studied".
 
 ## src/lib/grading/
 
@@ -407,6 +408,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `prompt-rewrite.md`: The generator prompt, round of 2026-11-22: what the PSYC run taught
 - `settings.md`: A Settings place
 - `swipes.md`: Swipes in a sitting on a phone
+- `sync-rows.md`: Sync: a row per lecture
 - `terms.md`: The app's own words
 - `tree.md`: The tree: how it is grown, how it moves and speaks, how it looks
 - `trust.md`: Trusting a lecture the AI made

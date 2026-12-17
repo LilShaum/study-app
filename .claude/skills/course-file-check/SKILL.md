@@ -1,0 +1,76 @@
+---
+name: course-file-check
+description: The check every .study.json goes through before it reaches the owner, whoever made it (a thread, Duet, a fix pass). Use whenever a course file is generated, edited, merged, gap-filled or re-delivered, and before saying a file is "done", "covered", "checked" or "final".
+---
+
+# Checking a course file before he gets it
+
+Why this exists (2026-12-15, the BIOL 365 final): files reached the owner
+with flaws he had already logged (PDF page numbers, "S curve" for sigmoid,
+stems that gave away the graph, the right answer always the longest), with
+coverage claimed from a summary ("did u even look at all the screenshots?"),
+and re-delivered about ten times in two hours ("I don't want to import it for
+the millionth time"). Every one of those rules was already in the generator
+prompt. A rule in a prompt is not a check; this skill is the check.
+
+Run the steps in order. Do not hand the file over until step 6.
+
+## 1. Write down his constraints and state first
+
+One block at the top of your notes, from his own messages (attach their ids):
+- **Deadline** in his local time (UTC-7), and the time he has to study the file.
+- **Size cap** and what "lean" means for this file (see `WORKING-WITH-ARSHAUM.md`,
+  rule 9: each item likely to be asked, or it unlocks recall of others).
+- **His state**: what he has already studied, what he will actually open, his device.
+- **His criterion** for what goes in, in his words, not your paraphrase.
+
+If the plan does not fit the deadline, cut scope. Never quietly extend time.
+
+## 2. Coverage table, from every source item
+
+List every source item: each slide or section, each line of an exam sheet or
+study guide, each screenshot he sent, each sample-exam question form. For each,
+where in the file it is covered (item ids) or "not covered, because …".
+"Covered" is never claimed without this table. Keep it with the delivery.
+
+## 3. Build in chains, in course order
+
+A gap is filled next to what it builds on: core idea, then applied, with the
+explanation pointing to the neighbouring idea. Definitions come before the
+questions that use them. No one-and-done item tacked on at the end.
+
+## 4. Run the scripts (never count by hand)
+
+```
+node scripts/audit-course.mjs <file> [source.txt]
+```
+It checks the contract and his standing rules: page numbers and "left/right
+graph" in student text, written answers that point at a figure "above" (the app
+shows none there), plain stand-ins for course terms the slide doesn't use,
+two-part stems (judge each: a recall pair is a flaw, an integrated cause-and-
+effect or comparison is wanted), and the right answer being the longest option.
+Then import the file through the app's own parser (`src/schema/parseCourse.ts`)
+and get item counts, figure counts and minutes from the result, not from a list.
+
+Also remember what the app adds by itself: a figure with `purpose: "know"` gets
+extra sketch and phase tasks in Learn, so count them in the time.
+
+## 5. Look at it in the app
+
+Import into the built app and screenshot every figure at the width he uses
+(PC for him, unless he says phone), in light and dark: no overlapping labels, no
+caption or phase note that states the answer, every value on its scale.
+
+## 6. Independent check, then deliver once
+
+A second reviewer who did not write the items checks every new or changed
+answer against the source itself (slide images, the manual), and the rules
+above. Fix, re-run step 4, then deliver.
+
+The delivery note, short:
+- what changed, in his words of the topics;
+- whether he must re-import (same title and ids keep his progress);
+- what was checked against what, and **what was not** (a missing manual, unseen
+  handwriting). Never "every answer checked" if a source was missing.
+
+Re-deliver only for a real error, and batch fixes into one delivery.

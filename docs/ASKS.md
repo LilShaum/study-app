@@ -20,6 +20,26 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Asks sent while usage was out, 2026-12-14** (none got a reply; the
+  breakdown with evidence is in the project's `retro/backlog-2026-12-14.md`):
+  - Audit how question difficulty is made: "if its that a hard question is made to be hard or the opposite, questions are made and then they are tagged with difficulty" (2026-12-14). With the chunks-vs-items thinking.
+  - Is the lecture check's "asks two things at once" penalising the integrated questions he asked for? ("I specifically have asked for integrated concept questions", 2026-12-14). Checked: the check is a text pattern; on Respiration 1 of 3 flagged stems was a real recall pair, 2 were wanted (cause-then-effect, comparison). Narrow it.
+  - The course's own terms, never a plain stand-in ("refers to the sigmoid as an S curve"; "unidirectional ventilation being consistently refered to as 'one way'", 2026-12-14). Use the slide's own term.
+  - Figure questions that answer themselves, unclear stems, "that massive chunk of irrelevant text under the graphs" (2026-12-14). The app prints a figure's phase notes and values under its question.
+  - Content "fucking out of order" (2026-12-14): part of the item-order work.
+  - Learn from every generated file against the prompt that made it, noting "special vairables like being rushed" (2026-12-14): a generation log.
+  - Interactive figures as an add-on made after the lecture file, to be explored, not built (2026-12-14).
+  - With figures chosen, never "see page N": an important figure that can be built must be; an option to only point to the slide, for students saving usage (2026-12-14).
+  - Overlapping figure labels, "never double checked" (2026-12-14; first logged 2026-12-06).
+  - Slide numbers, not PDF page numbers; stacked slides are not "left" and "right" (2026-12-14).
+  - "Sync failed: canceling statement due to statement timeout" (2026-12-14). `src/lib/data/cloud.ts` saves all course files and progress as one row, rewritten whole each sync.
+  - Show the lecture's "% studied" on the lecture screen (2026-12-14).
+  - The blue focus ring around the answer box is cut off; "is that blue just native selection visual or is it something you added?" (2026-12-14; same as 2026-12-06's clipped input on PC).
+  - "This tree is genuinely lagging and bricking my shit" on a 248-item lecture, on PC (2026-12-14).
+  - How could an Arborous skill make generating files, "the only part of the app that I kind of dont like", better? To explore (2026-12-14).
+  - A flow chart of the prompt (and other systems), "easy for me to follow so I can see exactly how shit is made and connected" (2026-12-14).
+  - Review and update the docs on the app's history, goals and each feature's goals against the code and his newer visions, as one doc PR (2026-12-15, via Duet).
+
 - **Question quality from PSYC 351, fixed and better, before the BIOL and STAT finals** (2026-12-13: "PLEASE ALSO MAKE SURE THE GOOD QUESTION SHIT FROM PSYC 351 THAT HAS BEEN FAILING IS FIXED AND EVEN BETTER"). Covers the logged flaws: reversal options, wrong-answer notes that diagnose, ungrounded / two-question / circular flashcards, Test 1 forms ignored, off-test filler, table-memorising questions (2026-12-12), one title pattern (2026-12-11). Each change and its reason in `docs/prompt-changelog.md`. In a PR; open until merged and live.
 - **Broad UI/UX craft knowledge, beyond the motion tips** (2026-12-06:
   "How can we get some good Claude skills and tips like this on other
