@@ -92,7 +92,7 @@ function MoleculeSvg({
 }
 
 /** Reading: each step's molecule with its arrows, stepped through. */
-export function MechanismView({ diagram, title }: { diagram: MechanismDiagram; title: string }) {
+export function MechanismView({ diagram, title, hideNotes = false }: { diagram: MechanismDiagram; title: string; hideNotes?: boolean }) {
   const [step, setStep] = useState(0);
   const viewBox = viewBoxOf(diagram);
   const last = diagram.steps.length;
@@ -111,7 +111,7 @@ export function MechanismView({ diagram, title }: { diagram: MechanismDiagram; t
           </button>
         </span>
       </div>
-      {!done && diagram.steps[step].note && (
+      {!done && !hideNotes && diagram.steps[step].note && (
         <p className="mt-1 text-small text-text">
           <RichText text={diagram.steps[step].note!} />
         </p>

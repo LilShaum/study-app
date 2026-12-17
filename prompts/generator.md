@@ -281,7 +281,11 @@ Capture:
   inventory. Include terms used in passing and terms inside figures and
   captions. A formula's symbols belong with the
   formula, not in the term list. Be thorough — this is the list people most
-  often truncate.
+  often truncate. Wherever you write afterwards (stems, options, notes,
+  figure labels, narration), use each term as the source writes it: a plain
+  gloss may go beside it once, never in its place ("unidirectional
+  (one-way) flow", not "one-way flow"; "sigmoid", not "S curve"). Where the
+  slide itself says the plain word, so do you.
 - **Every mechanism or process** with ordered steps or a causal chain.
 - **Every formula or equation**, plus what each symbol means and the units.
 - **Every worked example or calculation** performed in the source.
@@ -552,10 +556,11 @@ with the same section ids — never the course again from the start.
 Mirror the structure of the source material in your sections — if the notes
 have chapters/lectures/weeks/topics, each becomes a section, in that order.
 
-When the source numbers its slides or pages, give each section its
-`source_range`, with the unit: `"slides 12–18"`, `"pages 4–6"`, in at
+When the source's slides or pages can be numbered, give each section its
+`source_range` in the same numbers as `source_page` (slides, not PDF
+pages, where there are slides), with the unit: `"slides 12–18"`, in at
 most 60 characters. With several source files, name each file once, in
-short: `"Set 19 notes, pp. 2–9"`, not every file and every page. Students
+short: `"Set 19 notes, slides 2–9"`, not every file and every slide. Students
 read that part of their own slides and then answer the section's questions
 from memory, so the range must cover exactly the slides the section's items
 come from. Leave it out when the source has no numbers; never guess one.
@@ -567,9 +572,13 @@ Every item, of any type, carries these common fields:
 - `type` (required) — one of `mcq` | `multi` | `flashcard` | `definition` | `explain` | `example` | `problem` | `graphic`
 - `source_excerpt` (string, **required**) — see obligation 1
 - `source_page` (string, **required** when the source numbers its slides or
-  pages) — where the excerpt is, unit included: `"slide 12"`. Use the
-  numbers of the file the student opens (a page that holds two slides is
-  one page), and name the file when there are several: `"Part 2, page 3"`
+  pages) — where the excerpt is, unit included: `"slide 12"`. Cite the
+  slide, not the PDF page: its printed number, or, unnumbered, its place
+  counted from the first slide, top to bottom where a page holds several
+  (the second slide on page 3 of a two-per-page handout is slide 6). Use
+  pages only for a source without slides (a textbook, typed notes). Name
+  the file when there are several: `"Part 2, slide 14"`. Slides stacked on
+  one page are the upper and the lower, never "left" and "right"
 - `difficulty` (`"easy" | "medium" | "hard"`, optional but strongly encouraged)
 - `tags` (string[], optional) — consistent keywords for later filtering; reuse
   the same tag spelling across items instead of inventing near-duplicates.

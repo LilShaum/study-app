@@ -23,7 +23,8 @@ export const WHATS_NEW: Change[] = [
     items: [
       'Lectures now say how much you have studied ("41% studied") on the library, the class page and the lecture itself, not an unlabelled score.',
       'A flashcard you missed and then marked Hard comes back sooner than one you marked Got it.',
-      'A figure above a question keeps its title hidden until you answer, since the title can give the answer away.',
+      'A figure above a question keeps its title and the notes under it hidden until you answer, since they can give the answer away.',
+      'Lectures made from now use your slides\' own terms (sigmoid, not "S curve") and point to slide numbers, not PDF pages.',
     ],
   },
   {

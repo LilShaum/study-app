@@ -39,6 +39,7 @@ export function ProcessView({
   still,
   at,
   hidePhases = false,
+  hideNotes = false,
 }: {
   diagram: ProcessDiagram;
   title: string;
@@ -47,6 +48,8 @@ export function ProcessView({
   at?: number;
   /** Phases unnamed and the reading hidden: the question asks which phase it is. */
   hidePhases?: boolean;
+  /** The reading under the figure hidden, phase names kept: a question written about the figure, before its answer. */
+  hideNotes?: boolean;
 }) {
   const { time } = diagram;
   const [t, setT] = useState(at ?? diagram.start);
@@ -235,7 +238,7 @@ export function ProcessView({
         </label>
       )}
 
-      <div aria-live="polite" className="mt-2" hidden={hidePhases}>
+      <div aria-live="polite" className="mt-2" hidden={hidePhases || hideNotes}>
         {phase && <p className="font-display text-title font-semibold text-text">{phase.name}</p>}
         {phase?.note && (
           <p className="mt-0.5 text-small text-text">

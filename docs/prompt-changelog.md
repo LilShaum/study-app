@@ -10,6 +10,25 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-16 — the course's own terms; slides, not PDF pages
+
+- Goal: (1) the source's own term everywhere, never a plain stand-in (the
+  owner, 2026-12-14: "refers to the sigmoid as an S curve"; "unidirectional
+  ventilation being consistently refered to as 'one way'"). His Digestion
+  slide says "one-way gut", so the rule is the slide's term, not always the
+  technical one. (2) Places cited as slides, not PDF pages, and stacked
+  slides never called left and right (the owner, 2026-12-14).
+- What: (1) the Pass 2 "every technical term" bullet now says to write each
+  term as the source does, a gloss beside it at most once. (2) `source_page`
+  cites the slide (printed number, or counted top to bottom on a multi-slide
+  page); pages only for sources without slides. `source_range` uses the same
+  numbers.
+- Replaced: "Use the numbers of the file the student opens (a page that holds
+  two slides is one page)", and the `"Part 2, page 3"` / `"pp. 2–9"` examples.
+- Checked by: `scripts/audit-course.mjs` (stand-in terms, "page N", left/right).
+
+---
+
 ## 2026-12-16 — a question on a figure never answered by the figure (`on_figure`)
 
 - Goal: a question set above a figure is not answered by the figure's own
