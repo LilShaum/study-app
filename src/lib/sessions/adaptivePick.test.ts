@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemResult } from '@/store/progress';
 import type { SessionItem } from './buildSessionItems';
-import { coverage, MISS_GAP, OPEN_MISS_BRAKE, pickNext, SECOND_GAP, type Asked, type Candidate } from './adaptivePick';
+import { coverage, MISS_GAP, OPEN_MISS_BRAKE, pickNext, SECOND_GAP, SLIDE_SPACING, type Asked, type Candidate } from './adaptivePick';
 
 const NOW = new Date('2026-12-14T10:00:00').getTime();
 const DAY = 86_400_000;
@@ -50,19 +50,20 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     expect(at).toHaveLength(3);
   });
 
-  it('follows a miss with one other question from its slide, not the whole slide', () => {
+  it("spreads a slide's cards apart rather than asking them back to back (the owner, 2026-12-17)", () => {
     const onSlide = (id: string, page: string) => cand({ ...mcq(id), source_page: page } as unknown as SessionItem);
+    // A dense slide, as in Digestion: six cards on slide 4 among others.
     const cands = [
-      ...['a1', 'a2', 'a3', 'a4'].map((id) => onSlide(id, 'slide 4')),
+      ...['a1', 'a2', 'a3', 'a4', 'a5', 'a6'].map((id) => onSlide(id, 'slide 4')),
       ...Array.from({ length: 30 }, (_, i) => onSlide(`o${i}`, `slide ${10 + i}`)),
     ];
-    const asked: Asked[] = [{ key: 'a1', got: false, unsure: false }];
-    const next = pickNext(cands, asked, { now: NOW, rand: () => 0.99 });
-    expect(['a2', 'a3', 'a4']).toContain(next?.key);
-    asked.push({ key: next!.key, got: true, unsure: false });
-    // One sibling only: the next new card is not forced onto slide 4.
-    const after = pickNext(cands, asked, { now: NOW, rand: () => 0.99 });
-    expect(after?.key.startsWith('a')).toBe(false);
+    // Whatever is drawn, and a miss or not, no two slide-4 cards come within SLIDE_SPACING.
+    for (const missFirst of [true, false]) {
+      const asked = run(cands, 30, (_c, t) => (missFirst && t === 0 ? false : true));
+      const at = asked.map((a, i) => (a.key.startsWith('a') ? i : -1)).filter((i) => i >= 0);
+      const firstAsks = at.filter((i, k) => at.indexOf(i) === k && !asked.slice(0, i).some((x) => x.key === asked[i].key));
+      for (let k = 1; k < firstAsks.length; k++) expect(firstAsks[k] - firstAsks[k - 1]).toBeGreaterThanOrEqual(SLIDE_SPACING);
+    }
   });
 
   it('never brings a skipped card straight back, nor an unsure one forever', () => {

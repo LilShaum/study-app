@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/data/safeStorage';
+import { byCourseStorage } from '@/lib/data/byCourseStorage';
 
 /**
  * What studying actually looks like on this device: how long cards take,
@@ -166,7 +166,8 @@ export const useStudyLogStore = create<StudyLogState>()(
           return { byCourse: rest };
         }),
     }),
-    { name: 'arborous:study-log', storage: safeJSONStorage },
+    // A lecture to a key, and only the lecture studied is written (lib/data/byCourseStorage).
+    { name: 'arborous:study-log', storage: byCourseStorage<{ byCourse: Record<string, CourseLog> }>(), partialize: (state) => ({ byCourse: state.byCourse }) },
   ),
 );
 

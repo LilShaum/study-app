@@ -413,7 +413,11 @@ that step (a decay-chain question in step 1 of a real lecture, 2026-10-26).
 A step with no question of its own whose terms a later question uses
 joins the next step; so does one whose terms no question uses, when the
 next step asks something and the two fit in one (2026-11-29: two real
-statistics lectures read terms and named them on the spot). Where every question on a
+statistics lectures read terms and named them on the spot). A step left
+with only reading once spacing has moved its questions on is read with the
+next step, or in the second look when its questions all went there; it is
+never skipped (2026-12-17: "test statistic" and "p-value" were never shown
+in a real statistics lecture). Where every question on a
 term only restates its definition, the question still waits five cards
 after it, and the typed terms are what comes between; a term named in a
 question waits five cards before it is typed, so in a short section it can
@@ -520,7 +524,13 @@ whichever way it is opened again (Back, Learn on the lecture page, a reload
 after switching apps), and says so, with Start from the beginning. Today
 does the same within the day. Practice modes reshuffle, so they start fresh
 unless Continue is pressed (store/resume resumesOnOpen); a reload soon after
-leaving resumes any mode (store/resume `RELOAD_KEEPS_MS`).
+leaving resumes any mode (store/resume `RELOAD_KEEPS_MS`). When the card
+left on was answered before leaving (so it is no longer in Learn's list),
+Learn carries on from the next card after it in the lecture's order, never
+the earliest step with a card left (the owner, 2026-12-17: Learn "jumps back
+to the earliest section that still has an unstudied item"); and another way
+of studying the lecture in between keeps Learn's place under its own
+bookmark (`learnAt`).
 
 ### Adaptive quiz
 
@@ -558,9 +568,14 @@ answer, waits for a later day. Never the last two cards again. The bar above
 the card: known / to revisit / new over the chosen cards (`coverage`; a
 fresh-eyes student found "solid / shaky" unclear, 2026-12-14); Stop here
 ends it on "Stopped here" with those numbers and what changed. Marked as
-you go, progress shared with Learn and Today. A miss brings in one card not
-yet asked from the same slide (`source_page`) as the next new card, so the
-idea is met from another side, never the whole slide. A skipped card is not
+you go, progress shared with Learn and Today. A new card is not drawn from a slide
+(`source_page`) asked about in the last 6 questions while another is left:
+a dense slide's cards are versions of one another, and back to back they
+were the answer just seen (the owner, 2026-12-17; this replaced 12-15's
+"a miss brings in one more card from its slide", which did exactly that).
+The same question in two chosen lectures (a lecture and its exam-review
+file) is one card, and an answer counts for both
+(`lib/progress/linkedTerms`, as a term in two lectures already did). A skipped card is not
 asked again straight away; an unsure card comes back once, not each time it
 is answered unsure; a parked card is not drawn again when new cards run out.
 No "Try the missed again" at the end (the quiz brings misses back itself),

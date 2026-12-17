@@ -19,11 +19,21 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
-    date: '2026-12-17',
+    date: '2026-12-18',
     items: [
       'A lecture with no definitions of its own now has a glossary, from the terms its class\'s other lectures define; mixed practice has one too.',
       'Upload takes several lecture files at once.',
       'Arranging on a phone keeps folded classes folded, and Done sits at the foot of the screen.',
+    ],
+  },
+  {
+    date: '2026-12-17',
+    items: [
+      'Learn opens where you left it, not back at the first question you skipped, even after a round of flashcards in between.',
+      'Learn no longer skips a step\'s reading when its questions moved to a later step: every term is shown before it is asked about.',
+      'Adaptive quiz: questions from the same slide are spread apart instead of coming back to back.',
+      'The same question in two of your lectures (a lecture and its review file) is answered once: getting it right in one counts for both.',
+      'Answering and moving on stay quick however much you have studied: each answer saves only its own lecture.',
     ],
   },
   {

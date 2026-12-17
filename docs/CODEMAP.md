@@ -216,7 +216,7 @@ How far along a student is: per section and per lecture, the heatmap, classes an
 - `computeCourseStats.ts`: Turns a lecture's items and the student's progress into the totals and accuracy rows the stats screen shows.
 - `dayLeaf.ts`: A day of study drawn as a leaf (look L3 of docs/proposals/heatmap.md §6): the more time that day, the larger and deeper the leaf; a day without is a small bud.
 - `heatmap.ts`: A day counts as studied from one minute.
-- `linkedTerms.ts`: One term taught in two lectures, scored once.
+- `linkedTerms.ts`: One term taught in two lectures, scored once; and one question asked in two lectures, answered once.
 - `scored.ts`: The id a definition's typed-recall question is scored under.
 - `sectionMemory.ts`: How much of a section counts as learned, 0..1.
 - `sectionStats.ts`: Computes per-section progress (studied, got, missed, accuracy) from the stored item results.
@@ -305,6 +305,7 @@ Keeping and moving data: storage, backup, sync and share links, push, the app ve
 - `autoSync.ts`: Leaving the app more often than this does not sync again.
 - `backup.ts`: Everything this device has saved, as one file, and the way back in.
 - `basePath.ts`: The path this app is served from.
+- `byCourseStorage.ts`: Storage for a store kept by lecture (`byCourse`: progress, the study log), one key per lecture, and only a lecture that changed is written.
 - `cloud.ts`: Share links and sync through the Supabase backend: shares a lecture, fetches a shared one, merges devices.
 - `keepSafe.ts`: Whether the library should say something about keeping the student's work safe, and what.
 - `packedStorage.ts`: Lectures kept compressed, one storage key each.
@@ -344,6 +345,7 @@ The study simulator (see .claude/skills/simulate and sim/FINDINGS.md).
 - `course.ts`: Synthetic courses for the simulator.
 - `engine.ts`: The study simulator: runs a month of simulated study through the app and scores it against a model of forgetting.
 - `lecture.sim.ts`: Simulation of days of study on a real lecture through the app's own Learn, Review and Today code.
+- `order-audit.sim.ts`: Order audit: in Learn's real order for a whole lecture, how often is a card asked before the definition of a term it uses has been read?
 - `random.ts`: A small seeded generator, so every run with the same seed is the same run.
 - `report.ts`: Summarises simulator runs per scenario and renders them as a markdown table against a baseline.
 - `run.sim.ts`: npm run sim                       the whole suite, 3 seeds, compared with sim/baseline.json SIM_ONLY=steady-30,busy-20 npm run sim SIM_SEEDS=5 npm run sim npm run sim:baseline              run and save the result as the new baseline
