@@ -24,7 +24,7 @@ export const WHATS_NEW: Change[] = [
       'Steps in order, like a cycle, ask where it gets stuck when one step fails: tap the step, then run it and watch the rest stay dark.',
       'Cut a part of a pathway, or push one on a figure that says what raises what, and watch where the change spreads, stops or corrects itself.',
       'Reaction mechanisms are drawn like the textbook: skeletal, with real rings and zigzag chains, laid out by the app. For lectures made from now.',
-      'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
+      'Graphs are smooth curves, a graph question shows only what it asks about, and arrows on a figure go round the names, never through them.',
       'Tasks on a figure (rebuild, sketch, cut, push) are their own kind, On a diagram; Not needed? on one sets it aside and keeps the figure.',
     ],
   },

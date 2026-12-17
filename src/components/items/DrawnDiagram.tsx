@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompareDiagram, Diagram, DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
-import { asDecisionTree, drawsAsRing, flowRows, isWaypoint, linkShape, labelLines, placeLabels, ringPositions, whatIfEffect, type LinkShape, type Rect, type WhatIfEffect } from '@/lib/lecture/diagram';
+import { asDecisionTree, crossesParts, drawsAsRing, flowRows, isWaypoint, laneShape, linkShape, polyShape, labelLines, placeLabels, ringPositions, whatIfEffect, type LinkShape, type Rect, type WhatIfEffect } from '@/lib/lecture/diagram';
 import { TreeView } from './TreeView';
 import { CurveView } from './CurveView';
 import { ModelView } from './ModelView';
@@ -378,13 +378,22 @@ export function Measured({
   const rightEdge = Math.max(0, ...Object.values(boxes).map((x) => x.x + x.w));
   const center = ringLayout ? { x: size.w / 2, y: ringLayout.height / 2 } : null;
   const backOrder = links.filter((l) => backLinks.has(l.id)).map((l) => l.id);
+  const partBoxes = Object.entries(boxes)
+    .filter(([id]) => !isWaypoint(id))
+    .map(([, b]) => b);
+  // Each row's top and bottom, for lines that must keep to the gaps between rows.
+  const rowOf = new Map(slots.flatMap((row, r) => row.map((id) => [id, r] as const)));
+  const rowSpan = slots.map((row) => {
+    const bs = row.map((id) => boxes[id]).filter(Boolean);
+    return bs.length ? { top: Math.min(...bs.map((x) => x.y)), bottom: Math.max(...bs.map((x) => x.y + x.h)) } : null;
+  });
   const drawn = links.flatMap((l) => {
     const a = boxes[l.from];
     const b = boxes[l.to];
     if (!a || !b) return [];
     // Each link back up the page gets its own lane, so two never share a line.
     const lane = backOrder.indexOf(l.id);
-    const shape = linkShape(a, b, {
+    let shape = linkShape(a, b, {
       rail: lane >= 0 ? rightEdge + 14 + lane * 9 : null,
       center,
       twoWay: !!center && links.some((o) => o.from === l.to && o.to === l.from),
@@ -393,11 +402,39 @@ export function Measured({
         .filter(Boolean)
         .map((w) => ({ x: w.x + w.w / 2, y: w.y + w.h / 2 })),
     });
+    // A line down the page that would cut through another part keeps to the gaps instead.
+    const ra = rowOf.get(l.from);
+    const rb = rowOf.get(l.to);
+    const others = partBoxes.filter((x) => x !== a && x !== b);
+    if (!center && lane < 0 && ra != null && rb != null && rb > ra && rowSpan[ra] && rowSpan[rb] && crossesParts(shape.line, others)) {
+      const via = (waypoints.get(l.id) ?? []).flatMap((w) => {
+        const box = boxes[w];
+        const span = rowSpan[rowOf.get(w) ?? -1];
+        return box && span ? [{ x: box.x + box.w / 2, top: span.top, bottom: span.bottom }] : [];
+      });
+      shape = laneShape(a, b, { from: rowSpan[ra]!, to: rowSpan[rb]! }, via);
+    }
+    // A line back up the side runs level into its part's row; where another
+    // part sits in the way (the feedback line struck through "Pons",
+    // 2026-12-17), it leaves from below and comes in from above instead.
+    if (lane >= 0 && ra != null && rb != null && rowSpan[ra] && rowSpan[rb] && crossesParts(shape.line, others)) {
+      const r = rightEdge + 14 + lane * 9;
+      const below = rowSpan[ra]!.bottom + 8 + lane * 6;
+      const above = rowSpan[rb]!.top - 10 - lane * 6;
+      const ax = a.x + a.w / 2;
+      const bx = b.x + b.w / 2;
+      const outLevel = !crossesParts(polyShape([{ x: a.x + a.w + 3, y: a.y + a.h / 2 }, { x: r, y: a.y + a.h / 2 }]).line, others);
+      const inLevel = !crossesParts(polyShape([{ x: r, y: b.y + b.h / 2 }, { x: b.x + b.w + 3, y: b.y + b.h / 2 }]).line, others);
+      shape = polyShape(
+        [
+          ...(outLevel ? [{ x: a.x + a.w + 3, y: a.y + a.h / 2 }, { x: r, y: a.y + a.h / 2 }] : [{ x: ax, y: a.y + a.h + 3 }, { x: ax, y: below }, { x: r, y: below }]),
+          ...(inLevel ? [{ x: r, y: b.y + b.h / 2 }, { x: b.x + b.w + 3, y: b.y + b.h / 2 }] : [{ x: r, y: above }, { x: bx, y: above }, { x: bx, y: b.y - 3 }]),
+        ],
+        { x: -1, y: 0 },
+      );
+    }
     return [{ link: l, shape }];
   });
-  const partBoxes = Object.entries(boxes)
-    .filter(([id]) => !isWaypoint(id))
-    .map(([, b]) => b);
   const labelAt = placeLabels(
     drawn
       .filter((x) => x.link.label)

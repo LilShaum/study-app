@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { boxEdgePoint, drawsAsRing, flowRows, labelLines, lineGap, linkShape, placeLabels, ringPositions, whatIfEffect, type Rect } from '@/lib/lecture/diagram';
+import { boxEdgePoint, crossesParts, drawsAsRing, flowRows, labelLines, laneShape, lineGap, linkShape, placeLabels, ringPositions, whatIfEffect, type Rect } from '@/lib/lecture/diagram';
 import type { DiagramWhatIf, FlowDiagram } from '@/schema/diagram';
 
 /** Builds a flow from part ids and `a>b` link specs (`a|b` makes a blocks link). */
@@ -249,5 +249,31 @@ describe('ringPositions keeps the two bottom parts of an odd ring apart', () => 
     expect(box(a).x - (box(b).x + slot)).toBeGreaterThanOrEqual(n === 7 ? 25 : 38);
     const shape = linkShape(box(a), box(b), { center: { x: W / 2, y: 150 } });
     expect(shape.dir.x).toBeLessThan(0);
+  });
+});
+
+describe('lines that keep to the gaps', () => {
+  // Breathing control, 2026-12-17: a line from the top row to the third ran
+  // slantwise through "Carotid and aortic body chemoreceptors" in the row between.
+  const top: Rect = { x: 200, y: 0, w: 140, h: 40 };
+  const between: Rect = { x: 120, y: 80, w: 150, h: 60 };
+  const waypoint: Rect = { x: 282, y: 98, w: 12, h: 24 };
+  const bottom: Rect = { x: 60, y: 180, w: 160, h: 40 };
+
+  it('a straight line through the waypoint still cuts the part beside it', () => {
+    const direct = linkShape(top, bottom, { via: [{ x: waypoint.x + waypoint.w / 2, y: waypoint.y + waypoint.h / 2 }] });
+    expect(crossesParts(direct.line, [between])).toBe(true);
+  });
+
+  it('the lane goes down the gaps and past the part, into the top of its target', () => {
+    const lane = laneShape(
+      top,
+      bottom,
+      { from: { top: 0, bottom: 40 }, to: { top: 180, bottom: 220 } },
+      [{ x: waypoint.x + waypoint.w / 2, top: 80, bottom: 140 }],
+    );
+    expect(crossesParts(lane.line, [between])).toBe(false);
+    expect(lane.end.y).toBeLessThan(bottom.y);
+    expect(lane.dir.y).toBeGreaterThan(0);
   });
 });

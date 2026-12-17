@@ -421,6 +421,62 @@ export function linkShape(
   };
 }
 
+/** Whether a line passes through any of these parts (a pixel inside their edge counts). */
+export function crossesParts(line: Pt[], parts: Rect[]): boolean {
+  return parts.some((r) => line.some((p) => p.x > r.x + 1 && p.x < r.x + r.w - 1 && p.y > r.y + 1 && p.y < r.y + r.h - 1));
+}
+
+/**
+ * A link that would cut through a part goes down the gaps instead: out of
+ * the bottom of its part, straight down to the bottom of its row, across the
+ * gap to the next row, straight through that row beside its parts (where a
+ * waypoint kept room), and into the top of its part. Every slanted stretch
+ * lies in a gap between rows, where no part is, so the line can never run
+ * through a word (the breathing-control figure ran one through "Carotid and
+ * aortic", 2026-12-17). `rows` is each row's top and bottom; `via`, the
+ * waypoints it passes, with their rows.
+ */
+export function laneShape(
+  a: Rect,
+  b: Rect,
+  rows: { from: { top: number; bottom: number }; to: { top: number; bottom: number } },
+  via: { x: number; top: number; bottom: number }[],
+): LinkShape {
+  const clampX = (x: number, r: Rect) => Math.min(Math.max(x, r.x + 6), r.x + r.w - 6);
+  const firstX = via.length ? via[0].x : b.x + b.w / 2;
+  const sx = clampX(firstX, a);
+  const raw: Pt[] = [
+    { x: sx, y: a.y + a.h + 3 },
+    { x: sx, y: rows.from.bottom + 3 },
+  ];
+  for (const w of via) raw.push({ x: w.x, y: w.top - 3 }, { x: w.x, y: w.bottom + 3 });
+  const tx = clampX(raw[raw.length - 1].x, b);
+  raw.push({ x: tx, y: rows.to.top - 3 }, { x: tx, y: b.y - 3 });
+  return polyShape(raw);
+}
+
+/** A line through these points, in order: its arrow on the last stretch, its label by the longest. */
+export function polyShape(raw: Pt[], side: Pt = { x: 1, y: 0 }): LinkShape {
+  // A part as tall as its row needs no stub: drop points that land on the one before.
+  const pts = raw.filter((p, i) => i === 0 || Math.hypot(p.x - raw[i - 1].x, p.y - raw[i - 1].y) > 1);
+  const end = pts[pts.length - 1];
+  const before = pts[pts.length - 2] ?? pts[0];
+  const len = (j: number) => Math.hypot(pts[j].x - pts[j - 1].x, pts[j].y - pts[j - 1].y);
+  let k = 1;
+  for (let i = 1; i < pts.length; i++) if (len(i) > len(k)) k = i;
+  const p = pts[k - 1];
+  const q = pts[k];
+  return {
+    d: `M${pts[0].x},${pts[0].y} ` + pts.slice(1).map((pt) => `L${pt.x},${pt.y}`).join(' '),
+    end,
+    dir: unit(end.x - before.x, end.y - before.y),
+    mid: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 },
+    tangent: unit(q.x - p.x, q.y - p.y),
+    side,
+    line: polyPoints(pts),
+  };
+}
+
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const covers = (r: Rect, p: Pt) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
 /** How far a line passes from a label's box, at its nearest. */
