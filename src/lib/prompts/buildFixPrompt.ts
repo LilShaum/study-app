@@ -94,8 +94,10 @@ const FAULT_LABELS: Record<string, string> = {
 function itemJson(item: StudyItem): string {
   // The set-aside mark is the student's, not the content's: a corrected item
   // comes back without it and so returns to study.
-  const { set_aside: _mark, ...content } = item;
+  const { set_aside: _mark, ...rest } = item;
   void _mark;
+  // Nor the questions on a figure set aside by themselves: those are the app's.
+  const content = rest.type === 'graphic' ? (({ asks_aside: _asks, ...figure }) => (void _asks, figure))(rest) : rest;
   return JSON.stringify(content, null, 2)
     .split('\n')
     .map((l) => `  ${l}`)

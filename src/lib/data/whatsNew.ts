@@ -26,6 +26,7 @@ export const WHATS_NEW: Change[] = [
       'A lecture with no definitions of its own now has a glossary, from the terms its class\'s other lectures define; mixed practice has one too.',
       'Upload takes several lecture files at once.',
       'Arranging on a phone keeps folded classes folded, and Done sits at the foot of the screen.',
+      'Figures: cut or push a part, find where a cycle gets stuck, smooth graphs, textbook mechanisms, and arrows that go round names.',
     ],
   },
   {
@@ -87,7 +88,7 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-09',
     items: [
       'Enter checks your answer, and Enter again goes to the next question, so you can study without the mouse.',
-      'Pathways come back with names to put back in place; graphs and study results, to sketch before the real ones are drawn over yours.',
+      'Pathways come back with names to put back in place; graphs over time, to sketch before the real line is drawn over yours.',
       'A question about a figure now shows the figure, in lectures made from now.',
       'New lectures draw only their most illustrative figures, the ones many ideas rest on; the rest point you to the slide.',
     ],

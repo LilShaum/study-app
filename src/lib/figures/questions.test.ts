@@ -81,3 +81,50 @@ describe('a question written about a figure', () => {
     expect(withItsFigure({ ...q, on_figure: 'missing' }, graphics)).toEqual({ ...q, on_figure: 'missing' });
   });
 });
+
+describe('a question on a figure set aside by itself (the owner, 2026-12-11)', () => {
+  it('leaves every session, count and test, while the figure and its other questions stay', () => {
+    const ids = figureQuestions(byId('g_money')).map((q) => q.id);
+    expect(ids.length).toBeGreaterThanOrEqual(2);
+    const [gone, kept] = ids;
+    const aside = {
+      ...course,
+      sections: course.sections.map((s) => ({
+        ...s,
+        items: s.items.map((i) => (i.id === 'g_money' ? { ...i, asks_aside: { [gone]: { reason: 'not-needed', at: 1, question: 'Q' } } } : i)),
+      })),
+    } as Course;
+    const quiz = buildSessionItems(aside, 'quiz').map((i) => i.id);
+    expect(quiz).not.toContain(gone);
+    expect(quiz).toContain(kept);
+    const learn = buildSessionItems(aside, 'learn', { sectionId: 's5' }).map((i) => i.id);
+    expect(learn).toContain('g_money');
+    const scored = scoredEntries(aside.sections.flatMap((s) => s.items)).map((e) => e.id);
+    expect(scored).not.toContain(gone);
+    expect(scored).toContain(kept);
+    expect(testPool([{ courseId: 'c', course: aside, covers: 'all' }]).some((q) => q.item.id === gone)).toBe(false);
+  });
+});
+
+describe('a pathway to cut', () => {
+  it('asks which starts still get through the cut that splits them', () => {
+    const g = {
+      id: 'g_relay', type: 'graphic' as const, title: 'A crossed relay',
+      diagram: {
+        kind: 'flow',
+        parts: [
+          { id: 'a1', label: 'Left switch' }, { id: 'a2', label: 'Left dial' }, { id: 'b1', label: 'Right switch' }, { id: 'b2', label: 'Right dial' },
+          { id: 'm1', label: 'Left cable' }, { id: 'm2', label: 'Right cable' }, { id: 'e1', label: 'Right lamp' }, { id: 'e2', label: 'Left lamp' },
+        ],
+        links: [
+          { from: 'a1', to: 'm1' }, { from: 'm1', to: 'e1' }, { from: 'a2', to: 'm2' }, { from: 'm2', to: 'e1' },
+          { from: 'b1', to: 'm2' }, { from: 'm2', to: 'e2' }, { from: 'b2', to: 'm1' }, { from: 'm1', to: 'e2' },
+        ],
+      },
+    };
+    const qs = figureQuestions(g as never);
+    const t = qs.find((q) => q.figure.ask.kind === 'trace')!;
+    expect(t.figure.ask).toEqual({ kind: 'trace', cut: ['m1'] });
+    expect(t.question).toBe('Cut the left cable. Which still get through?');
+  });
+});
