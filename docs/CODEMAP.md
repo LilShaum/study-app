@@ -406,6 +406,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `part4-brief.md`: Brief: part 4, the design update with the first run
 - `phone-round.md`: Phone round: Today, Learn, the lecture page, Practice, Progress
 - `practice.md`: Practice, the practice test and flashcards: one job each
+- `prompt-ideas.md`: The prompt rework: the plan goes into the file
 - `prompt-rewrite.md`: The generator prompt, round of 2026-11-22: what the PSYC run taught
 - `settings.md`: A Settings place
 - `swipes.md`: Swipes in a sitting on a phone
