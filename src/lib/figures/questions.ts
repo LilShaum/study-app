@@ -8,6 +8,7 @@ import { canTrace, traceCut, traceQuestion } from './trace';
 import { pushQuestion } from './signs';
 import { asDecisionTree } from '@/lib/lecture/diagram';
 import { lower } from './amounts';
+import { askText, sceneAsks, type SceneAsk } from './scene';
 
 /**
  * Questions asked ON a figure, made by the app from the figure itself
@@ -47,6 +48,8 @@ export type FigureAsk =
   | { kind: 'push'; from: string; dir: 1 | -1; ask: string[]; whatIf?: number }
   /** A chain or ring of steps with one blocked: tap where it gets stuck, then watch it run to the block (lib/figures/stall). */
   | { kind: 'stall'; link: string }
+  /** A scene: tap where a thing goes, or block an agent and say which steps still go (lib/figures/scene). */
+  | { kind: 'scene'; scene: SceneAsk }
   /** A question the generator wrote about a figure (`on_figure`): the figure shown as it is. */
   | { kind: 'shown' };
 
@@ -58,7 +61,7 @@ export type FigureMcq = McqItem & {
 export const isFigureMcq = (item: unknown): item is FigureMcq => !!item && typeof item === 'object' && 'figure' in item && (item as { type?: unknown }).type === 'mcq';
 
 /** What is done on the figure itself rather than picked from options: drawn, placed, filled, ordered, traced, pushed. */
-const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'sketch', 'trace', 'push', 'stall'];
+const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'sketch', 'trace', 'push', 'stall', 'scene'];
 
 /**
  * A task done on a figure, not a multiple-choice question: its own kind
@@ -215,6 +218,13 @@ function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
   // A comparison table gets no questions of its own: asking one cell back is
   // memorising a grid (owner, 2026-12-12). Questions the generator writes on it
   // (`on_figure`) ask what a difference means.
+
+  if (diagram.kind === 'scene') {
+    // Tapped on the figure, not chosen: the options only let every mode treat it as a question.
+    sceneAsks(diagram).forEach((a, i) => {
+      out.push({ ...base(g, diagram, { kind: 'scene', scene: a }, `scene-${a.mode}-${i}`), ...(a.mode === 'block' ? { difficulty: 'hard' as const } : {}), question: askText(diagram, a), options: ['Right', 'Not right'], correct_index: 0 });
+    });
+  }
 
   if (diagram.kind === 'mechanism') {
     // Drawn, not chosen: the options are only there so every mode can treat it as a question.

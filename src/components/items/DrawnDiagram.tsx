@@ -14,6 +14,7 @@ import { TraceView } from './TraceView';
 import { canPush } from '@/lib/figures/signs';
 import { PushView } from './PushView';
 import { InteractiveFigure } from './InteractiveFigure';
+import { SceneView } from './SceneView';
 
 /**
  * A diagram the app draws from the generator's description
@@ -45,6 +46,7 @@ export type DiagramFocus = { /** A results chart: data hidden until predicted, t
 
 export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
   if (diagram.kind === 'interactive') return <InteractiveFigure diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'scene') return <SceneView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'compare') return <CompareLenses diagram={diagram} title={title} still={still} focus={focus} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;

@@ -5,6 +5,7 @@ export type { ModelDiagram, ModelInput, ModelPlot, ProcessDiagram } from './figu
 import { normalizeMechanism, type MechanismDiagram } from '@/lib/figures/mechanism';
 export type { MechanismDiagram } from '@/lib/figures/mechanism';
 import { normalizeResults, type ResultsDiagram } from '@/lib/figures/results';
+import { normalizeScene, type SceneDiagram } from '@/lib/figures/scene';
 export type { ResultsDiagram } from '@/lib/figures/results';
 
 /**
@@ -145,7 +146,7 @@ export type InteractiveDiagram = { kind: 'interactive'; spec: Record<string, unk
 const INTERACTIVE_KINDS = ['system', 'loop', 'model', 'simulate', 'process', 'cycle', 'narrow', 'linked', 'mechanism', 'spectrum', 'trace'] as const;
 export type InteractiveKind = (typeof INTERACTIVE_KINDS)[number];
 
-export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram | ModelDiagram | ProcessDiagram | MechanismDiagram | ResultsDiagram | InteractiveDiagram;
+export type Diagram = FlowDiagram | CompareDiagram | CurveDiagram | ModelDiagram | ProcessDiagram | MechanismDiagram | ResultsDiagram | InteractiveDiagram | SceneDiagram;
 
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined);
 
@@ -191,6 +192,7 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
   if (kind === 'mechanism') return normalizeMechanism(raw as Record<string, unknown>);
   if (kind === 'results') return normalizeResults(raw as Record<string, unknown>);
   if (kind === 'interactive') return normalizeInteractive(raw as Record<string, unknown>);
+  if (kind === 'scene') return normalizeScene(raw as Record<string, unknown>);
   const parsed = RawDiagramSchema.safeParse(raw);
   if (!parsed.success) return undefined;
   const d = parsed.data;
