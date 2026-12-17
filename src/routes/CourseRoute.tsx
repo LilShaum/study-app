@@ -10,6 +10,7 @@ import { exportCourse } from '@/lib/lecture/exportCourse';
 import { cloudError, hasSavedSignIn, shareCourse } from '@/lib/data/cloud';
 import { sortedSections } from '@/lib/lecture/sortedSections';
 import { sectionStats } from '@/lib/progress/sectionStats';
+import { studiedLabel } from '@/lib/progress/studied';
 import { scoredEntries } from '@/lib/progress/scored';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { bookmarkResolves, useResumeStore } from '@/store/resume';
@@ -369,15 +370,7 @@ export function CourseRoute() {
       {/* How far in, in the class page's words, under the title: the owner
           saw "41% studied" on the class page and found it nowhere on the
           lecture itself, where it sat folded under About (2026-12-14). */}
-      {counts.gradable > 0 && (
-        <p className="mark mt-2 text-text-2">
-          {counts.studied === 0
-            ? 'Not started'
-            : counts.studied >= counts.gradable
-              ? 'All studied'
-              : `${Math.round((counts.studied / counts.gradable) * 100)}% studied`}
-        </p>
-      )}
+      {studiedLabel(course, progress) && <p className="mark mt-2 text-text-2">{studiedLabel(course, progress)}</p>}
       {/* The file's own details fold behind one line.
           Open, the description and the specimen label filled the first phone
           screen and pushed Today's Start to its foot — so the page every

@@ -21,7 +21,7 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-16',
     items: [
-      'A lecture shows how much of it you have studied, under its title.',
+      'Lectures now say how much you have studied ("41% studied") on the library, the class page and the lecture itself, not an unlabelled score.',
       'A flashcard you missed and then marked Hard comes back sooner than one you marked Got it.',
     ],
   },
