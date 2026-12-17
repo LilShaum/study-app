@@ -19,6 +19,15 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-17',
+    items: [
+      'Learn opens where you left it, not back at the first question you skipped, even after a round of flashcards in between.',
+      'Adaptive quiz: questions from the same slide are spread apart instead of coming back to back.',
+      'The same question in two of your lectures (a lecture and its review file) is answered once: getting it right in one counts for both.',
+      'Answering and moving on stay quick however much you have studied: each answer saves only its own lecture.',
+    ],
+  },
+  {
     date: '2026-12-16',
     items: [
       'Lectures now say how much you have studied ("41% studied") on the library, the class page and the lecture itself, not an unlabelled score.',

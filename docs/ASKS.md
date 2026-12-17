@@ -20,6 +20,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Study-time bugs saved up through finals** (2026-12-17, via Duet: "Start everything we have been saving up"). The adaptive quiz repeating questions already got right, with coverage barely growing over about 200 questions, and bunching near-duplicates from one slide; buttons lagging now and then; Learn jumping back to the earliest section with an unstudied card; the tree freezing on Respiration on his PC. Fixed in one PR (identical questions across a lecture and its review file are one card; same-slide cards spaced; storage written a lecture at a time; Learn resumes after the card it was left on and keeps its place under other modes' bookmarks). The tree: measured, not changed, waits on whether it still freezes for him. Open until live.
 - **A workflow that proves work in the real app before "done"** (2026-12-17, through Duet: "Plan and start everything with the arborous project ... Start everything we have been saving up"; the after-finals plan put this first, because the biggest cause of misses was "done" said without looking at the app). The `app-check` skill and script, his repeated content corrections in CLAUDE.md with his reasons, `docs/LESSONS.md`, and a draft of project instructions for him to paste. In a PR; open until merged and live.
 
 - **Asks sent while usage was out, 2026-12-14** (none got a reply; the
