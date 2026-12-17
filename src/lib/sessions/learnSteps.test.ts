@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Course, StudyItem } from '@/schema/course';
 import { buildSessionItems, recallId, type SessionItem } from './buildSessionItems';
-import { explanationFor, MIN_GAP, phaseOf, phaseOfItem, PROBLEMS_PER_STEP, STEP_CARDS, STEP_TERMS, TERM_BUDGET } from './learnSteps';
+import { explanationFor, withReadingAhead, MIN_GAP, phaseOf, phaseOfItem, PROBLEMS_PER_STEP, STEP_CARDS, STEP_TERMS, TERM_BUDGET } from './learnSteps';
 
 const TERMS = ['Adenylyl cyclase', 'Gs protein', 'Protein kinase A', 'Phosphodiesterase', 'Calmodulin', 'Inositol trisphosphate', 'Diacylglycerol', 'Protein kinase C'];
 
@@ -592,5 +593,35 @@ describe('Learn: select all that apply', () => {
   it('is asked in a multiple-choice sitting and in Practice under Multiple choice', () => {
     const m = multi('m', 'Which are true of Gs protein?', ['a1', 'a2', 'a3', 'a4'], [0]);
     expect(buildSessionItems(course([defs[0], mcq('q', 'What?'), m, card('f', 'F?')]), 'quiz').map((i) => i.id)).toEqual(['q', 'm']);
+  });
+});
+
+describe('Learn never skips reading', () => {
+  const read = (id: string, second = false) => ({ id, type: 'definition', term: id, definition: id, ...(second ? { _second: true } : {}) }) as unknown as SessionItem;
+  const ask = (id: string, second = false) => ({ id, type: 'mcq', question: id, options: ['a', 'b'], correct_index: 0, ...(second ? { _second: true } : {}) }) as unknown as SessionItem;
+
+  it('reads a step left with no question with the next step, just before its questions', () => {
+    // A real statistics lecture (2026-12-17): spacing moved every question
+    // out of the step that defines "test statistic" and "p-value", and Learn,
+    // which serves only steps with something to ask, skipped their reading.
+    const out = withReadingAhead([[read('a'), read('b')], [read('c'), ask('q')]]);
+    expect(out.map((s) => s.map((i) => i.id))).toEqual([['a', 'b', 'c', 'q']]);
+  });
+
+  it('reads it in the next sitting when every question on it waits for then', () => {
+    const out = withReadingAhead([[ask('p')], [read('a')], [ask('q', true)]]);
+    expect(out.map((s) => s.map((i) => i.id))).toEqual([['p'], ['a', 'q']]);
+    expect(out[1].every((i) => i._second)).toBe(true);
+  });
+
+  it('shows every definition of a lecture, in the first sitting or the second look', () => {
+    for (const name of ['biochem', 'clean', 'explained', 'problems', 'mechanisms', 'figures']) {
+      const c = JSON.parse(readFileSync(`scripts/__fixtures__/${name}.study.json`, 'utf8')) as Course;
+      const first = buildSessionItems(c, 'learn', { progress: {} });
+      const answered = Object.fromEntries(first.filter((i) => phaseOf(i.type) !== 'read').map((i) => [i.id, { got: 1, missed: 0, lastSeen: 1 }]));
+      const shown = new Set([...first, ...buildSessionItems(c, 'learn', { progress: answered, now: Date.now() + 864e5 * 2 })].filter((i) => i.type === 'definition').map((i) => i.id));
+      const defsOf = c.sections.flatMap((s) => s.items.filter((i) => i.type === 'definition' && !i.set_aside).map((i) => i.id));
+      expect(defsOf.filter((id) => !shown.has(id)), name).toEqual([]);
+    }
   });
 });

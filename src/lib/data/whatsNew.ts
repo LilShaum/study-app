@@ -19,6 +19,10 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-17',
+    items: ['Learn no longer skips a step\'s reading when its questions moved to a later step: every term is shown before it is asked about.'],
+  },
+  {
     date: '2026-12-16',
     items: [
       'Lectures now say how much you have studied ("41% studied") on the library, the class page and the lecture itself, not an unlabelled score.',

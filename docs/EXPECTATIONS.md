@@ -413,7 +413,11 @@ that step (a decay-chain question in step 1 of a real lecture, 2026-10-26).
 A step with no question of its own whose terms a later question uses
 joins the next step; so does one whose terms no question uses, when the
 next step asks something and the two fit in one (2026-11-29: two real
-statistics lectures read terms and named them on the spot). Where every question on a
+statistics lectures read terms and named them on the spot). A step left
+with only reading once spacing has moved its questions on is read with the
+next step, or in the second look when its questions all went there; it is
+never skipped (2026-12-17: "test statistic" and "p-value" were never shown
+in a real statistics lecture). Where every question on a
 term only restates its definition, the question still waits five cards
 after it, and the typed terms are what comes between; a term named in a
 question waits five cards before it is typed, so in a short section it can
