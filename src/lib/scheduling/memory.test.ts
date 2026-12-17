@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CATCH_UP_HARD_HOURS,
   CATCH_UP_HOURS,
   catchUpDue,
   DUE_BELOW,
@@ -13,7 +14,7 @@ import {
   retrievability,
   stabilityOf,
 } from './memory';
-import type { ItemResult } from '@/store/progress';
+import { answered, type ItemResult } from '@/store/progress';
 
 const DAY = 86_400_000;
 const T0 = 1_000 * DAY;
@@ -201,5 +202,18 @@ describe('a miss is worth one more look the same day', () => {
     // Got right at the catch-up itself, hours after the miss: done with.
     const caught: ItemResult = { ...retried, got: 2, lastSeen: T0 + 4 * H };
     expect(catchUpDue(caught, T0 + 8 * H)).toBe(false);
+  });
+
+  it('comes back sooner after a retry graded Hard than after Got it (the owner, 2026-12-16)', () => {
+    const at = T0 + 120_000;
+    const miss = { ...missed, missedAt: T0 };
+    const got = answered(miss, true, at);
+    const hard = answered(miss, true, at, 'hard');
+    expect(nextDueAt(got, at, null)).toBe(at + CATCH_UP_HOURS * H);
+    expect(nextDueAt(hard, at, null)).toBe(at + CATCH_UP_HARD_HOURS * H);
+    expect(inWords(nextDueAt(hard, at, null)! - at)).not.toBe(inWords(nextDueAt(got, at, null)! - at));
+    expect(catchUpDue(hard, at + (CATCH_UP_HARD_HOURS + 0.1) * H)).toBe(true);
+    // A later Got it clears the mark.
+    expect(answered(hard, true, at + 60_000).lastHard).toBeUndefined();
   });
 });
