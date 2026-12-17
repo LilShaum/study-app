@@ -149,7 +149,7 @@ export function heldBack(d: FlowDiagram, id: string): boolean {
   return into.length > 0 && into.every((l) => l.kind === 'blocks' && !l.effect);
 }
 
-export type PushAsk = {
+type PushAsk = {
   from: string;
   dir: Sign;
   /** The parts whose way the student says, in the figure's order; the pushed part itself means "once it comes back round". */

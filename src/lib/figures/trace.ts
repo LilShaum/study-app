@@ -30,7 +30,7 @@ export function ends(d: FlowDiagram): string[] {
   return d.parts.filter((p) => ls.some((l) => l.to === p.id) && !ls.some((l) => l.from === p.id)).map((p) => p.id);
 }
 
-export interface Sent {
+interface Sent {
   /** Each step of the signal's spread: the parts it reaches at that step, in the written order. */
   waves: string[][];
   /** Every part it reached. */

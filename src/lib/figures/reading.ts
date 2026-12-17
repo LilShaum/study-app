@@ -106,7 +106,7 @@ export function smoothAt(p: Pt[], x: number): number {
 /* Turns: the peaks and troughs a student would point at               */
 /* ------------------------------------------------------------------ */
 
-export type Turn = { kind: 'peak' | 'trough'; at: number; v: number; index: number };
+type Turn = { kind: 'peak' | 'trough'; at: number; v: number; index: number };
 
 /**
  * The line's real turns: a peak or trough that rises or falls at least
