@@ -1,5 +1,5 @@
 /**
-^ * Order audit: in Learn's real order for a whole lecture,
+ * Order audit: in Learn's real order for a whole lecture,
  * how often is a card asked before the definition of a term it uses has
  * been read? Split by cause: the definition sits in a LATER SECTION of the
  * file (the generator's placement), or in the same section but a later
