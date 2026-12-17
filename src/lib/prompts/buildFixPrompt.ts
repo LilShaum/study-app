@@ -65,11 +65,11 @@ const FAULT_LABELS: Record<string, string> = {
     'its answer is a number that none of its worked steps reaches, so the answer or the working is wrong. Work it again from the question alone, as a student would, and correct whichever is wrong, keeping the id; check its `mistakes` still follow from their mistakes',
   'rationale-misaligned': "the distractor_rationale array isn't index-aligned with the options",
   'rationale-missing':
-    'a wrong option has no reason in distractor_rationale. For each, write in one short phrase why a student might pick it and why it is wrong, from my notes. If there is no real reason, the option is filler: replace it with a mistake a student who studied would really make (the neighbouring term, the fact turned round, the one word that limits it swapped) and give its reason',
+    'a wrong option has no reason in distractor_rationale. For each, write one sentence to the student who picked it: what is actually true, and the detail that tells it from the right answer, from my notes. If there is no real reason, the option is filler: replace it with a mistake a student who studied would really make (the neighbouring term, the fact turned round, the one word that limits it swapped) and give it that sentence',
   'two-questions':
-    'it asks two things in one question ("What happens, and how else…?"), so the right answer is two facts joined together and knowing one half counts for nothing. Keep the id for one question that asks one thing, with options and reasons to match; if the other half is worth asking, write it as a new MCQ of its own',
+    'it asks two things in one question ("What happens, and how else…?"), so the right answer is two facts joined together and knowing one half counts for nothing. Keep the id for one question that asks one thing, with options and reasons to match; if the other half is worth asking, write it as a new MCQ of its own. Leave it as it is if the second half follows from the first (the answer to it depends on the first), since an integrated question is wanted',
   'rationale-cites-source':
-    'a wrong option\'s reason only says my notes do not describe it ("not described as…"). Say in one short phrase what is actually wrong with it, about the subject, from my notes',
+    'a wrong option\'s reason only says my notes do not describe it ("not described as…"). Say in one sentence, to the student who picked it, what is actually true and the detail that tells it from the right answer, from my notes',
   'written-list':
     'it asks me to write out a list (names or labels, nothing that explains why or how). Replace it with an MCQ that tells the list\'s members from near-misses, keeping the id; or, if my notes explain each point, rewrite each as a sentence that carries its reason',
   'written-many':
@@ -375,7 +375,8 @@ with every slide that teaches nothing, the earlier ones included.
 - Every \`mcq\` needs four or five \`options\`, a 0-based \`correct_index\`, an
   \`explanation\`, and a \`distractor_rationale\` with one entry per option in the
   same order, with an empty string in the correct answer's slot. Each
-  rationale names the belief that picks that option; the explanation says
+  rationale tells the student who picked that option what is actually true
+  and how to tell it from the right answer; the explanation says
   why the right answer is right, never the answer said again. "None of the
   other options" and "All of the other options" are allowed, written so and
   last; never an option that names others by letter ("A and C").

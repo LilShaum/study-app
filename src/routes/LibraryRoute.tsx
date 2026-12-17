@@ -12,6 +12,7 @@ import { Icon } from '@/components/Icon';
 import { Sprig } from '@/components/Sprig';
 import { LazyTree } from '@/components/LazyTree';
 import { scoredEntries } from '@/lib/progress/scored';
+import { studiedLabel } from '@/lib/progress/studied';
 import { isDueFor } from '@/lib/scheduling/memory';
 import { sectionStats } from '@/lib/progress/sectionStats';
 import { NewCourseDialog } from '@/components/NewCourseDialog';
@@ -483,10 +484,10 @@ export function LibraryRoute() {
                       <span className="entry-figs tabular-nums">
                         <span className="mark block text-text-2">
                           {stats.total} item{stats.total !== 1 ? 's' : ''}
+                          {studiedLabel(course, allProgress[id] ?? EMPTY_PROGRESS) && <> · {studiedLabel(course, allProgress[id] ?? EMPTY_PROGRESS)}</>}
                         </span>
                         <span className="mark block text-text-3">
                           {course.sections.length} section{course.sections.length !== 1 ? 's' : ''}
-                          {stats.accuracy !== null && <> · {stats.accuracy}%</>}
                         </span>
                         {/* The library's one line about today: which course has
                             something slipping. Opening the app should show

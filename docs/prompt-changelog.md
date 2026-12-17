@@ -1,0 +1,157 @@
+# Generator prompt change log
+
+Every addition to or removal from `prompts/generator.md`, with what it is
+for and why, so a later audit can tell a real vestige from a rule something
+still needs (the owner, 2026-12-07). Newest first. `docs/rubric-log.md` logs
+graded runs; this logs the prompt's own changes.
+
+Each entry: **what changed**, **goal**, **why** (the evidence and the
+owner's words), and **what it replaced**.
+
+---
+
+## 2026-12-16 — the course's own terms; slides, not PDF pages
+
+- Goal: (1) the source's own term everywhere, never a plain stand-in (the
+  owner, 2026-12-14: "refers to the sigmoid as an S curve"; "unidirectional
+  ventilation being consistently refered to as 'one way'"). His Digestion
+  slide says "one-way gut", so the rule is the slide's term, not always the
+  technical one. (2) Places cited as slides, not PDF pages, and stacked
+  slides never called left and right (the owner, 2026-12-14).
+- What: (1) the Pass 2 "every technical term" bullet now says to write each
+  term as the source does, a gloss beside it at most once. (2) `source_page`
+  cites the slide (printed number, or counted top to bottom on a multi-slide
+  page); pages only for sources without slides. `source_range` uses the same
+  numbers.
+- Replaced: "Use the numbers of the file the student opens (a page that holds
+  two slides is one page)", and the `"Part 2, page 3"` / `"pp. 2–9"` examples.
+- Checked by: `scripts/audit-course.mjs` (stand-in terms, "page N", left/right).
+
+---
+
+## 2026-12-16 — a question on a figure never answered by the figure (`on_figure`)
+
+- Goal: a question set above a figure is not answered by the figure's own
+  title or labels (the owner, 2026-12-16: the bird-breathing question "How
+  many breaths…" sat under "Two breaths move one parcel of air" and labels
+  "1st inhalation … 2nd exhalation").
+- What: the app now hides the title until the answer; the `on_figure` field
+  says to attach a question only where the answer is read off the figure,
+  and to ask it without the figure where a label states it.
+- Replaced: nothing; two sentences added to the field.
+
+---
+
+## 2026-12-15 — Fix keeps integrated questions (`buildFixPrompt.ts`, not the generator)
+
+The lecture check's `two-questions` finding now passes a question whose
+second half follows from the first, or that asks one thing of two subjects
+to compare. Fix's instruction for the finding adds: leave a question whose
+second half follows from the first.
+- Goal: Fix never splits the integrated questions the owner asked for
+  (2026-12-14: "I specifically have asked for integrated concept questions").
+- Why: the check flagged 26 questions on his finals lectures, 25 of them
+  integrated or comparisons; Fix would have split them.
+- Replaced: nothing; one sentence added.
+
+---
+
+## 2026-12-13 — question quality from PSYC 351 (PR on `claude/project-thread-17lfox`)
+
+Asked by the owner 2026-12-13 ("make sure the good question shit from PSYC
+351 that has been failing is fixed and even better"), before new BIOL 365
+and STAT 255 files. Proof: `docs/rubric-log.md`, 2026-12-13 entry.
+
+1. **Quote first, then the card.** `source_page` and `source_excerpt` now
+   come first in the mcq, multi, flashcard and definition shapes, and
+   obligation 1 says why: know the idea and its weight, quote the passage
+   that states it, then write the card from the quote. A fragment that means
+   nothing alone is quoted with the line it refers to.
+   - Goal: cards that say what their quote says (the NAcc flashcard,
+     2026-12-07, had a quote that did not back its answer).
+   - Why this form: the owner asked for a structural fix, not a new checker
+     (2026-12-07, "write the source quote first, then the card from it"), and
+     warned quote-first alone can anchor on side remarks. So the idea and its
+     weight (Quality bar part 2) come before the quote, and the keep/skip
+     change (5) handles side remarks. Costs no extra output.
+   - Replaced: the fields' old place at the end of each shape.
+
+2. **What a flashcard is for.** The flashcard type now says: the passage's
+   point decides the card. A naming point is a definition, never "why is it
+   called…"; ask why only where the passage gives a reason that is more than
+   the fact again; one question per front, in exam wording.
+   - Goal: no circular fake-why cards (neurula, 2026-12-07), no two questions
+     in one, no chatty fronts (NAcc, 2026-12-07).
+   - Why: the neurula card was grounded and still wrong, so the root is
+     choosing the card type and point. "One question per stem" existed for
+     MCQs only.
+   - Replaced: "one atomic fact" in the flashcard heading.
+
+3. **The reversal needs a stem that makes direction matter.** Same guard
+   the qualifier swap already had.
+   - Goal: no "wrong" option that is the right answer read the other way.
+   - Why: owner 2026-12-06, clarified 2026-12-11: swapped options are a fair
+     trick; the fault was a stem that did not make order matter. The
+     reversal is the 2nd preferred wrong-option kind and had no guard.
+
+4. **Wrong-answer notes speak to the student.** `distractor_rationale` is
+   one sentence to the student who picked it: what is true and the detail
+   that tells it from the right answer. Never "Picked by a student who…".
+   The Fix prompts (`buildFixPrompt.ts`) say the same.
+   - Goal: the note teaches instead of diagnosing.
+   - Why: owner 2026-12-06 ("reads as a diagnosis, not teaching"; keep it to
+     one sentence for length and cost). The 2026-12-11 astronomy fix pass
+     rewrote 99 notes in one lecture by hand for this.
+   - Replaced: "one short phrase … the belief that leads a student to pick
+     it … ("picked by a student who…")".
+
+5. **Scene-setting gets no cards of its own.** A new row in the weight
+   table: history of an idea and who held which view, numbers for
+   perspective, how a study or mission was run, why something is hard to
+   study, asides. It is used where it frames what is learned (explain,
+   builds_to, a figure's why); cards only where later slides return to it,
+   the teacher stresses it, or the example questions ask that kind of thing.
+   - Goal: no off-test filler (the intro philosophers in Social Cognition,
+     2026-12-07; the 21 fluff items cut from the astronomy files,
+     2026-12-11), without starving key ideas (the Key row is unchanged).
+   - Why: the weight table had no place for this kind of slide, so the
+     "account for every slide" step pushed each one into cards. A slide used
+     in an explain already counts as accounted for.
+
+6. **Say each thing once** in the narration (builds_to, explain, figure
+   why).
+   - Goal: no list told three times in a row.
+   - Why: the 2026-12-11 astronomy fix pass found the same list in a
+     section's builds_to, its explain and its figure's why in most lectures.
+
+7. **Example questions: match their forms and how often.** Pass 2 now lists
+   the forms the student's example questions use and how often; the style
+   paragraph says to use them about as often, with the harder joined
+   questions on top. None/All follow the examples' rate (one in eight only
+   with no examples). When the examples ask to describe a study, each taught
+   study gets a written card in that format. "What does the lecture predict"
+   joins the banned cues.
+   - Goal: practice that looks like the real test (Test 1: blanks, NOT, None,
+     five options, study write-ups).
+   - Why: audit 2026-12-07 (`/mnt/project-files/audits/2026-12-07-psyc-test1-style.md`):
+     the 2026-11-22 rules were still there but written as an optional guide
+     with a ceiling, so ~3 in 10 MCQs used a Test 1 form and blanks never
+     appeared. Owner picked: mostly match the test's format, plus some harder
+     cross-slide questions.
+   - Replaced: "write questions of the same types and style …" and the fixed
+     one-in-eight ceiling.
+
+8. **Tables are read, not memorised.** A compare figure's questions ask what
+   a difference means, never one cell back, and only for rows the slides or
+   teacher stress. The app no longer makes its own "Row: 'value'. Which is
+   it?" questions from tables (`src/lib/figures/questions.ts`).
+   - Goal: no table-memorisation questions.
+   - Why: owner 2026-12-12: BIOL lecture tables are usually not for
+     memorising. The 2026-12-11 astronomy pass also found the app's table
+     questions vague.
+
+9. **One title pattern.** `metadata.title` is "Lecture N: topic" when the
+   lecture has a number; the previous-lecture block asks for the same
+   pattern as the lecture before.
+   - Why: owner 2026-12-11 (angry): every lecture of a class uses one title
+     format. The app matches a re-imported lecture by title.

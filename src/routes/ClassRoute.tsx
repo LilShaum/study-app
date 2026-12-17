@@ -9,11 +9,10 @@ import { classExams, lectureName, lecturesOf, type ClassExamView } from '@/lib/p
 import { examLabel } from '@/lib/lecture/examLabel';
 import { todayAcrossCourses, todayLine } from '@/lib/scheduling/libraryToday';
 import { plannedMinutes, studiedToday } from '@/lib/scheduling/todaySitting';
-import { scoredEntries } from '@/lib/progress/scored';
+import { studiedLabel } from '@/lib/progress/studied';
 import { roman } from '@/lib/lecture/roman';
 import { examTime } from '@/lib/scheduling/memory';
 import type { Course } from '@/schema/course';
-import type { ItemResult } from '@/store/progress';
 import { LazyTree } from '@/components/LazyTree';
 import { ClassExamDialog } from '@/components/ClassExamDialog';
 import { NewCourseDialog } from '@/components/NewCourseDialog';
@@ -31,16 +30,6 @@ import { NumberOrder } from '@/components/NumberOrder';
 import { useLongPress, type Held } from '@/lib/ui/useLongPress';
 import { HoldHint } from '@/components/HoldHint';
 import { useHeldBefore } from '@/lib/ui/useHeldBefore';
-
-/** How far into a lecture the student is: never opened, partway, every item answered once. */
-function studied(course: Course, progress: Record<string, ItemResult>): string {
-  const ids = course.sections.flatMap((s) => scoredEntries(s.items).map((e) => e.id));
-  if (!ids.length) return '';
-  const done = ids.filter((id) => (progress[id]?.got ?? 0) + (progress[id]?.missed ?? 0) > 0).length;
-  if (done === 0) return 'not started';
-  if (done === ids.length) return 'all studied';
-  return `${Math.round((done / ids.length) * 100)}% studied`;
-}
 
 /** "I–III, V, part of VI": the lectures an exam covers, by their numbers on this page. */
 function coverage(exam: ClassExamView, lectures: [string, Course][]): string {
@@ -195,9 +184,9 @@ export function ClassRoute() {
               ? [
                   {
                     // The class's lectures together, in one sitting (store/session initMixed).
-                    to: `/session/${lectures[0][0]}/adaptive?class=${encodeURIComponent(code)}&mix=1&from=class`,
+                    to: `/class/${encodeURIComponent(code)}/practice?for=adaptive`,
                     label: 'Adaptive quiz',
-                    use: 'Questions keep coming, from every lecture, picked for where you need them.',
+                    use: 'A quiz across the lectures you pick that follows how you answer.',
                   },
                 ]
               : []),
@@ -335,7 +324,7 @@ export function ClassRoute() {
                     <span className="mark block text-text-2">
                       {items} item{items === 1 ? '' : 's'}
                     </span>
-                    <span className="mark block text-text-3">{studied(course, progress)}</span>
+                    <span className="mark block text-text-3">{studiedLabel(course, progress)}</span>
                   </span>
                 </Link>
               </li>

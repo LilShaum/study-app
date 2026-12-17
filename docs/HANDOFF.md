@@ -106,8 +106,8 @@ look of a generic web app. Keep it.
 - **The tree** (`src/lib/tree/growTree.ts`) is the course drawn as a tree: a limb
   per section, sized by the section; foliage is what is held now (from the
   memory model); faded knowledge lies as fallen leaves under its branch;
-  selecting a section lets its fading leaves fall, and a finished session
-  buds them back. Its construction contract is at the top of the file: no
+  opening a lecture lets its fading leaves fall, picking a branch names
+  its section, and a finished sitting buds them back. Its construction contract is at the top of the file: no
   primitives, no mirror symmetry, three line weights, `currentColor`,
   deterministic per course. Each course has its own habit on two continuous
   axes (upright↔spreading, fine↔broad foliage).
@@ -146,7 +146,9 @@ that stood here (2026-10-11) is in `docs/archive/history.md`.
   a star and a rosette. Lesson: vary continuous traits, don't name kinds.
 - **The first memory model** dropped a missed item to five hours; it was
   forgotten by the next sitting, missed again, and reviews climbed past 400
-  a day. A miss now resets to the strength of first learning.
+  a day. A miss now halves the strength (to a floor of a day; a confident miss
+  goes straight to the floor), and a missed card comes back about 3 hours
+  later the same day.
 - **A simulated policy that went round the app.** The catch-up looked
   strong when it re-asked misses directly, and did nothing through the real
   Today button at 6 hours, because misses were not due yet. Always check a
@@ -164,29 +166,17 @@ The Open list in `docs/ASKS.md`, in its order, and the plans in
 `docs/proposals/` (indexed in `docs/README.md`). The 2026-10-11 roadmap
 that stood here is in `docs/archive/history.md`.
 
-**Stop note, 2026-12-11 (figure foundation, branch `claude/fill-the-table`).**
-Stopped after the recommendation, the proof on real lectures and the
-design review, because the next steps need the owner: merging the PR,
-then one real generation per course with the new prompt to confirm it.
-Later the same day, one real generation of three BIOL 365 slide sets with
-both prompts (results in §8 of the proposal): Cut and send never turned on
-from real files, so pathways are now joined across figures and branching
-pathways ask which ends are reached. The new prompt drew "adapting
-responses" as a compare table where the old one drew a process (worse);
-not yet fixed.
-Not done, in order: move the ~6 KB of interaction rules from the prompt
-into the app; a midline layout that keeps left and right apart on
-crossing pathways; the Orgo 2 mechanism plan (§12 of
-`docs/proposals/figure-foundation.md`), right after finals.
-Then, on `claude/read-graphs` (stacked on that branch): the first step of
-§16's build order. Graphs over time are drawn smooth, a repeating wave
-marks one whole cycle, a lecture check catches a caption that measures
-something the plot does not show (51 Pegasi), a graph under a question
-about it as a whole shows no cursor or step text (the owner's light-curve
-complaint), and Sketch it first puts handles on the turns and skips
-repeating waves. Not done: the same caption check on model plots; the
-"how does the curve change?" practice, which needs files to carry a
-variant. Not checked at phone size (no browser in that session).
+Last shipped (2026-12-13 to 12-15): better questions in new lectures
+(PR 38: test-style forms, wrong-answer notes spoken to the student,
+"Lecture N: topic" titles), interactive figures inside Learn (PR 39), and
+the adaptive quiz rebuilt to run on any lecture one question at a time,
+with rechecks and a miss followed by its slide (PRs 40 to 42). Still open
+and waiting on the owner: the figure pull requests 30 and 33 to 37, the
+checklist one (31) and the Cloudflare address one (32).
+
+The finals of 2026-12 taught how a crunch should run (constraints first,
+real estimates, one checked delivery): the three 2026-12-15 lines in
+`CLAUDE.md` and the `course-file-check` skill.
 
 ## 7. How to work on it
 
@@ -226,7 +216,7 @@ The table names the hubs; every file, in one line each, is in
 | Where | What |
 |---|---|
 | `src/schema/course.ts` | The `.study.json` format (source of truth) |
-| `prompts/generator.md` | Generator prompt, imported `?raw` by the four prompt builders in `src/lib/prompts/build*Prompt.ts` |
+| `prompts/generator.md` | Generator prompt, imported `?raw` by the five prompt builders in `src/lib/prompts/build*Prompt.ts` (New lecture, Add, Add explanations, Fix, Practise) |
 | `src/lib/prompts/readReply.ts` | Finds the JSON in a pasted reply; salvages a cut-off one |
 | `src/lib/scheduling/memory.ts` | R = exp(−t/S), due below 0.75, a miss due again after 3 h |
 | `src/lib/sessions/buildSessionItems.ts` | Builds every session |
@@ -249,7 +239,9 @@ re-describing a file. A pull request runs all of these
 rewrites the quote style).
 
 **Ship:** commit on the session branch, push, open a pull request; the
-checks run on it, and merging into `main` is the owner's call. GitHub
+checks run on it. Since 2026-12-13 Claude merges a pull request whose idea
+the owner approved once its checks pass and the diff is checked; a new
+direction or design pick still waits for the owner. GitHub
 Actions tests and publishes in a couple of minutes after the merge. Confirm by grepping the live JS for a string from the change. The
 PWA may need two reloads to update.
 

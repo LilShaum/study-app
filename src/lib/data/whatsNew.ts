@@ -19,19 +19,48 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
-    date: '2026-12-12',
+    date: '2026-12-17',
     items: [
       'Steps in order, like a cycle, ask where it gets stuck when one step fails: tap the step, then run it and watch the rest stay dark.',
+      'Cut a part of a pathway, or push one on a figure that says what raises what, and watch where the change spreads, stops or corrects itself.',
+      'Reaction mechanisms are drawn like the textbook: skeletal, with real rings and zigzag chains, laid out by the app. For lectures made from now.',
+      'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
+      'Tasks on a figure (rebuild, sketch, cut, push) are their own kind, On a diagram; Not needed? on one sets it aside and keeps the figure.',
     ],
   },
   {
-    date: '2026-12-11',
+    date: '2026-12-16',
     items: [
-      'Reaction mechanisms are drawn like the textbook: skeletal, with real rings and zigzag chains, laid out by the app. For lectures made from now.',
-      'Number tables show on a scale or as a pattern, with order and odd-one-out questions, in lectures made from now; a phone shows only the rows asked.',
-      'Cut a part of a pathway, or push one on a figure that says what raises what, and watch where the change spreads, stops or corrects itself.',
-      'Graphs are drawn as smooth curves, a wave that repeats shows one whole cycle, and a question on a graph shows only what it asks about.',
-      'Tasks on a figure (rebuild, sketch, fill in) are their own kind, On a diagram; Not needed? on one sets it aside and keeps the figure.',
+      'Lectures now say how much you have studied ("41% studied") on the library, the class page and the lecture itself, not an unlabelled score.',
+      'A flashcard you missed and then marked Hard comes back sooner than one you marked Got it.',
+      'A figure above a question keeps its title and the notes under it hidden until you answer, since they can give the answer away.',
+      'Lectures made from now use your slides\' own terms (sigmoid, not "S curve") and point to slide numbers, not PDF pages.',
+    ],
+  },
+  {
+    date: '2026-12-15',
+    items: [
+      'The quiz follows how you are doing: on a roll it moves on faster; struggling, it asks more of your weak parts.',
+      'Adaptive quiz: what you get right comes back at most once in a sitting, 25 or more questions later; unsure then right, not again.',
+      'Adaptive quiz: new questions keep coming while you have a few misses open, so you move through the material faster.',
+      'Adaptive quiz: a miss you have since got right twice comes back once more, later, not again and again.',
+      'Adaptive quiz: a miss is followed by another question from the same slide, so you meet the idea from a new side.',
+    ],
+  },
+  {
+    date: '2026-12-14',
+    items: [
+      'The adaptive quiz, rebuilt: any lecture or class, studied or not, each question picked from how you answer.',
+      'In the quiz, misses come back until right twice, what you know gets checked, and you tick the kinds and lectures.',
+    ],
+  },
+  {
+    date: '2026-12-13',
+    items: [
+      'Lectures made from now ask questions in your real test\'s format, and each wrong answer\'s note says what is actually true.',
+      'Flashcards made from now ask one clear thing, with no cards on scene-setting slides.',
+      'No more questions that ask you to recall one cell of a table.',
+      'Hand-made interactive figures, where you send a signal or run a cycle yourself, now work inside Learn and Diagrams.',
     ],
   },
   {

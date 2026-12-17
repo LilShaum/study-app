@@ -10,6 +10,7 @@ import { exportCourse } from '@/lib/lecture/exportCourse';
 import { cloudError, hasSavedSignIn, shareCourse } from '@/lib/data/cloud';
 import { sortedSections } from '@/lib/lecture/sortedSections';
 import { sectionStats } from '@/lib/progress/sectionStats';
+import { studiedLabel } from '@/lib/progress/studied';
 import { scoredEntries } from '@/lib/progress/scored';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { bookmarkResolves, useResumeStore } from '@/store/resume';
@@ -370,6 +371,10 @@ export function CourseRoute() {
   const titleBlock = (
     <div className="min-w-0 flex-1">
       <h1 className="font-display text-display font-semibold text-text">{course.metadata.title}</h1>
+      {/* How far in, in the class page's words, under the title: the owner
+          saw "41% studied" on the class page and found it nowhere on the
+          lecture itself, where it sat folded under About (2026-12-14). */}
+      {studiedLabel(course, progress) && <p className="mark mt-2 text-text-2">{studiedLabel(course, progress)}</p>}
       {/* The file's own details fold behind one line.
           Open, the description and the specimen label filled the first phone
           screen and pushed Today's Start to its foot — so the page every
@@ -604,11 +609,12 @@ export function CourseRoute() {
               use: 'In the order it was taught, beside your notes.',
             },
             {
-              // docs/proposals/zen.md: questions that keep coming, planned from where you are.
-              to: `/session/${id}/adaptive`,
+              // docs/proposals/zen.md: a quiz on any part, studied or not, picked
+              // after every answer. Its short setup remembers the last choice.
+              to: `/study/${id}/practice?for=adaptive`,
               label: 'Adaptive quiz',
-              unit: counts.due > 0 ? `${counts.due} to review` : null,
-              use: 'Questions keep coming, picked for where you need them.',
+              unit: null,
+              use: 'A quiz that follows how you answer, studied or not.',
             },
             {
               to: `/study/${id}/practice`,

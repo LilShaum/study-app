@@ -32,6 +32,12 @@ describe('focus ring', () => {
     expect(INDEX_CSS).toMatch(/:focus-visible\s*\{[^}]*outline-offset/);
   });
 
+  it('is hidden only on a text rule just tapped, never from the keyboard', () => {
+    const hidden = INDEX_CSS.match(/[^{}]*\{[^}]*outline-color:\s*transparent[^}]*\}/g) ?? [];
+    expect(hidden.length).toBe(1);
+    expect(hidden[0]).toMatch(/html\[data-input='pointer'\] input\.field:focus-visible/);
+  });
+
   it('is not cancelled anywhere', () => {
     const offenders = walk(SRC)
       .filter((file) => !file.endsWith('focus.test.ts'))

@@ -4,19 +4,16 @@ import type { FigureMcq } from '@/lib/figures/questions';
 import { sketchProcess } from '@/lib/figures/modes';
 import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
-import { FillTableView } from './FillTableView';
 import { RebuildView } from './RebuildView';
 import { SketchView } from './SketchView';
-import { OrderView } from './OrderView';
 import { TraceView } from './TraceView';
 import { PushView } from './PushView';
 import { StallView } from './StallView';
-import { amountRows } from '@/lib/figures/amounts';
 
 /**
  * A figure's own modes that are done on the figure, not picked from options
  * (lib/figures/modes): rebuild a pathway, sketch a graph over time first,
- * fill in a comparison, put amounts in order, say what gets through a cut,
+ * say what gets through a cut,
  * say which way a push goes, say where a blocked sequence gets stuck. Like the arrows (ArrowsCard), it counts as right only when all of
  * it was, so Review brings back a figure that was half known.
  */
@@ -44,11 +41,6 @@ export function FigureTaskCard({
   let body: React.ReactNode = null;
   if (ask.kind === 'rebuild' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
     body = <RebuildView diagram={diagram} title={title} blanks={ask.blanks} onDone={done} />;
-  } else if (ask.kind === 'fill' && diagram.kind === 'compare') {
-    body = <FillTableView diagram={diagram} title={title} rows={ask.rows} onDone={done} />;
-  } else if (ask.kind === 'order' && diagram.kind === 'compare') {
-    const row = amountRows(diagram).find((a) => a.row === ask.row);
-    if (row) body = <OrderView diagram={diagram} row={row} rank={ask.rank} onDone={done} />;
   } else if (ask.kind === 'trace' && diagram.kind === 'flow') {
     body = <TraceView diagram={diagram} title={title} cut={ask.cut} onDone={done} />;
   } else if (ask.kind === 'push' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {

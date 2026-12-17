@@ -364,6 +364,12 @@ describe('analyseCourseHealth: questions to write out', () => {
     expect(find(h, 'written-many')?.items).toEqual(['c', 'd']);
     expect(find(analyseCourseHealth(course([long('a'), long('b')])), 'written-many')).toBeUndefined();
   });
+
+  it("leaves a study's write-up out of the count: one per taught study is the exam's own format", () => {
+    const long = (id: string) => written(id, `(1) ${id} happens because one thing leads to another. (2) And then it finishes for a stated reason.`);
+    const study = (id: string) => ({ ...long(id), tags: [`study:${id} (2001)`] });
+    expect(find(analyseCourseHealth(course([long('a'), study('b'), study('c'), study('d')])), 'written-many')).toBeUndefined();
+  });
 });
 
 describe('analyseCourseHealth — a question that asks two things', () => {
@@ -383,6 +389,26 @@ describe('analyseCourseHealth — a question that asks two things', () => {
     const h = analyseCourseHealth(course([probiotics]));
     expect(find(h, 'two-questions')?.items).toEqual(['pro']);
     expect(find(h, 'rationale-cites-source')?.items).toEqual(['pro']);
+  });
+
+  it('leaves integrated and comparison questions alone (the owner, 2026-12-14)', () => {
+    const h = analyseCourseHealth(
+      course([
+        mcq('follows', "Animal B's cells sit three times farther from its respiratory surface. How long does oxygen take to reach them, and what does B need as a result?", {
+          options: ['Nine times as long, so B must add bulk flow', 'Three times as long, so B must add bulk flow', 'Nine times as long, so B needs a thicker surface', 'One third as long'],
+          correct_index: 0,
+        }),
+        mcq('compare', 'Which chemical is the main signal setting breathing rate in a trout, and which in a dog?', {
+          options: ['Oxygen in the trout; carbon dioxide in the dog', 'Carbon dioxide in the trout; oxygen in the dog', 'Oxygen in both', 'Carbon dioxide in both'],
+          correct_index: 0,
+        }),
+        mcq('colon', 'A TEM image shows long sarcomeres and many mitochondria. Which fibre type is it, and what does that predict about its function?', {
+          options: ['Tonic: sustained, fatigue-resistant contractions', 'Phasic: fast twitches', 'Tonic: fast twitches', 'Phasic: sustained'],
+          correct_index: 0,
+        }),
+      ]),
+    );
+    expect(find(h, 'two-questions')).toBeUndefined();
   });
 
   it('leaves one question with a clause, and reasons about the subject, alone', () => {

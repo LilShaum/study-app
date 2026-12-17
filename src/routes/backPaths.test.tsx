@@ -9,6 +9,7 @@ import { LibraryRoute } from './LibraryRoute';
 import { ClassRoute } from './ClassRoute';
 import { CourseRoute } from './CourseRoute';
 import { SessionRoute } from './SessionRoute';
+import { PracticeRoute } from './PracticeRoute';
 
 // Made up: two lectures in one class, one on its own.
 const mcq = (id: string) => ({ id, type: 'mcq', question: `${id}?`, options: ['a', 'b', 'c', 'd'], correct_index: 0, source_excerpt: 'x' });
@@ -24,6 +25,8 @@ const go = (path: string) => {
     [
       { path: '/', element: <LibraryRoute /> },
       { path: '/class/:code', element: <ClassRoute /> },
+      { path: '/class/:code/practice', element: <PracticeRoute /> },
+      { path: '/study/:id/practice', element: <PracticeRoute /> },
       { path: '/study/:id', element: <CourseRoute /> },
       { path: '/session/:id/:mode', element: <SessionRoute /> },
     ],
@@ -63,6 +66,10 @@ describe('Back goes where the student came from (the owner, 2026-11-29)', () => 
     useCoursesStore.setState({ courses: { a: lecture('Sets 10-12', 'STAT 255'), b: lecture('Sets 13-14', 'STAT 255') } });
     const router = go('/class/STAT%20255');
     fireEvent.click(screen.getByRole('link', { name: 'Adaptive quiz' }));
+    // Its short setup first (the owner, 2026-12-14), then Start.
+    expect(router.state.location.search).toContain('for=adaptive');
+    fireEvent.click(screen.getAllByRole('link', { name: 'Start' })[0]);
+    expect(router.state.location.pathname).toMatch(/\/adaptive$/);
     expect(router.state.location.search).toContain('from=class');
     // The sitting's own Back.
     fireEvent.click(screen.getAllByRole('link', { name: /Back/ })[0]);

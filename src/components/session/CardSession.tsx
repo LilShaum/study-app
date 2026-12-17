@@ -8,7 +8,7 @@ import { sessionHome, type SessionFrom } from '@/lib/sessions/sessionHome';
 import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Course } from '@/schema/course';
 import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
-import { useSessionStore, restartCardTimer, fileItemOf, isFigureMade, isSetAside, lectureOf, cardKey } from '@/store/session';
+import { useSessionStore, restartCardTimer, fileItemOf, isFigureMade, isSetAside, lectureOf, cardKey, adaptiveCoverage } from '@/store/session';
 import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
 import { resumesOnOpen, takeReload, useResumeStore } from '@/store/resume';
@@ -238,34 +238,16 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   /** Learn: the pause between two steps, while it is showing. */
   const [pause, setPause] = useState<Pause | null>(null);
   /** A question on screen, not yet answered: the glossary is shut, as it would hold the answer. */
-  // The adaptive quiz's line: whether anything that was due is left.
+  // The adaptive quiz's bar: how the chosen cards stand, after every answer.
   const sessionResults = useSessionStore((s) => s.results);
-  // Due is judged as of opening the sitting; rendering must not read the clock.
-  const [openedAt] = useState(Date.now);
-  const adaptive = useMemo(() => {
-    if (mode !== 'adaptive') return { dueLeft: false, dueAtStart: false };
-    const st = useSessionStore.getState();
-    const asked = new Set([...sessionResults.keys()].map((n) => st.items[n] && cardKey(st.items[n])));
-    const now = openedAt;
-    const dueLeft = (st.lectures ?? [courseId]).some((id) => {
-      const c = id === courseId ? course : useCoursesStore.getState().courses[id];
-      if (!c) return false;
-      const progress = useProgressStore.getState().getProgress(id);
-      return buildSessionItems(c, 'review', { progress, now, exam: examRule(c, progress, now), minutes: Infinity }).some(
-        (i) => !asked.has(st.lectures ? `${id}\u0000${i.id}` : i.id),
-      );
-    });
-    // Whether anything was due when the sitting began, from the progress it
-    // began with: only then is "everything due is done" news.
-    const dueAtStart = (st.lectures ?? [courseId]).some((id) => {
-      const c = id === courseId ? course : useCoursesStore.getState().courses[id];
-      const progress = st.startByCourse[id] ?? {};
-      return !!c && buildSessionItems(c, 'review', { progress, now, exam: examRule(c, progress, now), minutes: Infinity }).length > 0;
-    });
-    return { dueLeft, dueAtStart };
-    // Recomputed after every answer; the course and mode are fixed for a sitting.
+  const sessionUnsure = useSessionStore((s) => s.unsure);
+  const adaptivePool = useSessionStore((s) => s.adaptivePool);
+  const cover = useMemo(
+    () => (mode === 'adaptive' ? adaptiveCoverage() : null),
+    // Recomputed after every answer (and Not sure, and a card set aside).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionResults, mode]);
+    [sessionResults, sessionUnsure, adaptivePool, mode],
+  );
   // Subscribed, so the step line's switch follows the section's choice.
   const sectionQuestionsFirst = useLearnStore((s) => (current ? s.startedQuestionsFirst(lectureOf(current, courseId), current._sectionId) : false));
   const questionUp = !pause && !!current && QUESTION_TYPES.has(current.type) && !answeredIndices.has(index);
@@ -344,6 +326,9 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     // Opening a sitting right after another saved the last sitting's card as
     // this lecture's bookmark, losing its Continue (shakedown, 2026-11-29).
     if (storeCourseId !== courseId || storeMode !== mode) return;
+    // The adaptive quiz never resumes from a card (it re-plans each sitting),
+    // so it must not take the place of this lecture's Learn bookmark.
+    if (mode === 'adaptive') return;
     // A mixed sitting keeps its bookmark in the lecture it was opened in, as
     // any sitting does (so it never takes the place of another lecture's own
     // bookmark), and notes which lecture the card is from.
@@ -709,6 +694,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
         mixedClass={mixedClass}
         appointment={appointment}
         moreDue={moreDue}
+        adaptiveChange={mode === 'adaptive' && useSessionStore.getState().adaptiveStart ? { before: useSessionStore.getState().adaptiveStart!, after: adaptiveCoverage() } : null}
         nextPractice={nextPractice}
         nextSection={nextSection}
         nextCourse={nextCourse}
@@ -753,7 +739,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
                 {deck.toGo} to go
               </>
             ) : mode === 'adaptive' ? (
-              index + 1
+              `question ${index + 1}`
             ) : mode === 'learn' || mode === 'today' ? (
               partCount(items, index, course)
             ) : (
@@ -775,7 +761,9 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
           accent bar was the last painted surface in the app and read as a
           browser download bar; a hairline whose left portion is struck in
           full ink says the same thing in the page's own voice. */}
-      <div className="mb-4 h-px w-full bg-border-strong">
+      {/* The adaptive quiz has no end to measure against: its own bar below
+          shows the cards chosen, not asked / shaky / solid. */}
+      <div className={`mb-4 h-px w-full bg-border-strong ${mode === 'adaptive' ? 'invisible' : ''}`}>
         <div
           className="h-px w-full origin-left bg-text transition-transform duration-200 ease-out"
           style={{ transform: `scaleX(${(index + 1) / items.length})` }}
@@ -801,7 +789,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
       )}
 
       {mode === 'adaptive' && current && !pause && (
-        <AdaptiveBar dueDone={adaptive.dueAtStart && !adaptive.dueLeft} />
+        <AdaptiveBar cover={cover} onStop={() => useSessionStore.getState().finish()} />
       )}
       {(mode === 'learn' || mode === 'today') && current && !pause && (
         <StepLine

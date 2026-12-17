@@ -46,7 +46,12 @@ transcript or handwriting, where there is no printed text to quote). The page
 says where that passage is, unit included: `"slide 12"`, `"slides 12–13"`,
 `"page 4"`. The student checks the card against that slide, and the app looks
 the quote up there, so a quote that is not on its slide marks the card as
-untrustworthy. Write each card from its passage, not from memory of it: a
+untrustworthy. Write each card from its passage, not from memory of it.
+That is why `source_page` and `source_excerpt` come first in every item:
+know the idea the card is for and its weight (Quality bar, part 2), quote
+the passage that states that idea, and only then write the card from the
+quote. A fragment that means nothing alone ("linked to this distinction")
+is quoted with the line that says what it refers to. A
 card says what its passage says and no more, with the same direction of
 change, the same qualifier (always, usually, only), the same number and unit,
 about the same one of two similar things. If you cannot point to the
@@ -276,7 +281,11 @@ Capture:
   inventory. Include terms used in passing and terms inside figures and
   captions. A formula's symbols belong with the
   formula, not in the term list. Be thorough — this is the list people most
-  often truncate.
+  often truncate. Wherever you write afterwards (stems, options, notes,
+  figure labels, narration), use each term as the source writes it: a plain
+  gloss may go beside it once, never in its place ("unidirectional
+  (one-way) flow", not "one-way flow"; "sigmoid", not "S curve"). Where the
+  slide itself says the plain word, so do you.
 - **Every mechanism or process** with ordered steps or a causal chain.
 - **Every formula or equation**, plus what each symbol means and the units.
 - **Every worked example or calculation** performed in the source.
@@ -287,6 +296,11 @@ Capture:
 - **Every quantitative value** that carries meaning — a threshold, a typical
   range, a constant.
 - **Every note written by hand** beside a slide, with the slide it sits on.
+- **The forms of the student's example questions**, when they gave any
+  (past questions, a study guide, assignments), and roughly how often each
+  appears: for example a negated stem, a blank to fill, a "None of the
+  other options", five options, one-term options; for written ones, the
+  labelled parts and the marks. Pass 3 writes to this list.
 
 ### Pass 3 — Turn the inventory into items
 
@@ -352,6 +366,12 @@ idea's cards by its weight (Quality bar, part 2) and write them all; a
 figure's note, a section's arc or an explanation never stands in for a
 question on the same idea. A file with more to read and fewer questions has
 failed obligation 2, however good its notes.
+
+**Say each thing once.** The lecture's and the sections' `builds_to`, the
+explanations and the figures' `why` are read one after another, so each
+says what the others do not. A list or a sequence is told once, where it
+teaches best; elsewhere say what it means or where it leads, not the list
+again.
 
 **The lecture's `builds_to`**, in `metadata`: one to three sentences on the
 thread that joins its sections, as a teacher says at the start where the hour
@@ -495,7 +515,7 @@ out item counts and totals as well; the app counts.
 {
   "schema_version": "1.0",
   "metadata": {
-    "title": string,               // required
+    "title": string,               // required: "Lecture N: <topic>" when the lecture has a number (the slides' or the student's), else the topic; every lecture of a class in this one pattern
     "course_code": string?,        // e.g. "BIOC 301": letters, a space, the number
     "subject": string?,            // e.g. "Biochemistry"
     "description": string?,
@@ -536,10 +556,11 @@ with the same section ids — never the course again from the start.
 Mirror the structure of the source material in your sections — if the notes
 have chapters/lectures/weeks/topics, each becomes a section, in that order.
 
-When the source numbers its slides or pages, give each section its
-`source_range`, with the unit: `"slides 12–18"`, `"pages 4–6"`, in at
+When the source's slides or pages can be numbered, give each section its
+`source_range` in the same numbers as `source_page` (slides, not PDF
+pages, where there are slides), with the unit: `"slides 12–18"`, in at
 most 60 characters. With several source files, name each file once, in
-short: `"Set 19 notes, pp. 2–9"`, not every file and every page. Students
+short: `"Set 19 notes, slides 2–9"`, not every file and every slide. Students
 read that part of their own slides and then answer the section's questions
 from memory, so the range must cover exactly the slides the section's items
 come from. Leave it out when the source has no numbers; never guess one.
@@ -551,9 +572,13 @@ Every item, of any type, carries these common fields:
 - `type` (required) — one of `mcq` | `multi` | `flashcard` | `definition` | `explain` | `example` | `problem` | `graphic`
 - `source_excerpt` (string, **required**) — see obligation 1
 - `source_page` (string, **required** when the source numbers its slides or
-  pages) — where the excerpt is, unit included: `"slide 12"`. Use the
-  numbers of the file the student opens (a page that holds two slides is
-  one page), and name the file when there are several: `"Part 2, page 3"`
+  pages) — where the excerpt is, unit included: `"slide 12"`. Cite the
+  slide, not the PDF page: its printed number, or, unnumbered, its place
+  counted from the first slide, top to bottom where a page holds several
+  (the second slide on page 3 of a two-per-page handout is slide 6). Use
+  pages only for a source without slides (a textbook, typed notes). Name
+  the file when there are several: `"Part 2, slide 14"`. Slides stacked on
+  one page are the upper and the lower, never "left" and "right"
 - `difficulty` (`"easy" | "medium" | "hard"`, optional but strongly encouraged)
 - `tags` (string[], optional) — consistent keywords for later filtering; reuse
   the same tag spelling across items instead of inventing near-duplicates.
@@ -561,7 +586,11 @@ Every item, of any type, carries these common fields:
   (Quality bar, part 6)
 - `on_figure` (string, optional) — on a multiple-choice question about a
   drawn figure (it reads the figure's pattern, a part's place, a line's
-  shape), the figure's `id`; the app draws the figure above the question
+  shape), the figure's `id`; the app draws the figure above the question,
+  its labels showing and its title hidden until the answer. Only where the
+  answer has to be read off the figure, never where a label states it (a
+  figure labelled "1st inhalation … 2nd exhalation" answers "how many
+  breaths?"): ask that one without the figure
 
 ### Item types
 
@@ -588,19 +617,22 @@ questions has left tools unused; a type forced onto an idea it does not fit
 teaches less than the plain question would.
 
 **Example questions from the student set the style.** Past questions, a
-study guide or assignments show what this class's exam asks: write
-questions of the same types and style (their format, their labelled parts
-and mark split, how their options are built), on the topics they cover and
-on the others the same kind of question would reach, with the types this
-app has.
+study guide or assignments show what this class's exam asks. Use the forms
+you listed in Pass 2 about as often as the examples do, so most of the
+lecture's questions look like the exam's (a blank goes in the stem as
+"____"; a negated stem has NOT or EXCEPT in capitals), on the topics the
+examples cover and on the others the same kind of question would reach,
+with the types this app has. The harder questions that join ideas (Quality
+bar, part 3, point 7) come on top, in the same forms where they fit. A form
+the examples never use is not banned, only rarer.
 
 **`mcq`** — one question, four options (five at most, where a fifth earns
 its place), one correct answer.
 ```
-{ "id", "type": "mcq", "question", "options": [4 or 5 strings],
+{ "id", "type": "mcq", "source_page", "source_excerpt", "question", "options": [4 or 5 strings],
   "correct_index": 0-based, "explanation",
   "distractor_rationale": [one per option],   // required — see quality bar below
-  "difficulty", "tags", "source_excerpt", "source_page" }
+  "difficulty", "tags" }
 ```
 The app shuffles the options at every showing, so where you put the right
 one does not matter. `correct_index` is **0-based** — `0` means the first
@@ -627,7 +659,8 @@ option.
   a mammal's red blood cell NOT have?"). The answer may be All, one option,
   or None where both are offered.
 - Each is the answer about half the times it appears, so it is never a safe
-  guess, and the two appear in no more than about one MCQ in eight. Both
+  guess. The two appear about as often as in the student's example
+  questions, or, with no examples, in no more than about one MCQ in eight. Both
   together only in a five-option question. Their difficulty is what the
   question asks, as for any MCQ (Quality bar, part 3).
 - An option that bundles content ("Both glycolysis and the Krebs cycle") is
@@ -637,10 +670,10 @@ option.
 **`multi`** — select all that apply: one question, four to six
 statements, any number of them true.
 ```
-{ "id", "type": "multi", "question", "options": [4–6 statements],
+{ "id", "type": "multi", "source_page", "source_excerpt", "question", "options": [4–6 statements],
   "correct": [0-based indices of every true statement], "explanation",
   "option_rationale": [one per option],
-  "difficulty", "tags", "source_excerpt", "source_page" }
+  "difficulty", "tags" }
 ```
 Write one where an idea has several things true of it that a student
 could confuse: the properties of one structure, what a mechanism does and
@@ -668,11 +701,18 @@ statement is or is not one to tick. Use it where what something does not
 do is the point, not to vary for its own sake. No statement points at the
 others ("all of the above", "both 1 and 3"): each is judged on its own.
 
-**`flashcard`** — one atomic fact, front as a question/prompt (not just a bare term).
+**`flashcard`** — one question, one fact, front as a question/prompt (not just a bare term).
 ```
-{ "id", "type": "flashcard", "front", "back", "hint"?,
-  "difficulty", "tags", "source_excerpt", "source_page" }
+{ "id", "type": "flashcard", "source_page", "source_excerpt", "front", "back", "hint"?,
+  "difficulty", "tags" }
 ```
+The point its passage makes decides the card. A naming point ("at this stage
+it is called X, not Y") is a `definition`, never a "why is it called…"
+card. A fact is asked as that fact. Ask "why" only where the passage gives a
+reason that is more than the fact said again: if the back would restate the
+front, ask what or how instead. The front asks one thing, in the plain words
+of an exam (never two joined, "… and why does it matter?"); the back answers
+exactly that, and its quote says so.
 **A written flashcard** has its `back` as numbered points, "(1) … (2) …",
 and is tagged `short-answer` (or `long-answer`). The app asks it as "Write
 the answer" and the student ticks each point they made: the hardest and
@@ -680,7 +720,9 @@ slowest card. Unless the student's example questions ask for written
 answers (above), write one only for a key idea the lecture itself explains in connected points (the steps of a
 mechanism, the two sides of a comparison, reasons each with its because),
 only where other items teach each point first, and usually no more than one
-or two in a section. Each point is a full sentence that carries its reason, never a
+or two in a section. When the examples ask to describe a study (what was
+done, what was found, what it is evidence for), each study the lecture
+teaches gets one written card in that format. Each point is a full sentence that carries its reason, never a
 bare word. Never write one for a list of names or examples ("give three
 sources of…"): a list is tested by an MCQ that tells its members from
 near-misses, or each member where it is taught.
@@ -710,9 +752,9 @@ a sentence.
 
 **`definition`** — a term and its precise meaning, faithful to the source's own phrasing.
 ```
-{ "id", "type": "definition", "term", "definition", "example_sentence"?,
+{ "id", "type": "definition", "source_page", "source_excerpt", "term", "definition", "example_sentence"?,
   "related_terms": string[]?, "also_known_as": string[]?,
-  "difficulty", "tags", "source_excerpt", "source_page" }
+  "difficulty", "tags" }
 ```
 The app turns every definition into a question — it shows the definition and
 the student types the term — so write the `definition` so that it identifies
@@ -980,11 +1022,15 @@ one has a stated result, is a `flow` with what-ifs.
   signal across a trial) is a `process`.
 - **Compare** where the slides set things against each other on the same
   properties; a row whose values are all the same is shown as shared, so the
-  rows that differ are the lesson.
+  rows that differ are the lesson. A table on a slide is most often a
+  summary to read, not a grid to memorise: no question asks for one cell
+  back. Its questions ask what a difference means (which of the things a
+  case is, why they differ, what follows from it), and only for rows the
+  slides' text or the teacher stresses. Mark it `know` only then.
 
 The app asks a few questions on a figure itself, from what you gave it
 (each what-if's consequence, a model's `predict`, which phase a moment is
-in, a row that tells compared things apart, a mechanism's arrows to push,
+in, a mechanism's arrows to push,
 a chain a `joins` entry names, a study's predicted pattern and the account
 its results support), so give these where the slides state them. From the
 figure alone it also has the student put a pathway's names back in place
@@ -1059,6 +1105,7 @@ Never write "one of every type because it can".
 | **Key** | A stated objective; flagged, repeated or emphasised; what later slides build on or come back to; a formula, mechanism or comparison; what the student says their teacher stressed | 3 to 5, **each from a different side** (list below) |
 | **Supporting** | Explained once and used once | 1 or 2 |
 | **Background** | Taught in passing, or common ground the course repeats in every lecture (what a cell membrane is, what diffusion is) | The definition only, or one card |
+| **Scene-setting** | Said to set the scene, not to be learned: the history of an idea and who held which view, a number given for perspective, how a study or mission was run, why something is hard to study, an aside to the class | No cards of its own: use it where it frames what is learned (an `explain`, a `builds_to`, a figure's `why`). Cards only where later slides come back to it, the teacher notes stress it, or the example questions ask that kind of thing |
 | **Illustration detail** | A value, name or label that only belongs to how one worked example, figure or table was drawn (not a pathway, step or value the lecture teaches; see part 3) | None, unless the source or the teacher notes say it must be known |
 
 The sides of an idea, one card each:
@@ -1235,7 +1282,10 @@ wrong thing. For every MCQ:
     the right one, the one it is most often confused with (the other
     pathway, the other half of a pair, the region one step along);
   - the **reversal**: the right fact turned round (raises for lowers,
-    inside for outside, cause for effect, before for after);
+    inside for outside, cause for effect, before for after). Only where
+    the stem makes the direction matter ("A compared with B",
+    "earliest first", "which rises"), so the turned option
+    is false by the source and not the same statement read the other way;
   - the **qualifier swap**: the right statement with the one word that
     limits it changed (never for rarely, only for mostly, all for some,
     always for often, one for several). Where the source turns on such a
@@ -1270,13 +1320,14 @@ wrong thing. For every MCQ:
   could they…?"): the right answer becomes two facts glued together, a wrong
   option can fail on either half, and a student who knows one half is
   marked as knowing neither. Ask the second in its own MCQ.
-- Fill `distractor_rationale` with one short phrase per wrong option: the
-  belief that leads a student to pick it, and why it is wrong ("picked by a
-  student who thinks enzymes are used up; they are not"), about the
-  subject: what is wrong with it, never only that the source does not say
-  it ("not described as…" teaches nothing). If you can't write a real
-  rationale for an option, or name no belief that picks it, replace that
-  option: it is not a good distractor.
+- Fill `distractor_rationale` with one sentence per wrong option, spoken to
+  the student who just picked it: what is actually true, and the detail that
+  tells it from the right answer ("Enzymes come out of the reaction
+  unchanged, so the same molecule keeps working; it is the substrate that
+  runs out."). It teaches, never diagnoses the student ("Picked by a student
+  who…"), and is never only that the source does not say it ("not
+  described as…" teaches nothing). If you can't say what is wrong with an
+  option by the source, replace that option: it is not a good distractor.
 - `explanation` says **why** the correct answer is right: the reason, the
   mechanism or the step that makes it so, grounded in the source, so a
   student who guessed now understands it. Never the question or the right
@@ -1322,7 +1373,8 @@ both produce items that are perfectly grounded and still worthless:
 
 - A stem that cites the source — "according to the notes", "on the Water
   Transport slide", "which two share a row of the table", or the
-  softer "shown", "listed for", "given in the lecture". The cue will not
+  softer "shown", "listed for", "given in the lecture", "what does the
+  lecture predict". The cue will not
   exist in the exam, and the last of those tests typesetting.
 - A stem built by bolting an interrogative onto the source sentence —
   "Sap travels up the stem how?" from a source reading "Travels up stem,

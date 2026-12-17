@@ -820,8 +820,8 @@ describe('session store: a select-all question', () => {
   });
 });
 
-describe('the adaptive quiz keeps going (the owner, 2026-11-22)', () => {
-  it('plans the next ten before the last run out, never repeating a card, and re-asks a miss a few cards on', async () => {
+describe('the adaptive quiz (the owner, 2026-12-14)', () => {
+  it('quizzes a lecture never studied, picks one at a time, and re-asks a miss after a few others', async () => {
     const { useCoursesStore } = await import('./courses');
     const c = {
       schema_version: '1.0',
@@ -829,23 +829,28 @@ describe('the adaptive quiz keeps going (the owner, 2026-11-22)', () => {
       sections: [{ id: 's1', title: 'One', items: Array.from({ length: 25 }, (_, i) => mcq(`q${i}`, `Q${i}?`)) }],
     } as Course;
     useCoursesStore.setState({ courses: { quiz: c } });
-    // The section has been met (one card answered, held well), so its new cards are drawn on.
-    useProgressStore.setState({ byCourse: { quiz: { q24: { got: 2, missed: 0, lastSeen: Date.now() - 3_600_000, stability: 30 } } } });
+    // Never studied: the quiz still starts.
+    useProgressStore.setState({ byCourse: {} });
     const s = () => useSessionStore.getState();
     s().init('quiz', c, 'adaptive');
-    expect(s().items).toHaveLength(10);
+    expect(s().items).toHaveLength(1);
+    expect(s().hasNext()).toBe(true);
     const missedId = s().current()!.id;
     s().record(false);
-    // The miss comes back a few cards on.
-    const again = s().items.findIndex((i, n) => n > s().index && i.id === missedId);
-    expect(again - s().index).toBeGreaterThanOrEqual(3);
-    for (let n = 0; n < 9; n++) {
-      s().next();
+    // Nothing planned ahead to re-order: the miss is not queued...
+    expect(s().items).toHaveLength(1);
+    const seen: string[] = [missedId];
+    for (let n = 0; n < 6; n++) {
+      expect(s().next()).toBe(true);
+      seen.push(s().current()!.id);
       s().record(true);
     }
-    expect(s().items.length).toBeGreaterThan(11);
-    const firstAsks = s().items.filter((i) => !i._again).map((i) => i.id);
-    expect(new Set(firstAsks).size).toBe(firstAsks.length);
+    // ...and comes back after four others, counted as asked again.
+    const back = seen.indexOf(missedId, 1);
+    expect(back).toBe(5);
+    expect(s().items[back]._again).toBe(1);
+    // The tally counts first attempts: one miss, five right.
+    expect(s().score).toEqual({ got: 5, missed: 1 });
   });
 });
 

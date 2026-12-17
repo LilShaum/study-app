@@ -160,7 +160,7 @@ function ChoiceCard({ item: written, onAnswered, onUnsure, keyboardEnabled = fal
   return (
     <div className={FRAME[frame]}>
       <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-3">
-        {chain ? 'Across diagrams' : 'Multiple Choice'}
+        {chain ? 'Across diagrams' : figure ? 'On a diagram' : 'Multiple Choice'}
         <DifficultyBadge difficulty={item.difficulty} />
       </div>
       <div className="prose-set mb-4 text-heading text-text"><RichText text={item.question} /></div>

@@ -28,6 +28,15 @@ if [ -f "$CLAUDE_PROJECT_DIR/docs/ASKS.md" ]; then
     }'
 fi
 
+# The lessons from past misses, one rule each, so every session starts with
+# them (docs/LESSONS.md; read an entry's detail before work it bears on, and
+# add one after any correction).
+if [ -f "$CLAUDE_PROJECT_DIR/docs/LESSONS.md" ]; then
+  echo
+  echo "Lessons from past misses (docs/LESSONS.md; add one after any correction):"
+  grep -E '^### ' "$CLAUDE_PROJECT_DIR/docs/LESSONS.md" | sed -E 's/^### ([0-9-]+) · Rule: /- /' || true
+fi
+
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   exit 0
 fi

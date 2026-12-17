@@ -2,12 +2,12 @@ import type { GraphicItem, McqItem } from '@/schema/course';
 import { stallLink, stallQuestion } from './stall';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
-import { canFill, canRebuild, fillRows, narrowTarget, rebuildBlanks, sketchProcess } from './modes';
+import { canRebuild, rebuildBlanks, sketchProcess } from './modes';
 import { statedPeriod, wordsAbout } from './reading';
 import { canTrace, traceCut, traceQuestion } from './trace';
 import { pushQuestion } from './signs';
 import { asDecisionTree } from '@/lib/lecture/diagram';
-import { amountRows, axisOf, fmt, lower, rankOf, showAmount, trends, type Trend } from './amounts';
+import { lower } from './amounts';
 
 /**
  * Questions asked ON a figure, made by the app from the figure itself
@@ -19,8 +19,8 @@ import { amountRows, axisOf, fmt, lower, rankOf, showAmount, trends, type Trend 
  * Each is an ordinary multiple-choice question (so every mode, the
  * schedule, "I don't know" and "not sure" already work on it) with a
  * `figure` that says what to draw and how. Made only from what the lecture
- * stated: a what-if's consequence, a phase's name, a model's prediction, a
- * comparison's cell. Nothing here is invented, so a figure the generator
+ * stated: a what-if's consequence, a phase's name, a model's prediction.
+ * Nothing here is invented, so a figure the generator
  * gave nothing to ask about gets no question.
  */
 
@@ -31,10 +31,6 @@ export type FigureAsk =
   | { kind: 'whatif'; index: number }
   /** A process stopped at a moment, its phases unnamed: which phase is it? */
   | { kind: 'phase'; at: number }
-  /** A comparison with the rows that tell its things apart emptied, to fill back in (lib/figures/modes). */
-  | { kind: 'fill'; rows: number[] }
-  /** A comparison's thing named from a few of its values (lib/figures/modes narrowClues). */
-  | { kind: 'narrow'; col: number; clues: number[] }
   /** A mechanism: the student pushes the arrows, step by step, and the engine marks them. */
   | { kind: 'arrows' }
   /** A study's results: predict the pattern before the data appear. */
@@ -51,12 +47,6 @@ export type FigureAsk =
   | { kind: 'push'; from: string; dir: 1 | -1; ask: string[]; whatIf?: number }
   /** A chain or ring of steps with one blocked: tap where it gets stuck, then watch it run to the block (lib/figures/stall). */
   | { kind: 'stall'; link: string }
-  /** A table's things put in order of one amount, then seen on its scale (lib/figures/amounts). */
-  | { kind: 'order'; row: number; rank: number[] }
-  /** Which way an amount goes along the table's axis, and how fast when it is a clean law. */
-  | { kind: 'trend'; row: number }
-  /** The one thing out of line with an amount's pattern along the axis. */
-  | { kind: 'odd'; row: number }
   /** A question the generator wrote about a figure (`on_figure`): the figure shown as it is. */
   | { kind: 'shown' };
 
@@ -68,7 +58,7 @@ export type FigureMcq = McqItem & {
 export const isFigureMcq = (item: unknown): item is FigureMcq => !!item && typeof item === 'object' && 'figure' in item && (item as { type?: unknown }).type === 'mcq';
 
 /** What is done on the figure itself rather than picked from options: drawn, placed, filled, ordered, traced, pushed. */
-const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'sketch', 'fill', 'order', 'trace', 'push', 'stall'];
+const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'sketch', 'trace', 'push', 'stall'];
 
 /**
  * A task done on a figure, not a multiple-choice question: its own kind
@@ -114,90 +104,25 @@ function withAnswer(right: string, wrong: string[]): { options: string[]; correc
   return others.length >= 1 ? { options: [right, ...others], correct_index: 0 } : null;
 }
 
-/** Which clue rules out which: "Speed: Fastest rules out A-beta, A-delta and C." */
-function narrowWhy(d: Extract<Diagram, { kind: 'compare' }>, { col, clues }: { col: number; clues: number[] }): string {
-  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-  let left = d.columns.map((_, i) => i).filter((i) => i !== col);
-  const parts: string[] = [];
-  for (const r of clues) {
-    const row = d.rows[r];
-    const out = left.filter((i) => !same(row.values[i] ?? '', row.values[col] ?? ''));
-    if (!out.length) continue;
-    left = left.filter((i) => !out.includes(i));
-    const names = out.map((i) => d.columns[i].label);
-    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
-    parts.push(`${row.label}: ${row.values[col]} rules out ${list}.`);
-  }
-  return `${parts.join(' ')} That leaves ${d.columns[col].label}.`;
-}
-
-
-/** How an amount goes as the axis increases, in words a student would choose between. */
-function trendOptions(t: Trend): { right: string; wrong: string[]; why: string } {
-  const x = lower(t.axis.label);
-  const y = lower(t.y.label);
-  const twice = `twice the ${x}`;
-  const first = t.along[0];
-  const last = t.along[t.along.length - 1];
-  const span = `${showAmount(t.y.values[first])} at the lowest ${x} to ${showAmount(t.y.values[last])} at the highest`;
-  if (t.law) {
-    const laws: Record<string, string> = {
-      '1': `It grows in step: ${twice}, twice the ${y}`,
-      '2': `It grows with the square: ${twice}, four times the ${y}`,
-      '-1': `It falls in step: ${twice}, half the ${y}`,
-      '-2': `It falls with the square: ${twice}, a quarter of the ${y}`,
-    };
-    const rises = t.law.power > 0;
-    const right = laws[String(t.law.power)];
-    const wrong = [rises ? laws[t.law.power === 1 ? '2' : '1'] : laws[t.law.power === -1 ? '-2' : '-1'], rises ? 'It grows, but more slowly than in step' : 'It falls, but more slowly than in step', rises ? 'It falls' : 'It grows'];
-    const unit = t.y.unit && t.axis.row?.unit ? ` (about ${fmt(Number((t.law.per ?? 0).toPrecision(2)))} ${t.y.unit} for each ${t.axis.row.unit})` : '';
-    const why = t.law.power === 1 ? `Divide each ${y} by its ${x} and you get the same number every time${unit}, so the two grow in step.` : `It goes from ${span}, and every step fits ${right.split(': ')[1]}.`;
-    return { right, wrong, why };
-  }
-  const right = t.dir === 'rises' ? 'It rises' : 'It falls';
-  return { right, wrong: [t.dir === 'rises' ? 'It falls' : 'It rises', 'It stays about the same', t.dir === 'rises' ? 'It falls, then rises' : 'It rises, then falls'], why: `It goes from ${span}, ${t.dir === 'rises' ? 'higher' : 'lower'} at every step.` };
-}
-
-/** The amount questions on a table (lib/figures/amounts): out of line, which way, in order. */
-function amountQuestions(g: GraphicItem, d: Extract<Diagram, { kind: 'compare' }>): FigureMcq[] {
-  const out: FigureMcq[] = [];
-  const pattern = trends(d);
-  const odd = pattern.find((t) => t.odd);
-  if (odd?.odd) {
-    const { col, before } = odd.odd;
-    const x = lower(odd.axis.label);
-    const y = odd.y.label;
-    const more = odd.dir === 'falls' ? 'higher' : 'lower';
-    const options = odd.along.slice(1).map((c) => d.columns[c].label);
-    out.push({
-      ...base(g, d, { kind: 'odd', row: odd.y.row }, `odd-${odd.y.row}`),
-      difficulty: 'hard',
-      question: `${y} ${odd.dir} as ${x} increases, except for one. Which one is ${more} than the one before it?`,
-      options,
-      correct_index: options.indexOf(d.columns[col].label),
-      explanation: `${d.columns[col].label} (${showAmount(odd.y.values[col])}) is ${more} than ${d.columns[before].label} (${showAmount(odd.y.values[before])}), though it comes after it in ${x}. Every other step ${odd.dir === 'falls' ? 'falls' : 'rises'}.`,
-    });
-  }
-  const steady = pattern.find((t) => !t.odd);
-  if (steady) {
-    const o = trendOptions(steady);
-    const opts = withAnswer(o.right, o.wrong);
-    if (opts) out.push({ ...base(g, d, { kind: 'trend', row: steady.y.row }, `trend-${steady.y.row}`), question: `As ${lower(steady.axis.label)} increases, what does ${lower(steady.y.label)} do?`, ...opts, explanation: o.why });
-  }
-  if (d.columns.length >= 3) {
-    const axisRow = axisOf(d)?.row?.row;
-    const spread = (a: ReturnType<typeof amountRows>[number]) => Math.max(...a.values.map((v) => v.hi)) / Math.max(1e-12, Math.min(...a.values.map((v) => v.lo)));
-    const rows = amountRows(d).filter((a) => rankOf(a));
-    const pick = [...(rows.some((a) => a.row !== axisRow) ? rows.filter((a) => a.row !== axisRow) : rows)].sort((a, b) => spread(b) - spread(a))[0];
-    if (pick) {
-      // Done on the figure; the options only let every mode treat it as a question.
-      out.push({ ...base(g, d, { kind: 'order', row: pick.row, rank: rankOf(pick)! }, `order-${pick.row}`), question: `Put them in order of ${lower(pick.label)}, lowest first.`, options: ['Right', 'Not right'], correct_index: 0 });
-    }
-  }
-  return out;
-}
+/**
+ * Kept per figure: every count of what is scored (lib/progress/scored) asks
+ * for these, and the library asks for every lecture's on each visit, so each
+ * figure was read and its questions written again hundreds of times
+ * (2026-12-15, PC lag). Lectures are never changed in place, so a figure
+ * object always has the same questions; a changed figure is a new object.
+ */
+const QUESTIONS = new WeakMap<GraphicItem, FigureMcq[]>();
 
 export function figureQuestions(g: GraphicItem): FigureMcq[] {
+  let kept = QUESTIONS.get(g);
+  if (!kept) {
+    kept = writeFigureQuestions(g);
+    QUESTIONS.set(g, kept);
+  }
+  return kept;
+}
+
+function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
   // A figure only there to paint the picture is not asked about.
   if (g.purpose === 'picture' || g.set_aside) return [];
   const diagram = normalizeDiagram(g.diagram);
@@ -287,28 +212,9 @@ export function figureQuestions(g: GraphicItem): FigureMcq[] {
     });
   }
 
-  // A table's amounts come first: what they show (a pattern, its exception, how far apart they are) is
-  // what a table of numbers is drawn for, and words-only tables still get filling in and which-one-is-it.
-  if (diagram.kind === 'compare') out.push(...amountQuestions(g, diagram));
-
-  if (diagram.kind === 'compare' && canFill(diagram)) {
-    // The table itself is the question: one cell asked at a time, with its
-    // row read out in a sentence, was vague and repeated the cards (owner,
-    // 2026-12-07). Done on the figure; the options only let every mode treat it as a question.
-    out.push({ ...base(g, diagram, { kind: 'fill', rows: fillRows(diagram) }, 'fill'), question: 'Fill in the table.', options: ['Right', 'Not right'], correct_index: 0 });
-  }
-  const narrow = diagram.kind === 'compare' ? narrowTarget(diagram) : null;
-  if (diagram.kind === 'compare' && narrow) {
-    // The table read the other way: from what a thing is like to which thing it is.
-    const clues = narrow.clues.map((r) => `${diagram.rows[r].label}: ${diagram.rows[r].values[narrow.col]}`).join('; ');
-    out.push({
-      ...base(g, diagram, { kind: 'narrow', ...narrow }, 'narrow'),
-      question: `Which one is it? ${clues}`,
-      options: diagram.columns.map((c) => c.label),
-      correct_index: narrow.col,
-      explanation: narrowWhy(diagram, narrow),
-    });
-  }
+  // A comparison table gets no questions of its own: asking one cell back is
+  // memorising a grid (owner, 2026-12-12). Questions the generator writes on it
+  // (`on_figure`) ask what a difference means.
 
   if (diagram.kind === 'mechanism') {
     // Drawn, not chosen: the options are only there so every mode can treat it as a question.

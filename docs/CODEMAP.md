@@ -28,7 +28,7 @@ The root layout and the error screen.
 One component per screen (the hash route it serves is in src/router.tsx).
 
 - `AccountRoute.tsx`: Wide enough for a whole year of weeks at a readable size.
-- `ClassRoute.tsx`: How far into a lecture the student is: never opened, partway, every item answered once.
+- `ClassRoute.tsx`: "I–III, V, part of VI": the lectures an exam covers, by their numbers on this page.
 - `CourseRoute.tsx`: The lecture page: its tree, sections, and the ways to study it.
 - `DiagramsRoute.tsx`: Lectures whose row of sections has already shown it moves, this visit.
 - `GlossaryRoute.tsx`: The glossary page: every term in a lecture, indexed by letter and searchable.
@@ -106,6 +106,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
 - `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/sessions/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
+- `InteractiveFigure.tsx`: A hand-built interactive figure (schema/diagram InteractiveDiagram), drawn by the figure gallery's engine into a box the engine owns.
 - `ItemRenderer.tsx`: Picks the right card for an item by its type.
 - `McqCard.tsx`: Shows a multiple choice question, shuffles the options, and marks the pick with its reasons.
 - `MechanismFigure.tsx`: A mechanism where it is read or browsed: stepped through with its arrows, and, where the figure is live, "Push the arrows yourself" to draw them.
@@ -133,7 +134,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 
 The study screen: the card session, browsing, the rail and glossary.
 
-- `AdaptiveBar.tsx`: The adaptive quiz's line above the card (docs/proposals/zen.md): the note once everything that was due at the start is done.
+- `AdaptiveBar.tsx`: The adaptive quiz's line above the card (docs/proposals/zen.md, the rebuild of 2026-12-14): how the cards the student chose stand, after every answer.
 - `BrowseItem.tsx`: The form without its own box: inside a sheet the sheet is the page.
 - `BrowseSession.tsx`: Browse mode: every item of a lecture in order, with section navigation, editable in place.
 - `cardHelpers.ts`: What the card session works out about a card: when it comes back, its explanation, a short name for it.
@@ -161,7 +162,7 @@ Zustand stores: lectures, progress, the study log, settings. Everything saved on
 - `progress.ts`: Records, per item, how often the student got it right or wrong and the memory state behind it.
 - `reminders.ts`: What the student wants to be reminded of (docs/proposals/notifications.md).
 - `resume.ts`: Stores a bookmark per course so Continue returns to where each study mode left off.
-- `session.ts`: The adaptive quiz plans its next window when this few cards are left.
+- `session.ts`: When the current card was put in front of the student.
 - `studyLog.ts`: What studying actually looks like on this device: how long cards take, and how answers go after a gap.
 - `syncMeta.ts`: When each course was last changed or deleted on this device, for sync.
 - `theme.ts`: The store for light or dark mode, or following the operating system.
@@ -199,6 +200,7 @@ When things come back: the memory model, Today and its minutes, exams, reminders
 
 What a sitting asks and in what order: Learn steps, Practice, the practice test, mixed lectures.
 
+- `adaptivePick.ts`: The adaptive quiz's engine (docs/proposals/zen.md, "2026-12-14: the rebuild").
 - `buildSessionItems.ts`: Builds the list of cards for a sitting in each study mode: Learn, Practice, Review, Today and the rest.
 - `learnSteps.ts`: Learn, in steps.
 - `mixLectures.ts`: One lecture's practice list, as its own session would ask it.
@@ -224,6 +226,7 @@ How far along a student is: per section and per lecture, the heatmap, classes an
 - `scored.ts`: The id a definition's typed-recall question is scored under.
 - `sectionMemory.ts`: How much of a section counts as learned, 0..1.
 - `sectionStats.ts`: Computes per-section progress (studied, got, missed, accuracy) from the stored item results.
+- `studied.ts`: How far into a lecture the student is, in words: "not started", "41% studied", "all studied".
 
 ## src/lib/grading/
 
@@ -322,6 +325,7 @@ Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motio
 
 - `crashGuard.ts`: A page that crashes on opening must not crash every time the app opens.
 - `followPointer.ts`: Follows one press until it lets go, wherever its element goes.
+- `inputModality.ts`: Whether the student last used a pointer (finger, mouse) or the keyboard, as `data-input` on <html>, for the one style that needs it.
 - `motion.ts`: Whether the reader has asked for less movement.
 - `plural.ts`: "1 card", "3 cards"; pass `pluralWord` where adding "s" is wrong.
 - `qrPath.ts`: One SVG path for a QR code: every dark module, offset by the quiet zone.
@@ -359,6 +363,7 @@ The study simulator (see .claude/skills/simulate and sim/FINDINGS.md).
 
 Command-line tools: screenshots, icons, course audit, this map.
 
+- `app-check.mjs`: Proves a change or a course file in the real app, the way the owner meets it: a phone (390 px, touch), light and dark, every way to study, several taps in a row in each, and a check of every screen for what a screenshot can hide.
 - `audit-course.mjs`: Audits a generated .study.json against the source material it claims to come from.
 - `calibrate-log.mjs`: Reads a real study log and measures what the simulator and the memory model only assume.
 - `code-map.mjs`: Writes docs/CODEMAP.md: every source file with the first sentence of its header comment, and every plan by title.
@@ -413,6 +418,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `prompt-rewrite.md`: The generator prompt, round of 2026-11-22: what the PSYC run taught
 - `settings.md`: A Settings place
 - `swipes.md`: Swipes in a sitting on a phone
+- `sync-rows.md`: Sync: a row per lecture
 - `terms.md`: The app's own words
 - `tree.md`: The tree: how it is grown, how it moves and speaks, how it looks
 - `trust.md`: Trusting a lecture the AI made

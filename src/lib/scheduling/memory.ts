@@ -208,6 +208,18 @@ export function isDueFor(r: ItemResult | undefined, now: number, examAt: number 
 export const CATCH_UP_HOURS = 3;
 
 /**
+ * The catch-up after a retry graded Hard: half as long. Hard and Got it both
+ * said "in 3 hours" on a card missed earlier in the sitting, so Hard meant
+ * nothing there (the owner, 2026-12-16: "Hard should come back sooner").
+ */
+export const CATCH_UP_HARD_HOURS = 1.5;
+
+/** How long after this record's latest answer its catch-up falls. */
+function catchUpHours(r: ItemResult | undefined): number {
+  return r?.lastHard ? CATCH_UP_HARD_HOURS : CATCH_UP_HOURS;
+}
+
+/**
  * A sitting, for telling a retry from a later look: answers within this of
  * the miss are the same sitting.
  */
@@ -227,7 +239,7 @@ export function missedThisSitting(r: ItemResult | undefined): boolean {
 
 export function catchUpDue(r: ItemResult | undefined, now: number): boolean {
   if (!missedThisSitting(r)) return false;
-  return now - r!.lastSeen! >= CATCH_UP_HOURS * 3_600_000;
+  return now - r!.lastSeen! >= catchUpHours(r) * 3_600_000;
 }
 
 /**
@@ -263,7 +275,7 @@ export function nextDueAt(r: ItemResult | undefined, now: number, examAt: number
   const s = stabilityOf(r);
   if (s == null) return null;
   let normal = r!.lastSeen! + -Math.log(DUE_BELOW) * s * personalScale * DAY_MS;
-  if (missedThisSitting(r)) normal = Math.min(normal, r!.lastSeen! + CATCH_UP_HOURS * 3_600_000);
+  if (missedThisSitting(r)) normal = Math.min(normal, r!.lastSeen! + catchUpHours(r) * 3_600_000);
   const latest = examReviewFrom(r, s * personalScale, now, examAt);
   return latest == null ? normal : Math.min(normal, latest);
 }

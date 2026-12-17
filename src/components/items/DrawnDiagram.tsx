@@ -13,6 +13,7 @@ import { canTrace } from '@/lib/figures/trace';
 import { TraceView } from './TraceView';
 import { canPush } from '@/lib/figures/signs';
 import { PushView } from './PushView';
+import { InteractiveFigure } from './InteractiveFigure';
 
 /**
  * A diagram the app draws from the generator's description
@@ -40,15 +41,16 @@ type Box = { x: number; y: number; w: number; h: number };
  * a what-if already tried, a process stopped at a moment with its phases
  * unnamed.
  */
-export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number>; /** A table: the answer's column and the rows that pinned it, marked once answered. */ mark?: { col: number; rows: number[] }; /** A table: only these rows, for a question that reads just them, so they sit together on a phone instead of screens apart. */ rows?: number[]; /** A table seen through one of its lenses (lib/figures/amounts): an amount row on a scale, or a pattern against the axis. */ lens?: { view: 'scale'; row: number; mark?: number; yours?: number[] } | { view: 'trend'; row: number; showOdd?: boolean } };
+export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** The text under a figure (a process's reading, a mechanism step's note) waits for the answer: it can state it. */ hideNotes?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number>; /** A table: the answer's column and the rows that pinned it, marked once answered. */ mark?: { col: number; rows: number[] }; /** A table: only these rows, for a question that reads just them, so they sit together on a phone instead of screens apart. */ rows?: number[]; /** A table seen through one of its lenses (lib/figures/amounts): an amount row on a scale, or a pattern against the axis. */ lens?: { view: 'scale'; row: number; mark?: number; yours?: number[] } | { view: 'trend'; row: number; showOdd?: boolean } };
 
 export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
+  if (diagram.kind === 'interactive') return <InteractiveFigure diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'compare') return <CompareLenses diagram={diagram} title={title} still={still} focus={focus} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;
-  if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} />;
+  if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} hideNotes={focus?.hideNotes} />;
   if (diagram.kind === 'results') return <ResultsView diagram={diagram} title={title} still={still} hidden={focus?.hideData} grow={focus?.grow} study={focus?.study} />;
-  if (diagram.kind === 'process') return <ProcessView diagram={diagram} title={title} still={still} at={focus?.at} hidePhases={focus?.hidePhases} />;
+  if (diagram.kind === 'process') return <ProcessView diagram={diagram} title={title} still={still} at={focus?.at} hidePhases={focus?.hidePhases} hideNotes={focus?.hideNotes} />;
   const tree = asDecisionTree(diagram);
   if (tree) {
     return <TreeView diagram={diagram} tree={tree} title={title} still={still} />;

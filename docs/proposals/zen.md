@@ -233,3 +233,63 @@ them all at once" as a request for one. The owner, 2026-11-25: it was "than", no
 marking as you go is easier than building a way to see every answer at once.
 Each answer is already marked as it is given, with its why and passage, so
 the list only repeated it, with less. It was built, shown, and taken out.
+
+## 2026-12-14: the rebuild
+
+The owner: the quiz only drew new cards from sections already met, which is
+"against the whole idea": it must work "regardless of what u have or havent
+done". And a first fix that taught before asking showed the point was missed:
+it is a quiz, never a lesson. Their restatement, approved: point it at any
+file and it asks at once; misses, shaky answers and unasked cards drive what
+comes next, and "still testing things you supposidly know".
+
+**Batches or one at a time.** The master prompt's batches came from a chat
+that had to write fifteen questions at once and mark them after (the owner,
+2026-12-14: "it was built around a lot of limitations we probably dont have
+rn"). The app can re-plan after every answer, so it does: a miss lands
+exactly four questions on, a run of misses stops new material at once, and
+there are no seams. The two risks of a pure stream (a card straight back, no
+mix) are covered by the gap rule and the one-in-four checks. Evidence:
+adaptive sequencing re-scored after each answer with an enforced gap (ARTS;
+Mettler, Massey & Kellman 2011) beat fixed schedules; relearning to two right
+answers across gaps (Rawson & Dunlosky 2011, successive relearning); a test
+before study helps when the answer follows (the pretesting effect, Kornell,
+Hays & Bjork 2009). The 2026-11-24 simulator result against cold quizzing
+does not count what a student learns from the answer shown after a miss, so
+it was not used to judge this.
+
+**Found in testing on the owner's BIOL files.** A student missing everything
+on an untouched lecture got the same four cards in a loop (the brake let
+nothing new in and re-asked misses early). Fixed: a card is parked after
+three misses in a sitting, and with the brake on the checks include what was
+got right earlier in the sitting; with nothing to check, a new card comes in
+rather than a miss asked early.
+
+Built: `lib/sessions/adaptivePick.ts`, the setup on the Practice page
+(`?for=adaptive`), the bar, Stop here. See EXPECTATIONS "Adaptive quiz".
+
+## 2026-12-15: rechecks that grow
+
+The owner, before cramming a final with it: rechecks of what was got right
+felt "too linear … should probably scale", and the quiz must not feel "stuck
+in mud"; not a cram setting, the way it should always work (cramming by
+spamming questions until they stick is where the idea came from). Changed:
+a card got right is rechecked at gaps that grow 2.5 times (15 then ~37
+questions for one put right after a miss or unsure, 25 then ~62 for one right
+first time), at most twice a sitting, after which the memory model takes it
+on a later day; and a check is never spent on a card held well and not due
+(before, the check slot fell back to "whatever is held least well" and to
+every card got right 12+ questions ago, oldest first, which re-asked known
+cards at a flat rate). Untouched sections were already open to it.
+
+Then (the owner, 2026-12-15): "there should be good churn on questions but
+still have the occasional test that scales … ADAPTIVE to the user … someone
+on fire will move through content with less frequent previous correct
+answers/topics retested whereas someone who struggles more will have the quiz
+adapt to be showing them more of what they should be focusing on". So the
+sitting's own accuracy drives three dials: recheck gaps scale by the card's
+section accuracy (0.5 + 1.5 x acc squared: x2 at all right, x0.5 at none);
+how often a check comes round (one in six at 85%+ over the last 12, one in
+three under 60%); and new cards are drawn more from the sections going worst.
+Misses keep their fixed 4 and 10: a miss is worth re-asking soon whoever
+missed it.
