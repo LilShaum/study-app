@@ -301,6 +301,7 @@ The tree and the sprig: how a lecture is drawn and how a section reads in its te
 
 Keeping and moving data: storage, backup, sync and share links, push, the app version, What is new.
 
+- `answerLog.ts`: Every answer, kept whole: the grading report's rework 5, "the answers are the truth" (docs/proposals/grade-2026-11-16.md).
 - `appUpdate.ts`: The commit this copy of the app was built from, short, for Help ("dev" locally).
 - `autoSync.ts`: Leaving the app more often than this does not sync again.
 - `backup.ts`: Everything this device has saved, as one file, and the way back in.
