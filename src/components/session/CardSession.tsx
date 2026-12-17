@@ -292,8 +292,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     // Continue, or a mode that picks up where it was left (store/resume resumesOnOpen).
     const saved = useResumeStore.getState().getBookmark(courseId);
     const bookmark = saved && (resume || resumesOnOpen(mode, saved, Date.now(), takeReload())) ? saved : null;
-    const usable =
-      bookmark &&
+    // Learn's own place, kept under another mode's bookmark (store/resume learnAt).
+    const learnAt = mode === 'learn' && saved && saved.mode !== 'learn' && !mixedClass ? saved.learnAt : undefined;
+    const atLearn = !!learnAt && (learnAt.sectionId ?? undefined) === sectionId;
+    const usable = atLearn ? learnAt!.itemId
+      : bookmark &&
       bookmark.mode === mode &&
       (bookmark.sectionId ?? undefined) === sectionId &&
       (bookmark.kind ?? null) === useSessionStore.getState().pendingKind &&
@@ -315,7 +318,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     }
     const atStart = courses[courseId];
     if (atStart) init(courseId, atStart, mode, sectionId, usable);
-    keepScore(usable ? bookmark : null);
+    // Another mode's count is not Learn's.
+    keepScore(usable && !atLearn ? bookmark : null);
   }, [courseId, mode, sectionId, resume, init, mixedClass]);
 
   // Remember where you are, so closing the tab 60 cards into a 151-card

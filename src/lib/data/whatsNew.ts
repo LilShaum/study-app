@@ -20,7 +20,13 @@ export interface Change {
 export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-17',
-    items: ['Learn no longer skips a step\'s reading when its questions moved to a later step: every term is shown before it is asked about.'],
+    items: [
+      'Learn opens where you left it, not back at the first question you skipped, even after a round of flashcards in between.',
+      'Learn no longer skips a step\'s reading when its questions moved to a later step: every term is shown before it is asked about.',
+      'Adaptive quiz: questions from the same slide are spread apart instead of coming back to back.',
+      'The same question in two of your lectures (a lecture and its review file) is answered once: getting it right in one counts for both.',
+      'Answering and moving on stay quick however much you have studied: each answer saves only its own lecture.',
+    ],
   },
   {
     date: '2026-12-16',

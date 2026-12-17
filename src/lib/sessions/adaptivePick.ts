@@ -47,6 +47,8 @@ const CHECK_EVERY_NEAR_EXAM = 3;
  * the "not moving through the content" the owner felt (2026-12-15).
  */
 export const OPEN_MISS_BRAKE = 6;
+/** New cards wait until this many questions have passed since one from their slide. */
+export const SLIDE_SPACING = 6;
 /** A card missed this many times in one sitting is left for a later day, as in Learn (store/session AGAIN_MAX). */
 const MISSES_PER_SITTING = 3;
 /**
@@ -275,13 +277,21 @@ export function pickNext(
   // With the brake on and nothing known to check, a new card rather than a
   // miss asked again before its time.
   if (newOnes.length) {
-    // A miss first pulls in one other question from its slide, so the idea
-    // is met again from another side rather than the same card recalled.
-    const sib = siblingOfMiss(asked, byKey, open, newOnes);
-    if (sib) return sib;
     const touched = new Set(cands.filter((c) => marks.has(c.key) || answeredBefore(c)).map((c) => sectionOf(c)));
     const easyFirst = newOnes.filter((c) => phaseOfItem(c.item) !== 'apply' || touched.has(sectionOf(c)));
-    const from = easyFirst.length ? easyFirst : newOnes;
+    // Not from a slide just asked about: a dense slide's cards are often
+    // versions of one another, and back to back they are the answer just
+    // seen, asked again (the owner, 2026-12-17: it "bunches near-duplicate
+    // items from the same slide together"; Digestion has 117 of 140
+    // questions sharing a slide). Spaced, the second is real recall.
+    const nearSlides = new Set(
+      asked
+        .slice(-SLIDE_SPACING)
+        .map((a) => slideOf(byKey.get(a.key)))
+        .filter((x): x is string => !!x),
+    );
+    const spaced = (list: Candidate[]) => list.filter((c) => !nearSlides.has(slideOf(c) ?? ''));
+    const from = [spaced(easyFirst), easyFirst, spaced(newOnes), newOnes].find((l) => l.length)!;
     // Weighted toward the sections going worst: a section at 40% draws about
     // twice as often as an untried one, one at 100% a little less.
     const weight = (c: Candidate) => {
@@ -310,36 +320,10 @@ export function pickNext(
   return oldest ?? cands.find((c) => c.key !== last) ?? cands[0];
 }
 
-/**
- * One card never asked from the same slide as a miss still open, the latest
- * miss first; none once a card from that slide has been asked since the
- * miss, so one miss brings one more question on it, not the whole slide.
- */
-function siblingOfMiss(
-  asked: readonly Asked[],
-  byKey: ReadonlyMap<string, Candidate>,
-  open: readonly { c: Candidate; m: Open }[],
-  newOnes: readonly Candidate[],
-): Candidate | null {
-  const openMiss = new Set(open.filter((e) => e.m.kind === 'miss').map((e) => e.c.key));
-  if (!openMiss.size) return null;
-  const slideOf = (c: Candidate | undefined) => {
-    const p = c && 'source_page' in c.item && typeof c.item.source_page === 'string' ? c.item.source_page.trim() : '';
-    return c && p ? `${c.item._courseId ?? ''}\u0000${p}` : null;
-  };
-  const doneSlides = new Set<string>();
-  for (let i = asked.length - 1; i >= 0; i--) {
-    const a = asked[i];
-    const slide = slideOf(byKey.get(a.key));
-    if (!slide) continue;
-    if (a.got === false && openMiss.has(a.key) && !doneSlides.has(slide)) {
-      const pick = newOnes.find((c) => slideOf(c) === slide && phaseOfItem(c.item) !== 'apply')
-        ?? newOnes.find((c) => slideOf(c) === slide);
-      if (pick) return pick;
-    }
-    doneSlides.add(slide);
-  }
-  return null;
+/** The slide a card is from, within its lecture, or null when the file does not say. */
+function slideOf(c: Candidate | undefined): string | null {
+  const p = c && 'source_page' in c.item && typeof c.item.source_page === 'string' ? c.item.source_page.trim() : '';
+  return c && p ? `${c.item._courseId ?? ''}\u0000${p}` : null;
 }
 
 function sectionOf(c: Candidate): string {

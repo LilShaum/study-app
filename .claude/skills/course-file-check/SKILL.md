@@ -57,9 +57,11 @@ extra sketch and phase tasks in Learn, so count them in the time.
 
 ## 5. Look at it in the app
 
-Import into the built app and screenshot every figure at the width he uses
-(PC for him, unless he says phone), in light and dark: no overlapping labels, no
-caption or phase note that states the answer, every value on its scale.
+Run the `app-check` skill on the file (`node scripts/app-check.mjs --course
+<file> --desktop`: he studies on his PC unless he says phone). It imports the
+file, walks every mode, turns every figure in light and dark and flags labels
+that touch or overlap. Then look at its figure sheets yourself: no caption or
+phase note that states the answer, every value on its scale, nothing cut off.
 
 ## 6. Independent check, then deliver once
 
