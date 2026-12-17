@@ -69,14 +69,14 @@ evidence says doesn't stick. It also leaves the plan invisible, so order and
 **B. The plan goes into the file.** The AI writes its plan first, as a short
 list of the lecture's ideas (its Pass 2 inventory, grown into ideas), and
 every card says which idea it serves. A hard question is built from two
-passages: it quotes both and names both slides. Nothing else about the reply changes: still one prompt, one reply,
-one file.
+passages: it quotes both and names both slides. Nothing else about the
+reply changes: still one prompt, one reply, one file.
 For: it is your "fold it into the note-reading step" idea, made concrete.
 The AI already makes these decisions; writing them down costs little and
 makes them stick (the Nov 22 lesson). The app can then check the things
 rules couldn't, order by idea instead of word matching, and build more from
 what is already generated (below). Against: about 5% more output per
-lecture (estimated on Respiration: about 40 ideas and two short fields on
+lecture (estimated on Respiration: about 40 ideas and one short field on
 264 items), a format change that every other prompt and check must learn,
 and the AI can tag an idea wrong (so the app treats the fields as a guide
 and falls back when they are missing or broken).
@@ -112,7 +112,7 @@ rewrite it). Rejected: you ruled out an extra AI step for checking
 B is the only option that touches the root causes: the plan, how hard is
 built, and order. D comes with it because it is mechanical and safe. A
 happens inside B: once the plan has a format, the long prose about weights
-and sides can shrink, so the prompt gets shorter, not longer.
+can shrink, so the prompt gets shorter, not longer.
 
 Tested by your three measures:
 - **Clean:** new fields are optional. Old lectures, files from other AIs
@@ -134,10 +134,10 @@ only defined in a later section). On each section, its ideas in teaching
 order:
 ```
 "ideas": [
-  { "id": "i7", "title": "one line, in the slides' terms",
+  { "id": "tidal-ventilation", "title": "one line, in the slides' terms",
     "weight": "key" | "supporting" | "background" | "scene",
     "slides": "slides 12–14",          // optional
-    "builds_on": ["i3"] }              // earlier ideas only, this section or before
+    "builds_on": ["ventilation-rate"] }              // earlier ideas only, this section or before
 ]
 ```
 and on every card, read cards included:
