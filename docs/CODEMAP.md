@@ -247,6 +247,7 @@ Everything handed to the AI and read back: the generator spec, the prompt builde
 - `evenOptions.ts`: Builds the small repair prompt that rewrites wrong options so the right answer is no longer the longest.
 - `generatorSpec.ts`: The canonical generator spec, imported straight from prompts/generator.md.
 - `handBack.ts`: How the prompts ask the AI to return JSON: as a file the student uploads to the app, not text to paste (the paste boxes are gone).
+- `ideaList.ts`: The lecture's plan, for a prompt that writes more items into it (Fix, More practice, Add material, Explain more): each section's ideas, so a new card names the idea it serves and lands where that idea is taught (prompts/generator.md, Pass 3).
 - `idPrefix.ts`: A prefix no item id in the course starts with ("add1_", "add2_", …), for a prompt to give the model: one rule it can follow, where a list of taken ids would be too long to show whole.
 - `makeKinds.ts`: The kinds of item a student can ask a lecture to have, chosen when it is generated (the owner, 2026-10-29: "check boxes for the user to check off whether they want certain types of items made or not, that way if they just want flash cards for example they will just get flash cards").
 - `mergeFragment.ts`: Plans and applies the merge of an AI-written fragment into an existing lecture.
@@ -261,9 +262,11 @@ The lecture check: what is wrong or weak in a lecture, the rubric, slide coverag
 
 - `contentChecks.ts`: Two questions about the cards themselves, shared by the session order (lib/sessions/learnSteps), the course check (lib/checks/courseHealth) and the session audit (lib/sessions/sessionAudit), so the three never disagree.
 - `courseHealth.ts`: Runs the checks on a lecture that need no source material and returns findings by severity.
+- `ideaPlan.ts`: Checks a lecture against its own plan: each section's `ideas` and every card's `idea` (prompts/generator.md, Pass 3; docs/proposals/prompt-ideas.md).
 - `questionQuality.ts`: Checks on what the questions ASK, as opposed to whether the file is well formed.
 - `rubric.ts`: The measured half of the course-generation rubric (docs/rubric.md): what a script can count on a generated lecture, the same way every time, so runs on different classes and prompt versions can be compared.
 - `sectionDensity.ts`: How many items each section has for the slides it comes from.
+- `slideWording.ts`: Wording that points the student at the wrong place, from the owner's standing corrections (CLAUDE.md, "What he has had to correct again and again"; first run only in scripts/audit-course.mjs, so only his files were checked).
 - `sourceCoverage.ts`: Every slide of the student's material accounted for (docs/proposals/trust.md).
 
 ## src/lib/lecture/
