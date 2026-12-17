@@ -1,13 +1,68 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// GitHub Pages serves this repo from https://lilshaum.github.io/study-app/
-// so every asset URL and the hash router live under this base path.
-const BASE = '/study-app/';
+/**
+ * The full address the app is served from. Every asset URL and the hash
+ * router live under its path, and the few places that need the address in
+ * full (the link-preview image, the not-found page) are written from it.
+ *
+ * GitHub Pages serves this repo from https://lilshaum.github.io/study-app/,
+ * which is the default. A build for another host sets ARBOROUS_URL, e.g.
+ * ARBOROUS_URL=https://arborous.pages.dev/ for Cloudflare Pages, where the
+ * app sits at the root (docs/proposals/hosting.md).
+ */
+const SITE = siteUrl(process.env.ARBOROUS_URL);
+const BASE = new URL(SITE).pathname;
+
+function siteUrl(raw: string | undefined): string {
+  const url = new URL(raw?.trim() || 'https://lilshaum.github.io/study-app/');
+  if (url.protocol !== 'https:' || url.search || url.hash) {
+    throw new Error(`ARBOROUS_URL must be a plain https address, got ${raw}`);
+  }
+  if (!url.pathname.endsWith('/')) url.pathname += '/';
+  return url.href;
+}
+
+/**
+ * Writes the address into the files that need it: `__SITE__` in index.html
+ * (link previews need an absolute image URL), and `__BASE__` in the files
+ * public/ copies as-is: the not-found page, which can be reached from any
+ * path and so cannot use a relative link, and the web app manifest, whose
+ * start_url and scope are what an installed app opens and stays inside.
+ */
+function siteAddress(): Plugin {
+  const FILLED = ['404.html', 'manifest.webmanifest'];
+  const fill = (text: string) => text.replaceAll('__BASE__', BASE);
+  let outDir = 'dist';
+  return {
+    name: 'site-address',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    // 'pre': before Vite reads the page, or the dev server takes the token
+    // for a relative path and puts the base in front of it.
+    transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('__SITE__', SITE) },
+    // The dev server serves public/ as-is: fill the same two files there.
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const name = FILLED.find((n) => req.url?.split('?')[0] === `${BASE}${n}`);
+        if (!name) return next();
+        res.setHeader('Content-Type', name.endsWith('.html') ? 'text/html' : 'application/manifest+json');
+        res.end(fill(readFileSync(new URL(`./public/${name}`, import.meta.url), 'utf8')));
+      });
+    },
+    writeBundle() {
+      for (const name of FILLED) {
+        const file = `${outDir}/${name}`;
+        if (existsSync(file)) writeFileSync(file, fill(readFileSync(file, 'utf8')));
+      }
+    },
+  };
+}
 
 /**
  * A Content-Security-Policy for the built page, as a <meta> because GitHub
@@ -75,6 +130,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    siteAddress(),
     contentSecurityPolicy(),
     VitePWA({
       // We hand-author the service worker (src/sw.ts); the plugin only injects

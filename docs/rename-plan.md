@@ -7,14 +7,14 @@ switch to be as seamless as possible for anyone using the app.
 
 Everything user-facing already says Arborous: the app name, the package name
 and the storage keys. What's left is the repo name and the web address, and
-the address follows the repo name on GitHub Pages:
+the address follows the repo name on GitHub Pages.
 
-- `vite.config.ts` (`BASE`)
-- `public/manifest.webmanifest` (`start_url`, `scope`)
-- `.github/workflows/deploy.yml` (live-site check URL)
-- `scripts/screenshots.mjs`, `README.md`
-- comments in `src/lib/data/basePath.ts`, `src/sw.ts`, `src/store/migrateLegacy.ts`
-- `docs/archive/briefs/fable-audit.md` (historical, can stay)
+Since 2026-12-11 the address is one setting, `ARBOROUS_URL`, read by
+`vite.config.ts` (the base path, the link-preview image, `public/404.html`
+and the manifest's start and scope). The few places that still hold it are
+listed in `docs/proposals/hosting.md`, which plans the move to Cloudflare
+Pages, a bigger move than a rename: a new origin, so nothing carries over
+without Sync or a backup, on desktop too.
 
 ## Why it isn't just a find-and-replace
 
@@ -50,6 +50,5 @@ not using Sync.
    whose Pages site redirects to /arborous/, with a `sw.js` that unregisters
    itself, so old links and bookmarks still land somewhere.
 
-When the address changes, also update the two places that hold it in full:
-the `og:image` tag in `index.html` (link previews need an absolute URL) and
-the redirect in `public/404.html`.
+When the address changes, set `ARBOROUS_URL` for the build; the `og:image`
+tag and the not-found page's redirect follow it.

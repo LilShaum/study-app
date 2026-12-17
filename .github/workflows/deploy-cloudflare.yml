@@ -1,0 +1,95 @@
+name: Deploy to Cloudflare Pages
+
+# The second home for the app, for the move off GitHub Pages
+# (docs/proposals/hosting.md). It does nothing until it is switched on:
+# every job is skipped while the repository variable
+# CLOUDFLARE_PAGES_PROJECT is unset, so merging this file changes nothing.
+#
+# To switch it on (Settings → Secrets and variables → Actions):
+# - variable CLOUDFLARE_PAGES_PROJECT: the Pages project's name, e.g. arborous
+# - variable ARBOROUS_URL: the address it serves, e.g. https://arborous.pages.dev/
+# - secret CLOUDFLARE_API_TOKEN: a token with only "Cloudflare Pages: Edit"
+# - secret CLOUDFLARE_ACCOUNT_ID: the Cloudflare account's id
+#
+# Same as deploy.yml: runs on a merge to main only, with no manual trigger, so
+# no branch but main can ever reach the live site; and the deploy is gated on
+# lint and tests, then checked against the commit on the live site.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' && vars.ARBOROUS_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The whole history, so the version can count the day's changes.
+          fetch-depth: 0
+
+      # The version rule, as in deploy.yml (keep the two the same).
+      - name: Version
+        run: |
+          MAJOR=$(node -p "require('./package.json').version.split('.')[0]")
+          MINOR=$(git rev-list --count HEAD -- src/lib/whatsNew.ts src/lib/data/whatsNew.ts)
+          LAST=$(git log -1 --format=%H -- src/lib/whatsNew.ts src/lib/data/whatsNew.ts)
+          PATCH=$(git rev-list --count "$LAST"..HEAD)
+          echo "VITE_VERSION=$MAJOR.$MINOR.$PATCH" >> "$GITHUB_ENV"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22 # see deploy.yml: jsdom needs Node 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build for this address
+        run: npm run build
+        env:
+          # vite.config.ts reads it: the path assets live under, the link
+          # preview image, the not-found page and the installed app's scope.
+          ARBOROUS_URL: ${{ vars.ARBOROUS_URL }}
+          VITE_BUILD_SHA: ${{ github.sha }}
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main --commit-hash=${{ github.sha }}
+
+      - name: Verify the live site is serving THIS commit
+        # As in deploy.yml: sw.js carries the SHA it was built from, so a
+        # stale copy answering 200 does not pass.
+        env:
+          SITE: ${{ vars.ARBOROUS_URL }}
+        run: |
+          URL="${SITE%/}/sw.js"
+          for i in $(seq 1 10); do
+            if curl -fsS "$URL" | grep -q "${{ github.sha }}"; then
+              echo "✓ $URL is serving ${{ github.sha }} (attempt $i)"
+              exit 0
+            fi
+            echo "Attempt $i: not yet serving this commit, waiting 30 s…"
+            sleep 30
+          done
+          echo "::error::deploy reported success but $URL is not serving ${{ github.sha }}"
+          exit 1
