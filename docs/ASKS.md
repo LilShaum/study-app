@@ -53,8 +53,7 @@ working on it.
 - **The ways to study as one system (Practice, quiz, Today, maybe a cram mode)** (Oct, Nov 22 ("harmonious, not features stapled on"), Dec 11.) Taken by the order thread with the order rebuild. Cram mode still waits on your answer. Owner: "Rebuild the order questions are taught in".
 - **Adaptive quiz leftovers** (From the Dec 14-15 rebuild.) Linked twin terms, an "only this kind" shortcut, reload keeping the sitting's plan. Taken by the order thread. Owner: "Rebuild the order questions are taught in".
 - **The six figure pull requests (30, 33 to 37)** (Duet's figure kinds. You still want them, "especially if u fixed them" (Dec 14).) Folded onto today's app with fixes (you picked C, 12-17, which keeps them); the fill-in-table questions left out under your Dec 12 rule. Open until merged and live. Owner: "Make figures teach hard concepts well".
-- **One saved row per lecture, so sync never grows too big again** (Plan in docs/proposals/sync-rows.md.) Taken by the bugs thread. Plan rewritten Dec 17 with the options argued and one pick (a row per lecture holding its content, progress and answers); it changes the live database, so it waits for your pick on the card. Owner: "Fix study-time bugs after finals".
-- **A full answer log (every answer kept, not just a summary)** (Grading report rework 5 (Nov 17).) The app keeps a summary per card and trims the log when storage fills, so the memory model can never be checked or refitted. Cheap to start; every day it waits is history lost. Taken by the bugs thread with the sync rework, since both change what is saved. Dec 17: every answer now also goes to a log on the device (card, when, right or wrong, how given, grade, sure, seconds, corrections), and a test proves replaying it gives the stored progress; nothing you see changes. Sync and backups carry it once the sync rows are built. Owner: "Fix study-time bugs after finals".
+- **A full answer log (every answer kept, not just a summary)** (Grading report rework 5 (Nov 17).) The app keeps a summary per card and trims the log when storage fills, so the memory model can never be checked or refitted. Cheap to start; every day it waits is history lost. Taken by the bugs thread with the sync rework, since both change what is saved. Dec 17: every answer now also goes to a log on the device (card, when, right or wrong, how given, grade, sure, seconds, corrections), and a test proves replaying it gives the stored progress; nothing you see changes. Left: sync and backups carry it (the sync rows it waited for are live, PR 72). Owner: "Fix study-time bugs after finals".
 - **docs/ASKS.md is out of date** (Found today: many asks it lists as Open are live.) Being brought in line with this page in a small pull request. Owner: "Track every Arborous ask to an owner".
 
 ### No owner yet
@@ -74,7 +73,6 @@ working on it.
 
 ## Waiting on the owner (do not start)
 
-- **The tree freezes your PC on a big lecture** ("genuinely lagging and bricking my shit" (Dec 14, Respiration, 248 items).) Measured after PR 44: one hitch left when opening it, about a quarter to a third of a second on a normal PC. Tell us if it still bothers you on your PC. Owner: "Fix study-time bugs after finals".
 - **The 23 goals drafted in EXPECTATIONS.md** (Grading report question 1 (Nov 17).) The goals for parts that had none. Unconfirmed, so grades resting on them are too. "Goals fine", or which are wrong. Owner: none yet.
 - **The checklist PR (31), and whether a Stop hook should make Claude run it** (Duet's, Dec 14.) Open. Partly overtaken by the app check (PRs 59 and 60). Needs your call: merge, fold into the app check, or close. Owner: none yet.
 - **Free AI helpers on Cloudflare: questions about your notes, a helper for complex diagrams** (From your Duet chat.) Parked: needs your pick of which, if any, and depends on the Cloudflare move. Owner: none yet.
@@ -98,6 +96,8 @@ working on it.
 ## Done
 
 - **Checked live on 2026-12-17** (from the asks tracker; each against `main`):
+  - **One saved row per lecture, so sync never grows too big again** (Dec 14: "Sync failed: canceling statement due to statement timeout".) PR 72 (merged Dec 17, your pick on the card): each lecture is its own row in a new table, and a sync sends and fetches only the lectures that changed. The old single row is read once to move it over and never written again; a copy of it is kept in the database.
+  - **The tree freezes your PC on a big lecture** ("genuinely lagging and bricking my shit", Dec 14, Respiration.) PR 71 (merged Dec 17): the tree now grows in as one widening circle instead of thousands of separately drawn branches; the worst freeze on a slowed PC went from about 1.5 s to 0.3 s. Tell us if it still catches on your PC.
   - **The quiz repeats what you got right and bunches cards from one slide** (After finals.) PR 61 (merged Dec 17): a question shared by a lecture and its review file is now one card; no new question from a slide asked in the last 6.
   - **Learn jumps back to an earlier card** (After finals.) PR 61: Learn carries on from the next card, and other modes no longer replace Learn's place.
   - **Buttons lag after a tap** (After finals.) PR 61: each lecture saved on its own. Frozen time over 30 answers went from 7.4 s to 0.5 s on a slowed phone-sized page.
