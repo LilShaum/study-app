@@ -8,51 +8,16 @@
  * progress, onboarding never dismissed. Both at phone and desktop width; every
  * phone screen in both themes, the computer's course and progress pages too.
  *
- * PHONE SHOTS EMULATE TOUCH MEDIA. Playwright's `isMobile`/`hasTouch` set the
- * viewport and the touch API but leave the `hover` and `pointer` media
- * features alone, so a phone screenshot taken without the CDP override below
- * renders the hover-only keyboard hints and skips every `(pointer: coarse)`
- * rule — including the 44px tap targets. The shots looked right and were
- * lying.
+ * Phone shots emulate touch media (see scripts/lib/harness.mjs for why).
  *
  * Needs playwright on the path and a chromium; it is a local tool, not part
  * of the build, so neither is a dependency of the app.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import http from 'node:http';
-import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { ROOT, FIXTURE, serveDist, launchBrowser, openPage, capture } from './lib/harness.mjs';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(process.argv[2] ?? path.join(ROOT, 'screenshots'));
-const FIXTURE = path.join(ROOT, 'scripts', '__fixtures__', 'biochem.study.json');
-const BASE = '/study-app/';
-
-const TYPES = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
-};
-
-/** Serves dist/ under the deployed base path, so asset URLs match production. */
-function serve(dist) {
-  const server = http.createServer((req, res) => {
-    const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(BASE, '/');
-    let file = path.join(dist, rel);
-    if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      file = path.join(dist, 'index.html');
-    }
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
-    fs.createReadStream(file).pipe(res);
-  });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
-}
-
-const VIEWPORTS = {
-  desktop: { width: 1280, height: 1000 },
-  phone: { width: 390, height: 844 },
-};
 
 /**
  * Deterministic partial progress: the early sections worked through with
@@ -77,92 +42,16 @@ const SEED_PROGRESS = ({ id, course }) => {
   localStorage.setItem('arborous:progress', JSON.stringify({ state: { byCourse }, version: 0 }));
 };
 
-/** Each phone page's way to put its touch media back (see `shot`). */
-const TOUCH = new WeakMap();
-
-async function page(browser, size, { onboarded = true } = {}) {
-  const ctx = await browser.newContext({
-    viewport: VIEWPORTS[size],
-    deviceScaleFactor: 2,
-    hasTouch: size === 'phone',
-    isMobile: size === 'phone',
-  });
-  const p = await ctx.newPage();
-  if (size === 'phone') {
-    const cdp = await ctx.newCDPSession(p);
-    const touchMedia = () =>
-      cdp.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }],
-      });
-    await touchMedia();
-    TOUCH.set(p, touchMedia);
-    // Playwright re-sends its own emulation bundle on every navigation and
-    // that clears ours, so the override goes back on after each one. The
-    // first version set it once and every phone shot quietly rendered with
-    // desktop media — hover-only UI visible, 44px targets not applied.
-    p.on('framenavigated', (frame) => {
-      if (frame === p.mainFrame()) touchMedia().catch(() => {});
-    });
-  }
-  if (onboarded) {
-    await p.addInitScript(() =>
-      localStorage.setItem('arborous:onboarding', JSON.stringify({ state: { onboarded: true }, version: 0 })),
-    );
-  }
-  return { ctx, p };
-}
-
-const base = (port) => `http://127.0.0.1:${port}${BASE}`;
-
-/** Chromium refuses to capture beyond this, and long before it refuses it
-    takes longer than any sane timeout. Browse renders every item in the
-    course at once, which at phone width is tens of thousands of pixels —
-    151 fixture items reach the limit, and a real 498-item course measured
-    168,640px. Clamping keeps the sweep honest about what it captured
-    instead of dying on one page. */
-const MAX_SHOT_PX = 16000;
+const page = (browser, size, opts) => openPage(browser, size, opts);
 
 async function shot(p, name) {
-  await p.waitForTimeout(500);
-  const tall = await p.evaluate(() => document.documentElement.scrollHeight);
-  const file = path.join(OUT, `${name}.png`);
-  const clipped = tall > MAX_SHOT_PX;
-  const touch = TOUCH.get(p);
-  if (touch) {
-    // A full-page capture drops the touch media for the capture itself
-    // (measured 2026-10-19: hover and pointer read as a desktop's during and
-    // after it), so every phone shot showed the keyboard hints and missed the
-    // 44px targets. Instead the viewport grows to the page, the touch media
-    // goes back on, and an ordinary capture takes it all.
-    const vp = p.viewportSize();
-    await p.setViewportSize({ width: vp.width, height: Math.min(tall, MAX_SHOT_PX) });
-    await touch();
-    await p.waitForTimeout(200);
-    await p.screenshot({ path: file });
-    await p.setViewportSize(vp);
-    await touch();
-  } else if (clipped) {
-    const w = p.viewportSize().width;
-    await p.screenshot({ path: file, clip: { x: 0, y: 0, width: w, height: MAX_SHOT_PX } });
-  } else {
-    await p.screenshot({ path: file, fullPage: true });
-  }
+  const { clipped, tall } = await capture(p, path.join(OUT, `${name}.png`));
   process.stdout.write(`  ${name}${clipped ? `  (clipped: page is ${tall}px)` : ''}\n`);
 }
 
-const dist = path.join(ROOT, 'dist');
-if (!fs.existsSync(path.join(dist, 'index.html'))) {
-  console.error('dist/ has no index.html — run `npm run build` first.');
-  process.exit(1);
-}
 fs.mkdirSync(OUT, { recursive: true });
-const server = await serve(dist);
-const B = base(server.address().port);
-// The local playwright can be a different version from the browser the
-// machine has; fall back to the pre-installed one rather than fail.
-const PREINSTALLED = '/opt/pw-browsers/chromium';
-const browser = await chromium.launch().catch(() =>
-  chromium.launch({ executablePath: PREINSTALLED }));
+const { server, url: B } = await serveDist();
+const browser = await launchBrowser();
 
 for (const size of ['desktop', 'phone']) {
   console.log(`${size}, populated:`);
