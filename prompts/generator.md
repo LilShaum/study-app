@@ -306,13 +306,14 @@ Capture:
 
 ### Pass 3 — Write the plan, then the items
 
-**First the plan: each section's `ideas`.** Before any item, turn the map and
-the inventory into the ideas the student must come away with, and write them
-at the top of each section in the order the slides teach them. An idea is
-one thing to understand: a mechanism, a comparison, a principle, a term the
-lecture builds on, what a figure or study shows. It is not a slide, and not
-every term: a term explained once and used once belongs to the idea it
-serves. Give each idea:
+**First the plan: each section's `ideas`.** Before the first item, turn the
+map and the inventory into the ideas the student must come away with, for
+every section (in your thinking if need be), and write each section's at
+its top in the order the slides teach them. An idea is one thing to
+understand: a mechanism, a comparison, a principle, a term the lecture
+builds on, what a figure or study shows. It is not a slide, and not every
+term: a term explained once and used once belongs to the idea it serves,
+and still gets its own definition (the table below). Give each idea:
 
 - `id`: a short name for it, unique in the file (`"tidal-ventilation"`);
 - `title`: one line, in the slides' own terms, saying what is understood,
@@ -320,22 +321,24 @@ serves. Give each idea:
 - `weight`: `key`, `supporting`, `background` or `scene` (Quality bar,
   part 2). Key is for what the lecture is about, rarely more than one idea
   for every two slides: if most ideas are key, the map has not chosen;
-- `slides`: where it is taught, unit included;
+- `slides`: where it is taught, in the same numbers as `source_page`;
 - `builds_on`: the ids of the ideas taught before it, in this section or an
   earlier one, that it cannot be understood without. Never a later one: an
   idea that needs a later one is in the wrong place, or the link is wrong.
 
 An idea lives in one section, where its slides are. A scene-setting idea is
-listed with no cards, so what was left out, and why, can be seen.
+listed with no cards of its own (unless the weight table's exceptions
+apply), so what was left out, and why, can be seen.
 
 **Then every item is written from the plan**, as many as each idea's weight
 calls for, and carries its idea's id in `idea`: reading cards (definitions,
 explanations, examples, figures) as well as questions. A card's idea is the
-**latest idea it relies on, its wrong options included**, and the card is
-filed in that idea's section. A question on this section's idea whose
-options name a term taught two sections on belongs to the later idea and
-goes there, after that term is taught; asked here, it tests a word the
-student has not met.
+**latest idea, in the plan's order, that it relies on, its wrong options
+included**, and the card is filed in that idea's section. A question on this
+section's idea whose options name a term taught two sections on belongs to
+the later idea and goes there, after that term is taught; asked here, it
+tests a word the student has not met. A card moved ahead is written there,
+never dropped.
 
 The inventory still sets what must be covered. These are requirements, not
 suggestions:
@@ -489,12 +492,14 @@ slide and shows the student any that is in neither, so a slide left out
 here reads to them as a gap in their lecture.
 
 Then walk your plan, idea by idea. Each has the cards its weight calls
-for (Quality bar, part 2): a key idea three to five from different sides,
-one of them a medium or hard multiple-choice question where those are made;
-a scene-setting idea none. Every item's `idea` is an id listed in its own
-section. That plan, not how many pages or words the source happens to be,
-is what the course's size answers to: if the plan itself is genuinely
-short, a small course is the right answer.
+for (Quality bar, part 2), counting cards filed under a later idea that ask
+about it: a key idea three to five from different sides, one of them a
+medium or hard multiple-choice question where those are made; a
+scene-setting idea none of its own. Every item's `idea` is an id listed in
+its own section. The course's size answers to that plan, never to how many
+pages or words the source happens to be; and a plan far smaller than the
+Pass 2 inventory has skipped content: go back to the inventory. Only a
+genuinely short inventory makes a small course right.
 
 ## Sources differ in shape, not in what you owe them
 
@@ -602,8 +607,9 @@ pages, where there are slides), with the unit: `"slides 12–18"`, in at
 most 60 characters. With several source files, name each file once, in
 short: `"Set 19 notes, slides 2–9"`, not every file and every slide. Students
 read that part of their own slides and then answer the section's questions
-from memory, so the range must cover exactly the slides the section's items
-come from. Leave it out when the source has no numbers; never guess one.
+from memory, so the range must cover exactly the slides its `ideas` are
+taught on; a card filed here from an earlier slide (Pass 3) does not widen
+it. Leave it out when the source has no numbers; never guess one.
 The same goes for `source_pages` and each item's `source_page`.
 
 Every item, of any type, carries these common fields:
@@ -621,7 +627,7 @@ Every item, of any type, carries these common fields:
   pages only for a source without slides (a textbook, typed notes). Name
   the file when there are several: `"Part 2, slide 14"`. Slides stacked on
   one page are the upper and the lower, never "left" and "right". A hard
-  question names both of its places (`"slides 12, 31"`) and its excerpt
+  multiple-choice question names both of its places (`"slides 12, 31"`) and its excerpt
   quotes both passages, joined with ` … ` (Quality bar, part 3)
 - `difficulty` (`"easy" | "medium" | "hard"`, optional but strongly encouraged)
 - `tags` (string[], optional) — consistent keywords for later filtering; reuse
@@ -1097,8 +1103,8 @@ well made. Every rule here is one the app checks, measures, or acts on.
 2. **Each section opens by asking: read it here first, or questions
    first.** A student who chose questions first meets no reading card:
    every card is asked cold and they learn from what opens after it. So
-   every fact a question tests is also taught in its section, by a
-   definition, explanation, flashcard or example: a result met only inside
+   every fact a question tests is also taught in its section or an earlier
+   one, by a definition, explanation, flashcard or example: a result met only inside
    a question is learned by guessing.
 3. **After every answer** the app shows the explanation, the chosen
    option's rationale, and the `source_excerpt` under "From your notes";
@@ -1244,15 +1250,17 @@ a result weighed against two competing explanations. If a student who
 had memorised the slide's diagram could answer without thinking, it is
 not hard.
 
-**So a hard question is built hard, never labelled hard afterwards.** Start
-from two passages the source keeps apart, on two slides (or two places in
-a source without slides), whose ideas meet in a case the source never
-states. Quote both in `source_excerpt`, name both places in `source_page`,
-file it under the later of the two ideas, and only then write the stem and
-the wrong chains. If you cannot point to its two passages, it is medium.
-Wording never makes a question hard: a hidden "not", options that differ
-by one word or a stem that is hard to read add difficulty and teach
-nothing.
+**So a hard multiple-choice question is built hard, never labelled hard
+afterwards.** Start from two passages the source taught apart, whose ideas
+meet in a case the source never states: usually on two slides, on one only
+where it sets a result against two explanations or a model. Quote both in
+`source_excerpt`, name both places in `source_page` where the source has
+numbers, file it under the later of the two ideas, and only then write the
+stem and the wrong chains. If you cannot point to its two passages, it is
+medium; a second quote stapled onto a medium question does not make it
+hard, so the one-in-four share is met by building more joins. Wording
+never makes a question hard: a hidden "not", options that differ by one
+word or a stem that is hard to read add difficulty and teach nothing.
 
 ### 4. Wording
 
@@ -1453,7 +1461,7 @@ takes its slide's title (`study:Sleep and word recall`). The app gathers these s
   practise the studies on their own.
 - Give every item a `difficulty` by what it asks (part 3's table): recalling
   a fact as stated is easy; using, comparing or calculating is medium;
-  hard is built from two passages (part 3). Never split evenly for
+  a hard multiple-choice question is built from two passages (part 3). Never split evenly for
   appearance.
 
 ## Before you output
@@ -1472,7 +1480,8 @@ student wrong, so check these, and only these:
 3. **Coverage and the plan** (Pass 4): every term in `terms` defined,
    every slide either the source of something or in `not_taught`, every
    idea given the cards its weight calls for, every item's `idea` listed in
-   its own section, every hard question quoting its two passages.
+   its own section, every hard multiple-choice question quoting its two
+   passages.
 4. **Valid JSON**: no trailing commas, no comments, matching quotes, each
    item on one line and no indentation.
 

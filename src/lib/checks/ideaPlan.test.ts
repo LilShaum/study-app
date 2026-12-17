@@ -49,6 +49,11 @@ describe('the lecture against its own plan', () => {
       items: [
         mcq('m3', 'counter-current', { difficulty: 'hard', source_page: 'slides 4, 12' }),
         mcq('m4', 'counter-current', { difficulty: 'hard', source_page: 'slide 5' }),
+        mcq('m6', 'counter-current', {
+          difficulty: 'hard',
+          source_page: 'slide 6',
+          source_excerpt: 'Blood leaving the lamella meets the freshest water … Model A predicts equal saturation at both ends of the lamella',
+        }),
         mcq('m5', 'gradient'),
         card('f2', 'nowhere'),
         card('f3', 'ram-ventilation'),
@@ -69,12 +74,12 @@ describe('the lecture against its own plan', () => {
 
   it('finds a key idea asked from too few sides, and a scene-setting idea that is asked', () => {
     // gradient: a definition, a flashcard and two MCQs (one filed elsewhere): enough.
-    // counter-current: two MCQs of one kind.
+    // counter-current: three MCQs, all of one kind.
     expect(r.thinKey.map((k) => k.idea)).toEqual(['counter-current']);
     expect(r.sceneAsked).toEqual(['history']);
   });
 
-  it('holds a hard question to two places in the slides', () => {
+  it('holds a hard question to two places: two slides, or two passages quoted from one', () => {
     expect(r.hardOnePlace).toEqual(['m4']);
   });
 
@@ -112,7 +117,8 @@ describe('the lecture against its own plan', () => {
   });
 
   it('does not hold a lecture of one kind of question to two kinds', () => {
-    expect(ideaPlan(planned, false).thinKey.map((k) => k.idea)).toEqual(['counter-current']);
+    // Three multiple-choice questions on counter-current: enough when only one kind is made.
+    expect(ideaPlan(planned, false).thinKey).toEqual([]);
     const twoCards = lecture([
       { id: 's1', title: 'One', ideas: [{ id: 'a', title: 'A', weight: 'key' }], items: [card('f1', 'a'), card('f2', 'a'), card('f3', 'a')] },
     ]);

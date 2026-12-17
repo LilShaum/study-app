@@ -503,7 +503,7 @@ export function analyseCourseHealth(course: Course): CourseHealth {
     findings.push({
       id: 'hard-one-place',
       severity: 'warning',
-      message: `${n} question${n === 1 ? ' is' : 's are'} marked hard but come${n === 1 ? 's' : ''} from one slide. A hard question joins two things taught apart, so ${n === 1 ? 'this one is' : 'these are'} likely medium, labelled hard.`,
+      message: `${n} question${n === 1 ? ' is' : 's are'} marked hard but come${n === 1 ? 's' : ''} from one passage on one slide. A hard question joins two things taught apart, so ${n === 1 ? 'this one is' : 'these are'} likely medium, labelled hard.`,
       items: few(plan.hardOnePlace),
     });
   }

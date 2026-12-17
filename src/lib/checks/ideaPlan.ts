@@ -144,8 +144,11 @@ export function ideaPlan(course: Course, manyKinds = true): IdeaPlanReport {
       if (at !== k) report.misfiled.push({ item: item.id, idea: item.idea });
       cards.set(item.idea, [...(cards.get(item.idea) ?? []), item]);
       if (numbered && (item.type === 'mcq' || item.type === 'multi') && item.difficulty === 'hard') {
+        // Two slides, or two passages quoted from one (a result set against
+        // two explanations); a single quote from a single slide is no join.
         const places = new Set(pagesIn(item.source_page));
-        if (places.size < 2) report.hardOnePlace.push(item.id);
+        const twoQuotes = /\S\s…\s\S/.test(item.source_excerpt ?? '') && (item.source_excerpt ?? '').length > 80;
+        if (places.size < 2 && !twoQuotes) report.hardOnePlace.push(item.id);
       }
     }
   });

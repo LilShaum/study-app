@@ -38,8 +38,8 @@ const itemBase = {
   // The figure (a graphic's id) a question is about, drawn above it when
   // asked: "which pattern of change…" means nothing without the graph.
   on_figure: z.preprocess((v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 120) : undefined), z.string().optional()),
-  // The idea this card is for: the id of one entry in its section's `ideas`,
-  // or an earlier section's (docs/proposals/prompt-ideas.md). Written by the
+  // The idea this card is for: the id of one entry in its own section's
+  // `ideas`, where the card is filed (docs/proposals/prompt-ideas.md). Written by the
   // generator as it plans, so the app can order, check and gather cards by
   // what they teach rather than by the words they share. Optional: older
   // files and other AIs' files have none, and anything malformed is dropped,
