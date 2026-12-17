@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
-import { filterGlossary, glossaryOf, type GlossaryEntry } from '@/lib/lecture/glossary';
+import { filterGlossary, lectureGlossaryOf, mainSource, type GlossaryEntry } from '@/lib/lecture/glossary';
+import { classOf } from '@/lib/progress/classExams';
 import { normaliseTerm } from '@/lib/grading/termMatch';
 import { scrollToAnchor } from '@/lib/ui/scrollToAnchor';
 import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
@@ -24,7 +25,8 @@ const letterAnchor = (letter: string) => `letter-${letter === '#' ? 'num' : lett
  */
 export function GlossaryRoute() {
   const { id } = useParams<{ id: string }>();
-  const course = useCoursesStore((s) => (id ? s.courses[id] : undefined));
+  const courses = useCoursesStore((s) => s.courses);
+  const course = id ? courses[id] : undefined;
   const [search, setSearch] = useState('');
   const wide = useMediaQuery(WIDE);
   // Computer: the term clicked, and the one under the pointer (which wins while it is there).
@@ -32,7 +34,11 @@ export function GlossaryRoute() {
   const [hovered, setHovered] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const all = useMemo(() => (course ? glossaryOf(course) : []), [course]);
+  // Its own terms, and those it uses that the class's other lectures define.
+  const all = useMemo(() => (id && course ? lectureGlossaryOf(courses, id) : []), [courses, id, course]);
+  const borrowed = all.filter((e) => e.from).length;
+  // Most from one other lecture: named once at the top, and only the rest say where they are from.
+  const main = mainSource(all);
   const shown = useMemo(() => filterGlossary(all, search), [all, search]);
   // A related term that is itself in the glossary becomes a link to it.
   const byTerm = useMemo(() => {
@@ -90,6 +96,9 @@ export function GlossaryRoute() {
     );
   }
 
+  /** The section a meaning is taught in, in its own lecture. */
+  const sectionLink = (e: GlossaryEntry) => `/study/${encodeURIComponent(e.from?.id ?? id)}/section/${encodeURIComponent(e.sectionId)}`;
+
   const seeAlso = (e: GlossaryEntry, className = 'mt-1 text-small text-text-3') => {
     const names = (e.item.related_terms ?? []).filter((t) => normaliseTerm(t) !== normaliseTerm(e.item.term));
     if (!names.length) return null;
@@ -139,13 +148,18 @@ export function GlossaryRoute() {
         <div className="mt-6 border-y border-border py-8 text-center">
           <p className="text-text-2">This lecture has no terms yet.</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-text-3">
-            Terms come from the definitions in a lecture.
+            Terms come from the definitions in this lecture and in the other lectures of its class.
           </p>
         </div>
       ) : (
         <>
           <p className="mt-2 text-body text-text-2">
             {all.length} term{all.length === 1 ? '' : 's'}
+            {borrowed > 0 && (
+              <span className="text-text-3">
+                {' '}used here · {main ? `${borrowed === all.length && all.every((e) => e.from?.name === main) ? 'all' : 'most'} defined in ${main}` : `${borrowed} defined in other ${classOf(course) ?? 'class'} lectures`}
+              </span>
+            )}
           </p>
           <label className="mt-5 flex items-baseline gap-3">
             <span className="mark shrink-0 text-text-3">Find</span>
@@ -215,10 +229,10 @@ export function GlossaryRoute() {
                               <span className="font-display font-semibold text-text">{e.item.term}</span>
                             )}
                             <Link
-                              to={`/study/${id}/section/${encodeURIComponent(e.sectionId)}`}
+                              to={sectionLink(e)}
                               className={`hidden truncate text-micro uppercase tracking-wider text-text-3 hover:text-text ${wide ? '' : 'sm:block'}`}
                             >
-                              {e.sectionTitle}
+                              {e.from ? e.from.name : e.sectionTitle}
                             </Link>
                           </dt>
                           {wide ? (
@@ -230,6 +244,7 @@ export function GlossaryRoute() {
                                 <span className="italic text-text-3">Also {e.item.also_known_as.join(', ')}. </span>
                               )}
                               {e.item.definition}
+                              {e.from && e.from.name !== main && <span className="mt-1 block text-small text-text-3 sm:hidden">From {e.from.name}</span>}
                               {seeAlso(e)}
                             </dd>
                           )}
@@ -250,7 +265,7 @@ export function GlossaryRoute() {
               >
                 {active ? (
                   <>
-                    <p className="mark text-text-3">{active.sectionTitle}</p>
+                    <p className="mark text-text-3">{active.from ? `${active.from.name} · ${active.sectionTitle}` : active.sectionTitle}</p>
                     <h2 className="mt-1 font-display text-title font-semibold text-text">{active.item.term}</h2>
                     {!!active.item.also_known_as?.length && (
                       <p className="mt-1 text-small italic text-text-3">Also {active.item.also_known_as.join(', ')}</p>
@@ -258,7 +273,7 @@ export function GlossaryRoute() {
                     <p className="mt-3 text-body text-text-2">{active.item.definition}</p>
                     {seeAlso(active, 'mt-4 text-small text-text-3')}
                     <Link
-                      to={`/study/${id}/section/${encodeURIComponent(active.sectionId)}`}
+                      to={sectionLink(active)}
                       className="mt-4 inline-block text-small text-text-3 underline decoration-border underline-offset-4 hover:text-text"
                     >
                       Open its section

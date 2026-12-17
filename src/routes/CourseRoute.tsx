@@ -9,6 +9,7 @@ import type { Course } from '@/schema/course';
 import { exportCourse } from '@/lib/lecture/exportCourse';
 import { cloudError, hasSavedSignIn, shareCourse } from '@/lib/data/cloud';
 import { sortedSections } from '@/lib/lecture/sortedSections';
+import { lectureGlossaryOf } from '@/lib/lecture/glossary';
 import { sectionStats } from '@/lib/progress/sectionStats';
 import { studiedLabel } from '@/lib/progress/studied';
 import { scoredEntries } from '@/lib/progress/scored';
@@ -150,6 +151,9 @@ export function CourseRoute() {
   const [now] = useState(Date.now);
   const nextUp = useMemo(() => (course ? nextSectionToLearn(course, progress, now) : null), [course, progress, now]);
 
+  // Its own terms and the ones it uses that its class's other lectures define (lib/lecture/glossary).
+  const allCourses = useCoursesStore((s) => s.courses);
+  const glossaryCount = useMemo(() => (id && course ? lectureGlossaryOf(allCourses, id).length : 0), [allCourses, id, course]);
   const counts = useMemo<Counts>(() => {
     const items = course?.sections.flatMap((s) => s.items) ?? [];
     const byType = (type: string) => items.filter((i) => i.type === type).length;
@@ -446,7 +450,7 @@ export function CourseRoute() {
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 sm:gap-x-5">
               <ToolLink to={`/study/${id}/progress`}>Progress</ToolLink>
               <ToolLink to={`/session/${id}/browse`}>Browse and edit</ToolLink>
-              {counts.definition > 0 && <ToolLink to={`/study/${id}/glossary`}>Glossary ({counts.definition})</ToolLink>}
+              {glossaryCount > 0 && <ToolLink to={`/study/${id}/glossary`}>Glossary ({glossaryCount})</ToolLink>}
               {/* Shown whenever anything is set aside, so a card set aside by
                   mistake is always one tap from coming back. */}
               {setAsideCount > 0 && <ToolLink to={`/study/${id}/set-aside`}>Set aside ({setAsideCount})</ToolLink>}

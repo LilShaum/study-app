@@ -30,7 +30,7 @@ import type { Held } from '@/lib/ui/useLongPress';
 import type { ArrangeTarget } from './ArrangeSheet';
 
 type Row =
-  | { kind: 'class'; key: string; code: string; count: number }
+  | { kind: 'class'; key: string; code: string; count: number; folded: boolean }
   | { kind: 'loose'; key: string }
   | { kind: 'lecture'; key: string; id: string; code: string | null; n: number };
 
@@ -46,17 +46,23 @@ interface Drag {
   boxes: { top: number; height: number }[];
   /** Lecture: its index in the list without it. Class: its place among the classes. */
   to: number;
+  /** Picked up by a hold elsewhere: where the finger was. Let go there without moving, nothing moves. */
+  heldAt?: number;
 }
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOLD_ROW_MS = 400;
 
-function rowsOf(groups: Group[], headings: boolean): Row[] {
+function rowsOf(groups: Group[], headings: boolean, open?: ReadonlySet<string>): Row[] {
   const rows: Row[] = [];
   const loose = groups.filter((g) => !g.code);
   for (const g of groups) {
     if (!g.code) continue;
-    if (headings) rows.push({ kind: 'class', key: `class:${g.code}`, code: g.code, count: g.ids.length });
+    // A class folded on the library stays folded here: holding one lecture
+    // used to spill every class open (the owner, 2026-12-06).
+    const folded = headings && !!open && !open.has(g.code);
+    if (headings) rows.push({ kind: 'class', key: `class:${g.code}`, code: g.code, count: g.ids.length, folded });
+    if (folded) continue;
     g.ids.forEach((id, i) => rows.push({ kind: 'lecture', key: id, id, code: g.code, n: i + 1 }));
   }
   if (loose.length) {
@@ -85,6 +91,8 @@ export function ArrangeTree({
   onEdit,
   pickUp,
   onPicked,
+  open,
+  onToggle,
 }: {
   groups: Group[];
   courses: Record<string, Course>;
@@ -95,8 +103,11 @@ export function ArrangeTree({
   /** A hold that opened this list: the row it held, to follow the press at once. */
   pickUp?: { key: string; held: Held } | null;
   onPicked?: () => void;
+  /** The classes unfolded on the library; the rest show as their heading alone. Every class is open without it. */
+  open?: ReadonlySet<string>;
+  onToggle?: (code: string) => void;
 }) {
-  const rows = rowsOf(groups, headings);
+  const rows = rowsOf(groups, headings, open);
   const listRef = useRef<HTMLUListElement>(null);
   const [drag, setDragState] = useState<Drag | null>(null);
   const dragRef = useRef<Drag | null>(null);
@@ -143,7 +154,7 @@ export function ArrangeTree({
     },
     // rows is rebuilt each render from groups; track reads the latest through the closure below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [headings, groups],
+    [headings, groups, open],
   );
 
   const drop = useCallback(() => {
@@ -152,6 +163,9 @@ export function ArrangeTree({
     if (!d) return;
     swallowClick.current = true;
     window.setTimeout(() => (swallowClick.current = false), 0);
+    // A hold that opened the list and let go where it was only opened it: the
+    // list had reflowed under the finger, so the row's place there means nothing.
+    if (d.heldAt !== undefined && Math.abs(lastY.current - d.heldAt) < 8) return;
     if (d.kind === 'lecture') {
       const from = d.moving[0];
       const row = rows[from] as Extract<Row, { kind: 'lecture' }>;
@@ -170,7 +184,11 @@ export function ArrangeTree({
           if (r.kind === 'loose') break;
         }
       }
-      placeLecture(row.id, code, placed.filter((r): r is Extract<Row, { kind: 'lecture' }> => r.kind === 'lecture').map((r) => r.id));
+      // A folded class's lectures keep their places, right under its heading,
+      // so a lecture dropped on a folded class joins the end of it.
+      const hidden = (c: string) => groups.find((g) => g.code === c)?.ids.filter((i) => i !== row.id) ?? [];
+      const order = placed.flatMap((r) => (r.kind === 'lecture' ? [r.id] : r.kind === 'class' && r.folded ? hidden(r.code) : []));
+      placeLecture(row.id, code, order);
     } else {
       const codes = blocksOf(rows).map((b) => (rows[b[0]] as Extract<Row, { kind: 'class' }>).code);
       const from = codes.findIndex((c) => `class:${c}` === d.key);
@@ -180,7 +198,7 @@ export function ArrangeTree({
       setClassOrder(codes);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, headings]);
+  }, [groups, headings, open]);
 
   /** Starts dragging row `index`, with the press at clientY over it (or jumped under it). */
   const begin = (index: number, clientY: number, origin: EventTarget, pointerId: number | null, jump = false) => {
@@ -191,7 +209,16 @@ export function ArrangeTree({
     const box = boxes[index];
     // A row opened under a finger elsewhere on the page comes to the finger.
     const startY = jump ? box.top + box.height / 2 : clientY + window.scrollY;
-    setDrag({ key: row.key, kind: row.kind === 'class' ? 'class' : 'lecture', moving: block, startY, dy: 0, boxes, to: row.kind === 'class' ? blocksOf(rows).findIndex((b) => b[0] === index) : index });
+    setDrag({
+      key: row.key,
+      kind: row.kind === 'class' ? 'class' : 'lecture',
+      moving: block,
+      startY,
+      dy: 0,
+      boxes,
+      to: row.kind === 'class' ? blocksOf(rows).findIndex((b) => b[0] === index) : index,
+      heldAt: jump ? clientY : undefined,
+    });
     if (jump) track(clientY);
     followPointer(origin, pointerId, { move: track, end: drop });
   };
@@ -367,6 +394,17 @@ export function ArrangeTree({
                 </>
               )}
             </button>
+            {isClass && onToggle && (
+              <button
+                type="button"
+                onClick={() => onToggle(row.code)}
+                aria-expanded={!row.folded}
+                aria-label={`${row.folded ? 'Show' : 'Hide'} ${row.code}'s lectures`}
+                className="tap-safe flex min-h-[44px] w-11 shrink-0 items-center justify-center text-text-3 hover:text-text"
+              >
+                <span aria-hidden="true">{row.folded ? '▸' : '▾'}</span>
+              </button>
+            )}
           </li>
         );
       })}
