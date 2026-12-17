@@ -345,6 +345,7 @@ The study simulator (see .claude/skills/simulate and sim/FINDINGS.md).
 - `course.ts`: Synthetic courses for the simulator.
 - `engine.ts`: The study simulator: runs a month of simulated study through the app and scores it against a model of forgetting.
 - `lecture.sim.ts`: Simulation of days of study on a real lecture through the app's own Learn, Review and Today code.
+- `order-audit.sim.ts`: Order audit: in Learn's real order for a whole lecture, how often is a card asked before the definition of a term it uses has been read?
 - `random.ts`: A small seeded generator, so every run with the same seed is the same run.
 - `report.ts`: Summarises simulator runs per scenario and renders them as a markdown table against a baseline.
 - `run.sim.ts`: npm run sim                       the whole suite, 3 seeds, compared with sim/baseline.json SIM_ONLY=steady-30,busy-20 npm run sim SIM_SEEDS=5 npm run sim npm run sim:baseline              run and save the result as the new baseline
