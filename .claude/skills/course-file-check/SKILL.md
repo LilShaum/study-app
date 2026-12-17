@@ -74,3 +74,9 @@ The delivery note, short:
   handwriting). Never "every answer checked" if a source was missing.
 
 Re-deliver only for a real error, and batch fixes into one delivery.
+
+Then add the file to the generation log, `/mnt/project-files/generation-log.md`
+(never the repo): who made it with which model and effort, which prompt, the
+conditions (rushed, usage low, a source missing) and every hand edit since. The
+owner, 2026-12-14: learn from each file, noting the conditions it was made
+under, so the prompt is judged by what it really produced.

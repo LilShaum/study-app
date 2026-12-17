@@ -7,9 +7,9 @@ import { MechanismView, PushArrows } from './MechanismView';
  * and, where the figure is live, "Push the arrows yourself" to draw them.
  * The study modes ask it as a question instead (lib/figures/questions).
  */
-export function MechanismFigure({ diagram, title, still }: { diagram: MechanismDiagram; title: string; still: boolean }) {
+export function MechanismFigure({ diagram, title, still, hideNotes = false }: { diagram: MechanismDiagram; title: string; still: boolean; hideNotes?: boolean }) {
   const [trying, setTrying] = useState(false);
-  if (still) return <MechanismView diagram={diagram} title={title} />;
+  if (still) return <MechanismView diagram={diagram} title={title} hideNotes={hideNotes} />;
   return (
     <div>
       {trying ? <PushArrows key="try" diagram={diagram} title={title} /> : <MechanismView diagram={diagram} title={title} />}

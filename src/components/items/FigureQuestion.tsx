@@ -19,8 +19,12 @@ export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure
   let body: React.ReactNode = null;
 
   if (ask.kind === 'shown') {
-    // A question written about the figure: the figure as the lecture drew it, to read from.
-    body = <DrawnDiagram diagram={diagram} title={title} still focus={{ study: figure.study }} />;
+    // A question written about the figure: the figure as the lecture drew it,
+    // to read from. The text under it (a process's phase, note and values, a
+    // mechanism step's note) can state the answer, so it waits for the answer
+    // ("that massive chunk of irrelevant text under the graphs", the owner,
+    // 2026-12-14).
+    body = <DrawnDiagram diagram={diagram} title={title} still focus={{ study: figure.study, hideNotes: !revealed }} />;
   } else if (ask.kind === 'predict' && diagram.kind === 'model') {
     const played: ModelDiagram = revealed && diagram.predict
       ? { ...diagram, predict: undefined, inputs: diagram.inputs.map((i) => (i.id in diagram.predict!.set ? { ...i, value: diagram.predict!.set[i.id] } : i)) }
