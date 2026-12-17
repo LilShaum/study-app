@@ -153,8 +153,14 @@ A hard question is built from two places: its `source_page` names both
 to find both before writing, which is what makes the question a join, and
 the grounding check can confirm each quote. Recall vs apply keeps coming from
 the card's type and difficulty, as Learn already does.
-One rule comes with it: a card relies only on what its idea and the ideas
-it builds on teach, its wrong options included.
+One rule comes with it: a card's `idea` is the latest idea it relies on,
+its wrong options included, and the card sits with that idea. The order
+thread measured why this matters: on Respiration, Digestion and Ion and
+Water, all 25 cards that name a term taught in a later section cite an
+earlier slide than that term's definition, so ordering by slide fixes none
+of them; the card itself reaches ahead. Slide order stays the order of
+ideas, not of single cards, and the lecture check flags a card whose idea
+comes before a term it names.
 
 Your hierarchy idea (definitions under explanations under angle-specific
 hard questions) is already in the app as Learn's read, recall and apply, read
