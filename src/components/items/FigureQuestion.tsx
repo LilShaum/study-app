@@ -11,7 +11,11 @@ import { DrawnDiagram } from './DrawnDiagram';
  * phase named), so the answer is seen happen, not only read.
  */
 export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure']; revealed: boolean }) {
-  const { diagram, ask, title } = figure;
+  const { diagram, ask } = figure;
+  // A figure's title is its takeaway ("Two breaths move one parcel of air
+  // through a bird"), so above a question it can be the answer: it waits for
+  // the answer like everything else here (the owner, 2026-12-16).
+  const title = revealed ? figure.title : 'The figure for this question';
   let body: React.ReactNode = null;
 
   if (ask.kind === 'shown') {
@@ -42,10 +46,12 @@ export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure
 
   return (
     <figure className="mb-4">
-      <figcaption className="mb-2 text-small text-text-3">
-        {title}
-        {revealed && (ask.kind === 'predict' || ask.kind === 'phase') ? ' · try it' : ''}
-      </figcaption>
+      {revealed && (
+        <figcaption className="mb-2 text-small text-text-3">
+          {title}
+          {ask.kind === 'predict' || ask.kind === 'phase' ? ' · try it' : ''}
+        </figcaption>
+      )}
       {body}
     </figure>
   );

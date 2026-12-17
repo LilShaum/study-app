@@ -577,7 +577,11 @@ Every item, of any type, carries these common fields:
   (Quality bar, part 6)
 - `on_figure` (string, optional) — on a multiple-choice question about a
   drawn figure (it reads the figure's pattern, a part's place, a line's
-  shape), the figure's `id`; the app draws the figure above the question
+  shape), the figure's `id`; the app draws the figure above the question,
+  its labels showing and its title hidden until the answer. Only where the
+  answer has to be read off the figure, never where a label states it (a
+  figure labelled "1st inhalation … 2nd exhalation" answers "how many
+  breaths?"): ask that one without the figure
 
 ### Item types
 

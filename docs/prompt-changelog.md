@@ -10,6 +10,19 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-16 — a question on a figure never answered by the figure (`on_figure`)
+
+- Goal: a question set above a figure is not answered by the figure's own
+  title or labels (the owner, 2026-12-16: the bird-breathing question "How
+  many breaths…" sat under "Two breaths move one parcel of air" and labels
+  "1st inhalation … 2nd exhalation").
+- What: the app now hides the title until the answer; the `on_figure` field
+  says to attach a question only where the answer is read off the figure,
+  and to ask it without the figure where a label states it.
+- Replaced: nothing; two sentences added to the field.
+
+---
+
 ## 2026-12-15 — Fix keeps integrated questions (`buildFixPrompt.ts`, not the generator)
 
 The lecture check's `two-questions` finding now passes a question whose
