@@ -89,6 +89,13 @@
   th {
     overflow-wrap: normal;
   }
+  /* A figure's part names sit in flex rows that shrink them: under `anywhere`
+     "Pons" broke to "Pon / s" and "chemoreceptors" to "chemorecepto / rs"
+     (Push a part, Respiration, 2026-12-17). `break-word` still breaks a
+     name too long for the whole line, but never lets the row squeeze a word. */
+  [data-diagram] {
+    overflow-wrap: break-word;
+  }
   /* Controls set in the page's own face.
 
      They used to be "the app's own furniture": the system sans, while the

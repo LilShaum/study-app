@@ -80,7 +80,10 @@ export function TraceView({
   };
 
   const linkLook = (l: DiagramLink): LinkStyle => {
-    if (shown == null) return cuts.has(l.to) || cuts.has(l.from) ? 'broken' : 'rest';
+    // Before sending, only the way into a cut is drawn broken: marking the
+    // links out of it too drew every part it feeds in red, which is the
+    // answer to "which are still reached?" (Respiration, 2026-12-17).
+    if (shown == null) return cuts.has(l.to) ? 'broken' : 'rest';
     if (lit.has(l.from) && lit.has(l.to)) return 'on';
     if (lit.has(l.from) && cuts.has(l.to)) return 'broken';
     return 'faint';
