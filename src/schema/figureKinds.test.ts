@@ -54,6 +54,17 @@ describe('interactive figure kinds', () => {
     expect(d.variants.map((v) => v.label)).toEqual(['Normal', 'Blocked']);
   });
 
+  it('keeps a long unit whole: drops its note in brackets, never cuts a word or leaves a bracket open', () => {
+    const units = (unit: string) => {
+      const d = normalizeDiagram({ kind: 'process', time: { from: 0, to: 4, unit: 's' }, traces: [{ label: 'P', unit, points: [[0, 0], [4, 1]] }] });
+      return d?.kind === 'process' ? d.traces[0].unit : undefined;
+    };
+    expect(units('mm Hg (relative to atmospheric)')).toBe('mm Hg');
+    expect(units('ml')).toBe('ml');
+    expect(units('millilitres of oxygen per litre')).toBe('millilitres of');
+    expect(units('beats (per minute at rest, adult)')).toBe('beats');
+  });
+
   it('gives up on a process without a time axis or a trace', () => {
     expect(normalizeDiagram({ kind: 'process', time: { from: 5, to: 1 }, traces: [{ label: 'V', points: [[1, 1], [2, 2]] }] })).toBeUndefined();
     expect(normalizeDiagram({ kind: 'process', time: { from: 0, to: 1 }, traces: [] })).toBeUndefined();

@@ -42,3 +42,15 @@ describe('select all that apply in Practice', () => {
     expect(sitting(['flashcards'])).toEqual(['f']);
   });
 });
+
+describe('a task done on a figure', () => {
+  const task = { id: 't', type: 'mcq', question: 'Put the steps back.', options: ['a', 'b'], correct_index: 0, figure: { title: 'F', ask: { kind: 'rebuild' } } } as unknown as StudyItem;
+  const choice = { id: 'c', type: 'mcq', question: 'Which?', options: ['a', 'b'], correct_index: 0 } as StudyItem;
+  const lecture = { schema_version: '1.0', metadata: { title: 'T' }, sections: [{ id: 's', title: 'S', items: [choice, task] }] } as Course;
+
+  it('is its own kind, so Multiple choice holds choices only', () => {
+    expect(kindOfItem(task)).toBe('figures');
+    expect(kindOfItem(choice)).toBe('questions');
+    expect(buildSessionItems(lecture, 'quiz').map((i) => i.id)).toEqual(['c']);
+  });
+});

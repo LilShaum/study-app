@@ -2,6 +2,7 @@ import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import type { AnyItem } from './buildSessionItems';
 import { answerPoints, isWrittenExample } from '../grading/answerPoints';
+import { figureQuestions, isFigureTask } from '../figures/questions';
 
 /**
  * A Practice sitting, as the student builds it (docs/proposals/practice.md):
@@ -11,12 +12,13 @@ import { answerPoints, isWrittenExample } from '../grading/answerPoints';
  * multiple different things can be selected", the owner, 2026-11-03); the
  * order is one of three ways of ordering that set.
  */
-export type PracticeKind = 'questions' | 'flashcards' | 'written' | 'terms' | 'problems';
+export type PracticeKind = 'questions' | 'figures' | 'flashcards' | 'written' | 'terms' | 'problems';
 export type Which = 'due' | 'missed' | 'new' | 'strong';
 export type Order = 'mixed' | 'inorder' | 'weakest';
 
 export const PRACTICE_KINDS: { value: PracticeKind; label: string }[] = [
   { value: 'questions', label: 'Multiple choice' },
+  { value: 'figures', label: 'On a diagram' },
   { value: 'flashcards', label: 'Flashcards' },
   { value: 'written', label: 'Written answers' },
   { value: 'terms', label: 'Terms' },
@@ -63,6 +65,8 @@ const ORDER_SET = new Set<string>(ORDERS.map((o) => o.value));
 export function kindOfItem(item: AnyItem): PracticeKind | null {
   switch (item.type) {
     case 'mcq':
+      // Drawn, placed or filled on a figure: its own kind, not a choice.
+      return isFigureTask(item) ? 'figures' : 'questions';
     case 'multi':
       return 'questions';
     case 'flashcard':
@@ -140,7 +144,7 @@ export function kindsIn(courses: Course[]): PracticeKind[] {
   const have = new Set<PracticeKind>();
   for (const c of courses)
     for (const s of c.sections)
-      for (const i of s.items) {
+      for (const i of s.items.flatMap((x) => (x.type === 'graphic' ? figureQuestions(x) : [x]))) {
         if (i.set_aside) continue;
         const k = isWrittenExample(i) ? 'written' : kindOfItem(i);
         if (k) have.add(k);

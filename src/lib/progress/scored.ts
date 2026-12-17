@@ -40,7 +40,8 @@ export function scoredEntries(items: readonly StudyItem[]): { id: string; item: 
     // as "name the term": the answer is on the card (lib/checks/contentChecks).
     else if (item.type === 'definition' && !givesAway(item.term, item.definition)) out.push({ id: recallId(item.id), item });
     // A figure to know is asked about, on the figure (lib/figures/questions).
-    else if (item.type === 'graphic') for (const q of figureQuestions(item)) out.push({ id: q.id, item: q });
+    // One set aside on its own (schema: asks_aside) is out of the count, as it is out of study.
+    else if (item.type === 'graphic') for (const q of figureQuestions(item)) if (!item.asks_aside?.[q.id]) out.push({ id: q.id, item: q });
   }
   return out;
 }

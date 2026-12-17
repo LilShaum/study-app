@@ -111,7 +111,8 @@ export function ModelView({
               </p>
             ),
           )}
-          {outcome && <p className="mt-2 border-l-2 border-border-strong pl-3 text-small text-text">{fillText(outcome.text, env)}</p>}
+          {/* What follows at these settings is about one case; a still figure under a question is not asking about it. */}
+          {outcome && !still && <p className="mt-2 border-l-2 border-border-strong pl-3 text-small text-text">{fillText(outcome.text, env)}</p>}
         </div>
       </div>
 
