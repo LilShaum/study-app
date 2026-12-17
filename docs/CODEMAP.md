@@ -137,7 +137,7 @@ The study screen: the card session, browsing, the rail and glossary.
 - `MixedLectures.tsx`: The end of a class's mixed Practice, lecture by lecture: each one's tree with what the sitting grew on it, and how its cards went.
 - `SectionJump.tsx`: Modes whose item list is still grouped by section.
 - `SessionEnd.tsx`: The end of a card session: the lecture's tree with what the sitting grew, the score, what is still to get right, and what to do next.
-- `SessionGlossary.tsx`: Every piece of text on a card: its question, options, answer and explanation, however its type names them.
+- `SessionGlossary.tsx`: The lecture's glossary beside a sitting (the owner, 2026-11-16: "sometimes i wanna go back and double check the definition of certain terms to fully understand a new one and i dont wanna have to exit the mode").
 - `SessionRail.tsx`: The strip that shows where a sitting is, by part, and how far along the student is.
 - `StepLine.tsx`: The line above a Learn card: which step of the section it is in (read, recall, apply), and the switch to questions first.
 
