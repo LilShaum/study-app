@@ -94,7 +94,9 @@ describe('mechanism drawings: nothing touches', () => {
     const bad: string[] = [];
     for (const [i, d] of [...fromFixture, ...extra].entries()) for (let deg = 15; deg < 360; deg += 15) bad.push(...check(rotate(d, deg), `figure ${i + 1} at ${deg}°`));
     expect(bad.slice(0, 20)).toEqual([]);
-  });
+    // Every figure at 23 angles is heavy work: it ran past 5 s on the deploy's
+    // runner (2026-12-17) while passing in 1 s here. Same check, more time.
+  }, 30_000);
   it('the check itself catches a touch', () => {
     const m = normalizeMechanism(fromFixture[0])!;
     const g = placeMolecule(m.stages[0], m.steps[0].arrows);
