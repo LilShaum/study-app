@@ -28,7 +28,7 @@ The root layout and the error screen.
 One component per screen (the hash route it serves is in src/router.tsx).
 
 - `AccountRoute.tsx`: Wide enough for a whole year of weeks at a readable size.
-- `ClassRoute.tsx`: How far into a lecture the student is: never opened, partway, every item answered once.
+- `ClassRoute.tsx`: "I–III, V, part of VI": the lectures an exam covers, by their numbers on this page.
 - `CourseRoute.tsx`: The lecture page: its tree, sections, and the ways to study it.
 - `DiagramsRoute.tsx`: Lectures whose row of sections has already shown it moves, this visit.
 - `GlossaryRoute.tsx`: The glossary page: every term in a lecture, indexed by letter and searchable.
@@ -220,6 +220,7 @@ How far along a student is: per section and per lecture, the heatmap, classes an
 - `scored.ts`: The id a definition's typed-recall question is scored under.
 - `sectionMemory.ts`: How much of a section counts as learned, 0..1.
 - `sectionStats.ts`: Computes per-section progress (studied, got, missed, accuracy) from the stored item results.
+- `studied.ts`: How far into a lecture the student is, in words: "not started", "41% studied", "all studied".
 
 ## src/lib/grading/
 
