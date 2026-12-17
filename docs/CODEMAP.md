@@ -100,8 +100,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FigureQuestion.tsx`: The figure a question is asked on (lib/figures/questions), above its options.
-- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, fill in a comparison, put amounts in order, say what gets through a cut, say which way a push goes, say where a blocked sequence gets stuck.
-- `FillTableView.tsx`: Fill in a comparison (lib/figures/modes): the rows that tell the things apart are emptied, and their values set out below.
+- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, say what gets through a cut, say which way a push goes, say where a blocked sequence gets stuck.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
@@ -113,7 +112,6 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `MechanismView.tsx`: A reaction mechanism as curved arrows (docs/proposals/figure-pipeline.md, decided 2026-12-05).
 - `ModelView.tsx`: A relationship between quantities, written by the generator in the safe maths language: the student moves the inputs and the plot, the numbers and what the slides say follows all move with them (docs/proposals/interactive.md, "Move the inputs", "Find the threshold", "Compare two settings", "Place it on a scale").
 - `MultiCard.tsx`: Shows a select-all-that-apply question, lets the student tick statements, and marks them.
-- `OrderView.tsx`: Put a table's things in order of one amount, lowest first, then see them on the scale (docs/proposals/figure-foundation.md §4d).
 - `PreviewCard.tsx`: Shows a flashcard open, question and answer together, to read before it is asked in Learn.
 - `ProblemCard.tsx`: The card for a problem: the student enters an answer, it is checked, and the steps are shown.
 - `ProcessView.tsx`: A process over time: several traces on one time axis, read together at the moment the student drags to, with the phase named and what the lecture says happens in it (docs/proposals/interactive.md, "Scrub through time", "Change the history").
@@ -403,6 +401,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `figure-foundation.md`: The foundation under interactive figures, reopened
 - `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
+- `figure-scenes.md`: Figures that teach a hard idea, then test it
 - `first-run-flow.md`: The first run: one lesson per page
 - `first-run-general.md`: The first run without a made-up lecture
 - `grade-2026-11-16.md`: Arborous graded against its goals
