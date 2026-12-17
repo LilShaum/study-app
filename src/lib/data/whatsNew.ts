@@ -19,6 +19,14 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-17',
+    items: [
+      'A lecture with no definitions of its own now has a glossary, from the terms its class\'s other lectures define; mixed practice has one too.',
+      'Upload takes several lecture files at once.',
+      'Arranging on a phone keeps folded classes folded, and Done sits at the foot of the screen.',
+    ],
+  },
+  {
     date: '2026-12-16',
     items: [
       'Lectures now say how much you have studied ("41% studied") on the library, the class page and the lecture itself, not an unlabelled score.',

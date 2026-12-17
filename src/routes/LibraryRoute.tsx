@@ -215,34 +215,56 @@ export function LibraryRoute() {
     });
   };
 
+  // Several files at once (the owner, 2026-12-11): a unit's lectures come
+  // back from the AI together, and picking them one by one was a chore.
   const handleUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const files = [...(e.target.files ?? [])];
     e.target.value = '';
-    if (!file) return;
+    if (!files.length) return;
     // The upload has to report on the WRITE, not just the parse: with storage
     // full the course lands in memory, shows in the library, and is gone on
     // the next reload. Saying "uploaded" then is simply untrue.
     beginWriteCheck();
     const had = new Set(Object.keys(useCoursesStore.getState().courses));
-    const imported = await importCourse(file);
-    // Read AFTER the await: importCourse reads the file first, so the write
+    const added: { id: string; course: Course; warning?: string }[] = [];
+    const failed: { name: string; error: string }[] = [];
+    // One at a time: two lectures of a class with the same code must each get their own id.
+    for (const file of files) {
+      const imported = await importCourse(file);
+      if (imported.ok) added.push(imported);
+      else failed.push({ name: file.name, error: imported.error });
+    }
+    // Read AFTER the awaits: importCourse reads the file first, so the write
     // it triggers has not happened by the time the call returns.
     const ok = writesLanded();
-    if (!imported.ok) {
-      toast(imported.error, { type: 'error' });
+    if (added.length && !ok) {
+      toast(STORAGE_FULL, { type: 'error', duration: 12000 });
       return;
     }
-    if (ok && imported.warning) {
-      toast(imported.warning, { type: 'info', duration: 30000 });
-    } else if (ok) {
-      // Same title replaces the course in place (see addCourse): say so, since
-      // a student re-uploading a fixed file wants to know it didn't duplicate.
-      const title = imported.course.metadata.title || 'Lecture';
-      toast(had.has(imported.id) ? `"${title}" updated. Your progress on it is kept.` : `"${title}" uploaded.`, { type: 'success' });
-      toastNotesFromAI(imported.course, imported.id);
-    } else {
-      toast(STORAGE_FULL, { type: 'error', duration: 12000 });
+    if (files.length === 1) {
+      if (failed.length) toast(failed[0].error, { type: 'error' });
+      else if (added[0].warning) toast(added[0].warning, { type: 'info', duration: 30000 });
+      else {
+        // Same title replaces the course in place (see addCourse): say so, since
+        // a student re-uploading a fixed file wants to know it didn't duplicate.
+        const title = added[0].course.metadata.title || 'Lecture';
+        toast(had.has(added[0].id) ? `"${title}" updated. Your progress on it is kept.` : `"${title}" uploaded.`, { type: 'success' });
+        toastNotesFromAI(added[0].course, added[0].id);
+      }
+      return;
     }
+    // Several: one line for what arrived, one per file that did not.
+    if (added.length) {
+      const updated = added.filter((a) => had.has(a.id)).length;
+      const fresh = added.length - updated;
+      const parts = [fresh && `${fresh} lecture${fresh === 1 ? '' : 's'} uploaded`, updated && `${updated} updated with progress kept`].filter(Boolean);
+      toast(`${parts.join(', ')}.`, { type: 'success' });
+    }
+    // A file cut off before its end still loads, and says which, as one alone does.
+    for (const a of added) if (a.warning) toast(`"${a.course.metadata.title || 'Lecture'}": ${a.warning}`, { type: 'info', duration: 30000 });
+    // Which file was left out and what to do, since the rest went in without it.
+    for (const f of failed)
+      toast(`${f.name} was left out: ${f.error} Ask the AI for that lecture's file again, then upload it.`, { type: 'error', duration: 20000 });
   };
 
   const wide = useMediaQuery(WIDE);
@@ -296,6 +318,7 @@ export function LibraryRoute() {
           ref={inputRef}
           type="file"
           accept=".json,.study.json"
+          multiple
           className="hidden"
           onChange={handleUpload}
         />
@@ -348,6 +371,9 @@ export function LibraryRoute() {
       onDone={() => setArranging(false)}
       pickUp={pickUp}
       onPicked={() => setPickUp(null)}
+      open={openClasses}
+      onToggle={toggleClass}
+      wide={wide}
     />
   ) : (
     <>
@@ -696,6 +722,9 @@ function ArrangeLibrary({
   onDone,
   pickUp,
   onPicked,
+  open,
+  onToggle,
+  wide,
 }: {
   groups: ReturnType<typeof groupsOf>;
   putAwayKeys: readonly string[];
@@ -704,27 +733,54 @@ function ArrangeLibrary({
   onDone: () => void;
   pickUp: { key: string; held: Held } | null;
   onPicked: () => void;
+  open: ReadonlySet<string>;
+  onToggle: (code: string) => void;
+  wide: boolean;
 }) {
   const sortable = groups.filter((g) => g.code && numberOrder(courses, g.ids, g.code));
   return (
     <div>
       <div className="mb-3 flex items-baseline justify-between gap-4 border-b-2 border-border-strong pb-3">
         <h2 className="font-display text-heading font-semibold text-text">Arrange</h2>
-        <button type="button" onClick={onDone} className="press press-ink tap-safe">
-          Done
-        </button>
+        {/* A phone has Done at the foot, where the thumb is however far the
+            list scrolls (the owner, 2026-12-06: Done at the top was hard to find). */}
+        {wide && (
+          <button type="button" onClick={onDone} className="press press-ink tap-safe">
+            Done
+          </button>
+        )}
       </div>
       <p className="mb-4 text-small text-text-3">
         Drag a lecture by its dots to move it, under another class too. A class&rsquo;s dots move it with its
-        lectures. Tap a name to rename it, move it or put it away.
+        lectures, and its arrow shows or hides them. Tap a name to rename it, move it or put it away.
       </p>
-      <ArrangeTree groups={groups} courses={courses} putAwayKeys={putAwayKeys} headings onEdit={onEdit} pickUp={pickUp} onPicked={onPicked} />
+      <ArrangeTree
+        groups={groups}
+        courses={courses}
+        putAwayKeys={putAwayKeys}
+        headings
+        onEdit={onEdit}
+        pickUp={pickUp}
+        onPicked={onPicked}
+        open={open}
+        onToggle={onToggle}
+      />
       {sortable.map((g) => (
         <div key={g.key} className="mt-3 flex items-baseline gap-2">
           <span className="mark text-text-3">{g.code}</span>
           <NumberOrder courses={courses} ids={g.ids} code={g.code} />
         </div>
       ))}
+      {!wide && (
+        <ThumbBar>
+          <div className="flex items-center gap-4">
+            <span className="min-w-0 flex-1 text-small text-text-2">Changes keep as you go.</span>
+            <button type="button" onClick={onDone} className="press press-ink tap-safe shrink-0">
+              Done
+            </button>
+          </div>
+        </ThumbBar>
+      )}
     </div>
   );
 }

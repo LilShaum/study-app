@@ -873,8 +873,17 @@ distinct number in its name, "Put in order: 10, 13, …" sorts them in one
 tap. Every change has Undo in its toast. Ids never change, so progress,
 bookmarks and links stay with each lecture.
 
+A class folded on the library stays folded in the arranging list, its
+arrow there showing its lectures; a lecture dropped on a folded class joins
+its end. A hold that opens the list and lets go without moving moves
+nothing. On a phone Done sits at the foot in thumb reach (the owner,
+2026-12-06: holding spilled every class open, and Done at the top was hard
+to find). Upload on the library takes several files at once (the owner,
+2026-12-11), one message for what arrived and one per file that did not.
+
 **Check.** lib/library/arrange.test.ts; drag on a phone at 390px, then
-reload: the order holds and Today starts at the first lecture.
+reload: the order holds and Today starts at the first lecture. Hold a
+folded class and let go: same order, classes still folded.
 
 ### Set aside
 
@@ -1226,7 +1235,13 @@ measured against.
 - **Browse**: the whole lecture to read straight through and to correct any
   card.
 - **Glossary**: any term of the lecture, found in a second, with its
-  neighbours to tell it apart from.
+  neighbours to tell it apart from. A term the lecture uses that another
+  lecture of its class defines is in it too, so a lecture made without
+  definitions (questions only, a review) still has one, and a class's
+  mixed practice has the whole class's (the owner, 2026-12-15: "the
+  glossary has been gone forever"; lib/lecture/glossary). Where most come
+  from one other lecture, the count names it once; any other says its
+  own. Check: a must-do with no definitions in a class shows Glossary (N).
 - **Diagrams**: the lecture's figures to look at in one place, each with
   what it shows, what to look at in it, and whether it is to know or just
   to picture it. A figure the app has no drawing of is still a plate: it
