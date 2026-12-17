@@ -356,6 +356,7 @@ The study simulator (see .claude/skills/simulate and sim/FINDINGS.md).
 
 Command-line tools: screenshots, icons, course audit, this map.
 
+- `app-check.mjs`: Proves a change or a course file in the real app, the way the owner meets it: a phone (390 px, touch), light and dark, every way to study, several taps in a row in each, and a check of every screen for what a screenshot can hide.
 - `audit-course.mjs`: Audits a generated .study.json against the source material it claims to come from.
 - `calibrate-log.mjs`: Reads a real study log and measures what the simulator and the memory model only assume.
 - `code-map.mjs`: Writes docs/CODEMAP.md: every source file with the first sentence of its header comment, and every plan by title.

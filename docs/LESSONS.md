@@ -1,0 +1,84 @@
+# Lessons
+
+What went wrong while building Arborous or making its courses, why, and the
+rule that came of it. The owner's idea (2026-12-15): Claude learns from its
+own misses the way a team keeps a running list, instead of repeating them.
+
+**Read this before starting any work** (the session-start hook prints the
+rules). **Add an entry after any correction from the owner**, any miss he
+had to catch, or anything a check caught that a person would have shipped:
+newest first, dated, a few lines each. Keep his reason and his words, and
+say where the rule now lives (a check, a skill, CLAUDE.md), because a lesson
+kept only as a sentence gets repeated. Claude Duet and every thread read and
+write the same file. No course content and nothing private here: the repo
+is public. The full retrospective of the December finals, with private
+context, stays in the project's `WORKING-WITH-ARSHAUM.md`.
+
+Each entry: **Rule** in one line, then what happened, why, and where it is
+enforced.
+
+---
+
+### 2026-12-17 · Rule: nothing is "checked" until it has been seen in the app
+- **What happened:** the first run of `scripts/app-check.mjs` on the
+  Respiration lecture, a file already delivered as checked, found four
+  figures with labels jammed together or cut off ("valve closesmouth
+  closes", the CO₂ transport arrows, an axis title run into "In"). The rule
+  against overlapping labels had been in the prompt and the file check
+  since 2026-12-06.
+- **Why:** the check was a sentence ("screenshot every figure"), done by
+  eye on a few, and a first measuring threshold missed labels that touch
+  without overlapping much.
+- **Enforced by:** the `app-check` skill and script (every figure turned,
+  labels measured), step 5 of `course-file-check`.
+
+### 2026-12-15 · Rule: a rule in a prompt is not a check
+- **What happened:** the question-quality rules from PSYC 351 were in the
+  generator prompt and in every Duet pack; trick answers, page numbers,
+  stand-in terms and giveaway stems still came out.
+- **Why:** an 88 KB prompt does not guarantee any one line is followed.
+- **Enforced by:** `scripts/audit-course.mjs`, the `course-file-check`
+  skill, and an independent reviewer before delivery.
+
+### 2026-12-15 · Rule: check, then deliver once
+- **What happened:** the lab file reached him about ten times in two hours
+  ("I don't want to import it for the millionth fucking time").
+- **Why:** each worker shipped its own increment, then checked.
+- **Enforced by:** `course-file-check` step 6; CLAUDE.md "Check, then
+  deliver once".
+
+### 2026-12-15 · Rule: "covered" needs a list of every source item
+- **What happened:** coverage of eight screenshots was claimed after acting
+  on one ("did u even look at all the screenshots?").
+- **Why:** a summary was trusted instead of the sources.
+- **Enforced by:** `course-file-check` step 2 (the coverage table).
+
+### 2026-12-15 · Rule: his constraints are the spec, time first
+- **What happened:** a 90-minute plan before a 7 PM exam ("WHEN I SAY MY
+  CONSTRAINTS, TIME IS ONE OF THEM"); padded times given as estimates.
+- **Why:** "high effort" was read as the goal; the clock was not checked.
+- **Enforced by:** CLAUDE.md "His constraints are the spec"; every brief
+  opens with deadline, time, size cap and what he has done.
+
+### 2026-12-15 · Rule: carry his test, not only his verb
+- **What happened:** "small nuances folded into bigger questions" was passed
+  on without his criterion (a key topic, likely asked, one item jogs
+  others): "I don't want a genie situation".
+- **Why:** a paraphrase kept the action and dropped the reason.
+- **Enforced by:** briefs attach his own message ids; CLAUDE.md "Read his
+  long messages like a poet's".
+
+### 2026-12-14 · Rule: the app is checked, never guessed
+- **What happened:** Duet's packs told written answers to "use the figure
+  above" (the app shows none there), and missed 31 tasks the app adds by
+  itself; counts were made by hand (27 against 25).
+- **Why:** content was built against an imagined app.
+- **Enforced by:** counts from the app's own parser; `app-check` walks the
+  real app.
+
+### 2026-12-06 · Rule: show pictures of what shipped, not claims
+- **What happened:** he could not tell what was live from what was only in
+  a gallery, having never been shown.
+- **Why:** "live" was said from the merge, not from the site.
+- **Enforced by:** `app-check --url` on the live site after a merge;
+  before/after pictures with every change.
