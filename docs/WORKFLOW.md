@@ -35,8 +35,10 @@ Here the roles are played by the owner, the session and its agents:
    reimagining").
 4. **Build on a branch**, never on `main`. One pull request per ask, big
    enough to deliver the whole ask.
-5. **Check, in this order**: the automated checks; screenshots of every
-   screen it touches, phone first, both themes; the before/after
+5. **Check, in this order**: the automated checks; the app check
+   (`app-check` skill: every way to study walked on a phone, both themes,
+   every figure turned, on a real lecture) and screenshots of every
+   screen it touches; the before/after
    comparison (`scripts/compare-shots.mjs`); the fresh-eyes taste review;
    code review; then the owner's own test (phone, zoomed, both themes,
    scrolled to the bottom, several taps).

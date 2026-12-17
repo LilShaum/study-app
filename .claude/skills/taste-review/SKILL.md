@@ -24,7 +24,9 @@ judged against a short list of what people actually feel.
 
 ## 1. Gather what a person would see
 
-From `scripts/screenshots.mjs` (and Playwright for states it does not make):
+From `scripts/app-check.mjs` (every mode walked tap by tap, every figure,
+on a real lecture) and `scripts/screenshots.mjs` (every route, with seeded
+progress), plus Playwright for states neither makes:
 every screen touched, phone 390px first, then computer; light and dark;
 the top and the bottom of every long screen; a few frames of any motion
 (or a short recording), and the state after two or three taps in a row.

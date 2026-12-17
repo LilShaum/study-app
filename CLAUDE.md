@@ -105,6 +105,40 @@ this is the intent it serves.
   they show what kind of question that class's exam asks; extrapolate that
   to the other topics. The slides' titles, bullets that lead into each
   other, overviews and summary slides show what matters (2026-10-20).
+- **What he has had to correct again and again in course files**
+  (2026-12-14, most first logged 2026-12-06; each was in the generator
+  prompt already and still came out, so each is checked after a file is
+  made, never only promised; `course-file-check`, `app-check`,
+  `scripts/audit-course.mjs`):
+  - *The course's own terms* ("refers to the sigmoid as an S curve";
+    "unidirectional ventilation being consistently refered to as 'one
+    way'"). The exam asks in the course's words, so a stand-in teaches a
+    word he will not meet. It is the slide's term, not always the most
+    technical one: his Digestion slide says "one-way gut". A plain gloss
+    may sit beside the term, never in its place.
+  - *Slide numbers, never PDF page numbers*: he follows along in his
+    slides, and a page of stacked slides holds several. Stacked slides read
+    top to bottom, so never "the left graph" for one that sits above.
+  - *Stems never give the figure away*: no question, caption, figure
+    title or note under a figure that states what the question asks ("that
+    massive chunk of irrelevant text under the graphs" answered the graph
+    questions). A question about a figure tests reading it.
+  - *No labels on top of each other* ("never double checked", after
+    being logged on 2026-12-06): checked in the app on every figure in
+    light and dark (`app-check` flags labels that touch or overlap), not
+    assumed from the code.
+  - *Hard because of the thinking, never the wording*: a hard question
+    is built to be hard, by joining ideas, the nuance between two similar
+    things, a misconception as the wrong option ("if its that a hard
+    question is made to be hard or the opposite, questions are made and
+    then they are tagged with difficulty"). Trick wording, a hidden
+    "not", options that differ by a word, or the right answer always the
+    longest make a question harder without teaching anything. Integrated
+    questions that join two ideas are wanted, not flaws.
+  - *The figures already drawn for his biology lectures are the floor*
+    (2026-12-07: they are "a decent proof of concept, ~10% of what I
+    want"): no figure ships worse than those (clear, labelled, every value
+    on its scale, true to the slide), and figure work aims well past them.
 - **Built for any class** (2026-10-26: "Stop making changes that are based
   on specific info. This app is supposed to work for essentially any
   class"). What the owner says about one class (its exam format, its
@@ -298,6 +332,12 @@ and see what I really mean"): the `owner-feedback` skill writes it into
 `docs/FEEDBACK.md` with what went wrong, the ask in my own words, and each
 expectation turned into a meaning, a check and the cheap reading to avoid.
 
+**Lessons from past misses are in `docs/LESSONS.md`** (2026-12-15, the
+owner's idea): read it before starting work (the session-start hook prints
+each rule), and add a dated entry after any correction from the owner or
+any miss a check caught, with his reason and where the rule is now
+enforced. Claude Duet reads and writes the same file.
+
 **Every ask goes in `docs/ASKS.md` the moment the owner makes it** (dated,
 their words), and leaves Open only when it is live or the owner drops it.
 The session-start hook prints the Open list; work it before proposing
@@ -326,6 +366,7 @@ Load these skills when the work matches; don't wait until halfway through:
 | Anything a student sees or feels, before showing the owner; or "it feels cheap / ugly / slop / unintuitive" | `taste-review` |
 | Any feedback, correction or expectation from the owner (screenshots, review-page notes, "you didn't listen") | `owner-feedback`, before replying or building |
 | Anything a student sees: screens, labels, toasts, Help, the tree | `arborous-design` and `app-making` |
+| Before saying "done", "fixed", "live", "covered" or "checked" about anything in the app or any course file | `app-check` |
 | Making, editing, gap-filling or re-delivering any `.study.json`, before calling it done or covered | `course-file-check` |
 | Building or judging anything a student sees or feels: motion, loading, states, touch, type, answer feedback | `interface-craft` |
 | Scheduling, Review, Learn, Today, the memory model, any "will this help students" question | `simulate` |
@@ -335,7 +376,10 @@ Load these skills when the work matches; don't wait until halfway through:
 | Questions about the learning science (`docs/evidence.md`) | the PubMed connector, if connected |
 
 A new session starts with `npm install` and Playwright already done (the
-SessionStart hook in `.claude/hooks/`). `node scripts/screenshots.mjs <dir>`
+SessionStart hook in `.claude/hooks/`). `node scripts/app-check.mjs --course
+<file> --out <dir>` walks every way to study on a phone, light and dark, turns
+every figure and reports what it found (the `app-check` skill);
+`node scripts/screenshots.mjs <dir>`
 shoots every screen (every phone screen in both themes);
 `node scripts/compare-shots.mjs <before> <after> [out]` says how much of each
 screen visibly changed; `node scripts/preview.mjs <dir>` builds a preview the
