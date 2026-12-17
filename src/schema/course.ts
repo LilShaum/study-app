@@ -247,7 +247,7 @@ export const StudyItemSchema = z.discriminatedUnion('type', [
  * frames others and has no cards of its own, so what the generator chose to
  * skip is written down rather than silent.
  */
-export const IdeaSchema = z.looseObject({
+const IdeaSchema = z.looseObject({
   id: z.string().trim().min(1).max(80),
   title: z.string().trim().min(1).max(300),
   weight: z.enum(['key', 'supporting', 'background', 'scene']).optional().catch(undefined),
