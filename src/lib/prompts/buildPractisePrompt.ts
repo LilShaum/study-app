@@ -3,6 +3,7 @@
  * Aims at the gaps found by courseGaps and works from excerpts, not the original notes.
  */
 import type { Course } from '@/schema/course';
+import { ideaListBlock } from './ideaList';
 import { sortedSections } from '../lecture/sortedSections';
 import { itemPrompt } from '@/schema/fragment';
 import { freshIdPrefix } from './idPrefix';
@@ -182,7 +183,7 @@ ${ITEM_TYPES_SPEC}
 
 ${QUALITY_BAR_SPEC}
 
-${makeOnlyBlock(kinds)}${teacherNotesBlock(notes)}════════ THE COURSE ════════
+${makeOnlyBlock(kinds)}${ideaListBlock(course)}${teacherNotesBlock(notes)}════════ THE COURSE ════════
 
 Title: ${course.metadata.title}${course.metadata.course_code ? `\nCourse code: ${course.metadata.course_code}` : ''}
 ${gaps.totalItems} items across ${sections.length} sections${

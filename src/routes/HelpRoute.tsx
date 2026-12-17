@@ -116,8 +116,9 @@ const SECTIONS: HelpSection[] = [
             results, use a more capable model on high effort. Why the same message: files kept only in a
             project often reach the AI as text, without their diagrams, and the lecture then misses what
             the diagrams show. If a key diagram is dense, attach a screenshot of that slide too. The prompt
-            has the AI list every term and idea in your material first, so the lecture covers all of it
-            rather than skimming.
+            has the AI list every term in your material and plan the lecture's ideas first, how much
+            each matters and what each builds on, then write every card for one of those ideas, so the
+            lecture covers all of it rather than skimming.
           </li>
           <li>
             The AI hands back a <span className="font-mono">.study.json</span> file. Upload it in
@@ -386,6 +387,11 @@ const SECTIONS: HelpSection[] = [
           count, and the check lists any slide the AI skipped without saying. Every card says which
           slide it came from on its <strong>From your notes</strong> line, so you can check it
           against your slides in seconds.
+        </p>
+        <p className="mt-2">
+          Lectures made from 18 December carry their plan, and the check holds the cards to it: it
+          says when an idea the lecture is about is asked by too few cards, when a question marked hard
+          comes from one slide, or when a card asks about something only taught later.
         </p>
         <p className="mt-2">
           A red cross means something is broken, such as a question that cannot be marked. Tap the

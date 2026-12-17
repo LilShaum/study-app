@@ -3,7 +3,7 @@
  * Planning is separate from applying so the student can preview what will change.
  */
 import { pagesIn } from '../checks/sourceCoverage';
-import type { Course, Section, StudyItem } from '@/schema/course';
+import type { Course, Idea, Section, StudyItem } from '@/schema/course';
 import { allItems, duplicateKey, itemPrompt, type Fragment } from '@/schema/fragment';
 import { generateId } from '../lecture/generateId';
 
@@ -17,6 +17,8 @@ export interface MergePlanSection {
   duplicates: { item: StudyItem; existingPrompt: string }[];
   /** What the section builds to, when the reply gives it and the section has none. */
   builds_to?: string;
+  /** Ideas the reply lists that the lecture does not have yet, added to the section's plan. */
+  ideas?: Idea[];
   /** A new section's own details, kept as the reply wrote them. */
   description?: string;
   source_range?: string;
@@ -157,6 +159,7 @@ export function planMerge(course: Course, fragment: Fragment, options: MergeOpti
   // addition to take.
   for (const c of corrections) takenIds.add(c.id);
 
+  const knownIdeas = new Set(course.sections.flatMap((s) => (s.ideas ?? []).map((i) => i.id)));
   for (const incoming of fragment.sections ?? []) {
     const existing = course.sections.find((s) => s.id === incoming.id);
     const added: StudyItem[] = [];
@@ -189,6 +192,9 @@ export function planMerge(course: Course, fragment: Fragment, options: MergeOpti
     // Never over what a section already says: a reply is not a correction,
     // and the student may have read that one already.
     const buildsTo = existing?.builds_to ? undefined : incoming.builds_to;
+    // An idea keeps the place it was first given: one the lecture already has
+    // is not listed twice, wherever the reply put it.
+    const ideas = (incoming.ideas ?? []).filter((idea) => !knownIdeas.has(idea.id) && knownIdeas.add(idea.id));
     if (added.length === 0 && duplicates.length === 0 && !(existing && buildsTo)) continue;
 
     sections.push({
@@ -198,6 +204,7 @@ export function planMerge(course: Course, fragment: Fragment, options: MergeOpti
       added,
       duplicates,
       builds_to: buildsTo,
+      ...(ideas.length ? { ideas } : {}),
       ...(existing ? {} : { description: incoming.description, source_range: incoming.source_range }),
     });
   }
@@ -237,9 +244,12 @@ export function applyMerge(course: Course, plan: MergePlan): Course {
     const items = corrected.size
       ? section.items.map((item) => corrected.get(item.id) ?? item)
       : section.items;
-    const framed = planned?.builds_to ? { builds_to: planned.builds_to } : {};
+    const framed = {
+      ...(planned?.builds_to ? { builds_to: planned.builds_to } : {}),
+      ...(planned?.ideas?.length ? { ideas: [...(section.ideas ?? []), ...planned.ideas] } : {}),
+    };
     if (!planned || planned.added.length === 0) {
-      return items === section.items && !planned?.builds_to ? section : { ...section, ...framed, items };
+      return items === section.items && !planned?.builds_to && !planned?.ideas?.length ? section : { ...section, ...framed, items };
     }
     return { ...section, ...framed, items: [...items, ...planned.added] };
   });
@@ -253,6 +263,7 @@ export function applyMerge(course: Course, plan: MergePlan): Course {
       ...(planned.description ? { description: planned.description } : {}),
       ...(planned.source_range ? { source_range: planned.source_range } : {}),
       ...(planned.builds_to ? { builds_to: planned.builds_to } : {}),
+      ...(planned.ideas?.length ? { ideas: planned.ideas } : {}),
       items: planned.added,
     });
   }

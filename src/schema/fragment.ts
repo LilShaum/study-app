@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CourseSchema, InventorySchema, narration, SourcePagesSchema, StudyItemSchema, type Section, type StudyItem } from './course';
+import { CourseSchema, IdeasField, InventorySchema, narration, SourcePagesSchema, StudyItemSchema, type Section, type StudyItem } from './course';
 import { formatZodError } from './formatZodError';
 
 /* ============================================================
@@ -21,6 +21,8 @@ const FragmentSectionSchema = z.looseObject({
   order: z.number().optional(),
   source_range: z.string().optional().catch(undefined),
   builds_to: narration(600),
+  /** The new material's ideas (prompts/generator.md, Pass 3), joined to the section's. */
+  ideas: IdeasField,
   items: z.array(StudyItemSchema),
 });
 
