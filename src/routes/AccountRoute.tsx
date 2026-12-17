@@ -1,3 +1,6 @@
+/**
+ * The account page: the student's name, study heatmap and time studied by class.
+ */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStudyLogStore } from '@/store/studyLog';

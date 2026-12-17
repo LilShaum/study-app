@@ -7,7 +7,7 @@
  * it is followed the page does not scroll under it: the press is moving
  * something, not the page.
  */
-export type Follow = { move: (clientY: number) => void; end: () => void };
+type Follow = { move: (clientY: number) => void; end: () => void };
 
 export function followPointer(origin: EventTarget, pointerId: number | null, on: Follow): () => void {
   let done = false;

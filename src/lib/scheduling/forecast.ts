@@ -7,7 +7,7 @@ import type { ExamRule } from './exam';
 import { nextDueAt } from './memory';
 import { scoredEntries } from '../progress/scored';
 
-export interface Forecast {
+interface Forecast {
   label: string;
   count: number;
 }

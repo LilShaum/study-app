@@ -17,7 +17,7 @@ import { sortedSections } from './sortedSections';
  * image credit would pull every card on that slide into a "study".
  */
 
-export interface Study {
+interface Study {
   /** Stable within a lecture: the first author and year, lower case ("jonides 1981"), or the tag's text. */
   key: string;
   /** How the cards name it: "Jonides (1981)", "Corbetta et al. (2000)". */

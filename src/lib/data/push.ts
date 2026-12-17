@@ -18,7 +18,7 @@ import { useRemindersStore } from '@/store/reminders';
  */
 const PUSH_KEY = 'BPvFCmWRKSKf61INk_DY89d5gDYdJJnRkNENdwyl83XTGXX6UE6_Mmgm8I8kLwNXhG-j1OqxwZZy4I1wnZC4Hrk';
 
-export type PushBlock = 'unsupported' | 'install' | 'signin' | 'denied' | null;
+type PushBlock = 'unsupported' | 'install' | 'signin' | 'denied' | null;
 
 function isIos(): boolean {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

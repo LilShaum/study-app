@@ -5,7 +5,7 @@ import { sectionMemory } from '../progress/sectionMemory';
 import { sortedSections } from '../lecture/sortedSections';
 
 /** How a section stands, in the tree's own terms. */
-export type SectionState = 'bare' | 'fading' | 'held';
+type SectionState = 'bare' | 'fading' | 'held';
 
 /** One section as the words beside the tree name it. */
 export interface TreeSectionWord {

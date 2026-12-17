@@ -1,3 +1,6 @@
+/**
+ * The dialog for adding to a lecture: hands out a prompt for the AI, then previews and merges the file it returns.
+ */
 import { useMemo, useState } from 'react';
 import { withExamSections } from '@/lib/progress/classExams';
 import type { Course } from '@/schema/course';
@@ -83,6 +86,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
     const made = kindsOf(course);
     // Problems too, in a lecture that has them: more practice on a method is more problems.
     const hasProblems = course.sections.some((s) => s.items.some((i) => i.type === 'problem' && !i.set_aside));
+    // MakeKinds, not item types: not the same list as lib/lecture/kinds isAsked (no written, problem only if present).
     const asked = made.filter((k) => k === 'mcq' || k === 'multi' || k === 'flashcard' || (k === 'problem' && hasProblems));
     return asked.length ? asked : made.filter((k) => QUESTION_KINDS.includes(k));
   });

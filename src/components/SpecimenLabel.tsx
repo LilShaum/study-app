@@ -3,7 +3,7 @@
  */
 import type { ReactNode } from 'react';
 
-export interface SpecimenRow {
+interface SpecimenRow {
   label: string;
   value: ReactNode;
 }

@@ -14,9 +14,9 @@ import { answerReached } from '../grading/problemAnswer';
  * scorecard can be kept in the repo while the lecture stays out of it.
  */
 
-export type Verdict = 'pass' | 'warn' | 'fail' | 'n/a';
+type Verdict = 'pass' | 'warn' | 'fail' | 'n/a';
 
-export interface Measure {
+interface Measure {
   id: string;
   label: string;
   /** What was measured, as a student-free line: "142 of 150 (95%)". */
@@ -27,7 +27,7 @@ export interface Measure {
   detail?: string;
 }
 
-export interface Scorecard {
+interface Scorecard {
   title: string;
   sections: number;
   items: number;

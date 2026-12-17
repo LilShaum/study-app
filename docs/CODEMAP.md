@@ -13,7 +13,7 @@ feature is meant to do is in `docs/EXPECTATIONS.md`; the docs are listed in
 Entry point, router and service worker.
 
 - `main.tsx`: The app's entry point: runs the startup watchers and migration, then mounts the router.
-- `router.tsx`: Hash routing (createHashRouter) is required, not a preference — GitHub Pages serves this as a static site with no server-side rewrite, so a path-based SPA router 404s on refresh/deep-link.
+- `router.tsx`: The app's routes: which screen each hash path opens.
 - `sw.ts`: injectManifest source — see tsconfig.sw.json for this file's (WebWorker, not DOM) type scope.
 
 ## src/app/
@@ -27,15 +27,15 @@ The root layout and the error screen.
 
 One component per screen (the hash route it serves is in src/router.tsx).
 
-- `AccountRoute.tsx`: Wide enough for a whole year of weeks at a readable size.
+- `AccountRoute.tsx`: The account page: the student's name, study heatmap and time studied by class.
 - `ClassRoute.tsx`: "I–III, V, part of VI": the lectures an exam covers, by their numbers on this page.
 - `CourseRoute.tsx`: The lecture page: its tree, sections, and the ways to study it.
-- `DiagramsRoute.tsx`: Lectures whose row of sections has already shown it moves, this visit.
+- `DiagramsRoute.tsx`: The diagrams page: a lecture's figures in one gallery, to flick through and read.
 - `GlossaryRoute.tsx`: The glossary page: every term in a lecture, indexed by letter and searchable.
 - `HelpRoute.tsx`: The Help page: what the app does, including the parts that are not obvious.
 - `LibraryRoute.tsx`: The classes open on the library, on this device.
-- `PracticeRoute.tsx`: A group of ticks longer than this folds on a phone.
-- `ProgressRoute.tsx`: The latest mix-ups shown; the rest are counted.
+- `PracticeRoute.tsx`: The Practice page: the student ticks the kinds, sections and order to study, and starts a session.
+- `ProgressRoute.tsx`: The lecture's progress page: accuracy, weakest sections, recent mix-ups and the study heatmap.
 - `SectionRoute.tsx`: "/study/:id/section/:sectionId" — one section on its own.
 - `SessionRoute.tsx`: The route that starts a study session for a lecture in a given mode and shows it.
 - `SetAsideRoute.tsx`: The page listing cards a student set aside, by reason, each with a way to put it back.
@@ -47,7 +47,7 @@ One component per screen (the hash route it serves is in src/router.tsx).
 
 Dialogs, panels and pieces shared by several screens.
 
-- `AddToCourseDialog.tsx`: What More practice can make: questions, not reading.
+- `AddToCourseDialog.tsx`: The dialog for adding to a lecture: hands out a prompt for the AI, then previews and merges the file it returns.
 - `ArrangeSheet.tsx`: What can be done to one lecture or one class while arranging: rename it, move a lecture to another class, put it away or bring it back, remove a lecture.
 - `ArrangeTree.tsx`: The library, arranged: one list in which each class heads its lectures, the way the library shows them (the owner, 2026-12-06, on the old view of two kinds of row each with its own grip and EDIT: "feels broken and weird … are these supposed to all be movable?").
 - `Backup.tsx`: The buttons that save everything to a backup file and restore from one.
@@ -215,6 +215,7 @@ How far along a student is: per section and per lecture, the heatmap, classes an
 - `classExams.ts`: A class's exams: a midterm or two and a final, each covering some lectures and some of their sections.
 - `computeCourseStats.ts`: Turns a lecture's items and the student's progress into the totals and accuracy rows the stats screen shows.
 - `dayLeaf.ts`: A day of study drawn as a leaf (look L3 of docs/proposals/heatmap.md §6): the more time that day, the larger and deeper the leaf; a day without is a small bud.
+- `due.ts`: How many items are due in a section or a lecture, and the accuracy share: the one place each is worked out.
 - `heatmap.ts`: A day counts as studied from one minute.
 - `linkedTerms.ts`: One term taught in two lectures, scored once; and one question asked in two lectures, answered once.
 - `scored.ts`: The id a definition's typed-recall question is scored under.
@@ -278,6 +279,7 @@ Reading a lecture file: glossary, studies, figures, ids, sections, export, diagr
 - `figurePurpose.ts`: What a figure is for, said plainly.
 - `generateId.ts`: Short, reasonably-unique id for a client-created item (prefix_ab12cd34).
 - `glossary.ts`: Builds a lecture's glossary from its definitions, indexed by letter, and filters it by search.
+- `kinds.ts`: Which item types are one kind of thing: the lists that were written out by hand in several files.
 - `notesFromAI.ts`: The AI's notes to the student (metadata.notes_for_student), blanks dropped.
 - `prepareSvg.ts`: Prepares a course's inline `svg` for rendering: makes it theme-legible and strips anything executable.
 - `roman.ts`: The entry's number in the contents list.

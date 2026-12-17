@@ -13,7 +13,7 @@ import type { Course } from '@/schema/course';
  * decides.
  */
 
-export interface SectionDensity {
+interface SectionDensity {
   id: string;
   title: string;
   slides: number;
@@ -21,7 +21,7 @@ export interface SectionDensity {
   perSlide: number;
 }
 
-export interface DensityReport {
+interface DensityReport {
   /** Items per slide across the lecture's sections (the median). */
   typical: number;
   /** Many items for few slides. */

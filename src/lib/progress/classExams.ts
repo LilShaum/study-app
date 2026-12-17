@@ -43,7 +43,7 @@ function examsOf(course: Course): ClassExam[] {
 }
 const checked = new WeakMap<object, ClassExam[]>();
 
-export interface LectureExam {
+interface LectureExam {
   /** YYYY-MM-DD, or undefined with no exam at all. */
   date?: string;
   /** Section ids it covers, or undefined for all of them. */

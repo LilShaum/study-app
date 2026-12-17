@@ -13,6 +13,7 @@ import { lectureGlossaryOf } from '@/lib/lecture/glossary';
 import { sectionStats } from '@/lib/progress/sectionStats';
 import { studiedLabel } from '@/lib/progress/studied';
 import { scoredEntries } from '@/lib/progress/scored';
+import { accuracyOf, courseDue } from '@/lib/progress/due';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { bookmarkResolves, useResumeStore } from '@/store/resume';
 import { toast } from '@/store/toast';
@@ -28,7 +29,7 @@ import { kindsOf } from '@/lib/prompts/makeKinds';
 import { CourseHealthPanel } from '@/components/CourseHealthPanel';
 import { analyseCourseHealth, findingGroup } from '@/lib/checks/courseHealth';
 import { CourseDetailsDialog } from '@/components/CourseDetailsDialog';
-import { CATCH_UP_HOURS, isDueFor, missedThisSitting } from '@/lib/scheduling/memory';
+import { CATCH_UP_HOURS, missedThisSitting } from '@/lib/scheduling/memory';
 import { nextSectionToLearn } from '@/lib/scheduling/nextToLearn';
 import { examRule } from '@/lib/scheduling/exam';
 import { buildSessionItems } from '@/lib/sessions/buildSessionItems';
@@ -160,14 +161,14 @@ export function CourseRoute() {
     const gradableIds = scoredEntries(items).map((e) => e.id);
     const exam = course ? examRule(course, progress, now) : null;
     let got = 0;
-    let attempts = 0;
+    let missed = 0;
     let studied = 0;
     for (const itemId of gradableIds) {
       const r = progress[itemId];
       if (!r) continue;
       if (r.got + r.missed > 0) studied++;
       got += r.got;
-      attempts += r.got + r.missed;
+      missed += r.missed;
     }
     return {
       total: items.length,
@@ -177,8 +178,8 @@ export function CourseRoute() {
       graphic: byType('graphic'),
       gradable: gradableIds.length,
       studied,
-      due: gradableIds.filter((itemId) => isDueFor(progress[itemId], now, exam?.forItem(itemId) ?? null)).length,
-      accuracy: attempts > 0 ? Math.round((got / attempts) * 100) : null,
+      due: courseDue(gradableIds, progress, now, exam),
+      accuracy: accuracyOf(got, missed),
     };
   }, [course, progress, now]);
 
