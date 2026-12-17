@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const BASE = '/study-app/';
+const BASE = '/study-app/';
 export const FIXTURE = path.join(ROOT, 'scripts', '__fixtures__', 'biochem.study.json');
 
 const TYPES = {
@@ -46,7 +46,7 @@ export function launchBrowser() {
   return chromium.launch().catch(() => chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 }
 
-export const VIEWPORTS = {
+const VIEWPORTS = {
   desktop: { width: 1280, height: 1000 },
   phone: { width: 390, height: 844 },
 };
