@@ -68,6 +68,8 @@ function isStoreSnapshot(v: string): boolean {
   }
 }
 const COURSES_KEY = 'arborous:courses';
+/** Stores kept a lecture to a key (lib/data/byCourseStorage): their snapshot below carries every lecture whole. */
+const LECTURE_KEYED = ['arborous:progress', 'arborous:study-log'];
 
 export interface Backup {
   kind: typeof KIND;
@@ -93,7 +95,8 @@ export function makeBackup(now = new Date()): Backup {
   // Each lecture's own compressed key is left out too: the courses store's
   // snapshot below carries every lecture, as plain JSON any version reads.
   for (const k of ownKeys()) {
-    if (k !== RESTORED_KEY && k !== SYNC_META_KEY && !k.startsWith(`${COURSES_KEY}/`)) data[k] = localStorage.getItem(k) ?? '';
+    if (k !== RESTORED_KEY && k !== SYNC_META_KEY && !k.startsWith(`${COURSES_KEY}/`) && !LECTURE_KEYED.some((n) => k.startsWith(`${n}/`)))
+      data[k] = localStorage.getItem(k) ?? '';
   }
   // The stores' state in memory, not what last reached storage: when storage
   // is full, recent changes live only in memory, and a backup is exactly when

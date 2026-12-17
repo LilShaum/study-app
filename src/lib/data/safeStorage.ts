@@ -102,8 +102,11 @@ const STUDY_LOG_KEY = 'arborous:study-log';
  */
 export function trimStudyLog(raw: string, keep: number): string | null {
   try {
-    const log = JSON.parse(raw) as { state?: { byCourse?: Record<string, { answers?: unknown[]; times?: unknown[] }> } };
-    for (const c of Object.values(log.state?.byCourse ?? {})) {
+    type Part = { answers?: unknown[]; times?: unknown[] };
+    const log = JSON.parse(raw) as { state?: { byCourse?: Record<string, Part> } } & Part;
+    // The whole log (its old form, and a backup's), or one lecture's part of it (lib/data/byCourseStorage).
+    const parts = log.state ? Object.values(log.state.byCourse ?? {}) : [log];
+    for (const c of parts) {
       if (Array.isArray(c.answers)) c.answers = c.answers.slice(Math.floor(c.answers.length * (1 - keep)));
       if (Array.isArray(c.times)) c.times = c.times.slice(Math.floor(c.times.length * (1 - keep)));
     }
@@ -128,7 +131,7 @@ export function trySetItem(name: string, value: string): boolean {
     localStorage.setItem(name, value);
     return true;
   } catch {
-    if (name === STUDY_LOG_KEY) {
+    if (name === STUDY_LOG_KEY || name.startsWith(`${STUDY_LOG_KEY}/`)) {
       // The log itself does not fit: save its newer part, so what is stored
       // stays in step with what is kept (the full log is still in memory and
       // in any backup until the app reloads).
@@ -149,19 +152,38 @@ export function trySetItem(name: string, value: string): boolean {
         }
       }
     } else {
-      let original: string | null = null;
+      // The log is kept a lecture to a key (lib/data/byCourseStorage), or
+      // whole under its name in the old form: trim whichever there is.
+      const logKeys: string[] = [];
       try {
-        original = localStorage.getItem(STUDY_LOG_KEY);
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k === STUDY_LOG_KEY || k?.startsWith(`${STUDY_LOG_KEY}/`)) logKeys.push(k);
+        }
       } catch {
         /* unreadable: nothing to trim */
       }
-      let trimmedAny = false;
-      for (const keep of original == null ? [] : [0.5, 0.25]) {
-        const trimmed = trimStudyLog(original!, keep);
-        if (trimmed == null || trimmed.length >= original!.length) break;
+      const originals = new Map<string, string>();
+      for (const k of logKeys) {
         try {
-          localStorage.setItem(STUDY_LOG_KEY, trimmed);
-          trimmedAny = true;
+          const v = localStorage.getItem(k);
+          // The new form's head holds no history, only the store's other fields.
+          if (v != null && (k !== STUDY_LOG_KEY || v.includes('"state"'))) originals.set(k, v);
+        } catch {
+          /* unreadable: skip it */
+        }
+      }
+      let trimmedAny = false;
+      for (const keep of originals.size ? [0.5, 0.25] : []) {
+        let smaller = false;
+        try {
+          for (const [k, v] of originals) {
+            const trimmed = trimStudyLog(v, keep);
+            if (trimmed == null || trimmed.length >= v.length) continue;
+            localStorage.setItem(k, trimmed);
+            smaller = trimmedAny = true;
+          }
+          if (!smaller) break;
           localStorage.setItem(name, value);
           if (!trimWarned) {
             trimWarned = true;
@@ -177,10 +199,12 @@ export function trySetItem(name: string, value: string): boolean {
       // Trimming did not make room: put the history back as it was, rather
       // than lose it for a save that failed anyway.
       if (trimmedAny) {
-        try {
-          localStorage.setItem(STUDY_LOG_KEY, original!);
-        } catch {
-          /* it no longer fits either; the trimmed copy stays */
+        for (const [k, v] of originals) {
+          try {
+            localStorage.setItem(k, v);
+          } catch {
+            /* it no longer fits either; the trimmed copy stays */
+          }
         }
       }
     }

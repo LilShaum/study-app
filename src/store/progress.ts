@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { safeJSONStorage } from '@/lib/data/safeStorage';
+import { byCourseStorage } from '@/lib/data/byCourseStorage';
 import { memoryBefore, nextStability, type Grade } from '@/lib/scheduling/memory';
 
 export interface ItemResult {
@@ -233,7 +233,8 @@ export const useProgressStore = create<ProgressState>()(
     }),
     {
       name: 'arborous:progress',
-      storage: safeJSONStorage,
+      // A lecture to a key, and only the lecture answered is written (lib/data/byCourseStorage).
+      storage: byCourseStorage<{ byCourse: Record<string, CourseProgress> }>(),
       partialize: (state) => ({ byCourse: state.byCourse }),
     },
   ),

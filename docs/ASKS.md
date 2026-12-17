@@ -20,6 +20,8 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 ## Open
 
+- **Study-time bugs saved up through finals** (2026-12-17, via Duet: "Start everything we have been saving up"). The adaptive quiz repeating questions already got right, with coverage barely growing over about 200 questions, and bunching near-duplicates from one slide; buttons lagging now and then; Learn jumping back to the earliest section with an unstudied card; the tree freezing on Respiration on his PC. Fixed in one PR (identical questions across a lecture and its review file are one card; same-slide cards spaced; storage written a lecture at a time; Learn resumes after the card it was left on and keeps its place under other modes' bookmarks). The tree: measured, not changed, waits on whether it still freezes for him. Open until live.
+
 - **Asks sent while usage was out, 2026-12-14** (none got a reply; the
   breakdown with evidence is in the project's `retro/backlog-2026-12-14.md`):
   - Audit how question difficulty is made: "if its that a hard question is made to be hard or the opposite, questions are made and then they are tagged with difficulty" (2026-12-14). With the chunks-vs-items thinking.
