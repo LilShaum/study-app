@@ -39,7 +39,7 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
   - The blue focus ring around the answer box is cut off; "is that blue just native selection visual or is it something you added?" (2026-12-14; same as 2026-12-06's clipped input on PC).
   - "This tree is genuinely lagging and bricking my shit" on a 248-item lecture, on PC (2026-12-14).
   - How could an Arborous skill make generating files, "the only part of the app that I kind of dont like", better? To explore (2026-12-14).
-  - A flow chart of the prompt (and other systems), "easy for me to follow so I can see exactly how shit is made and connected" (2026-12-14).
+  - A flow chart of the prompt (and other systems), "easy for me to follow so I can see exactly how shit is made and connected" (2026-12-14). Flow chart made 2026-12-17: "How a lecture gets made" (https://claude.ai/artifact/EStoobTKYpXosz9uVHpcda); the rework it led to is `docs/proposals/prompt-ideas.md`. Open until he says it works for him.
   - Review and update the docs on the app's history, goals and each feature's goals against the code and his newer visions, as one doc PR (2026-12-15, via Duet).
 
 - **Question quality from PSYC 351, fixed and better, before the BIOL and STAT finals** (2026-12-13: "PLEASE ALSO MAKE SURE THE GOOD QUESTION SHIT FROM PSYC 351 THAT HAS BEEN FAILING IS FIXED AND EVEN BETTER"). Covers the logged flaws: reversal options, wrong-answer notes that diagnose, ungrounded / two-question / circular flashcards, Test 1 forms ignored, off-test filler, table-memorising questions (2026-12-12), one title pattern (2026-12-11). Each change and its reason in `docs/prompt-changelog.md`. In a PR; open until merged and live.
