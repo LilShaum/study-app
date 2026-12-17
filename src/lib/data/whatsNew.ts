@@ -22,7 +22,6 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-18',
     items: [
       'Practice in order and the adaptive quiz follow the order Learn teaches in; the quiz adds fewer new cards where you are strong, more where you miss.',
-      'Big lectures stay quick: the tree grows in as one smooth sweep, and sync sends only the lectures you changed.',
       'A lecture with no definitions of its own now has a glossary, from the terms its class\'s other lectures define; mixed practice has one too.',
       'Upload takes several lecture files at once.',
       'Arranging on a phone keeps folded classes folded, and Done sits at the foot of the screen.',
@@ -36,7 +35,7 @@ export const WHATS_NEW: Change[] = [
       'Learn no longer skips a step\'s reading when its questions moved to a later step: every term is shown before it is asked about.',
       'Adaptive quiz: questions from the same slide are spread apart instead of coming back to back.',
       'The same question in two of your lectures (a lecture and its review file) is answered once: getting it right in one counts for both.',
-      'Answering and moving on stay quick however much you have studied: each answer saves only its own lecture.',
+      'Answering, syncing and opening a big lecture all stay quick, however many lectures and answers you have.',
     ],
   },
   {
