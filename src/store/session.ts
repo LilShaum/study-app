@@ -1,9 +1,11 @@
 import { create } from 'zustand';
-import type { Course } from '@/schema/course';
+import type { Course, FlashcardItem, ProblemItem } from '@/schema/course';
 import { buildSessionItems, recallId, type CardKind, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
 import { sectionsFor, type PracticeChoice } from '@/lib/sessions/practiceChoice';
 import { isMissed, useProgressStore, type ItemResult } from './progress';
 import { answerPoints } from '@/lib/grading/answerPoints';
+import { answerKind } from '@/lib/grading/problemAnswer';
+import { logAnswers, type HowGiven, type LoggedAnswer } from '@/lib/data/answerLog';
 import { examRule } from '@/lib/scheduling/exam';
 import { usePlanStore } from './plan';
 import { useLearnStore } from './learn';
@@ -542,7 +544,17 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
         : s.score,
     }));
     if (sure === false) set((s) => ({ unsure: new Set(s.unsure).add(index) }));
-    recordAnswer(lectureOf(item, courseId), item, got, got || grade === 'firm' ? grade : undefined, sure);
+    recordAnswers([
+      {
+        courseId: lectureOf(item, courseId),
+        item,
+        got,
+        grade: got || grade === 'firm' ? grade : undefined,
+        sure,
+        secs: (Date.now() - shownAt) / 1000,
+        mode: state.mode ?? undefined,
+      },
+    ]);
     // The adaptive quiz brings a miss back by its own plan, from the answers.
     if (state.mode === 'adaptive') return;
     // In Flashcards mode a Hard goes to the back of the deck too (the owner, 2026-12-06).
@@ -628,10 +640,7 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
         ? { got: s.score.got + (got ? 1 : -1), missed: s.score.missed + (got ? -1 : 1) }
         : s.score,
     }));
-    const lecture = lectureOf(item, courseId);
-    useProgressStore.getState().reviseResult(lecture, item.id, got);
-    for (const twin of twinsOf(useCoursesStore.getState().courses, lecture, item.id))
-      useProgressStore.getState().reviseResult(twin.courseId, twin.id, got);
+    reviseAnswer(lectureOf(item, courseId), item.id, got);
     if (state.mode === 'adaptive') return;
     if (got) get().unqueue(index);
     else get().requeue(index);
@@ -643,6 +652,7 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     if (!item || !courseId || !get().answeredIndices.has(index)) return;
     set((s) => ({ unsure: new Set(s.unsure).add(index) }));
     useStudyLogStore.getState().markUnsure(lectureOf(item, courseId), item.id);
+    logAnswers([{ c: lectureOf(item, courseId), i: item.id, at: Date.now(), kind: 'unsure' }]);
   },
 
   jumpToSection: (sectionId) => {
@@ -834,23 +844,59 @@ function startAdaptive(all: SessionItem[]): void {
   useSessionStore.setState({ activeSectionId: first?._sectionId ?? null });
 }
 
-function recordAnswer(courseId: string, item: { id: string; type: string }, got: boolean, grade?: Grade, sure?: boolean): void {
-  recordAnswers([{ courseId, item, got, grade, sure }]);
+/** How a card's answer was given, for the answer log (lib/data/answerLog). */
+function howGiven(item: { type: string }): HowGiven | undefined {
+  try {
+    return howGivenOf(item);
+  } catch {
+    // Never in the way of the answer itself.
+    return undefined;
+  }
+}
+
+function howGivenOf(item: { type: string }): HowGiven | undefined {
+  switch (item.type) {
+    case 'mcq':
+    case 'multi':
+      return 'picked';
+    case 'recall':
+      return 'typed';
+    case 'flashcard':
+      return answerPoints(item as FlashcardItem) ? 'written' : 'flipped';
+    case 'problem':
+      return answerKind(item as ProblemItem) === 'self' ? 'worked' : 'typed';
+    default:
+      return undefined;
+  }
+}
+
+interface AnswerGiven {
+  courseId: string;
+  item: { id: string; type: string };
+  got: boolean;
+  grade?: Grade;
+  sure?: boolean;
+  /** Seconds the card was up before the answer, where timed. */
+  secs?: number;
+  mode?: string;
 }
 
 /**
  * Several answers at once (a practice test's whole batch): one write per
  * lecture to each store, rather than two for every card, which on a big
  * library froze a phone for a moment when a 40-question test was marked.
+ * Each is also kept whole in the answer log (lib/data/answerLog), with the
+ * same time as its progress, so replaying the log gives the same records.
  */
-export function recordAnswers(answers: { courseId: string; item: { id: string; type: string }; got: boolean; grade?: Grade; sure?: boolean }[]): void {
+export function recordAnswers(answers: AnswerGiven[]): void {
   const now = Date.now();
   const scale = getPersonalScale();
   const courses = useCoursesStore.getState().courses;
   const events = new Map<string, AnswerEvent[]>();
   const results = new Map<string, { itemId: string; got: boolean; grade?: Grade }[]>();
+  const kept: LoggedAnswer[] = [];
   const add = <T,>(m: Map<string, T[]>, k: string, v: T) => m.set(k, [...(m.get(k) ?? []), v]);
-  for (const { courseId, item, got, grade, sure } of answers) {
+  for (const { courseId, item, got, grade, sure, secs, mode } of answers) {
     const before = useProgressStore.getState().getProgress(courseId)[item.id];
     add(events, courseId, {
       at: now,
@@ -867,9 +913,42 @@ export function recordAnswers(answers: { courseId: string; item: { id: string; t
       item: item.id,
     });
     add(results, courseId, { itemId: item.id, got, ...(grade ? { grade } : {}) });
+    const how = howGiven(item);
+    kept.push({
+      c: courseId,
+      i: item.id,
+      at: now,
+      got,
+      type: item.type,
+      ...(how ? { how } : {}),
+      ...(grade ? { grade } : {}),
+      ...(sure != null ? { sure } : {}),
+      ...(secs != null && secs >= 0 ? { secs: Math.round(secs * 10) / 10 } : {}),
+      ...(mode ? { mode } : {}),
+    });
     // The same term in the student's other lectures (lib/progress/linkedTerms).
-    for (const twin of twinsOf(courses, courseId, item.id)) add(results, twin.courseId, { itemId: twin.id, got, ...(grade ? { grade } : {}) });
+    for (const twin of twinsOf(courses, courseId, item.id)) {
+      add(results, twin.courseId, { itemId: twin.id, got, ...(grade ? { grade } : {}) });
+      kept.push({ c: twin.courseId, i: twin.id, at: now, got, ...(grade ? { grade } : {}), twinOf: `${courseId}|${item.id}` });
+    }
   }
   for (const [courseId, list] of events) useStudyLogStore.getState().logAnswers(courseId, list);
-  for (const [courseId, list] of results) useProgressStore.getState().recordResults(courseId, list);
+  for (const [courseId, list] of results) useProgressStore.getState().recordResults(courseId, list, now);
+  logAnswers(kept);
+}
+
+/**
+ * The student overruling the verdict on a card's latest answer: corrected in
+ * its progress and its twins' (store/progress reviseResult), and kept in the
+ * answer log as a correction, not a second answer.
+ */
+export function reviseAnswer(courseId: string, itemId: string, got: boolean): void {
+  const at = Date.now();
+  const kept: LoggedAnswer[] = [{ c: courseId, i: itemId, at, kind: 'revise', got }];
+  useProgressStore.getState().reviseResult(courseId, itemId, got);
+  for (const twin of twinsOf(useCoursesStore.getState().courses, courseId, itemId)) {
+    useProgressStore.getState().reviseResult(twin.courseId, twin.id, got);
+    kept.push({ c: twin.courseId, i: twin.id, at, kind: 'revise', got, twinOf: `${courseId}|${itemId}` });
+  }
+  logAnswers(kept);
 }

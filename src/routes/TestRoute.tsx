@@ -298,7 +298,7 @@ function TestRun({ storageKey, pool, header, back }: { storageKey: string; pool:
           // paper; any other answered multiple choice was. Logged, not
           // scheduled on (docs/proposals/understanding.md).
           const sure = (q.item.type === 'mcq' || q.item.type === 'multi') && chose !== DONT_KNOW ? !flagged[i] : undefined;
-          return [{ courseId: q.courseId, item: q.item, got, sure }];
+          return [{ courseId: q.courseId, item: q.item, got, sure, mode: 'test' }];
         }),
       );
       // On a test now, newer study or not: the next test asks the others first.
