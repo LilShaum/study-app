@@ -131,3 +131,14 @@ export function wrap(text: string, n: number): string[] {
   if (line) lines.push(line);
   return lines.slice(0, 3);
 }
+
+/**
+ * What the handle moves through. A process is mostly over time, but the same
+ * graph serves any one axis the slides draw along (PO₂ along a gill, in the
+ * figure step's run, 12-18), where "through time" would be wrong.
+ */
+export function dragLabel(unit: string | undefined): string {
+  const u = (unit ?? '').trim();
+  if (!u || /^(ms|s|sec|secs|seconds?|min|mins|minutes?|h|hr|hrs|hours?|days?|weeks?|months?|years?|yr|ka|ma|ga|myr|million years|generations?|beats?|cycles?)$/i.test(u)) return 'Drag through time';
+  return 'Drag along the axis';
+}

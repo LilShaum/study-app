@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { niceScale, panels, spreadLabels, wrap } from './processLayout';
+import { dragLabel, niceScale, panels, spreadLabels, wrap } from './processLayout';
 import type { ProcessTrace } from '@/schema/figureKinds';
 
 const tr = (id: string, unit: string | undefined, pts: [number, number][], min = 0, max = 1): ProcessTrace => ({ id, label: id, min, max, points: pts, digits: 0, ...(unit ? { unit } : {}) });
@@ -35,5 +35,14 @@ describe('how measures over time are drawn', () => {
     const order = [0, 1, 2].sort((a, b) => at[a] - at[b]);
     expect(at[order[1]] - 6 - (at[order[0]] + 12)).toBeGreaterThanOrEqual(0);
     expect(wrap('Lateral prefrontal cortex −36%', 14)).toEqual(['Lateral', 'prefrontal', 'cortex −36%']);
+  });
+});
+
+describe('what the handle moves through', () => {
+  it('is time for a time unit, and the axis itself for anything else', () => {
+    expect(dragLabel('seconds')).toBe('Drag through time');
+    expect(dragLabel('ms')).toBe('Drag through time');
+    expect(dragLabel(undefined)).toBe('Drag through time');
+    expect(dragLabel('distance along the gill')).toBe('Drag along the axis');
   });
 });

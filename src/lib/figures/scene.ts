@@ -262,11 +262,26 @@ export function moveRoute(scene: SceneDiagram, from: string, m: SceneStep['moves
   return m.via && m.via !== from ? [...route(scene, from, m.via), ...route(scene, m.via, m.to).slice(1)] : route(scene, from, m.to);
 }
 
+/**
+ * The ways between places: its paths, and each place to the one it is `in`.
+ * Leaving an enzyme's site inside a cell is leaving through the cell, so that
+ * needs no path of its own (the figure step's first real run moved
+ * bicarbonate from carbonic anhydrase straight to the plasma, 12-18).
+ */
+function links(scene: SceneDiagram): [string, string][] {
+  return [...scene.paths.map((p): [string, string] => [p.from, p.to]), ...scene.places.flatMap((p): [string, string][] => (p.in ? [[p.id, p.in]] : []))];
+}
+
+/** Whether two places are next to each other: a path, or one inside the other. */
+export function joined(scene: SceneDiagram, a: string, b: string): boolean {
+  return links(scene).some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+}
+
 export function route(scene: SceneDiagram, from: string, to: string): string[] {
   const adj = new Map<string, string[]>();
-  for (const p of scene.paths) {
-    adj.set(p.from, [...(adj.get(p.from) ?? []), p.to]);
-    adj.set(p.to, [...(adj.get(p.to) ?? []), p.from]);
+  for (const [a, b] of links(scene)) {
+    adj.set(a, [...(adj.get(a) ?? []), b]);
+    adj.set(b, [...(adj.get(b) ?? []), a]);
   }
   const prev = new Map<string, string | null>([[from, null]]);
   const queue = [from];

@@ -870,11 +870,12 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "outcomes"?: [{ "when": condition, "text": what the slides say follows }],
   "compare"?: true,                          // offer "keep this curve" to set two settings side by side
   "predict"?: { "question", "options", "answer" (the right option, written out), "set": { input id: value }, "why" } }
-{ "kind": "process",    // traces over one time axis; the student scrubs along it
-  "time": { "from", "to", "unit", "ticks"? },
+{ "kind": "process",    // traces over one axis, time or a distance along something; the student scrubs along it
+  "time": { "from", "to", "unit" (seconds, or the axis's name when it is not time: "distance along the gill"), "ticks"? },
   "traces": [{ "id", "label", "unit"?, "min", "max", "points": [[t, value], …] }],   // 1 to 4
   "phases"?: [{ "name", "short"? (a few letters for the axis), "from", "to", "note"? (what happens, from the slides) }],
   "variants"?: [{ "id", "label", "note", "traces"?: { trace id: points }, "phases"? }],  // a changed case
+  "base_label"? (the unchanged case's name, when "Normal" is wrong: "Countercurrent flow"),
   "start"? }
 { "kind": "mechanism",  // curved arrows, step by step; the student pushes them and is marked
   "atoms": [{ "id", "el" (H C N O F S P Cl Br I), "charge"? }],   // the app lays the molecules out
@@ -1001,7 +1002,7 @@ one has a stated result, is a `flow` with what-ifs.
   cut): the app computes the area as the cut moves, so give the cut and the
   side the slides use, and let the `why` speak of that shaded area. Any
   other curve the slides give a formula for is a `model`; one they only
-  draw is a `process` (over time) or an `svg`.
+  draw is a `process` (along time or any one axis, its points as drawn) or an `svg`.
 - **Results** wherever a slide shows a study's results as a bar or line
   chart you can read: values as close as you can read them (the app shows
   them as "about" unless `exact`), groups as the legend names them, the

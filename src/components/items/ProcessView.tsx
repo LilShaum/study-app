@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { ProcessDiagram } from '@/schema/diagram';
 import type { ProcessTrace } from '@/schema/figureKinds';
 import { formatNumber } from '@/lib/figures/expr';
-import { drawn, panels, spreadLabels, valueAt, wrap } from '@/lib/figures/processLayout';
+import { dragLabel, drawn, panels, spreadLabels, valueAt, wrap } from '@/lib/figures/processLayout';
 import { cycleOf, smoothPath } from '@/lib/figures/reading';
 import { RichText } from './RichText';
 
@@ -253,7 +253,7 @@ export function ProcessView({
         <label className="mt-2 block">
           {/* Labelled like every slider in a figure, so the handle reads as a control (fresh-eyes review, 2026-12-04). */}
           <span className="flex items-baseline justify-between gap-3">
-            <span className="mark text-text-3">Drag through time</span>
+            <span className="mark text-text-3">{dragLabel(time.unit)}</span>
             <span className="font-display text-small tabular-nums text-text">
               {formatNumber(t, digits)}
               {time.unit ? ` ${time.unit}` : ''}
@@ -310,3 +310,4 @@ export function ProcessView({
     </div>
   );
 }
+

@@ -70,7 +70,7 @@ export function SceneView({
     const out: Record<string, Pt> = {};
     for (const [p, list] of byPlace) {
       const ws = list.map((id) => thingWidth(scene.things.find((t) => t.id === id)!, s.label[id]));
-      seats(L.box[p], ws).forEach((pt, i) => (out[list[i]] = pt));
+      seats(L.box[p], ws, scene.places.filter((c) => c.in === p).map((c) => L.box[c.id])).forEach((pt, i) => (out[list[i]] = pt));
     }
     return out;
   };

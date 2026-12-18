@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeDiagram } from '@/schema/diagram';
 import { askAnswer, askText, flowsOf, normalizeScene, oneWay, route, sceneAsks, stateAt, stillGo, whyNot, type SceneDiagram } from './scene';
-import { layoutScene, textWidth, type Box } from './sceneLayout';
+import { layoutScene, seats, textWidth, type Box } from './sceneLayout';
 import { figureQuestions, isFigureTask } from './questions';
 import type { GraphicItem } from '@/schema/course';
 
@@ -269,6 +269,20 @@ describe('a path name and the things in a place', () => {
     start: { a: 'store', b: 'store', c: 'store', v: 'yard' },
     steps: [{ name: 'Load', moves: [{ thing: 'a', to: 'yard' }] }, { name: 'Drive', moves: [{ thing: 'a', to: 'road' }] }],
   };
+  it('leaves a place inside another through the one it is in, with no path of its own', () => {
+    const s: SceneDiagram = normalizeScene({ ...depot, places: [...depot.places, { id: 'till', label: 'Till', at: [2, 2], shape: 'site', in: 'shop' }] })!;
+    expect(route(s, 'till', 'yard')).toEqual(['till', 'shop', 'yard']);
+    expect(route(s, 'store', 'till')).toEqual(['store', 'yard', 'shop', 'till']);
+  });
+
+  it('seats a place’s things clear of a place drawn inside it', () => {
+    const shop = { x: 100, y: 100, w: 200, h: 120 };
+    const till = { x: 220, y: 170, w: 80, h: 50 };
+    const pts = seats(shop, [40, 40, 40], [till]);
+    for (const p of pts) expect(p.x + 20 <= till.x - 4 || p.x - 20 >= till.x + till.w, `a seat at ${p.x} on the till`).toBe(true);
+    expect(seats(shop, [40], [])[0].x).toBe(200);
+  });
+
   it('keeps a path’s name off the row where a place’s things sit', () => {
     const s: SceneDiagram = normalizeScene(depot)!;
     const L = layoutScene(s);

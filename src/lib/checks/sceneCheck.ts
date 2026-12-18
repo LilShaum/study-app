@@ -1,4 +1,4 @@
-import { moveRoute, normalizeScene, stateAt } from '../figures/scene';
+import { joined, moveRoute, normalizeScene, stateAt } from '../figures/scene';
 
 type Raw = Record<string, unknown>;
 const obj = (v: unknown): Raw => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : {});
@@ -51,8 +51,7 @@ export function sceneFaults(raw: unknown): string[] {
       }
       const r = moveRoute(scene, from, m);
       for (let j = 1; j < r.length; j++) {
-        const joined = scene.paths.some((p) => (p.from === r[j - 1] && p.to === r[j]) || (p.from === r[j] && p.to === r[j - 1]));
-        if (!joined) out.push(`"${s.name}" moves ${m.thing} from ${r[j - 1]} to ${r[j]} with no path between them`);
+        if (!joined(scene, r[j - 1], r[j])) out.push(`"${s.name}" moves ${m.thing} from ${r[j - 1]} to ${r[j]} with no path between them`);
       }
     }
   });
