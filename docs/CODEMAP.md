@@ -316,6 +316,7 @@ Keeping and moving data: storage, backup, sync and share links, push, the app ve
 - `byCourseStorage.ts`: Storage for a store kept by lecture (`byCourse`: progress, the study log), one key per lecture, and only a lecture that changed is written.
 - `cloud.ts`: Share links and sync through the Supabase backend: shares a lecture, fetches a shared one, merges devices.
 - `keepSafe.ts`: Whether the library should say something about keeping the student's work safe, and what.
+- `lectureRows.ts`: Sync a lecture at a time (docs/proposals/sync-rows.md, the owner's pick of 2026-12-17).
 - `packedStorage.ts`: Lectures kept compressed, one storage key each.
 - `push.ts`: Reminders by web push (docs/proposals/notifications.md).
 - `safeStorage.ts`: localStorage wrapper that never throws.
