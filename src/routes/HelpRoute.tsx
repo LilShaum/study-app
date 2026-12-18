@@ -307,6 +307,11 @@ const SECTIONS: HelpSection[] = [
             wrote the lecture, so it writes from your notes.
           </li>
           <li>
+            <strong>Figures</strong> draws the three to six figures a lecture builds on most, so you can
+            step through them and be asked on them; a figure the lecture already has is redrawn in
+            place. Paste it into the chat that wrote the lecture: a figure is drawn from its slide.
+          </li>
+          <li>
             <strong>Send these to your AI to fix</strong>, in the lecture check, asks the AI to fix
             what the check found.
           </li>

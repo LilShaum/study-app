@@ -25,6 +25,7 @@ export const WHATS_NEW: Change[] = [
       'A lecture with no definitions of its own now has a glossary, from the terms its class\'s other lectures define; mixed practice has one too.',
       'Upload takes several lecture files at once, and arranging on a phone keeps folded classes folded, with Done at the foot of the screen.',
       'Figures: things that travel play step by step; cut or push a part, find where a cycle gets stuck; textbook mechanisms; arrows go round names.',
+      'Add to lecture has a Figures tab: it draws the few figures a lecture builds on most, from your slides, to step through and be asked on.',
     ],
   },
   {
