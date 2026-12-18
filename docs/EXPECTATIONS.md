@@ -335,7 +335,8 @@ card's "From your notes" line names its slide ("From your notes, slide
 12").
 
 A figure the generator marked as something to know that no question asks
-about is reported with the slides' findings (`untested-figures`). The app
+about is reported with the slides' findings (`untested-figures`), unless
+the app asks on it itself or a question is set on it (`on_figure`). The app
 asks a few questions on a figure itself (lib/figures/questions: a
 what-if's consequence, a model's prediction, which phase a moment is in; never a
 comparison table's cell, which is memorising a grid, owner 2026-12-12), shown on the figure in Learn's

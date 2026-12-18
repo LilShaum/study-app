@@ -251,3 +251,37 @@ describe('drawing a scene', () => {
     });
   }
 });
+
+describe('a path name and the things in a place', () => {
+  // A path's name was set just inside a place, on the row where its things
+  // sit: "capillary wall" under three CO₂ chips (figure step run, 12-18).
+  const depot = {
+    kind: 'scene',
+    grid: [3, 4],
+    places: [
+      { id: 'store', label: 'Store', at: [0, 0], span: [3, 1], shape: 'box' },
+      { id: 'yard', label: 'Yard', at: [0, 1], span: [1, 2], shape: 'zone' },
+      { id: 'shop', label: 'Shop', at: [1, 1], span: [2, 2], shape: 'cell' },
+      { id: 'road', label: 'Road', at: [0, 3], span: [3, 1], shape: 'zone' },
+    ],
+    paths: [{ from: 'store', to: 'yard', label: 'loading bay' }, { from: 'yard', to: 'shop' }, { from: 'yard', to: 'road', label: 'gate' }],
+    things: [{ id: 'a', name: 'crate a', chip: 'Crate' }, { id: 'b', name: 'crate b', chip: 'Crate' }, { id: 'c', name: 'crate c', chip: 'Crate' }, { id: 'v', name: 'van', chip: 'Van' }],
+    start: { a: 'store', b: 'store', c: 'store', v: 'yard' },
+    steps: [{ name: 'Load', moves: [{ thing: 'a', to: 'yard' }] }, { name: 'Drive', moves: [{ thing: 'a', to: 'road' }] }],
+  };
+  it('keeps a path’s name off the row where a place’s things sit', () => {
+    const s: SceneDiagram = normalizeScene(depot)!;
+    const L = layoutScene(s);
+    for (const p of L.path) {
+      if (!p.label) continue;
+      const w = textWidth(p.label.text, 11.5);
+      const r = { x: p.label.x - w / 2, y: p.label.y - 10, w, h: 13 };
+      for (const q of s.places) {
+        const b = L.box[q.id];
+        const row = { x: b.x, y: b.y + b.h - 26, w: b.w, h: 22 };
+        const hit = r.x < row.x + row.w && row.x < r.x + r.w && r.y < row.y + row.h && row.y < r.y + r.h;
+        expect(hit, `${p.label.text} on the things row of ${q.id}`).toBe(false);
+      }
+    }
+  });
+});

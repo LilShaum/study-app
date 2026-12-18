@@ -44,7 +44,7 @@ then Learn, Today, Quiz, Flashcards, the adaptive quiz, Practice and the
 practice test, each opened and tapped through (an answer picked, some wrong
 so the feedback and explanation show, then Next). What it flags on every
 screen: errors, a page wider than the phone, figure labels that touch or
-overlap, a mode with no way forward or that does not move when tapped.
+overlap, a figure's words cut off at its edge or drawn under 10px, a mode with no way forward or that does not move when tapped.
 
 ## 2. Look at the pictures (the script does not judge)
 

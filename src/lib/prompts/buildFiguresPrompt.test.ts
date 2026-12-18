@@ -34,6 +34,16 @@ describe('the figure pass prompt', () => {
     expect(p).toContain('"corrections"');
   });
 
+  // The first real run answered difficulty with numbers and cited bare page
+  // numbers: the reply was refused on upload (12-18).
+  it('says every field a figure carries, in the form the app reads', () => {
+    const p = buildFiguresPrompt(course);
+    expect(p).toContain('`"easy"`, `"medium"` or `"hard"`, never a number');
+    expect(p).toContain('`"Part 2, slide 14"`');
+    expect(p).toMatch(/Never the PDF page/);
+    expect(p).toMatch(/`source_excerpt`: the slide's own words/);
+  });
+
   it('asks for no figures without the slides, and gives new ones ids that cannot collide', () => {
     const p = buildFiguresPrompt(course);
     expect(p).toMatch(/write no figures/);

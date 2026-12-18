@@ -141,6 +141,10 @@ export function layoutScene(scene: SceneDiagram): SceneLayout {
         for (const q of scene.places) {
           const bx = box[q.id];
           if (overlap(r, bx) && !containsAll(bx, r)) c += area(r, bx);
+          // The row along a place's lower part where its things sit (`seats`):
+          // a name there hides under them ("capillary wall" under three CO₂).
+          const row = { x: bx.x, y: bx.y + bx.h - 26, w: bx.w, h: 22 };
+          if (overlap(r, row)) c += area(r, row) * 2;
         }
         for (const nb of [...names, ...taken]) if (overlap(r, nb)) c += area(r, nb) * 2;
         for (const e of ends) c += crossing(r, e.a, e.b) * 40;

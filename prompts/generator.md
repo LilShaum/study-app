@@ -963,7 +963,10 @@ one has a stated result, is a `flow` with what-ifs.
 - **Parts in teaching order.** The student steps through them in the order
   written, so list them the way the teacher would walk the figure: the
   pathway's direction, the cycle's turn. At most 16 parts; a figure with
-  more is several diagrams or a `where`.
+  more is several diagrams or a `where`. It is read down a phone, so keep
+  one main chain with at most three parts side by side: a factor that only
+  changes one step is that part's `note` or a what-if, not another start
+  with a line across the figure.
 - **Every part the slides name, and only those.** A part's `note` says what
   it does in this figure, from the slides. Labels are the slides' own terms.
 - **A test or procedure ends in what its result means.** The inference is
@@ -1045,7 +1048,10 @@ with `on_figure`.
 draw honestly. Use `currentColor` for every stroke and text fill (the app has
 a dark mode), `fill="none"` for interiors, a literal colour only when the
 colour is the information, a `viewBox` and no `width` or `height`. No
-`<script>`, `on*` attributes or external images: they are stripped.
+`<script>`, `on*` attributes or external images: they are stripped. It is
+shown at most 320 points high and 360 wide on a phone, so draw one picture,
+about as wide as tall, in a `viewBox` about 360 wide with text at 14 or
+more: three graphs stacked in one shrank their words to 5 points.
 
 ## Quality bar
 

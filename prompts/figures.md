@@ -96,8 +96,10 @@ How to lay it out:
   student must see, and the app asks about it.
 - A step the slides name is its own step, even with no move (binding is a
   `becomes`). Every step `blocked` names must be one of the steps.
-- An agent only where the slides say what it does and what happens without
-  it; its steps carry `by`. The app works out which later steps lose what
-  they need.
+- An agent only where the slides name it doing a step (an enzyme that
+  catalyses it, a transporter that carries it, a valve that opens for it):
+  `speeds` for a catalyst, `needed` where the step cannot go without it.
+  Its steps carry `by`; the app works out which later steps lose what they
+  need, and `blocked` says only what the slides support.
 - Write the `graphic` around it as for any figure: `why` says what to
   follow, `purpose` is `"know"`, `where` gives its slide.

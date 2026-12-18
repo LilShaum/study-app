@@ -120,6 +120,26 @@ function labelOverlaps(svg) {
   return found;
 }
 
+/** Runs in the page: a figure's words a student cannot read, because they
+    run off its edge (a cause chain with five parts side by side lost "Motor
+    neuron" and "Airway diameter" off a phone, Respiration, 12-18) or are
+    drawn too small (three stacked graphs in one hand-drawn picture came out
+    at 7px). Injected into every page as window.__figureFaults. */
+function figureFaults(plate) {
+  const found = [];
+  const box = plate.getBoundingClientRect();
+  plate.querySelectorAll('[data-diagram] button, svg text').forEach((n) => {
+    const t = n.textContent.trim();
+    const r = n.getBoundingClientRect();
+    if (!t || r.width < 1 || getComputedStyle(n).visibility === 'hidden' || Number(getComputedStyle(n).opacity) < 0.05) return;
+    const own = n.closest('[data-diagram]')?.getBoundingClientRect();
+    const off = r.left < box.left - 2 || r.right > box.right + 2 || (own && (r.top < own.top - 2 || r.bottom > own.bottom + 2));
+    if (off) found.push(`figure words cut off at the edge: "${t.slice(0, 40)}"`);
+    else if (n.tagName.toLowerCase() === 'text' && r.height < 10) found.push(`figure words too small to read (${r.height.toFixed(0)}px high): "${t.slice(0, 40)}"`);
+  });
+  return [...new Set(found)];
+}
+
 /** Runs in the page: what a screenshot can hide. Figures are checked where
     they appear too, not only on the figures page: the same figure can be
     laid out narrower in Browse or Learn, and collide only there. */
@@ -130,6 +150,7 @@ function inspect() {
     found.push(`wider than the screen: ${doc.scrollWidth}px on a ${window.innerWidth}px screen`);
   }
   document.querySelectorAll('svg').forEach((svg) => found.push(...window.__labelOverlaps(svg)));
+  document.querySelectorAll('figure').forEach((f) => found.push(...window.__figureFaults(f)));
   return found;
 }
 
@@ -149,6 +170,7 @@ for (const size of SIZES) {
     p.on('pageerror', (e) => errors.push(`page error: ${e.message.split('\n')[0]}`));
     p.on('console', (m) => { if (m.type() === 'error') errors.push(`console error: ${m.text().slice(0, 160)}`); });
     await p.addInitScript(`window.__labelOverlaps = ${labelOverlaps.toString()}`);
+    await p.addInitScript(`window.__figureFaults = ${figureFaults.toString()}`);
     const id = await importCourse(p, url, COURSE);
 
     const shoot = async (name, note) => {
@@ -184,7 +206,7 @@ for (const size of SIZES) {
         await plate.screenshot({ path: path.join(OUT, file) });
         const title = (await plate.innerText()).split('\n').slice(0, 3).join(' ').slice(0, 70);
         const problems = [...errors, ...(await plate.evaluate((el) =>
-          [...el.querySelectorAll('svg')].flatMap((svg) => window.__labelOverlaps(svg))))];
+          [...[...el.querySelectorAll('svg')].flatMap((svg) => window.__labelOverlaps(svg)), ...window.__figureFaults(el)]))];
         errors = [];
         rows.push({ size, theme, name: `figure ${i + 1}`, file, note: title, problems, figure: true });
         process.stdout.write(`  ${file}${problems.length ? `  ⚠ ${problems.length}` : ''}\n`);
