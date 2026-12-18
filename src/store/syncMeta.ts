@@ -16,22 +16,30 @@ interface SyncMetaState {
   deletedAt: Record<string, number>;
   /** When this device last synced, or null. */
   lastSyncAt: number | null;
-  /** The saved copy's updated_at when this device last read or wrote it: unchanged means no download. */
-  remoteSeenAt: string | null;
-  /** Fingerprint of what this device last uploaded: unchanged means no upload. */
-  pushedHash: number | null;
-  setLastSync: (at: number, remoteSeenAt: string, pushedHash: number) => void;
+  /**
+   * The old single saved copy (`user_state`), as of when this device last
+   * read it: the move to rows reads it once, and again only if an older app
+   * on another device saves it (lib/data/cloud).
+   */
+  legacySeenAt: string | null;
+  /** The newest save time among the rows this device has seen, by the server's clock. */
+  rowsSeenAt: string | null;
+  /** Each row's save time when this device last wrote or read it, so its own saves are not downloaded back. */
+  rowAt: Record<string, string>;
+  /** Each row's fingerprint as the cloud holds it, as far as this device knows: an unchanged row is not sent. */
+  sent: Record<string, number>;
 }
 
 export const useSyncMetaStore = create<SyncMetaState>()(
   persist(
-    (set) => ({
+    (): SyncMetaState => ({
       editedAt: {},
       deletedAt: {},
       lastSyncAt: null,
-      remoteSeenAt: null,
-      pushedHash: null,
-      setLastSync: (at, remoteSeenAt, pushedHash) => set({ lastSyncAt: at, remoteSeenAt, pushedHash }),
+      legacySeenAt: null,
+      rowsSeenAt: null,
+      rowAt: {},
+      sent: {},
     }),
     { name: 'arborous:sync-meta', storage: safeJSONStorage },
   ),

@@ -79,7 +79,9 @@ These hold for every feature.
 - Honest signals: the reason to come back is when knowledge will fade,
   never a streak or guilt.
 - Local first: everything works offline without an account; sync is
-  optional and merges.
+  optional and merges. It keeps a row per lecture and sends only the
+  lectures that changed (lib/data/lectureRows, 2026-12-17), so a sync costs
+  the same however big the library or its history grows.
 - Phone first (390 px), plain words, a way back from every page, Undo for
   anything destructive (`.claude/skills/arborous-design`).
 - Back goes where the student came from: a lecture in a class goes up to
