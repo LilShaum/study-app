@@ -19,6 +19,16 @@ enforced.
 
 ---
 
+### 2026-12-17 · Rule: a slide number is looked up, never read off a page
+- **What happened:** the figures options page said the bird's air-flow
+  figure was Part 1 slide 23; it is slide 26. The number came from the PDF
+  page and a guess at the stacking, not from the slide map.
+- **Why:** he follows along in his slides; a wrong slide number sends him
+  hunting and makes the page untrustworthy.
+- **Enforced by:** every slide number on an owner page comes from the
+  lecture's slide map (`respiration_slide_map.py` style) or `source_pages`,
+  never counted by hand; CLAUDE.md "Slide numbers, never PDF page numbers".
+
 ### 2026-12-17 · Rule: nothing is "checked" until it has been seen in the app
 - **What happened:** the first run of `scripts/app-check.mjs` on the
   Respiration lecture, a file already delivered as checked, found four

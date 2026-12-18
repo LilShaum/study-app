@@ -26,7 +26,7 @@ wrong. Evidence looked at: every figure in his Respiration and
 Circulatory files at phone width in the app with the six PRs merged onto
 today's main (`scripts/app-check.mjs`), the figure questions those PRs
 make (Practice, "On a diagram" only), and the slides behind two of the
-hardest ideas (Respiration Part 1 slide 23, Part 3 slide 17).
+hardest ideas (Respiration Part 1 slide 26, Part 3 slide 17).
 
 ## 2. What the real files show
 

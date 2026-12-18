@@ -9,6 +9,7 @@ import { SketchView } from './SketchView';
 import { TraceView } from './TraceView';
 import { PushView } from './PushView';
 import { StallView } from './StallView';
+import { SceneView } from './SceneView';
 
 /**
  * A figure's own modes that are done on the figure, not picked from options
@@ -47,6 +48,8 @@ export function FigureTaskCard({
     body = <PushView diagram={diagram} title={title} push={{ from: ask.from, dir: ask.dir }} ask={ask.ask} whatIf={ask.whatIf} onDone={done} />;
   } else if (ask.kind === 'stall' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
     body = <StallView diagram={diagram} title={title} link={ask.link} onDone={done} />;
+  } else if (ask.kind === 'scene' && diagram.kind === 'scene') {
+    body = <SceneView diagram={diagram} title={title} ask={ask.scene} onDone={done} />;
   } else if (ask.kind === 'sketch' && diagram.kind === 'process') {
     const plan = sketchProcess(diagram)[ask.at];
     if (plan) body = <SketchView plan={plan} onDone={done} after={figure.why} />;
