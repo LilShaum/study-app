@@ -121,6 +121,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `RelatedTerms.tsx`: A term's neighbours, to tell it apart from: the generator's `related_terms`, the terms the lecture sets beside it.
 - `ResultsView.tsx`: A study's results, redrawn from the slide's chart (lib/figures/results): one measure across conditions, a bar (or a point on a line) for each group, in the book's ink.
 - `RichText.tsx`: A fenced block: ``` (a language name and a line break after it, or not), the code, ```.
+- `SceneView.tsx`: A scene (lib/figures/scene): places, and things that move between them step by step.
 - `SketchView.tsx`: Sketch it first (lib/figures/modes): a graph over time with one measure hidden.
 - `SlidesCard.tsx`: Opens each Learn section with where it sits in the slides and what it builds to.
 - `SourceNote.tsx`: Shows the passage from the student's own notes that an item was made from.

@@ -97,9 +97,9 @@ const fetch = {
   ],
   things: [{ id: 'v', name: 'the value', chip: 'x' }],
   start: { v: 'disk' },
-  agents: [{ name: 'Memory controller', role: 'needed' }],
+  agents: [{ name: 'The memory controller', role: 'needed' }],
   steps: [
-    { name: 'A page fault brings the page in', cue: 'the page fault is handled', moves: [{ thing: 'v', to: 'ram' }], by: 'Memory controller' },
+    { name: 'A page fault brings the page in', cue: 'the page fault is handled', moves: [{ thing: 'v', to: 'ram' }], by: 'The memory controller' },
     { name: 'The line fills the cache', cue: 'the cache misses and fills', moves: [{ thing: 'v', to: 'cache' }] },
     { name: 'The value is loaded', cue: 'the load instruction runs', moves: [{ thing: 'v', to: 'reg' }] },
   ],
@@ -158,7 +158,7 @@ describe('playing a scene', () => {
 
   it('runs blocked: what needs the agent, and what needs what it makes, does not happen', () => {
     expect([...stillGo(read(blood), 'Carbonic anhydrase')]).toEqual([0]);
-    expect([...stillGo(read(fetch), 'Memory controller')]).toEqual([]);
+    expect([...stillGo(read(fetch), 'The memory controller')]).toEqual([]);
   });
 });
 
@@ -188,8 +188,8 @@ describe('asking on a scene', () => {
   });
 
   it('asks the block question in the agent’s own terms', () => {
-    expect(askText(read(blood), { mode: 'block', agent: 'Carbonic anhydrase' })).toBe('Block the carbonic anhydrase. Which steps still go at their normal pace?');
-    expect(askText(read(fetch), { mode: 'block', agent: 'Memory controller' })).toBe('Block the memory controller. Which steps still happen?');
+    expect(askText(read(blood), { mode: 'block', agent: 'Carbonic anhydrase' })).toBe('Block carbonic anhydrase. Tap each step that still goes at its normal pace.');
+    expect(askText(read(fetch), { mode: 'block', agent: 'The memory controller' })).toBe('Block the memory controller. Tap each step that still happens.');
   });
 
   it('becomes figure tasks in every mode, at most three', () => {

@@ -54,6 +54,7 @@ export type SceneDiagram = {
   things: SceneThing[];
   start: Record<string, string>;
   steps: SceneStep[];
+  /** Named as they read after "Block": "carbonic anhydrase", "the sodium pump". */
   agents: SceneAgent[];
   intro?: string;
   point?: string;
@@ -395,7 +396,7 @@ function said(cue: string, scene: SceneDiagram, place: string): boolean {
 export function askText(scene: SceneDiagram, ask: SceneAsk): string {
   if (ask.mode === 'block') {
     const a = scene.agents.find((x) => x.name === ask.agent);
-    return a?.role === 'needed' ? `Block the ${lowerFirst(ask.agent)}. Which steps still happen?` : `Block the ${lowerFirst(ask.agent)}. Which steps still go at their normal pace?`;
+    return a?.role === 'needed' ? `Block ${lowerFirst(ask.agent)}. Tap each step that still happens.` : `Block ${lowerFirst(ask.agent)}. Tap each step that still goes at its normal pace.`;
   }
   const s = scene.steps[ask.step];
   const thing = thingOf(scene, ask.thing)?.name ?? ask.thing;

@@ -326,12 +326,11 @@ export function SceneView({
         })}
       </svg>
 
-      {!still && (
+      {!still && ask?.mode !== 'block' && (
         <ol className={'mb-1 mt-2 flex list-none gap-1.5 p-0 ' + (ask && !answered ? 'opacity-60' : '')} aria-label="Steps">
           {scene.steps.map((s, i) => {
-            const asked = ask && ask.mode !== 'block' && ask.step === i && !answered;
+            const asked = ask && ask.step === i && !answered;
             const now = i === k - 1;
-            const off = blockRun && !blockRun.has(i) && i < k;
             return (
               <li
                 key={i}
@@ -339,7 +338,7 @@ export function SceneView({
                 aria-current={now ? 'step' : undefined}
                 className={
                   'flex-1 border-t-[3px] pt-0.5 text-center text-xs tabular-nums transition-colors duration-200 motion-reduce:transition-none ' +
-                  (asked ? 'border-dashed border-accent text-accent' : off ? 'border-border-light text-text-3 opacity-50' : now ? 'border-accent font-bold text-accent' : i < k ? 'border-border-strong text-text-2' : 'border-border-light text-text-3')
+                  (asked ? 'border-dashed border-accent text-accent' : now ? 'border-accent font-bold text-accent' : i < k ? 'border-border-strong text-text-2' : 'border-border-light text-text-3')
                 }
               >
                 {i + 1}
@@ -402,8 +401,11 @@ export function SceneView({
           <div className="grid gap-2" role="group" aria-label="Steps">
             {scene.steps.map((s, i) => {
               const on = blockPicks.has(i);
-              const verdict = blockRun ? (blockRun.has(i) ? 'yes' : 'no') : null;
-              const missed = blockRun && blockRun.has(i) !== on;
+              // Each step's verdict lands as the run reaches it, never before.
+              const reached = !!blockRun && i < k;
+              const verdict = reached ? (blockRun.has(i) ? 'yes' : 'no') : null;
+              const missed = reached && blockRun.has(i) !== on;
+              const running = !!blockRun && !answered && i === k - 1;
               const speeds = scene.agents.find((a) => a.name === ask.agent)?.role !== 'needed';
               return (
                 <button
@@ -420,6 +422,7 @@ export function SceneView({
                   className={
                     'tap-safe min-h-12 rounded-md border bg-surface px-3 py-2 text-left font-display text-body text-text disabled:cursor-default ' +
                     (on ? 'border-accent shadow-[inset_3px_0_0_var(--color-accent)] ' : 'border-border ') +
+                    (running ? '!bg-accent-light ' : '') +
                     (missed ? 'outline outline-2 outline-offset-1 outline-error' : '')
                   }
                 >
