@@ -6,6 +6,7 @@ import { sortedSections } from '../lecture/sortedSections';
 import { isAsked } from '../lecture/kinds';
 import { someTextCoversTerm } from '../grading/termMatch';
 import { multiKey } from '../grading/multiKey';
+import { figureQuestions } from '../figures/questions';
 
 export interface SectionGap {
   id: string;
@@ -143,6 +144,11 @@ export function analyseCourseGaps(course: Course): CourseGaps {
     .flatMap((s) => s.items.map((item) => ({ item, section: s })))
     .filter((x): x is { item: Extract<StudyItem, { type: 'graphic' }>; section: (typeof sections)[number] } => x.item.type === 'graphic' && !x.item.set_aside)
     .filter(({ item: g }) => g.purpose === 'know')
+    // The app asks its own questions on a figure with something to work out
+    // (a moving figure, a what-if, a route to trace), and a question can name
+    // its figure: either way the figure is asked about. Moving figures were
+    // reported here as never asked (figure step run, 12-18).
+    .filter(({ item: g }) => figureQuestions(g).length === 0 && !items.some((i) => 'on_figure' in i && i.on_figure === g.id))
     .filter(({ item: g, section }) => {
       const tags = (g.tags ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean);
       if (tags.length) {

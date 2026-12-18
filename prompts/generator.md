@@ -870,11 +870,12 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "outcomes"?: [{ "when": condition, "text": what the slides say follows }],
   "compare"?: true,                          // offer "keep this curve" to set two settings side by side
   "predict"?: { "question", "options", "answer" (the right option, written out), "set": { input id: value }, "why" } }
-{ "kind": "process",    // traces over one time axis; the student scrubs along it
-  "time": { "from", "to", "unit", "ticks"? },
+{ "kind": "process",    // traces over one axis, time or a distance along something; the student scrubs along it
+  "time": { "from", "to", "unit" (seconds, or the axis's name when it is not time: "distance along the gill"), "ticks"? },
   "traces": [{ "id", "label", "unit"?, "min", "max", "points": [[t, value], …] }],   // 1 to 4
   "phases"?: [{ "name", "short"? (a few letters for the axis), "from", "to", "note"? (what happens, from the slides) }],
   "variants"?: [{ "id", "label", "note", "traces"?: { trace id: points }, "phases"? }],  // a changed case
+  "base_label"? (the unchanged case's name, when "Normal" is wrong: "Countercurrent flow"),
   "start"? }
 { "kind": "mechanism",  // curved arrows, step by step; the student pushes them and is marked
   "atoms": [{ "id", "el" (H C N O F S P Cl Br I), "charge"? }],   // the app lays the molecules out
@@ -963,7 +964,10 @@ one has a stated result, is a `flow` with what-ifs.
 - **Parts in teaching order.** The student steps through them in the order
   written, so list them the way the teacher would walk the figure: the
   pathway's direction, the cycle's turn. At most 16 parts; a figure with
-  more is several diagrams or a `where`.
+  more is several diagrams or a `where`. It is read down a phone, so keep
+  one main chain with at most three parts side by side: a factor that only
+  changes one step is that part's `note` or a what-if, not another start
+  with a line across the figure.
 - **Every part the slides name, and only those.** A part's `note` says what
   it does in this figure, from the slides. Labels are the slides' own terms.
 - **A test or procedure ends in what its result means.** The inference is
@@ -998,7 +1002,7 @@ one has a stated result, is a `flow` with what-ifs.
   cut): the app computes the area as the cut moves, so give the cut and the
   side the slides use, and let the `why` speak of that shaded area. Any
   other curve the slides give a formula for is a `model`; one they only
-  draw is a `process` (over time) or an `svg`.
+  draw is a `process` (along time or any one axis, its points as drawn) or an `svg`.
 - **Results** wherever a slide shows a study's results as a bar or line
   chart you can read: values as close as you can read them (the app shows
   them as "about" unless `exact`), groups as the legend names them, the
@@ -1045,7 +1049,10 @@ with `on_figure`.
 draw honestly. Use `currentColor` for every stroke and text fill (the app has
 a dark mode), `fill="none"` for interiors, a literal colour only when the
 colour is the information, a `viewBox` and no `width` or `height`. No
-`<script>`, `on*` attributes or external images: they are stripped.
+`<script>`, `on*` attributes or external images: they are stripped. It is
+shown at most 320 points high and 360 wide on a phone, so draw one picture,
+about as wide as tall, in a `viewBox` about 360 wide with text at 14 or
+more: three graphs stacked in one shrank their words to 5 points.
 
 ## Quality bar
 

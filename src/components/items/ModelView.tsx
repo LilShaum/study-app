@@ -1,3 +1,4 @@
+import { textWidth } from '@/lib/figures/sceneLayout';
 import { useId, useMemo, useState } from 'react';
 import type { ModelDiagram, ModelInput, ModelPlot } from '@/schema/diagram';
 import { evaluate, fillText, formatNumber, type Env } from '@/lib/figures/expr';
@@ -331,16 +332,11 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
         </g>
 
         {/* Labels outside the clip, so one near an edge is not cut. */}
-        {series.map((d, i) => {
-          if (!d.label || plot.series.length < 2) return null;
-          const ok = d.pts.filter((p) => Number.isFinite(p[1]) && p[1] <= yTo && p[1] >= yFrom);
-          const p = ok[Math.floor(ok.length * 0.85)];
-          return p ? (
-            <text key={`l${i}`} x={X(p[0])} y={yc(p[1]) - 6} textAnchor="middle" className="fill-text-2 font-display text-[11px]" paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
-              {d.label}
-            </text>
-          ) : null;
-        })}
+        {seriesLabels(series, plot.series.length, (p) => [X(p[0]), yc(p[1])], [yFrom, yTo], plot.y.label ? textWidth(plot.y.label, 12) : 0).map((l) => (
+          <text key={`l${l.i}`} x={l.x} y={l.y} textAnchor="middle" className="fill-text-2 font-display text-[11px]" paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
+            {l.text}
+          </text>
+        ))}
         {plot.lines.map((h, i) => {
           const y = evaluate(h.y, env);
           return h.label && Number.isFinite(y) ? (
@@ -429,4 +425,37 @@ function Scale({ scale, env }: { scale: NonNullable<ModelDiagram['scale']>; env:
       </svg>
     </div>
   );
+}
+
+/**
+ * Where each curve's name sits on it, beside the legend under the plot: kept
+ * inside the drawing, clear of the y-axis title, and left out where it would
+ * land on another curve's name (the legend still names it). Two curves that
+ * match, as a chosen curve and the normal one do at first, put both names in
+ * one spot ("Chosen curve" on "Normal curve…", figure step run, 12-18).
+ */
+function seriesLabels(
+  series: Sampled,
+  count: number,
+  at: (p: [number, number, boolean]) => [number, number],
+  [yFrom, yTo]: [number, number],
+  titleWidth: number,
+): { i: number; text: string; x: number; y: number }[] {
+  if (count < 2) return [];
+  const placed: { i: number; text: string; x: number; y: number; w: number }[] = [];
+  series.forEach((d, i) => {
+    if (!d.label) return;
+    const ok = d.pts.filter((p) => Number.isFinite(p[1]) && p[1] <= yTo && p[1] >= yFrom);
+    const p = ok[Math.floor(ok.length * 0.85)];
+    if (!p) return;
+    const w = textWidth(d.label, 11) + 4;
+    const [px, py] = at(p);
+    const x = Math.min(W - R - w / 2, Math.max(L + w / 2, px));
+    // Under the curve where above it would meet the y-axis title.
+    let y = py - 6;
+    if (y - 11 < T && x - w / 2 < L + 4 + titleWidth) y = py + 15;
+    if (placed.some((o) => Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < 13)) return;
+    placed.push({ i, text: d.label, x, y, w });
+  });
+  return placed;
 }

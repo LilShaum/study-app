@@ -522,6 +522,12 @@ describe('a diagram marked as something to know', () => {
     expect(found(lecture({ title: 'The whole of the long route water takes', tags: ['transport'] }, { tags: ['transport'] }))).toBeUndefined();
   });
 
+  it('is not when the app asks on it itself, or a question is set on it', () => {
+    const what_if = { kind: 'flow', parts: [{ id: 'r', label: 'Root' }, { id: 'x', label: 'Xylem' }, { id: 'l', label: 'Leaf' }], links: [{ from: 'r', to: 'x', label: 'draws water in' }, { from: 'x', to: 'l', label: 'carries water up' }], what_ifs: [{ ask: 'What if the xylem is blocked?', breaks: ['x'], then: 'The leaf wilts.' }, { ask: 'What if the root dies?', breaks: ['r'], then: 'No water enters.' }] };
+    expect(found(lecture({ tags: ['transport'], diagram: what_if }))).toBeUndefined();
+    expect(found(lecture({ tags: ['transport'] }, { type: 'mcq', question: 'Which way?', options: ['Up', 'Down'], correct_index: 0, on_figure: 'g1' }))).toBeUndefined();
+  });
+
   it('is judged by its tag when it has one', () => {
     expect(found(lecture({ tags: ['transport'] }, { front: 'What does xylem carry?', tags: ['other'] }))).toBeDefined();
   });

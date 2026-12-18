@@ -88,16 +88,19 @@ How to lay it out:
   air sac or bladder, `organ` an organ, `cell` a cell, `site` a spot inside
   one (an enzyme, a receptor, a transporter, a channel).
 - Paths are the connections the slides show; a move follows them, by the
-  shortest way unless it names a `via`. A move with no path between its two
-  places is drawn straight across, so add the path.
+  shortest way unless it names a `via`. A place `in` another is joined to
+  it without a path. A move with no way between its two places is drawn
+  straight across, so add the path.
 - Every move of a step happens at once, as in life. Where the slides say two
   things happen together (breath 2 comes in as breath 1 moves on; chloride
   in as bicarbonate out), put them in one step: that is the point the
   student must see, and the app asks about it.
 - A step the slides name is its own step, even with no move (binding is a
   `becomes`). Every step `blocked` names must be one of the steps.
-- An agent only where the slides say what it does and what happens without
-  it; its steps carry `by`. The app works out which later steps lose what
-  they need.
+- An agent only where the slides name it doing a step (an enzyme that
+  catalyses it, a transporter that carries it, a valve that opens for it):
+  `speeds` for a catalyst, `needed` where the step cannot go without it.
+  Its steps carry `by`; the app works out which later steps lose what they
+  need, and `blocked` says only what the slides support.
 - Write the `graphic` around it as for any figure: `why` says what to
   follow, `purpose` is `"know"`, `where` gives its slide.

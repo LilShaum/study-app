@@ -141,6 +141,10 @@ export function layoutScene(scene: SceneDiagram): SceneLayout {
         for (const q of scene.places) {
           const bx = box[q.id];
           if (overlap(r, bx) && !containsAll(bx, r)) c += area(r, bx);
+          // The row along a place's lower part where its things sit (`seats`):
+          // a name there hides under them ("capillary wall" under three CO₂).
+          const row = { x: bx.x, y: bx.y + bx.h - 26, w: bx.w, h: 22 };
+          if (overlap(r, row)) c += area(r, row) * 2;
         }
         for (const nb of [...names, ...taken]) if (overlap(r, nb)) c += area(r, nb) * 2;
         for (const e of ends) c += crossing(r, e.a, e.b) * 40;
@@ -198,7 +202,8 @@ export function thingWidth(t: SceneThing, label?: string): number {
  * Where each thing rests in a place: in rows along its lower part, left to
  * right, a new row above when one is full, so things never sit on each other.
  */
-export function seats(b: Box, widths: number[]): Pt[] {
+export function seats(whole: Box, widths: number[], inside: Box[] = []): Pt[] {
+  const b = seatRow(whole, inside);
   const gap = 4;
   const rows: number[][] = [[]];
   let used = 0;
@@ -220,4 +225,25 @@ export function seats(b: Box, widths: number[]): Pt[] {
     }
   });
   return out;
+}
+
+/**
+ * The part of a place's lower row that no place inside it covers: things sit
+ * there, never on an enzyme's site drawn in the corner (H₂O on carbonic
+ * anhydrase, figure step run, 12-18). The widest free stretch wins.
+ */
+function seatRow(b: Box, inside: Box[]): Box {
+  const band = { y: b.y + b.h - 28, h: 26 };
+  const cuts = inside
+    .filter((c) => c.y < band.y + band.h && band.y < c.y + c.h)
+    .map((c) => [c.x - 4, c.x + c.w + 4] as const)
+    .sort((x, y) => x[0] - y[0]);
+  if (!cuts.length) return b;
+  let best = { from: b.x, to: b.x };
+  let at = b.x;
+  for (const [l, r] of [...cuts, [b.x + b.w, b.x + b.w] as const]) {
+    if (l - at > best.to - best.from) best = { from: at, to: Math.min(l, b.x + b.w) };
+    at = Math.max(at, r);
+  }
+  return best.to - best.from < 30 ? b : { ...b, x: best.from, w: best.to - best.from };
 }

@@ -83,10 +83,17 @@ ${SCENE_SPEC.replace(/^## .*\n+/, '')}
 
 ${GRAPHIC_SPEC}
 
-Where these rules point to "Writing the narration": a figure's \`why\` is one
-to three sentences on what to look at in the drawing and why it matters
-here, in the slides' words; \`purpose\` is \`"know"\` for every figure you
-draw now; \`where\` is its slide ("slide 26").
+Where these rules point to Pass 3 or "Writing the narration": a figure's
+\`why\` is one to three sentences on what to look at in the drawing and why
+it matters here, in the slides' words, never what the answer is;
+\`purpose\` is \`"know"\` for every figure you draw now. The other fields:
+- \`where\` and \`source_page\`: its slide, with the file when there are
+  several: \`"Part 2, slide 14"\`. The slide's printed number, or, unnumbered,
+  its place counted from the first slide, top to bottom where a page holds
+  several. Never the PDF page.
+- \`source_excerpt\`: the slide's own words the figure draws from, quoted.
+- \`difficulty\`: the word \`"easy"\`, \`"medium"\` or \`"hard"\`, never a number.
+- \`tags\`: a few keywords, spelled as the lecture's other items spell them.
 
 ${teacherNotesBlock(notes)}════════ THE LECTURE ════════
 

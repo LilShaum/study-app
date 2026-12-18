@@ -19,6 +19,22 @@ enforced.
 
 ---
 
+### 2026-12-18 · Rule: a new prompt is proved by one real run, imported in the app, before it is called done
+- **What happened:** the figure step's prompt shipped with its tests green.
+  Its first real run (Respiration, Opus 5.5, his slides) came back with
+  `difficulty` as numbers and bare page numbers, because the prompt quoted
+  the generator's `graphic` rules, which point to a "Pass 3" it did not
+  carry: the app refused the whole reply. The same run showed a still graph
+  shrunk to 5px text, a cause chain wider than a phone, and a path name
+  under the moving dots.
+- **Why:** he would have pasted the reply and got an error, the opposite of
+  "check, then deliver once"; and none of it shows in unit tests.
+- **Enforced by:** `buildFiguresPrompt.test.ts` (every field a figure
+  carries, in the app's form); `app-check` now flags words cut off at a
+  figure's edge or under 10px; `scene.test.ts` (a path's name off the
+  things' row). A prompt that quotes another prompt's rules carries what
+  those rules point to.
+
 ### 2026-12-17 · Rule: a slide number is looked up, never read off a page
 - **What happened:** the figures options page said the bird's air-flow
   figure was Part 1 slide 23; it is slide 26. The number came from the PDF
