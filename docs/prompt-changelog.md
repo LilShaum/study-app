@@ -10,6 +10,24 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-18 — the figure pass (a new prompt, `prompts/figures.md`)
+
+- What changed: a second, short prompt, handed out from Add to lecture →
+  Figures after a lecture is made. It quotes its own two sections (which
+  figures to draw; how to write a `scene`, the moving figure) and the
+  generator's `graphic` rules. `generator.md` itself is unchanged for now.
+- Goal: the few figures a lecture rests on drawn properly, with the AI's
+  whole effort on them, instead of squeezed in among the cards and coming
+  out as "see slide N" (owner 2026-12-14; option C, 2026-12-17).
+- Why not move the figure rules out of `generator.md` yet: the pass has
+  not been run on a real lecture. Once a run shows it draws better
+  figures than the lecture prompt does, the lecture prompt's drawing rules
+  move here (docs/proposals/figure-scenes.md §4) and it only notes where
+  figures are.
+- Replaced: nothing.
+
+---
+
 ## 2026-12-16 — the course's own terms; slides, not PDF pages
 
 - Goal: (1) the source's own term everywhere, never a plain stand-in (the

@@ -19,6 +19,7 @@ import { runsOf, sourceCoverage } from './sourceCoverage';
 import { kindsOf } from '../prompts/makeKinds';
 import { answerReached } from '../grading/problemAnswer';
 import { multiKey, multiReasons } from '../grading/multiKey';
+import { sceneFaults } from './sceneCheck';
 
 export type HealthSeverity = 'problem' | 'warning';
 
@@ -365,6 +366,19 @@ export function analyseCourseHealth(course: Course): CourseHealth {
       severity: 'warning',
       message: `${undrawable.length} diagram${undrawable.length === 1 ? ' is' : 's are'} described in a way the app cannot draw (too few parts, or a comparison with one column).`,
       items: undrawable.map((i) => i.id),
+    });
+  }
+
+  // A moving figure that says more than the app can show: a move to a place
+  // that is not there, a step done by a helper it never names (lib/checks/sceneCheck).
+  const scenes = items.flatMap((i) => (i.type === 'graphic' ? sceneFaults(i.diagram).map((why) => ({ id: i.id, title: i.title, why })) : []));
+  if (scenes.length) {
+    const ids = [...new Set(scenes.map((f) => f.id))];
+    findings.push({
+      id: 'scene-faults',
+      severity: 'warning',
+      message: `${ids.length === 1 ? 'A moving figure loses' : `${ids.length} moving figures lose`} part of what ${ids.length === 1 ? 'it says' : 'they say'}: ${scenes.slice(0, 3).map((f) => `“${f.title}”: ${f.why}`).join('; ')}${scenes.length > 3 ? `; +${scenes.length - 3} more` : ''}.`,
+      items: ids,
     });
   }
 
@@ -727,6 +741,7 @@ const GROUPS: Record<string, FindingGroup> = {
   'written-many': 'fix',
   'unsafe-svg': 'fix',
   'diagram-undrawable': 'fix',
+  'scene-faults': 'fix',
   'graph-words-mismatch': 'fix',
   'unclear-figures': 'slides',
   'uncovered-slides': 'slides',

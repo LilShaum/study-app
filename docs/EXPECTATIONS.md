@@ -275,6 +275,30 @@ mechanism, a cause, a comparison or a reason; none for a section of plain
 terms; nothing the slides do not support, and anything from outside them
 labelled. Questions and scores are untouched.
 
+### Figures (the figure pass)
+
+**Goal.** The few figures a lecture's ideas rest on, drawn well enough to
+teach a student who missed the lecture and then test them, never "see
+slide N" (owner 2026-12-14; option C picked 2026-12-17,
+`docs/proposals/figure-scenes.md`).
+
+**How it works.** The Figures tab of Add to lecture copies a short prompt
+(lib/prompts/buildFiguresPrompt, its rules in `prompts/figures.md` plus
+the generator's `graphic` rules): each section by id with its slide range,
+its terms and the figures it has, by id. Pasted into the chat that wrote
+the lecture, the AI draws three to six figures from the slides: a moving
+figure (`scene`) where things travel between places, a flow or cycle for
+chains of cause, the other kinds as the generator describes them. Without
+the slides it writes none. The reply keeps only figures: new ones join
+their section, a redraw of one the lecture has comes back under its own id
+and replaces it. The lecture check names anything a moving figure says
+that the app cannot show (lib/checks/sceneCheck: a move to a missing place,
+a helper no step names, a move with no path).
+
+**Working means.** Three to six figures, each one the slides stress, in
+the slides' terms, every step and effect from the slides; nothing drawn
+twice; the check finds nothing.
+
 ### The lecture check and Fix
 
 **Goal.** Show the student what is wrong or missing in a lecture file,

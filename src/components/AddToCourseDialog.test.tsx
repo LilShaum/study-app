@@ -49,6 +49,43 @@ describe('AddToCourseDialog, explanations', () => {
   });
 });
 
+describe('AddToCourseDialog, figures', () => {
+  const withFigure = {
+    ...course,
+    sections: [{ ...course.sections[0], items: [...course.sections[0].items, { id: 'g1', type: 'graphic', title: 'The signal', why: 'Old boxes.' }] }],
+  } as unknown as Course;
+  beforeEach(() => useCoursesStore.setState({ courses: { bio: withFigure } }));
+  afterEach(cleanup);
+
+  it('adds new figures, redraws one the lecture has under its own id, and keeps nothing else', async () => {
+    render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="figures" onClose={() => {}} />);
+    const reply = {
+      sections: [
+        {
+          id: 's1',
+          items: [
+            { id: 'fig1_a', type: 'graphic', title: 'Where the signal goes', why: 'Follow it.', purpose: 'know' },
+            { id: 'fig1_b', type: 'flashcard', front: 'F', back: 'B' },
+          ],
+        },
+      ],
+      corrections: [{ id: 'g1', type: 'graphic', title: 'The signal', why: 'Redrawn.', purpose: 'know' }],
+    };
+    upload(JSON.stringify(reply));
+    expect(await screen.findByText('Left out 1 item that is not a figure.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Add 1 item/ }));
+    const items = useCoursesStore.getState().courses.bio.sections[0].items;
+    expect(items.map((i) => i.id)).toEqual(['q1', 'g1', 'fig1_a']);
+    expect((items[1] as { why?: string }).why).toBe('Redrawn.');
+  });
+
+  it('says so when a reply has no figures', async () => {
+    render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="figures" onClose={() => {}} />);
+    upload(JSON.stringify({ sections: [{ id: 's1', items: [{ id: 'x', type: 'flashcard', front: 'F', back: 'B' }] }] }));
+    expect(await screen.findByText(/no figures in it/)).toBeTruthy();
+  });
+});
+
 describe('AddToCourseDialog, what to make', () => {
   beforeEach(() => useCoursesStore.setState({ courses: { bio: course } }));
   afterEach(cleanup);

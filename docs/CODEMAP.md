@@ -245,6 +245,7 @@ Everything handed to the AI and read back: the generator spec, the prompt builde
 
 - `buildAddPrompt.ts`: The canonical generator spec, imported straight from prompts/generator.md so the prompt this app hands out can never drift from the format the app actually parses.
 - `buildExplainPrompt.ts`: Enough of a section's questions to show what its explanations prepare for.
+- `buildFiguresPrompt.ts`: The figure pass's own rules, quoted by heading like generator.md's.
 - `buildFixPrompt.ts`: Builds the prompt that asks an AI to repair the faults the app's health check found.
 - `buildNewCoursePrompt.ts`: From prompts/generator.md, so the prompt the app hands out is the spec the app parses, with its studies passages chosen (lib/prompts/generatorSpec).
 - `buildPractisePrompt.ts`: Builds the prompt that asks an AI to make more practice on material the lecture already covers.
@@ -268,6 +269,7 @@ The lecture check: what is wrong or weak in a lecture, the rubric, slide coverag
 - `courseHealth.ts`: Runs the checks on a lecture that need no source material and returns findings by severity.
 - `questionQuality.ts`: Checks on what the questions ASK, as opposed to whether the file is well formed.
 - `rubric.ts`: The measured half of the course-generation rubric (docs/rubric.md): what a script can count on a generated lecture, the same way every time, so runs on different classes and prompt versions can be compared.
+- `sceneCheck.ts`: _no header yet_
 - `sectionDensity.ts`: How many items each section has for the slides it comes from.
 - `sourceCoverage.ts`: Every slide of the student's material accounted for (docs/proposals/trust.md).
 
