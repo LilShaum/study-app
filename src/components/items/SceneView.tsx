@@ -5,7 +5,7 @@ import {
   flowsOf,
   happens,
   oneWay,
-  route,
+  moveRoute,
   stateAt,
   stillGo,
   toPlace,
@@ -26,6 +26,10 @@ import { centre, edge, layoutScene, seats, thingWidth, type Pt } from '@/lib/fig
  */
 
 const MOVE_MS = 1100;
+/** A place named for the helper ("Carbonic anhydrase"), drawn as held while it is blocked. */
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+
 const TONE = ['', 'var(--color-accent)', 'var(--color-warning)', 'var(--color-text-3)'];
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -52,6 +56,8 @@ export function SceneView({
   const [k, setK] = useState(startAt);
   const [shown, setShown] = useState<SceneState>(() => stateAt(scene, startAt));
   const [flowStep, setFlowStep] = useState<number | null>(null);
+  // The way each thing went on the step just played, drawn behind it while that step is shown.
+  const [trail, setTrail] = useState<{ step: number; lines: { thing: string; pts: Pt[] }[] } | null>(null);
   const [motion, setMotion] = useState<Motion | null>(null);
   const busy = useRef(false);
   const frame = useRef(0);
@@ -83,7 +89,7 @@ export function SceneView({
       const to = rest(after);
       const tracks: Record<string, Pt[]> = {};
       for (const m of scene.steps[i].moves) {
-        const r = route(scene, before.at[m.thing], m.to);
+        const r = moveRoute(scene, before.at[m.thing], m);
         tracks[m.thing] = [from[m.thing], ...r.slice(1, -1).map((p) => centre(L.box[p])), to[m.thing]].filter(Boolean);
       }
       // Everything else that shifts (a neighbour making room) slides straight there.
@@ -92,6 +98,7 @@ export function SceneView({
       const used = Object.fromEntries(scene.steps[i].makes.flatMap((m) => m.from).filter((t) => from[t]).map((t) => [t, from[t]]));
       setShown(after);
       setFlowStep(i);
+      setTrail({ step: i, lines: scene.steps[i].moves.flatMap((m) => (tracks[m.thing]?.length > 1 ? [{ thing: m.thing, pts: tracks[m.thing] }] : [])) });
       // Reduced motion: things are simply where they went, no travel.
       if (reduced()) return done(true);
       const T = MOVE_MS;
@@ -166,25 +173,40 @@ export function SceneView({
   };
 
   // ------------------------------------------------------------- teaching
+  // A helper the student has blocked while learning: the run starts again without it.
+  const [off, setOff] = useState<string | null>(null);
+  const offSet = useMemo(() => new Set(off ? [off] : []), [off]);
+  const canBlock = scene.agents.filter((a) => scene.steps.some((s) => s.by === a.name));
+  const toggleBlock = (name: string) => {
+    if (busy.current) return;
+    const nextOff = off === name ? null : name;
+    setOff(nextOff);
+    setK(0);
+    setShown(stateAt(scene, 0, new Set(nextOff ? [nextOff] : [])));
+    setFlowStep(null);
+  };
   const next = async () => {
     if (busy.current) return;
     if (k >= scene.steps.length) {
       setK(0);
-      setShown(stateAt(scene, 0));
+      setShown(stateAt(scene, 0, offSet));
       setFlowStep(null);
       return;
     }
     busy.current = true;
-    await play(k);
+    await play(k, offSet);
     setK(k + 1);
     busy.current = false;
   };
   const back = () => {
     if (busy.current || k === 0) return;
     setK(k - 1);
-    setShown(stateAt(scene, k - 1));
+    setShown(stateAt(scene, k - 1, offSet));
     setFlowStep(k - 1 > 0 ? k - 2 : null);
   };
+  /** The helper blocked now, while learning or in the asked run. */
+  const blockedNow = off ?? (ask?.mode === 'block' && blockRun ? ask.agent : null);
+  const stalled = (i: number) => !!off && i < k && !stateAt(scene, i + 1, offSet).done.includes(i);
 
   const step = k > 0 ? scene.steps[k - 1] : undefined;
   const live = new Set<string>();
@@ -213,13 +235,14 @@ export function SceneView({
       <svg viewBox={`0 0 ${L.W} ${L.H}`} className="block h-auto w-full overflow-visible font-display" aria-hidden={!ask || ask.mode === 'block'}>
         {/* Channels: wide and quiet; the one in use carries the moving dashes. */}
         {L.path.map((p) => (
-          <line key={p.from + p.to} x1={p.a.x} y1={p.a.y} x2={p.b.x} y2={p.b.y} stroke="var(--color-border)" strokeWidth={7} strokeLinecap="round" opacity={live.has([p.from, p.to].sort().join('|')) ? 0.6 : 1} />
+          <line key={p.from + p.to} x1={p.a.x} y1={p.a.y} x2={p.b.x} y2={p.b.y} stroke="var(--color-border-strong)" strokeWidth={7} strokeLinecap="round" opacity={live.has([p.from, p.to].sort().join('|')) ? 0.3 : 0.45} />
         ))}
         {order.map((p) => {
           const b = L.box[p.id];
           const r = p.shape === 'sac' ? Math.min(b.w, b.h) / 2.2 : p.shape === 'tube' ? Math.min(b.w, b.h) / 2 : p.shape === 'cell' ? 26 : 8;
           const mark = marks[p.id];
           const canTap = tappable.has(p.id);
+          const held = !!blockedNow && same(p.label, blockedNow);
           const look = SHAPE_LOOK[p.shape];
           return (
             <g
@@ -242,10 +265,10 @@ export function SceneView({
                 height={b.h}
                 rx={r}
                 fill={look.fill}
-                stroke={mark === 'right' ? 'var(--color-success)' : mark === 'wrong' ? 'var(--color-error)' : canTap ? 'var(--color-accent)' : look.stroke}
-                strokeWidth={mark ? 3 : canTap ? 2 : look.width}
-                strokeDasharray={mark ? undefined : canTap ? '6 4' : look.dash}
-                strokeOpacity={mark || canTap ? 1 : look.opacity}
+                stroke={mark === 'right' ? 'var(--color-success)' : mark === 'wrong' ? 'var(--color-error)' : canTap ? 'var(--color-accent)' : held ? 'var(--color-error)' : look.stroke}
+                strokeWidth={mark ? 3 : canTap || held ? 2 : look.width}
+                strokeDasharray={mark ? undefined : canTap ? '6 4' : held ? undefined : look.dash}
+                strokeOpacity={mark || canTap || held ? 1 : look.opacity}
                 style={{ pointerEvents: canTap ? 'all' : undefined }}
               />
               {p.shape === 'organ' &&
@@ -270,25 +293,31 @@ export function SceneView({
           const ux = Math.sign(x2 - x1);
           const uy = Math.sign(y2 - y1);
           return (
-            <g key={id} pointerEvents="none" stroke="var(--color-warning)" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={on ? 2.2 : 1.6} opacity={on ? 1 : 0.45}>
+            <g key={id} pointerEvents="none" stroke="var(--color-text-2)" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={on ? 2.2 : 1.6} opacity={on ? 1 : 0.45}>
               <line x1={x1} y1={y1} x2={x2} y2={y2} />
               <path d={`M${x2 - ux * 9 - uy * 6},${y2 - uy * 9 - ux * 6} L${x2},${y2} L${x2 - ux * 9 + uy * 6},${y2 - uy * 9 + ux * 6}`} />
             </g>
           );
         })}
-        {flows.map((f, i) => {
-          const p = L.path.find((q) => (q.from === f.from && q.to === f.to) || (q.from === f.to && q.to === f.from));
-          if (!p) return null;
-          const [s, e] = p.from === f.from ? [p.a, p.b] : [p.b, p.a];
-          const ang = (Math.atan2(e.y - s.y, e.x - s.x) * 180) / Math.PI;
-          const c = TONE[toneOf(f.thing)];
-          return (
-            <g key={i} stroke={c} fill="none" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
-              <line x1={s.x} y1={s.y} x2={e.x} y2={e.y} strokeDasharray="5 6" className="scene-march" />
-              <path d="M-7,-7 L4,0 L-7,7" transform={`translate(${s.x + (e.x - s.x) * 0.55},${s.y + (e.y - s.y) * 0.55}) rotate(${ang})`} />
-            </g>
-          );
-        })}
+        {trail?.step === flowStep &&
+          trail.lines.map(({ thing, pts }) => {
+            // The whole way it went, seat to seat, the head short of where it now sits.
+            const last = pts[pts.length - 1];
+            const prev = pts[pts.length - 2];
+            const seg = Math.hypot(last.x - prev.x, last.y - prev.y);
+            const total = pts.slice(1).reduce((n, p, j) => n + Math.hypot(p.x - pts[j].x, p.y - pts[j].y), 0);
+            if (total < 24) return null;
+            const back = Math.min(16, seg / 2);
+            const hx = last.x - ((last.x - prev.x) / (seg || 1)) * back;
+            const hy = last.y - ((last.y - prev.y) / (seg || 1)) * back;
+            const ang = (Math.atan2(last.y - prev.y, last.x - prev.x) * 180) / Math.PI;
+            return (
+              <g key={thing} stroke={TONE[toneOf(thing)]} fill="none" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" opacity={0.85}>
+                <polyline points={[...pts.slice(0, -1), { x: hx, y: hy }].map((p) => `${p.x},${p.y}`).join(' ')} strokeDasharray="5 6" className="scene-march" />
+                <path d="M-7,-6 L3,0 L-7,6" transform={`translate(${hx},${hy}) rotate(${ang})`} />
+              </g>
+            );
+          })}
         {/* Names over everything drawn, each with a halo of paper so a line never cuts a letter. */}
         {scene.places.map((p) => {
           const l = L.label[p.id];
@@ -331,6 +360,7 @@ export function SceneView({
           {scene.steps.map((s, i) => {
             const asked = ask && ask.step === i && !answered;
             const now = i === k - 1;
+            const stuck = stalled(i);
             return (
               <li
                 key={i}
@@ -338,7 +368,7 @@ export function SceneView({
                 aria-current={now ? 'step' : undefined}
                 className={
                   'flex-1 border-t-[3px] pt-0.5 text-center text-xs tabular-nums transition-colors duration-200 motion-reduce:transition-none ' +
-                  (asked ? 'border-dashed border-accent text-accent' : now ? 'border-accent font-bold text-accent' : i < k ? 'border-border-strong text-text-2' : 'border-border-light text-text-3')
+                  (asked ? 'border-dashed border-accent text-accent' : stuck ? 'border-error text-error' : now ? 'border-accent font-bold text-accent' : i < k ? 'border-border-strong text-text-2' : 'border-border-light text-text-3')
                 }
               >
                 {i + 1}
@@ -353,9 +383,21 @@ export function SceneView({
           <div aria-live="polite">
             {step ? (
               <>
-                <p className="mt-2 font-display text-[1.1rem] font-semibold leading-snug text-text">{step.name}</p>
-                {step.note && <p className="mt-1 text-body text-text">{step.note}</p>}
-                {k === scene.steps.length && scene.point && (
+                <p className={'mt-2 font-display text-[1.1rem] font-semibold leading-snug ' + (stalled(k - 1) ? 'text-text-3 line-through decoration-1' : 'text-text')}>{step.name}</p>
+                {stalled(k - 1) ? (
+                  <p className="mt-1 text-body text-text">
+                    {scene.agents.find((a) => a.name === off)?.role === 'needed' ? 'This step stops' : 'This step slows to a trickle'}
+                    {step.by === off ? `: ${lowerFirst(off!)} is blocked.` : `: what it needs never arrives while ${lowerFirst(off!)} is blocked.`}
+                  </p>
+                ) : (
+                  step.note && <p className="mt-1 text-body text-text">{step.note}</p>
+                )}
+                {k === scene.steps.length && off && scene.blocked && (
+                  <p className="mt-3 border-t border-border-light pt-3 text-body text-text">
+                    <b>Blocked.</b> {scene.blocked}
+                  </p>
+                )}
+                {k === scene.steps.length && !off && scene.point && (
                   <p className="mt-3 border-t border-border-light pt-3 text-body text-text">
                     <b>The point.</b> {scene.point}
                   </p>
@@ -373,6 +415,15 @@ export function SceneView({
               {k === 0 ? 'Start' : k < scene.steps.length ? 'Next step' : 'From the start'}
             </button>
           </div>
+          {canBlock.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-x-5">
+              {canBlock.map((a) => (
+                <button key={a.name} type="button" aria-pressed={off === a.name} className={'press min-h-11 italic ' + (off === a.name ? 'text-error' : 'text-text-2')} onClick={() => toggleBlock(a.name)}>
+                  {off === a.name ? `Unblock ${lowerFirst(a.name)}` : `What if ${lowerFirst(a.name)} is blocked?`}
+                </button>
+              ))}
+            </div>
+          )}
         </>
       )}
 
@@ -430,6 +481,7 @@ export function SceneView({
                   {verdict && (
                     <span className={'ml-2 text-small italic ' + (verdict === 'yes' ? 'text-success' : 'text-error')}>
                       {verdict === 'yes' ? (speeds ? 'normal pace' : 'still happens') : speeds ? 'slows to a trickle' : 'stops'}
+                      {missed && <span className="text-text-2">{on ? ', not as you said' : ', and you left it out'}</span>}
                     </span>
                   )}
                 </button>
@@ -459,7 +511,7 @@ export function SceneView({
 
 /** How each kind of place is drawn: quiet fills, so the things moving are what the eye follows. */
 const SHAPE_LOOK: Record<SceneDiagram['places'][number]['shape'], { fill: string; stroke: string; width: number; dash?: string; opacity: number }> = {
-  zone: { fill: 'none', stroke: 'var(--color-border)', width: 1, dash: '2 4', opacity: 1 },
+  zone: { fill: 'none', stroke: 'var(--color-border-strong)', width: 1, dash: '2 4', opacity: 0.75 },
   box: { fill: 'var(--color-surface)', stroke: 'var(--color-border-strong)', width: 1.2, opacity: 1 },
   tube: { fill: 'var(--color-surface-sunken)', stroke: 'var(--color-border-strong)', width: 1.2, opacity: 0.6 },
   sac: { fill: 'color-mix(in srgb, var(--color-accent-light) 60%, var(--color-bg))', stroke: 'var(--color-accent)', width: 1.2, opacity: 0.6 },

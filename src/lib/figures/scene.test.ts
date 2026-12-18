@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeDiagram } from '@/schema/diagram';
-import { askAnswer, askText, normalizeScene, oneWay, route, sceneAsks, stateAt, stillGo, whyNot, type SceneDiagram } from './scene';
+import { askAnswer, askText, flowsOf, normalizeScene, oneWay, route, sceneAsks, stateAt, stillGo, whyNot, type SceneDiagram } from './scene';
 import { layoutScene, textWidth, type Box } from './sceneLayout';
 import { figureQuestions, isFigureTask } from './questions';
 import type { GraphicItem } from '@/schema/course';
@@ -75,7 +75,7 @@ const blood = {
     { name: 'CO₂ enters the red blood cell', moves: [{ thing: 'c1', to: 'hb' }, { thing: 'c2', to: 'ca' }], becomes: [{ thing: 'c1', label: 'Hb·CO₂' }] },
     { name: 'H⁺ and HCO₃⁻ are made', by: 'Carbonic anhydrase', makes: [{ from: ['c2', 'w'], into: ['h', 'hco3'], at: 'ca' }] },
     { name: 'H⁺ binds hemoglobin', moves: [{ thing: 'h', to: 'hb' }] },
-    { name: 'The chloride shift', moves: [{ thing: 'cl', to: 'in' }, { thing: 'hco3', to: 'pl' }] },
+    { name: 'The chloride shift', moves: [{ thing: 'cl', to: 'in', via: 'ex' }, { thing: 'hco3', to: 'pl', via: 'ex' }] },
   ],
 };
 
@@ -149,6 +149,13 @@ describe('playing a scene', () => {
     expect(route(read(bird), 'ant', 'out')).toEqual(['ant', 'tr', 'out']);
   });
 
+  it('takes a move by way of the place it names, not the shortest way', () => {
+    const s = read(blood);
+    // Straight across from carbonic anhydrase to the plasma is shorter; the swap goes through the exchanger.
+    expect(flowsOf(s, 3).filter((f) => f.thing === 'hco3').map((f) => f.to)).toEqual(['ex', 'pl']);
+    expect(flowsOf(s, 3).filter((f) => f.thing === 'cl').map((f) => f.to)).toEqual(['ex', 'in']);
+  });
+
   it('marks one way through the lungs only because every step crosses them the same way', () => {
     expect(oneWay(read(bird)).get('lung')).toEqual({ from: 'post', to: 'ant' });
     // Asked for, but a step sends air back the other way: no arrow, never a guess.
@@ -179,6 +186,8 @@ describe('asking on a scene', () => {
     const withIt = sceneAsks(s)[1] as Extract<ReturnType<typeof sceneAsks>[number], { mode: 'with' }>;
     expect(whyNot(s, withIt, 'post')).toBe('That is where breath 2 goes on this step.');
     expect(whyNot(s, withIt, 'out')).toBe('Breath 1 goes out of the bird later, at step 4 (second breath out).');
+    // The tempting place: the old air leaves through it on this very step.
+    expect(whyNot(s, { mode: 'next', step: 1, thing: 'b1' }, 'tr')).toBe('The breath before passes through there on this step, on its way out of the bird.');
   });
 
   it('never asks with a cue that names the answer', () => {
@@ -218,6 +227,26 @@ describe('drawing a scene', () => {
         for (const b of rects) if (a !== b) expect(overlap(a.r, b.r), `${a.id} on ${b.id}`).toBe(false);
         // A name sits on no other place, except the one it is inside.
         for (const p of s.places) if (p.id !== a.id && p.in !== a.id && s.places.find((q) => q.id === a.id)!.in !== p.id && p.shape !== 'zone') expect(overlap(a.r, L.box[p.id]), `${a.id} on ${p.id}`).toBe(false);
+      }
+    });
+
+    it(`${name}: a path's name crosses no channel and no place's outline`, () => {
+      const s: SceneDiagram = read(raw);
+      const L = layoutScene(s);
+      const inside = (o: Box, r: Box) => r.x >= o.x && r.y >= o.y && r.x + r.w <= o.x + o.w && r.y + r.h <= o.y + o.h;
+      for (const p of L.path) {
+        if (!p.label) continue;
+        const w = textWidth(p.label.text, 11.5);
+        const r = { x: p.label.x - w / 2, y: p.label.y - 10, w, h: 13 };
+        for (const q of s.places) if (overlap(r, L.box[q.id])) expect(inside(L.box[q.id], r), `${p.label.text} on the edge of ${q.id}`).toBe(true);
+        for (const c of L.path) {
+          const len = Math.hypot(c.b.x - c.a.x, c.b.y - c.a.y);
+          for (let d = 0; d <= len; d += 2) {
+            const x = c.a.x + ((c.b.x - c.a.x) * d) / len;
+            const y = c.a.y + ((c.b.y - c.a.y) * d) / len;
+            expect(x > r.x - 3 && x < r.x + r.w + 3 && y > r.y - 3 && y < r.y + r.h + 3, `${p.label.text} on the ${c.from}–${c.to} channel`).toBe(false);
+          }
+        }
       }
     });
   }

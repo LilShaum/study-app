@@ -105,31 +105,77 @@ export function layoutScene(scene: SceneDiagram): SceneLayout {
     }
   }
 
-  const path: SceneLayout['path'] = [];
-  for (const p of scene.paths) {
+  // Every channel first, so a path's name can keep clear of all of them.
+  const ends = scene.paths.map((p) => {
     const A = box[p.from];
     const B = box[p.to];
-    const a = edge(A, centre(B));
-    const b = edge(B, centre(A));
+    return { a: edge(A, centre(B)), b: edge(B, centre(A)) };
+  });
+  const names: Box[] = scene.places.map((p) => {
+    const l = label[p.id];
+    const size = l.small ? 11.5 : 12.5;
+    const w = Math.max(...l.lines.map((line) => textWidth(line, size)));
+    return { x: l.x - w / 2, y: l.y - size, w, h: l.lines.length * LINE + 2 };
+  });
+  const taken: Box[] = [];
+  const path: SceneLayout['path'] = [];
+  scene.paths.forEach((p, i) => {
+    const { a, b } = ends[i];
     let words: { text: string; x: number; y: number } | undefined;
     if (p.label) {
-      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      const n = { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
+      const u = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+      const n = { x: -u.y, y: u.x };
       const w = textWidth(p.label, 11.5);
-      // Beside the line, on whichever side lands on no place's name or body.
-      const tries = [12, -12, 22, -22].map((d) => ({ x: m.x + n.x * d, y: m.y + n.y * d + 4 }));
-      const rect = (t: Pt): Box => ({ x: t.x - w / 2, y: t.y - 10, w, h: 13 });
-      const clear = (t: Pt) => {
+      const rect = (t: Pt): Box => ({ x: t.x - w / 2 - 2, y: t.y - 11, w: w + 4, h: 15 });
+      // Beside the line first; where the gap is too narrow for the words, just
+      // inside the place the path enters, where it still reads as the path's name.
+      const tries: Pt[] = [];
+      for (const f of [0.5, 0.35, 0.65]) for (const d of [12, -12, 22, -22, 34, -34]) tries.push({ x: a.x + (b.x - a.x) * f + n.x * d, y: a.y + (b.y - a.y) * f + n.y * d + 4 });
+      for (const [e, dir] of [[b, 1], [a, -1]] as const) for (const d of [12, -12, 24, -24]) tries.push({ x: e.x + u.x * dir * (w / 2 + 10) + n.x * d, y: e.y + u.y * dir * (w / 2 + 10) + n.y * d + 4 });
+      // What a name may not touch: a place's outline (inside or out is fine), any
+      // place's name, any channel, another path's name, or the edge of the figure.
+      const cost = (t: Pt) => {
         const r = rect(t);
-        return r.x >= 0 && r.x + r.w <= SCENE_W && scene.places.every((q) => q.shape === 'zone' || q.id === p.from || q.id === p.to || !overlap(r, box[q.id]) || containsAll(box[q.id], r));
+        let c = r.x < 0 || r.x + r.w > SCENE_W || r.y < 0 || r.y + r.h > H ? 1e6 : 0;
+        for (const q of scene.places) {
+          const bx = box[q.id];
+          if (overlap(r, bx) && !containsAll(bx, r)) c += area(r, bx);
+        }
+        for (const nb of [...names, ...taken]) if (overlap(r, nb)) c += area(r, nb) * 2;
+        for (const e of ends) c += crossing(r, e.a, e.b) * 40;
+        return c;
       };
-      const t = tries.find(clear) ?? tries[0];
-      words = { text: p.label, x: t.x, y: t.y };
+      let best = tries[0];
+      let bestCost = Infinity;
+      for (const t of tries) {
+        const c = cost(t);
+        if (c < bestCost) {
+          best = t;
+          bestCost = c;
+        }
+        if (c === 0) break;
+      }
+      words = { text: p.label, x: best.x, y: best.y };
+      taken.push(rect(best));
     }
     path.push({ from: p.from, to: p.to, a, b, ...(words ? { label: words } : {}) });
-  }
+  });
   return { W: SCENE_W, H, box, label, path };
+}
+
+const area = (a: Box, b: Box) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+/** How many points along a channel (7 wide) fall in a box: 0 when it stays clear. */
+function crossing(r: Box, a: Pt, b: Pt): number {
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  let hits = 0;
+  for (let d = 0; d <= len; d += 3) {
+    const x = a.x + ((b.x - a.x) * d) / (len || 1);
+    const y = a.y + ((b.y - a.y) * d) / (len || 1);
+    if (x > r.x - 3.5 && x < r.x + r.w + 3.5 && y > r.y - 3.5 && y < r.y + r.h + 3.5) hits++;
+  }
+  return hits;
 }
 
 const containsAll = (outer: Box, inner: Box) => inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h;

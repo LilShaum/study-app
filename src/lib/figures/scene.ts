@@ -39,7 +39,8 @@ export type SceneStep = {
   /** What happens, without naming where anything goes: asked as "Then {cue}." */
   cue?: string;
   note?: string;
-  moves: { thing: string; to: string }[];
+  /** `via`: a place it must pass through on the way (out through the exchanger, not straight across). */
+  moves: { thing: string; to: string; via?: string }[];
   makes: { from: string[]; into: string[]; at: string }[];
   becomes: { thing: string; label: string }[];
   /** The agent this step needs (an enzyme, a valve). */
@@ -170,7 +171,7 @@ export function normalizeScene(d: Record<string, unknown>): SceneDiagram | undef
     if (!name) continue;
     const moves = arr(s.moves)
       .map(obj)
-      .flatMap((m) => (typeof m.thing === 'string' && thingIds.has(m.thing) && typeof m.to === 'string' && ids.has(m.to) ? [{ thing: m.thing, to: m.to }] : []));
+      .flatMap((m) => (typeof m.thing === 'string' && thingIds.has(m.thing) && typeof m.to === 'string' && ids.has(m.to) ? [{ thing: m.thing, to: m.to, ...(typeof m.via === 'string' && ids.has(m.via) && m.via !== m.to ? { via: m.via } : {}) }] : []));
     const makes = arr(s.makes)
       .map(obj)
       .flatMap((m) => {
@@ -256,6 +257,11 @@ export function stateAt(scene: SceneDiagram, k: number, blocked: ReadonlySet<str
 }
 
 /** The places a thing passes on its way, along the paths (fewest hops); straight there if no path joins them. */
+/** The places a move crosses, from where the thing is: by way of its `via` when it names one. */
+export function moveRoute(scene: SceneDiagram, from: string, m: SceneStep['moves'][number]): string[] {
+  return m.via && m.via !== from ? [...route(scene, from, m.via), ...route(scene, m.via, m.to).slice(1)] : route(scene, from, m.to);
+}
+
 export function route(scene: SceneDiagram, from: string, to: string): string[] {
   const adj = new Map<string, string[]>();
   for (const p of scene.paths) {
@@ -283,7 +289,7 @@ export function route(scene: SceneDiagram, from: string, to: string): string[] {
 export function flowsOf(scene: SceneDiagram, i: number): { from: string; to: string; thing: string }[] {
   const before = stateAt(scene, i).at;
   return scene.steps[i].moves.flatMap((m) => {
-    const r = before[m.thing] ? route(scene, before[m.thing], m.to) : [];
+    const r = before[m.thing] ? moveRoute(scene, before[m.thing], m) : [];
     return r.slice(1).map((p, j) => ({ from: r[j], to: p, thing: m.thing }));
   });
 }
@@ -429,6 +435,10 @@ export function whyNot(scene: SceneDiagram, ask: SceneAsk & { mode: 'next' | 'wi
   if (other) return `That is where ${thingOf(scene, other.thing)?.name ?? other.thing} goes on this step.`;
   const other2 = scene.steps.findIndex((s, i) => i !== ask.step && s.moves.some((m) => m.thing === ask.thing && m.to === picked));
   if (other2 >= 0) return `${cap(name)} goes ${toPlace(scene, picked)} ${other2 > ask.step ? 'later' : 'earlier'}, at step ${other2 + 1} (${lowerFirst(scene.steps[other2].name)}).`;
+  // Something else passes through it on this step: the tempting answer, named.
+  const before = stateAt(scene, ask.step);
+  const passing = scene.steps[ask.step].moves.find((m) => m.thing !== ask.thing && before.at[m.thing] && moveRoute(scene, before.at[m.thing], m).slice(1, -1).includes(picked));
+  if (passing) return `${cap(thingOf(scene, passing.thing)?.name ?? passing.thing)} passes through there on this step, on its way ${toPlace(scene, passing.to)}.`;
   return undefined;
 }
 

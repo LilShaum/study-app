@@ -54,6 +54,19 @@ describe('a scene', () => {
     await screen.findByText('Cooking needs the gas on.');
   });
 
+  it('while learning, blocks a helper: the run starts again and the steps it holds up say so', async () => {
+    render(<SceneView diagram={kitchen} title="Kitchen" />);
+    fireEvent.click(screen.getByRole('button', { name: 'What if gas is blocked?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await screen.findByText('The slip goes ahead of the food.');
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    await screen.findByText(/This step stops: gas is blocked\./);
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    await screen.findByText(/what it needs never arrives while gas is blocked/);
+    fireEvent.click(screen.getByRole('button', { name: 'Unblock gas' }));
+    expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy();
+  });
+
   it('asks where a thing goes: offers every other place, marks the tap, plays the step', async () => {
     const onDone = vi.fn();
     render(<SceneView diagram={kitchen} title="Kitchen" ask={{ mode: 'next', step: 2, thing: 'order' }} onDone={onDone} />);

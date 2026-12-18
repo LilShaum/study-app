@@ -358,14 +358,20 @@ with boxes kept for chains of cause and cycles), places sit on a grid of at
 most 6 by 6 and the things in them move one step at a time, several at
 once where the slides say they do: Start, Next step, Back, each step's
 note, the point at the end. A thing is a named chip or a dot with a legend;
-arrows saying one way are drawn only where the steps make it true. Asked,
+each step draws the whole way each thing went (through a named gate where
+the move says `via`, never straight across); arrows saying one way are
+drawn only where the steps make it true; a path's name never sits on a
+line or an outline. A helper the steps name can be blocked while learning
+(What if … is blocked?): the run starts again, the steps it holds up are
+struck through and say why, and the file's `blocked` words close it. Asked,
 the app writes the questions itself: where the focus thing goes next (not
 on the first step, never a cue that names the answer), where it goes while
 something else moves, and, for a helper the steps name, which steps still
 go when it is blocked (a speeder slows its steps to a trickle, a needed one
 stops them, and what waited on them waits too). The student taps a place
-on the figure or ticks steps, then watches it play; a wrong place gets why
-it is not there. The practice test leaves these out, since it marks at
+on the figure or ticks steps, then watches it play, each step's verdict
+landing as the run reaches it; a wrong place gets why it is not there
+(where it goes another time, or what passes through it on this step). The practice test leaves these out, since it marks at
 the end.
 Pathways drawn as separate figures that share two or more `term`s are
 joined into one (lib/figures/pathways), so a cut shared structure stops
