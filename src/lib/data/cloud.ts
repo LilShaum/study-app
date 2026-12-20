@@ -16,7 +16,8 @@ import { applyingSync, useSyncMetaStore } from '@/store/syncMeta';
 import { mergeSnapshots, type Snapshot } from './syncMerge';
 import { BASE_PATH } from './basePath';
 import { pack, unpack } from './packedStorage';
-import { changedRows, joinRows, rowHash } from './lectureRows';
+import { changedRows, isAnswerRow, joinRows, rowHash } from './lectureRows';
+import { allAnswers, keepAnswers } from './answerLog';
 
 /**
  * Share links and sync, through the project's Supabase backend.
@@ -219,6 +220,10 @@ export function syncNow(): Promise<void> {
     let rowsSeenAt = meta.rowsSeenAt;
     let merged = localSnapshot();
     let fetched = false;
+    // Every answer this device has logged; none to send or keep where the
+    // browser keeps no log, so its rows are left alone, never sent empty.
+    const log = await allAnswers();
+    if (log) merged.answers = log;
 
     // The old single copy: the move, or an older app's save since.
     const old = await sb.from('user_state').select('updated_at').eq('user_id', userId).maybeSingle();
@@ -237,7 +242,7 @@ export function syncNow(): Promise<void> {
     const listed = await list;
     if (listed.error) throw listed.error;
     const rows = (listed.data ?? []) as { lecture_id: string; updated_at: string }[];
-    const wanted = rows.filter((r) => rowAt[r.lecture_id] !== r.updated_at).map((r) => r.lecture_id);
+    const wanted = rows.filter((r) => rowAt[r.lecture_id] !== r.updated_at && (log || !isAnswerRow(r.lecture_id))).map((r) => r.lecture_id);
     const remote = new Map<string, unknown>();
     for (let i = 0; i < wanted.length; i += BATCH) {
       const { data, error } = await sb.from(ROWS).select('lecture_id, updated_at, data').eq('user_id', userId).in('lecture_id', wanted.slice(i, i + BATCH));
@@ -255,6 +260,11 @@ export function syncNow(): Promise<void> {
       fetched = true;
     }
     if (fetched) applySnapshot(merged);
+    // Answers from elsewhere, into this device's log before anything is sent.
+    if (log && merged.answers) {
+      const theirs = Object.entries(merged.answers).flatMap(([id, list]) => (list.length !== log[id]?.length ? list : []));
+      if (theirs.length) await keepAnswers(theirs);
+    }
 
     // What differs from the cloud's copy, a few rows at a time.
     const changes = changedRows(merged, sent);

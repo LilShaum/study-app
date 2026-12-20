@@ -17,8 +17,9 @@
  * (the tap lag of 2026-12-17). Written after the tap, in one transaction per
  * burst; if the browser has no IndexedDB or refuses a write, the app works
  * exactly as before without it. Nothing here is shown to the student yet.
- * Local only for now: backups and sync do not carry it
- * (docs/proposals/sync-rows.md).
+ * Sync carries it, a row of answers per lecture (lib/data/lectureRows), and
+ * so does a backup file (lib/data/backup); both only ever add answers, since
+ * each is a fact about the student that no other copy can undo.
  */
 import { answered, revised, type ItemResult } from '@/store/progress';
 import type { Grade } from '@/lib/scheduling/memory';
@@ -77,6 +78,47 @@ export function replay(entries: readonly LoggedAnswer[]): Record<string, ItemRes
   return out;
 }
 
+/* ---------------- two copies, one log ---------------- */
+
+/** What tells two answers apart: the card, the moment, what it was and how it went. */
+const keyOf = (e: LoggedAnswer) => `${e.i}|${e.at}|${e.kind ?? ''}|${e.got == null ? '' : e.got ? 1 : 0}|${e.twinOf ?? ''}`;
+
+/** An entry from another copy (sync, a backup file): only well-formed ones count. */
+function wellFormed(e: unknown): e is LoggedAnswer {
+  const o = e as LoggedAnswer | null;
+  return !!o && typeof o === 'object' && typeof o.c === 'string' && typeof o.i === 'string' && typeof o.at === 'number' && Number.isFinite(o.at);
+}
+
+/** In the order they were given, the same way on every device, so equal logs look equal. */
+function inOrder(list: LoggedAnswer[]): LoggedAnswer[] {
+  return list.sort((a, b) => a.at - b.at || (a.i < b.i ? -1 : a.i > b.i ? 1 : 0) || keyOf(a).localeCompare(keyOf(b)));
+}
+
+/**
+ * The entries of `theirs` that `mine` does not hold. Matched as a multiset,
+ * as the study log is (lib/data/syncMerge): one that both hold is never
+ * doubled, and two identical ones on one side are both kept.
+ */
+function missingFrom(mine: readonly LoggedAnswer[], theirs: readonly unknown[]): LoggedAnswer[] {
+  const have = new Map<string, number>();
+  for (const e of mine) have.set(keyOf(e), (have.get(keyOf(e)) ?? 0) + 1);
+  const out: LoggedAnswer[] = [];
+  for (const e of theirs) {
+    if (!wellFormed(e)) continue;
+    const k = keyOf(e);
+    const n = have.get(k) ?? 0;
+    if (n > 0) have.set(k, n - 1);
+    else out.push(e);
+  }
+  return out;
+}
+
+/** Two copies of a lecture's log as one, in order. */
+export function mergeAnswers(a: readonly unknown[] = [], b: readonly unknown[] = []): LoggedAnswer[] {
+  const mine = a.filter(wellFormed);
+  return inOrder([...mine, ...missingFrom(mine, b)]);
+}
+
 /* ---------------- storage ---------------- */
 
 const DB_NAME = 'arborous-answers';
@@ -131,6 +173,35 @@ export function logAnswers(list: LoggedAnswer[]): void {
 /** Resolves once every answer logged so far is written (or given up on). */
 async function answersWritten(): Promise<void> {
   while (flushing) await flushing;
+}
+
+/** Adds answers from another copy that this device does not hold yet, and resolves once they are written. */
+export async function keepAnswers(theirs: readonly unknown[]): Promise<void> {
+  const byLecture = new Map<string, unknown[]>();
+  for (const e of theirs) if (wellFormed(e)) byLecture.set(e.c, [...(byLecture.get(e.c) ?? []), e]);
+  for (const [c, list] of byLecture) logAnswers(missingFrom(await answersOf(c), list));
+  await answersWritten();
+}
+
+/** Every answer on this device, by lecture, in order; null where the browser keeps no log. */
+export async function allAnswers(): Promise<Record<string, LoggedAnswer[]> | null> {
+  await answersWritten();
+  const db = await open();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const req = db.transaction(STORE).objectStore(STORE).getAll();
+      req.onsuccess = () => {
+        const out: Record<string, LoggedAnswer[]> = {};
+        for (const e of req.result as unknown[]) if (wellFormed(e)) (out[e.c] ??= []).push(e);
+        for (const list of Object.values(out)) inOrder(list);
+        resolve(out);
+      };
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
 }
 
 /** A lecture's answers, in the order they were given. Empty where there is no IndexedDB. */

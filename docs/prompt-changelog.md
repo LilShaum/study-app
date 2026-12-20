@@ -10,6 +10,19 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-20 — figures are scored through their questions
+
+- What changed: "What is graded" said diagrams are read, not scored. It now
+  says a figure is scored only through the questions asked on it
+  (`on_figure`).
+- Goal: the prompt says what the app does.
+- Why: since the figure work (PRs 30 to 37, folded into direction C) the
+  app asks its own questions on a figure and scores them
+  (lib/progress/scored), and a multiple-choice question can name its
+  figure. The lecture check said the same stale thing to students ("never
+  scored", the roadmap's small-fix list, 2026-12-15).
+- What it replaced: "Explanations, examples and diagrams are read, not scored."
+
 ## 2026-12-18 — what the figure step's first real run showed
 
 - What changed: the figure prompt now says the fields every figure carries
