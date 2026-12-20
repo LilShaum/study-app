@@ -62,7 +62,7 @@ describe('the measured rubric', () => {
     expect(m('quote-found').detail).toBe('c');
     expect(m('quote-on-page').value).toBe('2 of 2 (100%)');
     expect(m('slides-accounted').verdict).toBe('fail');
-    expect(m('slides-accounted').detail).toBe('slides 3');
+    expect(m('slides-accounted').detail).toBe('slide 3');
     expect(formatScorecard(card)).toContain('✗ Slides accounted for');
   });
 

@@ -371,7 +371,22 @@ and each figure's `where` say what the rest became. A slide in none of them
 is reported (`uncovered-slides`, with the slides to look at), and Fix asks
 the AI to write its cards or say why it teaches nothing, which comes back
 as `source_pages.not_taught`. Material numbered more than once (parts,
-weeks) is left out rather than guessed. About this lecture shows
+weeks: "Part 2, slide 8") is checked part by part. A part is the label just
+before the slide numbers, with the deck's name in front when there is one
+("Muscles Part 2" is not "Nervous Part 2"); a label after them, in a slide's
+title, names nothing. A label in only a place or two of a file of bare
+numbers is a reference to another lecture, not a part. A bare number in a
+lecture in parts takes its section's part; if one cannot be placed the check
+stays out rather than report its slide as skipped. "Part 1" and "Respiration
+Part 1" are one part when only one deck has a Part 1. A number in another unit
+than the file counts in ("slide 26" in a file of pages) is taught but never
+sets how long a part runs. The file gives one count
+for all the parts, so a part runs to the highest number anything names in it,
+and a slide after that, at the very end of a part, is not reported (the
+slides' own files, docs/proposals/trust.md, would settle it). Until
+2026-12-20 every lecture in parts went unchecked. A reason in
+`not_taught` longer than the file allows is cut, never the cause of the whole
+list being dropped. About this lecture shows
 "42 slides, all accounted for" or the slides nothing came from. Each
 card's "From your notes" line names its slide ("From your notes, slide
 12").

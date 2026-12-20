@@ -1,6 +1,6 @@
 import type { Course, StudyItem } from '@/schema/course';
 import { analyseCourseHealth, findingGroup, lengthTellFires } from './courseHealth';
-import { pagesIn, runsOf, sourceCoverage } from './sourceCoverage';
+import { pagesIn, sourceCoverage } from './sourceCoverage';
 import { answerReached } from '../grading/problemAnswer';
 
 /**
@@ -151,10 +151,10 @@ export function scoreCourse(course: Course, raw: string, pages?: string[]): Scor
   add({
     id: 'slides-accounted',
     label: 'Slides accounted for (taught, or untaught with a reason)',
-    value: coverage ? `${coverage.count - coverage.missing.length} of ${coverage.count}` : course.metadata.source_pages ? 'cannot check (numbered more than once)' : 'no source_pages in the file',
+    value: coverage ? `${coverage.count - coverage.gaps} of ${coverage.count}` : course.metadata.source_pages ? 'cannot check (no slide named)' : 'no source_pages in the file',
     target: 'every slide',
-    verdict: !coverage ? (numbered ? 'fail' : 'n/a') : coverage.missing.length ? 'fail' : 'pass',
-    detail: coverage?.missing.length ? `${coverage.unit}s ${runsOf(coverage.missing)}` : undefined,
+    verdict: !coverage ? (numbered ? 'fail' : 'n/a') : coverage.gaps ? 'fail' : 'pass',
+    detail: coverage?.where || undefined,
   });
   if (coverage && pageCount) {
     add({
