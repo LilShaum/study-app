@@ -55,12 +55,19 @@ about a second; the suite at 5 seeds is under a minute.
    moved and why.
 5. **When an assumption changes** (student, course shape, metric, scenario),
    log the before/after in FINDINGS. Assumptions move every number.
-6. **Never commit a real course.** The repo is public and courses are made
+6. **The simulated course has no idea plan yet** (2026-12-20): the teaching
+   order of lectures with `ideas` (Learn, Today by idea, a miss bringing back
+   its foundations) runs its old-lecture path here, so the suite cannot judge
+   those. Give `sim/course.ts` an idea plan before using it on them.
+7. **The keeper checks the baseline is current** (`node scripts/freshness.mjs
+   --only sim`): a change to scheduling or sessions that moves no number
+   still re-baselines if the baseline predates it.
+8. **Never commit a real course.** The repo is public and courses are made
    from students' notes. Use `sim:shape` (counts only) and add the result
    to `SHAPES` in `sim/course.ts`.
-7. **Add scenarios; don't quietly edit them.** Old scenarios keep results
+9. **Add scenarios; don't quietly edit them.** Old scenarios keep results
    comparable over time. Fix one only if it was wrong, and log it.
-8. **Model a feature as a policy before building its UI.** If the policy
+10. **Model a feature as a policy before building its UI.** If the policy
    does not move the numbers, the screen will not either.
 
 ## The sitting itself

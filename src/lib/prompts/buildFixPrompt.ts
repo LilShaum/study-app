@@ -6,7 +6,7 @@ import type { Course, StudyItem } from '@/schema/course';
 import { ideaListBlock } from './ideaList';
 import { sortedSections } from '../lecture/sortedSections';
 import { freshIdPrefix } from './idPrefix';
-import { runsOf, sourceCoverage } from '../checks/sourceCoverage';
+import { sourceCoverage } from '../checks/sourceCoverage';
 import { analyseCourseHealth } from '../checks/courseHealth';
 import { ideaPlan } from '../checks/ideaPlan';
 import { standInTerms } from '../checks/courseWords';
@@ -189,9 +189,7 @@ export function planFixes(course: Course): FixPromptPlan {
     ? ideaPlan(course).unread.map((k) => ({ id: k.idea, title: k.title, section: homeOf.get(k.idea) ?? '' }))
     : [];
   const coverage = sourceCoverage(course);
-  const missingSlides = coverage?.missing.length
-    ? `${coverage.unit}${coverage.missing.length === 1 ? '' : 's'} ${runsOf(coverage.missing)}`
-    : '';
+  const missingSlides = coverage?.where ?? '';
 
   // Worst fault first, then course order, before the cap is applied.
   const worst = (faults: string[]) => Math.min(...faults.map((f) => RANK.get(f) ?? 99));

@@ -73,13 +73,44 @@ describe('The account page', () => {
     expect(within(figures).getByText('Days studied').nextElementSibling?.textContent).toBe('6');
     expect(within(figures).getByText('Longest streak').nextElementSibling?.textContent).toBe('4 days');
     expect(within(figures).getByText('Current streak').nextElementSibling?.textContent).toBe('4 days');
-    const rows = within(screen.getByRole('heading', { name: 'Time by class' }).parentElement!).getAllByRole('listitem');
-    expect(rows.map((r) => [...r.children].map((c) => c.textContent).filter(Boolean))).toEqual([
+    const rows = within(screen.getByRole('heading', { name: 'By class' }).parentElement!).getAllByRole('listitem');
+    expect(rows.map((r) => [...r.children[0]!.children].map((c) => c.textContent).filter(Boolean))).toEqual([
       ['BIOL 210', '1.5 hours'],
       ['CHEM 101', '15 minutes'],
       ['Other', '5 minutes'],
       ['Removed lectures', '30 minutes'],
     ]);
+  });
+
+  it('hides the current streak while there is none, and keeps the longest', () => {
+    useCoursesStore.setState({ courses: { a: lecture('BIOL 210') } });
+    useStudyLogStore.setState({ byCourse: { a: log({ [ago(3)]: 1200, [ago(4)]: 1200 }) } });
+    open();
+    const figures = screen.getByText('Time studied').closest('dl')!;
+    expect(within(figures).getByText('Longest streak').nextElementSibling?.textContent).toBe('2 days');
+    expect(within(figures).queryByText('Current streak')).toBeNull();
+  });
+
+  it("links a class's coming exam to its plan, a class with none to its page, and ranks each tree by a figure", () => {
+    const soon = dayKey(Date.now() + 10 * 86400000);
+    const withExam = {
+      schema_version: '1.0',
+      metadata: { title: 'BIOL 210 Cells', course_code: 'BIOL 210', exams: [{ id: 'f', name: 'Final', date: soon }] },
+      sections: [{ id: 's', title: 'One', items: [{ id: 'i1', type: 'flashcard', front: 'q', back: 'a' }, { id: 'i2', type: 'flashcard', front: 'q', back: 'a' }] }],
+    } as unknown as Course;
+    const noExam = {
+      schema_version: '1.0',
+      metadata: { title: 'CHEM 101 Atoms', course_code: 'CHEM 101' },
+      sections: [{ id: 's', title: 'One', items: [{ id: 'j1', type: 'flashcard', front: 'q', back: 'a' }] }],
+    } as unknown as Course;
+    useCoursesStore.setState({ courses: { a: withExam, b: noExam } });
+    useStudyLogStore.setState({ byCourse: { a: log({ [ago(1)]: 600 }), b: log({ [ago(1)]: 600 }) } });
+    open();
+    expect(screen.getByRole('link', { name: 'Final in 10 days ›' }).getAttribute('href')).toBe('/class/BIOL%20210/exam/f');
+    expect(screen.getByRole('link', { name: 'The class ›' }).getAttribute('href')).toBe('/class/CHEM%20101');
+    // Nothing studied: every tree and class reads 0, said as learned, not as a chance of recall.
+    expect(screen.getAllByText('0% learned and fresh')).toHaveLength(2);
+    expect(screen.getAllByText(/About 0% of it learned and still fresh\./)).toHaveLength(2);
   });
 
   it('shows the name once, as its heading, with no field to edit it on the page (Testing 5)', () => {

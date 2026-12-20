@@ -10,6 +10,40 @@ it holds under both memory models (`fsrs` and `harsh`).
 
 ---
 
+## 2026-12-20 · Re-baselined after four weeks without one; the suite does not see the idea plan
+
+**Why now.** The keeper's freshness check (`scripts/freshness.mjs`) found
+`sim/baseline.json` last saved 2026-11-22, with 32 merged changes since to
+the code it drives (scheduling, sessions, progress). Rule 4 of the simulate
+skill was not kept by any of them.
+
+**What moved** (3 seeds, against the 2026-11-22 baseline). Across the
+standard scenarios: exam score down 1 to 3 points, and the share never
+studied up 1 to 4 points (steady-30 45% vs 47%, never studied 53% vs 51%;
+steady-60 up a point; the harsh student mostly flat). steady-45 with
+Questions first dropped 3 points with never studied up 6, inside its ±4
+spread. The same direction holds under both memory models. **Named the same day** by running
+the suite just before and just after each suspect: PR 63 moved nothing in
+the standard scenarios (the adaptive ones about a point, within spread);
+**PR 93, the tell-apart card, accounts for all of it** (exam score down up to
+3.6 points, never studied up as much as 6; lower in 33 of 48 scenarios, by a point or more in 23; harsh and
+late-start students flat). Those cards are reviews of terms already met, so
+they spend the day's time before new cards get any. The model does not credit
+what telling two terms apart teaches, so this is the cost side only; whether
+the card should stop taking time from new cards is for the thread that built
+it. The adaptive-only scenarios
+(steady-30-adaptive and the others without a "(±n)") had no baseline and now
+have one.
+
+**Still stale.** The simulated course (`sim/course.ts`) has no idea plan
+(`ideas`, `builds_on`, a card's `idea`). The teaching order of PR 69, Today
+by idea (PR 78) and a miss bringing back its foundations (PR 86) therefore
+fall back to their old-lecture paths here, and the suite cannot say whether
+they help. Giving the simulated course an idea plan is the next change to
+the simulator.
+
+---
+
 ## 2026-11-05 · A card to read at each section's start costs nothing measurable
 
 The teacher's narration (docs/proposals/narration.md) opens each section in

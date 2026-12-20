@@ -40,7 +40,7 @@ import { usePlanStore } from '@/store/plan';
 import { measuredPace, useStudyLogStore } from '@/store/studyLog';
 import { ExamDialog } from '@/components/ExamDialog';
 import { notesFromAI } from '@/lib/lecture/notesFromAI';
-import { runsOf, sourceCoverage } from '@/lib/checks/sourceCoverage';
+import { sourceCoverage } from '@/lib/checks/sourceCoverage';
 import { examLabel, ranges } from '@/lib/lecture/examLabel';
 import { classOf, lectureExam } from '@/lib/progress/classExams';
 import { plural } from '@/lib/ui/plural';
@@ -914,6 +914,6 @@ function slidesLine(course: Course): string | null {
   const c = sourceCoverage(course);
   if (!c) return null;
   const units = `${c.count} ${c.unit}${c.count === 1 ? '' : 's'}`;
-  if (!c.missing.length) return `${units}, all accounted for`;
-  return `${units}, nothing from ${c.missing.length === 1 ? c.unit : `${c.unit}s`} ${runsOf(c.missing)}`;
+  if (!c.gaps) return `${units}, all accounted for`;
+  return `${units}, nothing from ${c.where}`;
 }

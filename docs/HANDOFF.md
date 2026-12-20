@@ -9,6 +9,9 @@ Where everything else is:
 - `docs/README.md`: every doc, what it is for, current or historical.
 - `docs/CODEMAP.md`: every source file in one line (generated).
 - `docs/ASKS.md`: what the owner has asked for; its Open list is the work.
+- `docs/REVIEW.md`: what every change is checked against before it merges.
+- `docs/WORKFLOW.md`: how an ask travels from him (or Duet) to a thread, a
+  PR and live, and who checks each step.
 - `docs/EXPECTATIONS.md`: what every feature does now, in detail.
 - `docs/FEEDBACK.md`: the owner's feedback, broken down.
 - `docs/proposals/`: plans, each with its reasoning.
@@ -166,13 +169,11 @@ The Open list in `docs/ASKS.md`, in its order, and the plans in
 `docs/proposals/` (indexed in `docs/README.md`). The 2026-10-11 roadmap
 that stood here is in `docs/archive/history.md`.
 
-Last shipped (2026-12-13 to 12-15): better questions in new lectures
-(PR 38: test-style forms, wrong-answer notes spoken to the student,
-"Lecture N: topic" titles), interactive figures inside Learn (PR 39), and
-the adaptive quiz rebuilt to run on any lecture one question at a time,
-with rechecks and a miss followed by its slide (PRs 40 to 42). Still open
-and waiting on the owner: the figure pull requests 30 and 33 to 37, the
-checklist one (31) and the Cloudflare address one (32).
+What shipped and what is open is kept in one place, not here (a list here
+went stale within days, 2026-12-20): `docs/ASKS.md`, built from the asks
+page https://claude.ai/artifact/J7QQfhMijmkUQ9d9s1AKGA, each ask with its
+id, status and owner. `node scripts/freshness.mjs` says how current each
+living document is.
 
 The finals of 2026-12 taught how a crunch should run (constraints first,
 real estimates, one checked delivery): the three 2026-12-15 lines in
