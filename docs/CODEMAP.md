@@ -387,7 +387,6 @@ Command-line tools: screenshots, icons, course audit, this map.
 - `make-icons.mjs`: Draws the app icon and writes public/icons/* and the header mark's path data (src/lib/tree/sprigMark.ts).
 - `preview.mjs`: Builds a preview of the current branch that the owner can try on their own phone before anything is merged, as a private claude.ai artifact.
 - `screenshots.mjs`: Screenshots every route, in the states a real person meets.
-- `tmp-keycheck.mjs`: Proves a change or a course file in the real app, the way the owner meets it: a phone (390 px, touch), light and dark, every way to study, several taps in a row in each, and a check of every screen for what a screenshot can hide.
 - `ui-dashes.mjs`: Lists em dashes in text a student sees: string literals and JSX text under src/, not comments.
 
 ## supabase/functions/
