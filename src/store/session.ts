@@ -18,6 +18,7 @@ import { useCoursesStore } from './courses';
 import { onlyStudies } from '@/lib/lecture/studies';
 import { mixLectures } from '@/lib/sessions/mixLectures';
 import { coverage, pickNext, type Asked, type Candidate, type Standing } from '@/lib/sessions/adaptivePick';
+import { dropSitting, keepSitting, keptSitting, sittingScope } from './adaptiveSitting';
 
 /**
  * When the current card was put in front of the student. Kept outside the
@@ -748,6 +749,8 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
   finish: () => {
     logCurrentCard(get());
     set({ finished: true });
+    // The quiz's sitting is over: the next one starts afresh (store/adaptiveSitting).
+    if (get().mode === 'adaptive') dropSitting();
   },
 
   stillMissed: () => {
@@ -857,10 +860,70 @@ function startAdaptive(all: SessionItem[]): void {
   });
   useSessionStore.setState({ adaptivePool: pool, items: [], index: 0, resumed: false });
   useSessionStore.setState({ adaptiveStart: adaptiveCoverage() });
+  // The same quiz reloaded, or opened again within a few hours before it
+  // was stopped: it carries on from its answers (store/adaptiveSitting).
+  const kept = keptSitting(adaptiveScope(), Date.now());
+  if (kept) carryOn(kept, pool);
   appendAdaptive();
-  const first = useSessionStore.getState().items[0];
-  useSessionStore.setState({ activeSectionId: first?._sectionId ?? null });
+  const items = useSessionStore.getState().items;
+  useSessionStore.setState({ index: items.length - 1, activeSectionId: items.at(-1)?._sectionId ?? null });
 }
+
+/** What makes two quizzes the same sitting: the lecture, the lectures in it and the setup's ticks. */
+function adaptiveScope(): string {
+  const { courseId, lectures, pendingPractice } = useSessionStore.getState();
+  const choice = pendingPractice ? { ...pendingPractice, kinds: [...pendingPractice.kinds].sort() } : null;
+  return sittingScope(courseId ?? '', lectures, choice);
+}
+
+/** Put a kept sitting's answers back as this sitting's, in order: the engine plans from them as if it never stopped. */
+function carryOn(kept: NonNullable<ReturnType<typeof keptSitting>>, pool: SessionItem[]): void {
+  const { courseId } = useSessionStore.getState();
+  const byKey = new Map(pool.map((item) => [`${lectureOf(item, courseId ?? '')}\u0000${item.id}`, item]));
+  const items: SessionItem[] = [];
+  const results = new Map<number, boolean>();
+  const unsure = new Set<number>();
+  const times = new Map<string, number>();
+  const score = { got: 0, missed: 0 };
+  for (const a of kept.asked) {
+    const item = byKey.get(`${a.c}\u0000${a.id}`);
+    // A card set aside, or a lecture edited, since: left out.
+    if (!item) continue;
+    const n = times.get(cardKey(item)) ?? 0;
+    times.set(cardKey(item), n + 1);
+    if (!n) score[a.got ? 'got' : 'missed']++;
+    results.set(items.length, a.got);
+    if (a.unsure) unsure.add(items.length);
+    items.push(n ? { ...item, _again: n } : item);
+  }
+  if (!items.length) return;
+  useSessionStore.setState({
+    items,
+    results,
+    answeredIndices: new Set(results.keys()),
+    unsure,
+    score,
+    resumed: true,
+    ...(kept.start ? { adaptiveStart: kept.start } : {}),
+  });
+}
+
+// Every answer in the quiz keeps the sitting, so a reload carries it on.
+useSessionStore.subscribe((s, before) => {
+  if (s.mode !== 'adaptive' || s.finished || (s.results === before.results && s.unsure === before.unsure)) return;
+  const answered = [...s.results.keys()].sort((a, b) => a - b);
+  // A sitting starting has nothing to keep, and must not wipe the one it may carry on.
+  if (!answered.length) return;
+  keepSitting({
+    scope: adaptiveScope(),
+    asked: answered.map((n) => {
+      const item = s.items[n];
+      return { c: lectureOf(item, s.courseId ?? ''), id: item.id, got: s.results.get(n)!, ...(s.unsure.has(n) ? { unsure: true } : {}) };
+    }),
+    start: s.adaptiveStart,
+    savedAt: Date.now(),
+  });
+});
 
 /** How a card's answer was given, for the answer log (lib/data/answerLog). */
 function howGiven(item: { type: string }): HowGiven | undefined {

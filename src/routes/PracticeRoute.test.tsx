@@ -130,6 +130,16 @@ describe("a lecture's Practice", () => {
     expect(choiceIn(start()).kinds.sort()).toEqual(['flashcards', 'problems', 'written']);
   });
 
+  it('ticks one kind alone in one tap with its "only", here and on the quiz setup', () => {
+    useCoursesStore.setState({ courses: { k: mixed } });
+    renderAt('/study/k/practice');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Flashcards only' })[0]);
+    expect(choiceIn(start()).kinds).toEqual(['flashcards']);
+    // Ticked alone, it has no "only" of its own; the others still do.
+    expect(screen.queryByRole('button', { name: 'Flashcards only' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Problems only' }).length).toBeGreaterThan(0);
+  });
+
   it('starts on one section when opened from it', () => {
     useCoursesStore.setState({ courses: { k: mixed } });
     renderAt('/study/k/practice?section=s2');
