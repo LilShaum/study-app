@@ -357,6 +357,12 @@ way each goes (lib/figures/chains), never a chain the lecture did not list.
 A pathway is asked as a lesion (Cut and send, lib/figures/trace): with
 two or more starts, which still get through a cut part; with one start
 that branches, which ends are still reached; never on a chain of causes.
+A pathway whose link says it `crosses` the midline, as the slide does, is
+drawn on both sides, left and right with a midline between (lib/figures/
+sides, 2026-12-20, from his favourite proof of concept, the spinal lesion):
+each start follows its own side until it crosses, so a cut on one side
+loses what has not yet crossed from this side and what has already crossed
+from the other, and Brown-Séquard comes out with nobody writing it down.
 Steps in order (a cycle or a straight chain of four or more, one way
 through, nothing signed) are asked as a block (Where does it get stuck?,
 lib/figures/stall): the app picks the one cause near the middle whose label

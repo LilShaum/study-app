@@ -10,6 +10,7 @@ import { ResultsView } from './ResultsView';
 import { ScaleView, TrendView } from './AmountViews';
 import { amountRows, trends } from '@/lib/figures/amounts';
 import { canTrace } from '@/lib/figures/trace';
+import { asDrawn, bareLabel } from '@/lib/figures/sides';
 import { TraceView } from './TraceView';
 import { canPush } from '@/lib/figures/signs';
 import { PushView } from './PushView';
@@ -65,7 +66,9 @@ export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram
 /* ------------------------------------------------------------------ */
 
 
-function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; title: string; still: boolean; whatIf?: number }) {
+function FlowView({ diagram: given, title, still, whatIf }: { diagram: FlowDiagram; title: string; still: boolean; whatIf?: number }) {
+  // A pathway that crosses the midline is drawn on both sides (lib/figures/sides).
+  const diagram = useMemo(() => asDrawn(given), [given]);
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState<number | null>(null);
   const [whatIfAt, setWhatIfAt] = useState<number | null>(whatIf != null && diagram.what_ifs[whatIf] ? whatIf : null);
@@ -249,7 +252,7 @@ function FlowView({ diagram, title, still, whatIf }: { diagram: FlowDiagram; tit
 }
 
 type PartState = 'rest' | 'current' | 'reached' | 'ahead' | 'broken' | 'affected';
-export type LinkStyle = 'rest' | 'on' | 'faint' | 'broken' | 'affected';
+export type LinkStyle = 'rest' | 'on' | 'faint' | 'broken' | 'affected' | 'lost';
 
 function linkState(l: DiagramLink, effect: WhatIfEffect | null, reached: Set<string> | null, still: boolean): LinkStyle {
   // A still figure shows a case only when one is set (a question's answer), never a step.
@@ -286,13 +289,13 @@ function PartButton({ part, state, still, onTap }: { part: DiagramPart; state: P
   if (still) {
     return (
       <span data-part={part.id} className={cls}>
-        {part.label}
+        {bareLabel(part)}
       </span>
     );
   }
   return (
     <button type="button" data-part={part.id} aria-pressed={state === 'current'} onClick={onTap} className={cls + ' tap-safe'}>
-      {part.label}
+      {bareLabel(part)}
     </button>
   );
 }
@@ -385,6 +388,17 @@ export function Measured({
     .map(([, b]) => b);
   // Each row's top and bottom, for lines that must keep to the gaps between rows.
   const rowOf = new Map(slots.flatMap((row, r) => row.map((id) => [id, r] as const)));
+  // A pathway drawn on both sides (lib/figures/sides): the midline runs between the two halves.
+  const sided = parts.some((p) => p.side);
+  const midline = (() => {
+    if (!sided) return null;
+    const lefts = parts.filter((p) => p.side === 'left').map((p) => boxes[p.id]).filter(Boolean);
+    const rights = parts.filter((p) => p.side === 'right').map((p) => boxes[p.id]).filter(Boolean);
+    if (!lefts.length || !rights.length) return null;
+    const a = Math.max(...lefts.map((b) => b.x + b.w));
+    const b = Math.min(...rights.map((x) => x.x));
+    return a < b ? (a + b) / 2 : size.w / 2;
+  })();
   const rowSpan = slots.map((row) => {
     const bs = row.map((id) => boxes[id]).filter(Boolean);
     return bs.length ? { top: Math.min(...bs.map((x) => x.y)), bottom: Math.max(...bs.map((x) => x.y + x.h)) } : null;
@@ -475,10 +489,17 @@ export function Measured({
         ))
       ) : (
         <div className={'flex flex-col gap-y-11 py-1'} style={hasRail ? { paddingRight: 20 + backLinks.size * 9 } : undefined}>
+          {sided && (
+            // Which half is which, once, so each part's name need not say it.
+            <div aria-hidden className="-mb-8 flex justify-between px-1 mark text-text-3">
+              <span>Body’s left</span>
+              <span>Body’s right</span>
+            </div>
+          )}
           {slots.map((row, r) => (
             // One row never wraps: a second line would put parts under parts
             // and send the arrows through them. The parts narrow instead.
-            <div key={r} className="flex flex-nowrap items-center justify-center gap-x-3">
+            <div key={r} className={'flex flex-nowrap items-center justify-center ' + (sided ? 'gap-x-8' : 'gap-x-3')}>
               {row.map((id) =>
                 isWaypoint(id) ? (
                   // Room for a line passing through this row on its way down.
@@ -494,6 +515,7 @@ export function Measured({
 
       <svg className="pointer-events-none absolute inset-0 overflow-visible" width={size.w} height={size.h} aria-hidden>
         <text ref={probe} className="diagram-link-label" visibility="hidden" />
+        {midline != null && <line x1={midline} x2={midline} y1={0} y2={size.h} stroke="currentColor" strokeWidth={0.75} strokeDasharray="2 4" className="text-text-3" />}
         {drawn.map(({ link, shape }) => (
           <LinkPath key={link.id} link={link} shape={shape} label={labelAt.get(link.id)} style={styleOf(link)} />
         ))}
@@ -521,6 +543,8 @@ const LINK_CLASS: Record<LinkStyle, string> = {
   faint: 'text-text-3 opacity-30',
   broken: 'text-error',
   affected: 'text-warning',
+  // The way a lost signal ran until it met a cut (TraceView).
+  lost: 'text-error',
 };
 
 function LinkPath({ link, shape, label, style }: { link: DiagramLink; shape: LinkShape; label?: { rect: Rect; pick: number; onLine?: boolean }; style: LinkStyle }) {

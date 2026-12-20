@@ -10,6 +10,21 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-20 — a pathway can say where it crosses the midline
+
+- What changed: a flow's link may carry `"crosses": true` where the slides
+  say the pathway crosses the midline.
+- Goal: the app draws such a pathway on both sides and lets the student cut
+  one side (lib/figures/sides), the act of his favourite proof of concept
+  (the PSYC 351C spinal lesion), on any paired pathway: sensory and motor
+  tracts, the optic chiasm, hearing.
+- Why: the 2026-12-20 audit found every made lecture draws a pathway once,
+  with the crossing as a box, so the lesson of sides never appeared;
+  doubling every pathway in the prompt was rejected as heavy and error-prone
+  (docs/proposals/figure-gaps.md §1). One optional word, only where the
+  slide says it.
+- What it replaced: nothing.
+
 ## 2026-12-20 — no promise that the app looks quotes up
 
 - What changed: the line on `source_excerpt` said "the app looks the quote

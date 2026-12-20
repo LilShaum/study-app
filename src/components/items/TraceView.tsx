@@ -3,6 +3,7 @@ import type { DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { drawsAsRing } from '@/lib/lecture/diagram';
 import { arrives, ends, routeOf, send, starts, targets } from '@/lib/figures/trace';
 import { lower } from '@/lib/figures/amounts';
+import { asDrawn, bareLabel } from '@/lib/figures/sides';
 import { Measured, type LinkStyle } from './DrawnDiagram';
 
 /**
@@ -14,7 +15,7 @@ import { Measured, type LinkStyle } from './DrawnDiagram';
  * Nothing here was written for this figure: any pathway with two starts or
  * more gets it.
  */
-type Look = 'rest' | 'on' | 'cut' | 'stopped' | 'off' | 'end';
+type Look = 'rest' | 'on' | 'cut' | 'stopped' | 'off' | 'end' | 'lost';
 
 const LOOK: Record<Look, string> = {
   // Blue while it can be tapped to cut, as everything blue in the app can.
@@ -24,12 +25,14 @@ const LOOK: Record<Look, string> = {
   cut: 'border-dashed border-error text-error',
   stopped: 'border-solid border-error text-error',
   off: 'border-border text-text-3 opacity-50',
+  // On the way a lost signal ran, up to the cut it met: the picture says what the line under it says.
+  lost: 'border-error text-text',
 };
 
 const STEP_MS = 420;
 
 export function TraceView({
-  diagram,
+  diagram: given,
   title,
   cut: fixed,
   onDone,
@@ -41,6 +44,8 @@ export function TraceView({
   onDone?: (right: boolean) => void;
 }) {
   const asking = fixed != null;
+  // A pathway that crosses the midline is cut on its two sides (lib/figures/sides).
+  const diagram = useMemo(() => asDrawn(given), [given]);
   const ss = useMemo(() => starts(diagram), [diagram]);
   const es = useMemo(() => new Set(ends(diagram)), [diagram]);
   // What is said to get through: the starts, or the ends of a pathway with one start that branches.
@@ -71,9 +76,18 @@ export function TraceView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
+  // Once sent: where each lost start's signal ran before a cut stopped it, and where the others ran.
+  const routes = useMemo(() => {
+    if (!done || aim.by !== 'start') return null;
+    const lost = ts.filter((t) => !through.has(t));
+    const ran = (xs: string[]) => new Set(xs.flatMap((s) => [...send(diagram, s, cuts).reached]));
+    return { lost: ran(lost), kept: ran(ts.filter((t) => through.has(t))) };
+  }, [done, aim.by, ts, through, diagram, cuts]);
+
   const lookOf = (id: string): Look => {
     if (cuts.has(id)) return sent?.stoppedAt.has(id) && done ? 'stopped' : 'cut';
     if (shown == null) return asking ? 'on' : 'rest';
+    if (routes?.lost.has(id) && !routes.kept.has(id)) return 'lost';
     // Unreached parts stay faint while the signal spreads, so each step is seen arriving.
     if (lit.has(id)) return es.has(id) ? 'end' : 'on';
     return 'off';
@@ -84,6 +98,7 @@ export function TraceView({
     // links out of it too drew every part it feeds in red, which is the
     // answer to "which are still reached?" (Respiration, 2026-12-17).
     if (shown == null) return cuts.has(l.to) ? 'broken' : 'rest';
+    if (routes?.lost.has(l.from) && !routes.kept.has(l.from) && (routes.lost.has(l.to) || cuts.has(l.to)) && !routes.kept.has(l.to)) return 'lost';
     if (lit.has(l.from) && lit.has(l.to)) return 'on';
     if (lit.has(l.from) && cuts.has(l.to)) return 'broken';
     return 'faint';
@@ -108,19 +123,26 @@ export function TraceView({
       LOOK[look];
     if (asking) {
       return (
-        <span key={p.id} data-part={p.id} className={cls}>
-          {p.label}
+        <span key={p.id} data-part={p.id} className={cls} aria-label={p.side ? p.label : undefined}>
+          {bareLabel(p)}
         </span>
       );
     }
     return (
-      <button key={p.id} type="button" data-part={p.id} aria-pressed={cuts.has(p.id)} onClick={() => tap(p.id)} className={cls + ' tap-safe'}>
-        {p.label}
+      <button key={p.id} type="button" data-part={p.id} aria-pressed={cuts.has(p.id)} aria-label={p.side ? p.label : undefined} onClick={() => tap(p.id)} className={cls + ' tap-safe'}>
+        {bareLabel(p)}
       </button>
     );
   };
 
   const name = (id: string) => byId.get(id)?.label ?? id;
+  // Why a signal from one side stops at a cut on the other: it crossed the midline first (lib/figures/sides).
+  const crossedOn = (s: string, stop: string) => {
+    const route = routeOf(diagram, s, stop);
+    const side = byId.get(stop)?.side;
+    if (!route || !side || byId.get(s)?.side === side) return '';
+    return `, having crossed to the ${side} side`;
+  };
   const cutNames = [...cuts].map((id) => lower(name(id)));
   const named = diagram.what_ifs.find((w) => w.breaks.length === cuts.size && w.breaks.every((b) => cuts.has(b)));
 
@@ -205,7 +227,7 @@ export function TraceView({
                       : ok
                         ? ' gets through'
                         : stop
-                          ? ` stops at the ${lower(name(stop))}`
+                          ? ` stops at the ${lower(name(stop))}${crossedOn(s, stop)}`
                           : ' does not get through'}
                     {asking && (wrong ? (picked.has(s) ? ', not as you said' : ', though you said it would not') : ' ✓')}
                   </span>

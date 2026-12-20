@@ -73,6 +73,8 @@ export function flowRows(diagram: FlowDiagram): {
 } {
   const ids = diagram.parts.map((p) => p.id);
   const index = new Map(ids.map((id, i) => [id, i]));
+  const sideOf = new Map(diagram.parts.map((p) => [p.id, p.side]));
+  const sideRank = (id: string) => (sideOf.get(id) === 'left' ? 0 : sideOf.get(id) === 'right' ? 2 : 1);
   const out = new Map<string, DiagramLink[]>(ids.map((id) => [id, []]));
   for (const l of diagram.links) out.get(l.from)?.push(l);
 
@@ -143,7 +145,8 @@ export function flowRows(diagram: FlowDiagram): {
       return at.length ? at.reduce((a, b) => a + b, 0) / at.length : Number.POSITIVE_INFINITY;
     };
     const order = (id: string) => index.get(id) ?? ids.length;
-    slots[r] = [...slots[r]].sort((a, b) => key(a) - key(b) || order(a) - order(b));
+    // A pathway drawn on both sides keeps each side in its own half, however its lines cross.
+    slots[r] = [...slots[r]].sort((a, b) => sideRank(a) - sideRank(b) || key(a) - key(b) || order(a) - order(b));
     rows[r] = slots[r].filter((id) => !isWaypoint(id));
   }
   return { rows, slots, waypoints, backLinks };
