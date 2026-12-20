@@ -30,7 +30,8 @@ Here the roles are played by the owner, the session and its agents:
 2. **Size it** (`scope-check`): macro, meso or micro, and whether you have
    asked it before. For a big ask, a short contract: what a student will
    notice, what goes, the cheap version not to build.
-3. **Plan** (big or unclear asks only): options argued in
+3. **Plan** (big or unclear asks, ideas, new features and UI changes;
+   see "Plan first or just build" below): options argued in
    `docs/proposals/`, one picked with the reason (CLAUDE.md, "Plans for
    reimagining").
 4. **Build on a branch**, never on `main`. One pull request per ask, big
@@ -88,20 +89,19 @@ clear finish line is what helps.
 it: build, check in the real app, report. An idea or spitball, a new
 feature, a UI change, or anything with more than one sensible design: his
 goal in his words, two or three designs (at least one past his example), a
-fresh critic arguing against them, then one recommendation (step 3 above).
-Anything longer than a session, or on Fable: a plan with a finish line and
-a cost first.
+fresh critic arguing against them, then one recommendation (step 3 above,
+written in `docs/proposals/`). Anything longer than a session, or on Fable:
+a plan that opens with his deadline and time, then a finish line and a cost.
 
-**His standing yes.** A recommended pick that can be undone goes ahead and
-he is told after. Only a new direction, a step that cannot be undone, or
-heavy usage waits for him. Decisions that need him go to Duet's main chat
+**His standing yes.** Inside a direction he has set, a recommended choice
+that can be undone goes ahead and he is told after. A new direction or
+design pick, a step that cannot be undone, or heavy usage waits for him
+(CLAUDE.md, "How an ask travels" and "Merging"). Decisions that need him go to Duet's main chat
 as "For Duet:" questions with a recommendation, so Duet can bundle them
 into one card; never a pile of cards at once.
 
-**Spend check** before a Fable, high-effort or multi-thread run (CLAUDE.md,
-"Models"): what it judges against, checked against the latest `main`;
-which steps need the big model; a rough cost; every reason still true for
-him today.
+**Spend check** before a big run: CLAUDE.md, "Models", sent as a "For
+Duet:" question like any other decision.
 
 **One record.** `docs/ASKS.md` and its page are the list of his asks;
 `docs/EXPECTATIONS.md` holds each feature's page: how it should work, his
