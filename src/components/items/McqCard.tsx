@@ -45,7 +45,7 @@ export function McqCard(props: McqCardProps) {
   }
   // Every other task done on a figure: the one list in lib/figures/questions, so a new kind is never shown as choices.
   if (isFigureTask(w)) {
-    return <FigureTaskCard figure={w.figure} question={w.question} difficulty={w.difficulty} onAnswered={props.onAnswered} onNext={props.onNext} frame={props.frame} />;
+    return <FigureTaskCard figure={w.figure} question={w.question} difficulty={w.difficulty} onAnswered={props.onAnswered} onNext={props.onNext} frame={props.frame} learning={props.learning} />;
   }
   return <ChoiceCard {...props} />;
 }

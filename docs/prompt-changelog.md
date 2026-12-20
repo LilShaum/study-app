@@ -10,6 +10,20 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-20 — a reason on the table rows that matter
+
+- What changed: Compare tables take an optional `why` on a row, written
+  only for the rows the slides or teacher stress: one sentence on why the
+  things differ there. The app has the student fill those rows back in
+  and shows the `why` after.
+- Goal: fill-in tables (the owner, 2026-12-07 and 2026-12-11) without
+  bringing back grid memorising (2026-12-12): only the rows that carry a
+  contrast are asked, each with the link that makes it make sense.
+- Why: every real comparison table was already marked `know`, so the
+  table's mark could not pick what to ask (`docs/proposals/fill-tables.md`).
+- What it replaced: nothing; one sentence added to the Compare paragraph
+  and `"why"?` on the row in the schema line.
+
 ## 2026-12-18 — what the figure step's first real run showed
 
 - What changed: the figure prompt now says the fields every figure carries

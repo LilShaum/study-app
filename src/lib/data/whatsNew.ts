@@ -19,6 +19,12 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-20',
+    items: [
+      'Tables come back to fill in: the rows your slides stress, dragged in Learn and written later, with why each differs. For lectures made from now.',
+    ],
+  },
+  {
     date: '2026-12-18',
     items: [
       'Practice in order and the adaptive quiz follow the order Learn teaches in; the quiz adds fewer new cards where you are strong, more where you miss.',

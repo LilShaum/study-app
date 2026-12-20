@@ -65,7 +65,11 @@ const WhatIfSchema = z.looseObject({
 });
 
 const ColumnSchema = z.looseObject({ id: idText.optional().catch(undefined), label: text(60) });
-const RowSchema = z.looseObject({ label: text(60), values: z.array(z.preprocess((v) => (v == null ? '' : String(v)), z.string().max(240))).catch([]) });
+const RowSchema = z.looseObject({
+  label: text(60),
+  values: z.array(z.preprocess((v) => (v == null ? '' : String(v)), z.string().max(240))).catch([]),
+  why: z.string().optional().catch(undefined),
+});
 
 const lenientArray = <T extends z.ZodType>(schema: T, max: number) =>
   z.preprocess(
@@ -103,7 +107,13 @@ export type FlowDiagram = { kind: 'flow' | 'cycle'; parts: DiagramPart[]; links:
 export type CompareDiagram = {
   kind: 'compare';
   columns: { id: string; label: string }[];
-  rows: { label: string; values: string[] }[];
+  /**
+   * `why`, on the rows the slides stress only: why the things differ on that
+   * row, the link a teacher would draw (docs/proposals/fill-tables.md). Those
+   * rows, and only those, are the ones the student fills back in
+   * (lib/figures/modes); a row without one is read, never asked.
+   */
+  rows: { label: string; values: string[]; why?: string }[];
   /**
    * What the other rows are read against (docs/proposals/figure-foundation.md): a row's label
    * ("Diameter"), or what the columns are already in order of, least first ("Distance from the Sun").
@@ -201,7 +211,10 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
     const columns = (d.columns ?? []).map((c, i) => ({ id: c.id ?? `c${i}`, label: c.label }));
     if (columns.length < 2) return undefined;
     const rows = (d.rows ?? [])
-      .map((r) => ({ label: r.label, values: columns.map((_, i) => (r.values[i] ?? '').trim()) }))
+      .map((r) => {
+        const why = typeof r.why === 'string' ? r.why.trim().slice(0, 300) : '';
+        return { label: r.label, values: columns.map((_, i) => (r.values[i] ?? '').trim()), ...(why ? { why } : {}) };
+      })
       .filter((r) => r.values.some(Boolean));
     if (rows.length === 0) return undefined;
     const axis = typeof d.axis === 'string' && d.axis.trim() ? d.axis.trim().slice(0, 80) : undefined;

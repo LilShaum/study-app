@@ -848,7 +848,7 @@ note, and try each what-if. So write no coordinates, sizes or colours
                   "affects"?: [part ids that stop working], "then": what follows, as the slides say }] }
 { "kind": "cycle", "parts": [...in order around the cycle], "links"?: [labels for steps], "what_ifs"? }
 { "kind": "compare",    // 2 to 4 things on the same rows
-  "columns": [{ "label" }], "rows": [{ "label", "values": [one per column] }],
+  "columns": [{ "label" }], "rows": [{ "label", "values": [one per column], "why"? }],
   "axis"?: the row label the other rows are read against, or what the columns are in order of }
 { "kind": "curve",      // an area under a normal or t curve; the student drags the cut
   "dist": "normal" | "t", "mean"?, "sd"? (normal; leave out for Z), "df"? (t),
@@ -1030,7 +1030,10 @@ one has a stated result, is a `flow` with what-ifs.
   summary to read, not a grid to memorise: no question asks for one cell
   back. Its questions ask what a difference means (which of the things a
   case is, why they differ, what follows from it), and only for rows the
-  slides' text or the teacher stresses. Mark it `know` only then.
+  slides' text or the teacher stresses. Mark it `know` only then, and give
+  each stressed row a `why`: one sentence on why the things differ there,
+  the link the teacher would draw. The app has the student fill those rows
+  back in and shows the `why` after, so a row without one is only read.
 
 The app asks a few questions on a figure itself, from what you gave it
 (each what-if's consequence, a model's `predict`, which phase a moment is
