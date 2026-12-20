@@ -318,8 +318,12 @@ asked of two things to compare, pass: the owner wants integrated
 questions, 2026-12-14), questions to write out that are lists (names,
 labels or questions, nothing explaining why or how: `written-list`) or crowd a section past two (`written-many`), which
 Fix turns into multiple choice, terms never defined, sections that only test recall, figures the AI could not read,
-and sections with far fewer or far more items for their slides than the
-rest of the lecture (`lib/checks/sectionDensity.ts`). Fix turns the findings into
+sections with far fewer or far more items for their slides than the
+rest of the lecture (`lib/checks/sectionDensity.ts`), and questions that name a term
+the lecture only defines in a later section, so Learn asks them before the term is
+read (`asked-before-taught`, `lib/checks/askedBeforeTaught.ts`, 2026-12-20: the owner's
+Respiration example; minor, since only whoever made the file can move them; the same
+rule in `scripts/audit-course.mjs`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
 
 Every slide accounted for (`lib/checks/sourceCoverage.ts`, docs/proposals/trust.md):
