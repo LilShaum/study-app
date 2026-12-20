@@ -4,6 +4,8 @@ import {
   askChoices,
   flowsOf,
   happens,
+  isAre,
+  lowerFirst,
   oneWay,
   moveRoute,
   stateAt,
@@ -28,7 +30,6 @@ import { centre, edge, layoutScene, seats, thingWidth, type Pt } from '@/lib/fig
 const MOVE_MS = 1100;
 /** A place named for the helper ("Carbonic anhydrase"), drawn as held while it is blocked. */
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 const TONE = ['', 'var(--color-accent)', 'var(--color-warning)', 'var(--color-text-3)'];
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -61,16 +62,24 @@ export function SceneView({
   const [motion, setMotion] = useState<Motion | null>(null);
   const busy = useRef(false);
   const frame = useRef(0);
+  /** Ends the step playing now at its last frame (a tap on Next step mid-move is never ignored). */
+  const skip = useRef<(() => void) | null>(null);
+  /** Next step was tapped while stepping: play on. */
+  const again = useRef(false);
+  const stepping = useRef(false);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   /** Where each thing rests, place by place. */
   const rest = (s: SceneState): Record<string, Pt> => {
-    const byPlace = new Map<string, string[]>();
-    for (const t of scene.things) if (s.at[t.id]) byPlace.set(s.at[t.id], [...(byPlace.get(s.at[t.id]) ?? []), t.id]);
+    // Each thing in its own slot of its place (sceneLayout `slot`), so nothing slides into a gap one left.
     const out: Record<string, Pt> = {};
-    for (const [p, list] of byPlace) {
-      const ws = list.map((id) => thingWidth(scene.things.find((t) => t.id === id)!, s.label[id]));
-      seats(L.box[p], ws, scene.places.filter((c) => c.in === p).map((c) => L.box[c.id])).forEach((pt, i) => (out[list[i]] = pt));
+    const placed = new Map<string, Pt[]>();
+    for (const t of scene.things) {
+      const p = s.at[t.id];
+      const sl = p ? L.slot[p] : undefined;
+      if (!p || !sl) continue;
+      if (!placed.has(p)) placed.set(p, seats(L.seat[p] ?? L.box[p], sl.widths, scene.places.filter((c) => c.in === p).map((c) => L.box[c.id])));
+      out[t.id] = placed.get(p)![sl.ids.indexOf(t.id)];
     }
     return out;
   };
@@ -103,15 +112,19 @@ export function SceneView({
       if (reduced()) return done(true);
       const T = MOVE_MS;
       const t0 = performance.now();
+      const end = () => {
+        cancelAnimationFrame(frame.current);
+        skip.current = null;
+        setMotion(null);
+        done(true);
+      };
       const tick = (now: number) => {
         const u = Math.min(1, (now - t0) / T);
         setMotion({ tracks, made, used, u });
         if (u < 1) frame.current = requestAnimationFrame(tick);
-        else {
-          setMotion(null);
-          done(true);
-        }
+        else end();
       };
+      skip.current = end;
       frame.current = requestAnimationFrame(tick);
     });
 
@@ -186,7 +199,14 @@ export function SceneView({
     setFlowStep(null);
   };
   const next = async () => {
-    if (busy.current) return;
+    if (busy.current) {
+      // Mid-move: the step lands where it was going and the next one starts.
+      if (stepping.current && skip.current) {
+        again.current = true;
+        skip.current();
+      }
+      return;
+    }
     if (k >= scene.steps.length) {
       setK(0);
       setShown(stateAt(scene, 0, offSet));
@@ -194,8 +214,16 @@ export function SceneView({
       return;
     }
     busy.current = true;
-    await play(k, offSet);
-    setK(k + 1);
+    stepping.current = true;
+    let i = k;
+    do {
+      again.current = false;
+      // The step's words and rail change as it starts, not when its move ends.
+      setK(i + 1);
+      await play(i++, offSet);
+    } while (again.current && i < scene.steps.length);
+    again.current = false;
+    stepping.current = false;
     busy.current = false;
   };
   const back = () => {
@@ -334,7 +362,13 @@ export function SceneView({
         {L.path.map((p) =>
           p.label ? (
             <text key={'l' + p.from + p.to} x={p.label.x} y={p.label.y} textAnchor="middle" className="text-[11.5px] italic" fill="var(--color-text-3)" stroke="var(--color-bg)" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round" pointerEvents="none">
-              {p.label.text}
+              {p.label.lines
+                ? p.label.lines.map((line, i) => (
+                    <tspan key={i} x={p.label!.x} dy={i ? 13 : 0}>
+                      {line}
+                    </tspan>
+                  ))
+                : p.label.text}
             </text>
           ) : null,
         )}
@@ -387,7 +421,7 @@ export function SceneView({
                 {stalled(k - 1) ? (
                   <p className="mt-1 text-body text-text">
                     {scene.agents.find((a) => a.name === off)?.role === 'needed' ? 'This step stops' : 'This step slows to a trickle'}
-                    {step.by === off ? `: ${lowerFirst(off!)} is blocked.` : `: what it needs never arrives while ${lowerFirst(off!)} is blocked.`}
+                    {step.by === off ? `: ${lowerFirst(off!)} ${isAre(off!)} blocked.` : `: what it needs never arrives while ${lowerFirst(off!)} ${isAre(off!)} blocked.`}
                   </p>
                 ) : (
                   step.note && <p className="mt-1 text-body text-text">{step.note}</p>
@@ -419,7 +453,7 @@ export function SceneView({
             <div className="mt-1 flex flex-wrap gap-x-5">
               {canBlock.map((a) => (
                 <button key={a.name} type="button" aria-pressed={off === a.name} className={'press min-h-11 italic ' + (off === a.name ? 'text-error' : 'text-text-2')} onClick={() => toggleBlock(a.name)}>
-                  {off === a.name ? `Unblock ${lowerFirst(a.name)}` : `What if ${lowerFirst(a.name)} is blocked?`}
+                  {off === a.name ? `Unblock ${lowerFirst(a.name)}` : `What if ${lowerFirst(a.name)} ${isAre(a.name)} blocked?`}
                 </button>
               ))}
             </div>

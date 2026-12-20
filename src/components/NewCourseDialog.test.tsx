@@ -35,7 +35,7 @@ describe('NewCourseDialog: the file is the way in', () => {
     expect(screen.queryByPlaceholderText(/Paste the AI/)).toBeNull();
   });
 
-  it('shows the AI\'s notes once, when the lecture is added', async () => {
+  it('shows the AI\'s notes once, when the lecture is added and the sheet closes', async () => {
     useToastStore.setState({ toasts: [] });
     render(
       <MemoryRouter>
@@ -44,6 +44,9 @@ describe('NewCourseDialog: the file is the way in', () => {
     );
     await upload(JSON.stringify({ ...JSON.parse(reply), metadata: { title: 'Made up', notes_for_student: ['Slide 4 was blank.', 'Two figures were unreadable.'] } }));
     fireEvent.click(screen.getByRole('button', { name: 'Add lecture' }));
+    // Not over the key-figures step: they wait until the sheet closes.
+    expect(useToastStore.getState().toasts.filter((t) => t.message.startsWith('The AI left'))).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Study now' }));
     // One short line with a way to the notes, which the lecture page holds (shakedown, 2026-11-29).
     const notes = useToastStore.getState().toasts.filter((t) => t.message.startsWith('The AI left'));
     expect(notes).toHaveLength(1);
@@ -135,5 +138,58 @@ describe('NewCourseDialog: which class', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add lecture' }));
     const added = Object.values(useCoursesStore.getState().courses).find((c) => c.metadata.title === 'New')!;
     expect(added.metadata.course_code).toBe('PSYC 351');
+  });
+});
+
+describe('NewCourseDialog: the second reply, its key figures', () => {
+  it('stays open once the lecture is in, and brings the figures back into it', async () => {
+    let closed = false;
+    render(
+      <MemoryRouter>
+        <NewCourseDialog onClose={() => (closed = true)} />
+      </MemoryRouter>,
+    );
+    await upload(reply);
+    fireEvent.click(screen.getByRole('button', { name: 'Add lecture' }));
+    // The lecture is saved already, so "Study now" loses nothing.
+    expect(Object.values(useCoursesStore.getState().courses)).toHaveLength(1);
+    expect(screen.getByText('For its key figures, give the same chat this second prompt')).toBeTruthy();
+    expect(closed).toBe(false);
+    const figures = { sections: [{ id: 's1', items: [{ id: 'fig1', type: 'graphic', title: 'Where it goes', why: 'Follow it.', purpose: 'know' }, { id: 'x', type: 'flashcard', front: 'F', back: 'B' }] }] };
+    fireEvent.change(screen.getByLabelText('Upload the file'), { target: { files: [new File([JSON.stringify(figures)], 'figures.json')] } });
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Add the figures' }) as HTMLButtonElement).disabled).toBe(false));
+    expect(screen.getByText('Left out 1 item that is not a figure.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add the figures' }));
+    const [lecture] = Object.values(useCoursesStore.getState().courses);
+    expect(lecture.sections[0].items.map((i) => i.id)).toEqual(['f1', 'fig1']);
+    expect(lecture.metadata.figures_drawn).toBeTruthy();
+    expect(closed).toBe(true);
+  });
+
+  it('“Study now” leaves the lecture as it came, still waiting for its figures', async () => {
+    let closed = false;
+    render(
+      <MemoryRouter>
+        <NewCourseDialog onClose={() => (closed = true)} />
+      </MemoryRouter>,
+    );
+    await upload(reply);
+    fireEvent.click(screen.getByRole('button', { name: 'Add lecture' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Study now' }));
+    expect(closed).toBe(true);
+    expect(Object.values(useCoursesStore.getState().courses)[0].metadata.figures_drawn).toBeUndefined();
+  });
+
+  it('skips it for a lecture made without figures', async () => {
+    let closed = false;
+    render(
+      <MemoryRouter>
+        <NewCourseDialog onClose={() => (closed = true)} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByLabelText('Diagrams'));
+    await upload(reply);
+    fireEvent.click(screen.getByRole('button', { name: 'Add lecture' }));
+    expect(closed).toBe(true);
   });
 });

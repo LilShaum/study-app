@@ -260,6 +260,7 @@ Everything handed to the AI and read back: the generator spec, the prompt builde
 - `buildPractisePrompt.ts`: Builds the prompt that asks an AI to make more practice on material the lecture already covers.
 - `courseGaps.ts`: Finds where a lecture is weak, such as terms never tested and thin sections, to aim a follow-up prompt.
 - `evenOptions.ts`: Builds the small repair prompt that rewrites wrong options so the right answer is no longer the longest.
+- `figuresReply.ts`: Reads the reply to the key-figures prompt (buildFiguresPrompt): figures only, new ones into their sections, a redraw under its own id.
 - `generatorSpec.ts`: The canonical generator spec, imported straight from prompts/generator.md.
 - `handBack.ts`: How the prompts ask the AI to return JSON: as a file the student uploads to the app, not text to paste (the paste boxes are gone).
 - `ideaList.ts`: The lecture's plan, for a prompt that writes more items into it (Fix, More practice, Add material, Explain more): each section's ideas, so a new card names the idea it serves and lands where that idea is taught (prompts/generator.md, Pass 3).
@@ -428,6 +429,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
 - `figure-scenes.md`: Figures that teach a hard idea, then test it
+- `figure-system.md`: The figure system, end to end (2026-12-20)
 - `fill-tables.md`: Fill-in tables
 - `first-run-flow.md`: The first run: one lesson per page
 - `first-run-general.md`: The first run without a made-up lecture

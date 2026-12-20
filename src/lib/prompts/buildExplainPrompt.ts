@@ -2,8 +2,7 @@ import type { Course, StudyItem } from '@/schema/course';
 import { ideaListBlock } from './ideaList';
 import { sortedSections } from '../lecture/sortedSections';
 import { freshIdPrefix } from './idPrefix';
-import { EXPLAIN_SPEC, GRAPHIC_SPEC, NARRATION_SPEC } from './generatorSpec';
-import { kindsOf } from './makeKinds';
+import { EXPLAIN_SPEC, NARRATION_SPEC } from './generatorSpec';
 import { teacherNotesBlock } from './teacherNotes';
 import { FILE_FALLBACK, handBackFile } from './handBack';
 
@@ -35,8 +34,10 @@ function questionOf(item: StudyItem): string | null {
  * lecture's items recorded, as More practice does.
  *
  * The same reply gives a lecture made before them what its sections build to
- * and notes on its figures (docs/proposals/narration.md), so a lecture already
- * studied gets the narration without losing its scores.
+ * (docs/proposals/narration.md), so a lecture already studied gets the
+ * narration without losing its scores. It draws no figures: those come from
+ * the lecture's reply and its key-figures reply alone
+ * (docs/proposals/figure-system.md).
  */
 export function buildExplainPrompt(course: Course, notes = course.metadata.student_notes): string {
   // A section the student set wholly aside is not asked about.
@@ -46,7 +47,6 @@ export function buildExplainPrompt(course: Course, notes = course.metadata.stude
     .map((s) => {
       const live = s.items.filter((i) => !i.set_aside);
       const explained = live.filter((i) => i.type === 'explain').map((i) => `    - ${i.title}`);
-      const figures = live.filter((i) => i.type === 'graphic').map((i) => `    - ${i.title}`);
       const terms = live.filter((i) => i.type === 'definition').map((i) => i.term);
       const questions = live.map(questionOf).filter((q): q is string => !!q);
       const shown = questions.slice(0, MAX_QUESTIONS_PER_SECTION);
@@ -65,7 +65,6 @@ export function buildExplainPrompt(course: Course, notes = course.metadata.stude
         '',
         ...(s.builds_to ? ['  Already says what it builds to: leave out `builds_to` here.', ''] : []),
         ...(explained.length ? ['  Already explained, do not write these again:', ...explained, ''] : []),
-        ...(figures.length ? ['  Figures it already has, do not write these again:', ...figures, ''] : []),
         '  Source material its items were written from:',
         excerpts.map((e) => `    • ${e}`).join('\n') || '    (none recorded)',
       ]
@@ -73,14 +72,6 @@ export function buildExplainPrompt(course: Course, notes = course.metadata.stude
         .join('\n');
     })
     .join('\n\n');
-
-  const figureNotes = kindsOf(course).includes('graphic')
-    ? `\n\nIf you can see my slides or notes, also write a \`graphic\` item for each
-figure the lecture turns on that the section does not already have, with its
-\`why\`, \`purpose\` and \`where\`, drawn as a \`diagram\` where it is parts and
-links or things side by side (no \`svg\`). If you cannot see them, write no
-figures: do not guess at what one shows.\n\n${GRAPHIC_SPEC}`
-    : '';
 
   return `I want EXPLANATIONS added to an Arborous lecture I already have. Its
 questions are fine; what it lacks is the teaching before them. I may never
@@ -105,7 +96,7 @@ its explanations must make sense of, but teach the idea, never a question's
 answer as a fact to remember.
 
 Second: for each section whose slides build to something, its \`builds_to\`, a
-field on the section beside its id${course.metadata.builds_to ? '' : ', and the `builds_to` of the whole lecture, beside `sections`'}.${figureNotes}
+field on the section beside its id${course.metadata.builds_to ? '' : ', and the `builds_to` of the whole lecture, beside `sections`'}.
 
 Ground each one: its \`source_excerpt\` quotes the passage it explains,
 and its \`source_page\` says where it is ("slide 12") when the slides are numbered.
@@ -123,7 +114,7 @@ on one line of its own), holding only the sections you add to. ${FILE_FALLBACK}
 
 {
   "sections": [
-    { "id": "<one of the section ids below>", "builds_to": "…", "items": [ /* explain items, and figures if asked for above */ ] }
+    { "id": "<one of the section ids below>", "builds_to": "…", "items": [ /* explain items */ ] }
   ]
 }
 

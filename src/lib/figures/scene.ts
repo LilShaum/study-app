@@ -339,7 +339,16 @@ export function oneWay(scene: SceneDiagram): Map<string, { from: string; to: str
 // ------------------------------------------------------------------ words
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/**
+ * A name set mid-sentence: lower case first, unless its first word is an
+ * acronym or a symbol ("SGLT-1", "Na⁺/K⁺ ATPase"), which "sGLT-1" broke.
+ */
+export const lowerFirst = (s: string) => {
+  const first = s.split(/\s/)[0];
+  return /[A-Z0-9⁺⁻₀-₉]/.test(first.slice(1)) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+};
+/** "is" or "are" after a helper's name: "aquaporins are", "carbonic anhydrase is". */
+export const isAre = (name: string) => (/[a-z]s$/.test(name.trim()) && !/(ss|us|is|as)$/.test(name.trim()) ? 'are' : 'is');
 const placeOf = (scene: SceneDiagram, id: string) => scene.places.find((p) => p.id === id);
 const thingOf = (scene: SceneDiagram, id: string) => scene.things.find((t) => t.id === id);
 const placeName = (scene: SceneDiagram, id: string) => {

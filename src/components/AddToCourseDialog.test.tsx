@@ -20,7 +20,7 @@ describe('AddToCourseDialog, explanations', () => {
   beforeEach(() => useCoursesStore.setState({ courses: { bio: course } }));
   afterEach(cleanup);
 
-  it('adds only the explanations and figure notes in a reply, and says what it left out', async () => {
+  it('adds only the explanations in a reply, and says what it left out', async () => {
     render(<AddToCourseDialog courseId="bio" course={course} initialMode="explain" onClose={() => {}} />);
     const reply = {
       sections: [
@@ -35,27 +35,12 @@ describe('AddToCourseDialog, explanations', () => {
       ],
     };
     upload(JSON.stringify(reply));
-    expect(await screen.findByText('Left out 1 item that is not an explanation or a figure.')).toBeTruthy();
-    // The explanation and the figure note: the question in the reply is not added.
-    fireEvent.click(screen.getByRole('button', { name: 'Add 2 items' }));
-    const items = useCoursesStore.getState().courses.bio.sections[0].items;
-    expect(items.map((i) => i.id)).toEqual(['q1', 'exp1_a', 'g_new']);
-  });
-
-  it('leaves figures out of a lecture made without Diagrams, since its prompt never asked for them', async () => {
-    const noFigures = { ...course, metadata: { ...course.metadata, make: ['mcq'] } } as unknown as Course;
-    useCoursesStore.setState({ courses: { bio: noFigures } });
-    render(<AddToCourseDialog courseId="bio" course={noFigures} initialMode="explain" onClose={() => {}} />);
-    const reply = {
-      sections: [{ id: 's1', items: [
-        { id: 'exp1_a', type: 'explain', title: 'Why the signal lasts', text: 'It is not broken down.' },
-        { id: 'g_new', type: 'graphic', title: 'The cascade', why: 'Each step amplifies the last.', purpose: 'know', where: 'Slide 4' },
-      ] }],
-    };
-    upload(JSON.stringify(reply));
-    expect(await screen.findByText('Left out 1 item that is not an explanation or a figure.')).toBeTruthy();
+    // The prompt asks for no figures (they come from the key-figures reply),
+    // so a figure slipped in is left out like the question.
+    expect(await screen.findByText('Left out 2 items that are not explanations.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Add 1 item' }));
-    expect(useCoursesStore.getState().courses.bio.sections[0].items.map((i) => i.id)).toEqual(['q1', 'exp1_a']);
+    const items = useCoursesStore.getState().courses.bio.sections[0].items;
+    expect(items.map((i) => i.id)).toEqual(['q1', 'exp1_a']);
   });
 
   it('refuses a reply of figures with no explanations', async () => {
@@ -72,7 +57,7 @@ describe('AddToCourseDialog, explanations', () => {
   });
 });
 
-describe('AddToCourseDialog, figures', () => {
+describe('AddToCourseDialog, Finish this lecture: the key figures', () => {
   const withFigure = {
     ...course,
     sections: [{ ...course.sections[0], items: [...course.sections[0].items, { id: 'g1', type: 'graphic', title: 'The signal', why: 'Old boxes.' }] }],
@@ -81,7 +66,7 @@ describe('AddToCourseDialog, figures', () => {
   afterEach(cleanup);
 
   it('adds new figures, redraws one the lecture has under its own id, and keeps nothing else', async () => {
-    render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="figures" onClose={() => {}} />);
+    render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="fix" onClose={() => {}} />);
     const reply = {
       sections: [
         {
@@ -100,10 +85,22 @@ describe('AddToCourseDialog, figures', () => {
     const items = useCoursesStore.getState().courses.bio.sections[0].items;
     expect(items.map((i) => i.id)).toEqual(['q1', 'g1', 'fig1_a']);
     expect((items[1] as { why?: string }).why).toBe('Redrawn.');
+    // Stamped, so Finish this lecture stops offering them.
+    expect(useCoursesStore.getState().courses.bio.metadata.figures_drawn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('offers the key figures first while they wait, and only what the check found once they are drawn', () => {
+    render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="fix" onClose={() => {}} />);
+    expect(screen.getByRole('radio', { name: 'The key figures' }).getAttribute('aria-checked')).toBe('true');
+    cleanup();
+    const drawn = { ...withFigure, metadata: { ...withFigure.metadata, figures_drawn: '2026-12-20' } } as Course;
+    render(<AddToCourseDialog courseId="bio" course={drawn} initialMode="fix" onClose={() => {}} />);
+    expect(screen.queryByRole('radio', { name: 'The key figures' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Figures' })).toBeNull();
   });
 
   it('says so when a reply has no figures', async () => {
-    render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="figures" onClose={() => {}} />);
+    render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="fix" onClose={() => {}} />);
     upload(JSON.stringify({ sections: [{ id: 's1', items: [{ id: 'x', type: 'flashcard', front: 'F', back: 'B' }] }] }));
     expect(await screen.findByText(/no figures in it/)).toBeTruthy();
   });

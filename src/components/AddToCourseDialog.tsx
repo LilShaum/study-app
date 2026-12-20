@@ -11,6 +11,7 @@ import { buildPractisePrompt } from '@/lib/prompts/buildPractisePrompt';
 import { buildFixPrompt, planFixes } from '@/lib/prompts/buildFixPrompt';
 import { buildExplainPrompt } from '@/lib/prompts/buildExplainPrompt';
 import { buildFiguresPrompt } from '@/lib/prompts/buildFiguresPrompt';
+import { keyFiguresPending, markFiguresDrawn, readFiguresReply } from '@/lib/prompts/figuresReply';
 import { hasStudies } from '@/lib/prompts/generatorSpec';
 import { StudiesField } from './StudiesField';
 import { MakeKindsField } from './MakeKindsField';
@@ -36,7 +37,7 @@ import { plural } from '@/lib/ui/plural';
 const STORAGE_FULL =
   "Browser storage is full, so this wasn't saved. It will disappear when you reload. Export a lecture you've finished and remove it, then try again.";
 
-export type AddMode = 'material' | 'practice' | 'explain' | 'figures' | 'fix' | 'options';
+export type AddMode = 'material' | 'practice' | 'explain' | 'fix' | 'options';
 
 interface AddToCourseDialogProps {
   courseId: string;
@@ -97,11 +98,19 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
   const updateCourse = useCoursesStore((s) => s.updateCourse);
 
   const firstSectionId = sortedSections(course)[0]?.id ?? 'added';
+  // Finish this lecture: the key figures first while they wait (the second
+  // reply of making it, skipped then), then what the check found.
+  const pending = keyFiguresPending(course, kindsOf(course));
+  const [part, setPart] = useState<'figures' | 'fix'>(() => (pending ? 'figures' : 'fix'));
+  const figuresNow = mode === 'fix' && pending && part === 'figures';
 
   // Re-planned on every keystroke: parsing a paste is cheap and pure, and it
   // means the preview and the error both track what's actually in the box.
   const result = useMemo((): { plan: MergePlan; cut: string | null; share?: [number, number]; skipped?: string[]; note?: string } | { error: string } | null => {
     if (!pasted.trim()) return null;
+
+    // The key figures: figures only, new ones into their sections, a redraw under its own id.
+    if (figuresNow) return readFiguresReply(course, pasted, skipDuplicates);
 
     // Even out the answers: new wrong options only, merged as corrections
     // under the same ids, with the right answer kept as it is.
@@ -132,41 +141,24 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
     if (!parsed.ok) return { error: parsed.error };
     const cut = read.cut ? cutMessage(read.cut) : null;
 
-    // Explanations and the figure notes the prompt asks for beside them
-    // (buildExplainPrompt: a figure is narration too), nothing else: a model
-    // that adds a few questions "to check understanding" would otherwise slip
-    // new scored cards in unasked.
+    // Explanations only, nothing else: a model that adds a few questions "to
+    // check understanding", or a figure, would otherwise slip new cards in
+    // unasked. Figures come from the lecture's reply and its key figures
+    // (docs/proposals/figure-system.md), so the prompt asks for none.
     if (mode === 'explain') {
-      // Figures only where the prompt asked for them: a lecture made with Diagrams.
-      const withFigures = kindsOf(course).includes('graphic');
-      const sections = (parsed.fragment.sections ?? []).map((sec) => ({ ...sec, items: sec.items.filter((i) => i.type === 'explain' || (i.type === 'graphic' && withFigures)) }));
+      const sections = (parsed.fragment.sections ?? []).map((sec) => ({ ...sec, items: sec.items.filter((i) => i.type === 'explain') }));
       const kept = sections.reduce((n, sec) => n + sec.items.length, 0);
-      const explained = sections.reduce((n, sec) => n + sec.items.filter((i) => i.type === 'explain').length, 0);
       const all = (parsed.fragment.sections ?? []).reduce((n, sec) => n + sec.items.length, 0) + (parsed.fragment.corrections?.length ?? 0);
-      if (!explained) return { error: 'The reply has no explanations in it (items of type "explain"). Copy the prompt again into the chat that wrote this lecture.' };
+      if (!kept) return { error: 'The reply has no explanations in it (items of type "explain"). Copy the prompt again into the chat that wrote this lecture.' };
       return {
         plan: planMerge(course, { sections: sections.filter((sec) => sec.items.length) }, { skipDuplicates }),
         cut,
-        note: all > kept ? `Left out ${plural(all - kept, 'item')} that ${all - kept === 1 ? 'is not an explanation or a figure' : 'are not explanations or figures'}.` : undefined,
-      };
-    }
-
-    // Figures only, the same way: new ones into their sections, a redraw under its own id.
-    if (mode === 'figures') {
-      const sections = (parsed.fragment.sections ?? []).map((sec) => ({ ...sec, items: sec.items.filter((i) => i.type === 'graphic') }));
-      const corrections = (parsed.fragment.corrections ?? []).filter((i) => i.type === 'graphic');
-      const kept = sections.reduce((n, sec) => n + sec.items.length, 0) + corrections.length;
-      const all = (parsed.fragment.sections ?? []).reduce((n, sec) => n + sec.items.length, 0) + (parsed.fragment.corrections?.length ?? 0);
-      if (!kept) return { error: 'The reply has no figures in it (items of type "graphic"). Copy the prompt again into the chat that wrote this lecture, where your slides are.' };
-      return {
-        plan: planMerge(course, { sections: sections.filter((sec) => sec.items.length), ...(corrections.length ? { corrections } : {}) }, { skipDuplicates }),
-        cut,
-        note: all > kept ? `Left out ${plural(all - kept, 'item')} that ${all - kept === 1 ? 'is not a figure' : 'are not figures'}.` : undefined,
+        note: all > kept ? `Left out ${plural(all - kept, 'item')} that ${all - kept === 1 ? 'is not an explanation' : 'are not explanations'}.` : undefined,
       };
     }
 
     return { plan: planMerge(course, parsed.fragment, { skipDuplicates }), cut };
-  }, [pasted, course, firstSectionId, skipDuplicates, mode]);
+  }, [pasted, course, firstSectionId, skipDuplicates, mode, figuresNow]);
 
   const plan = result && 'plan' in result ? result.plan : null;
   const canApply = !!plan && plan.totalAdded + plan.totalCorrected + plan.totalFramed + plan.totalAccounted + (plan.builds_to ? 1 : 0) > 0;
@@ -188,15 +180,15 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
     const prompt =
       mode === 'options'
         ? buildEvenOptionsPrompt(course, kept)
+        : figuresNow
+        ? buildFiguresPrompt(course, kept)
         : mode === 'fix'
         ? buildFixPrompt(course, kept)
         : mode === 'practice'
           ? buildPractisePrompt(course, kept, practiceKinds)
           : mode === 'explain'
             ? buildExplainPrompt(course, kept)
-            : mode === 'figures'
-              ? buildFiguresPrompt(course, kept)
-              : buildAddPrompt(course, kept, studies, kinds);
+            : buildAddPrompt(course, kept, studies, kinds);
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied(true);
@@ -246,6 +238,13 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
       onClose();
       return;
     }
+    if (figuresNow) {
+      const latest = useCoursesStore.getState().courses[courseId];
+      if (latest) updateCourse(courseId, markFiguresDrawn(latest));
+      toast(`${plural(plan.totalAdded + plan.totalCorrected, 'figure')} drawn into “${course.metadata.title}”.`, { type: 'success' });
+      onClose();
+      return;
+    }
     const newSections = plan.sections.filter((s) => s.isNew && s.added.length > 0);
     askAboutExam(newSections.map((s) => s.id), newSections.map((s) => s.title));
     const renamed = Object.keys(plan.renamedIds).length;
@@ -266,8 +265,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
     material: 'Add material to this lecture',
     practice: 'Add questions to this lecture',
     explain: 'Add explanations',
-    figures: 'Draw the figures',
-    fix: 'Fix what the check found',
+    fix: 'Finish this lecture',
     options: 'Even out the answers',
   };
 
@@ -291,8 +289,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
               ['material', 'New material'],
               ['practice', 'Add questions'],
               ['explain', 'Explanations'],
-              ['figures', 'Figures'],
-              ['fix', 'Fix gaps'],
+              ['fix', 'Finish this lecture'],
               ['options', 'Even out answers'],
             ] as const
           )
@@ -352,18 +349,6 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
                     </p>
                   </More>
                 </>
-              ) : mode === 'figures' ? (
-                <>
-                  <p className="text-sm text-text-2">
-                    The three to six figures this lecture builds on most, drawn so you can step through them and be asked on them.
-                  </p>
-                  <More label="More about this">
-                    <p>
-                      Paste it into the chat that made this lecture, where your slides are: a figure is drawn from its slide.
-                      A figure the lecture already has is redrawn in place, never added twice.
-                    </p>
-                  </More>
-                </>
               ) : mode === 'explain' ? (
                 <>
                   <p className="text-sm text-text-2">
@@ -378,9 +363,49 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
                 </>
               ) : mode === 'fix' ? (
                 <>
+                  {pending && (
+                    <div role="radiogroup" aria-label="What to finish" className="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+                      {(
+                        [
+                          ['figures', 'The key figures'],
+                          ['fix', 'What the check found'],
+                        ] as const
+                      ).map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          role="radio"
+                          aria-checked={part === value}
+                          onClick={() => {
+                            setPart(value);
+                            setCopied(false);
+                            setPasted('');
+                          }}
+                          className={`tap-safe ${part === value ? 'text-accent underline decoration-accent decoration-2 underline-offset-4' : 'text-text-2 hover:text-text'}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {figuresNow ? (
+                    <>
+                      <p className="text-sm text-text-2">
+                        Draws the figures this lecture rests on so they move: what travels where, a loop, a pathway.
+                      </p>
+                      <More label="More about this">
+                        <p>
+                          Paste it into the chat that made this lecture, where your slides are: a figure is drawn from its slide.
+                          A figure the lecture already has is redrawn in place, never added twice.
+                        </p>
+                      </More>
+                    </>
+                  ) : (
                   <p className="text-sm text-text-2">
                     Sends what the lecture check found back to the AI to fix, in the chat where your notes still are.
                   </p>
+                  )}
+                  {!figuresNow && (
                   <More label="More about this">
                     <p>
                       Only your notes can say whether a missing term mattered, so the AI judges each one first. It is
@@ -388,6 +413,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
                       passing is skipped with a reason rather than padded out.
                     </p>
                   </More>
+                  )}
                 </>
               ) : (
                 <>
@@ -404,7 +430,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
               )}
               <div className="mt-3" />
 
-              {mode === 'fix' &&
+              {mode === 'fix' && !figuresNow &&
                 (fixes.empty ? (
                   <div className="mb-2 border-l-2 border-border py-1.5 pl-3 text-sm text-text-2">
                     Nothing to fix.

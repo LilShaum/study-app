@@ -1,6 +1,7 @@
 /**
  * The lecture page: its tree, sections, and the ways to study it.
  */
+import { keyFiguresPending } from '@/lib/prompts/figuresReply';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { PracticeKinds } from '@/components/PracticeKinds';
@@ -191,7 +192,8 @@ export function CourseRoute() {
     const n = health.findings.filter(
       (f) => findingGroup(f) === 'fix' && !(f.id === 'declared-terms-missing' && health.declaredTermCoverage),
     ).length;
-    return n > 0 ? `${n} to fix` : null;
+    const said = [keyFiguresPending(course, kindsOf(course)) && 'key figures to draw', n > 0 && `${n} to fix`].filter(Boolean).join(', ');
+    return said || null;
   }, [course]);
 
   const wide = useMediaQuery(WIDE);
@@ -486,7 +488,7 @@ export function CourseRoute() {
   );
   const main = (
     <>
-      {wide && <CourseHealthPanel course={course} onFix={() => setAdding('fix')} onEvenOut={() => setAdding('options')} />}
+      {wide && <CourseHealthPanel course={course} onFix={() => setAdding('fix')} onEvenOut={() => setAdding('options')} keyFigures={keyFiguresPending(course, kindsOf(course))} />}
 
       {resumable && (
         <div className="paper-grain mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-border-strong bg-surface-raised p-4 shadow">
@@ -684,7 +686,7 @@ export function CourseRoute() {
             </span>
           </summary>
           <div className="pb-5">
-            <CourseHealthPanel course={course} onFix={() => setAdding('fix')} onEvenOut={() => setAdding('options')} />
+            <CourseHealthPanel course={course} onFix={() => setAdding('fix')} onEvenOut={() => setAdding('options')} keyFigures={keyFiguresPending(course, kindsOf(course))} />
             <div className="mt-4">{tools}</div>
           </div>
         </details>

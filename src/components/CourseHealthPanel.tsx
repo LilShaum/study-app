@@ -14,6 +14,8 @@ interface CourseHealthPanelProps {
   onFix?: () => void;
   /** Opens the small repair that only rewrites wrong options (lib/prompts/evenOptions.ts). */
   onEvenOut?: () => void;
+  /** Its key figures were never drawn (the second reply skipped): Finish this lecture draws them. */
+  keyFigures?: boolean;
 }
 
 /**
@@ -26,7 +28,7 @@ interface CourseHealthPanelProps {
  * read as noise, so nothing got fixed. The one fault with its own cheap
  * repair, the right answer being the longest option, gets its own button.
  */
-export function CourseHealthPanel({ course, onFix, onEvenOut }: CourseHealthPanelProps) {
+export function CourseHealthPanel({ course, onFix, onEvenOut, keyFigures = false }: CourseHealthPanelProps) {
   const health = useMemo(() => analyseCourseHealth(course), [course]);
   const rework = useMemo(() => optionsToRework(course).length, [course]);
   const [open, setOpen] = useState(false);
@@ -41,11 +43,12 @@ export function CourseHealthPanel({ course, onFix, onEvenOut }: CourseHealthPane
   const toCheck = slides.length + (missing > 0 ? 1 : 0);
 
   // Nothing to report and nothing to reassure with: stay out of the way.
-  if (shown.length === 0 && !coverage) return null;
+  if (shown.length === 0 && !coverage && !keyFigures) return null;
 
   const pct = coverage ? Math.round((coverage.covered / coverage.total) * 100) : null;
   const tone = health.problems > 0 ? 'text-error' : fix.length > 0 ? 'text-warning' : 'text-text-3';
   const summary = [
+    keyFigures && 'key figures to draw',
     fix.length > 0 && `${fix.length} to fix`,
     toCheck > 0 && `${toCheck} to check in your notes`,
     fix.length === 0 && toCheck === 0 && minor.length > 0 && `${minor.length} small note${minor.length === 1 ? '' : 's'}`,
@@ -96,10 +99,18 @@ export function CourseHealthPanel({ course, onFix, onEvenOut }: CourseHealthPane
 
       {open && (
         <div className="space-y-4 border-t border-border px-2 py-3">
-          {fix.length > 0 && (
+          {(fix.length > 0 || keyFigures) && (
             <section>
               <h3 className="mark mb-1.5 text-text-3">To fix</h3>
-              <ul className="space-y-1.5">{fix.map(item)}</ul>
+              <ul className="space-y-1.5">
+                {keyFigures && (
+                  <li className="flex gap-2">
+                    <span className="text-text-3">•</span>
+                    <span className="text-text-2">The figures it rests on aren&rsquo;t drawn to move yet: what travels where, a loop, a pathway.</span>
+                  </li>
+                )}
+                {fix.map(item)}
+              </ul>
             </section>
           )}
           {(slides.length > 0 || missing > 0) && (
@@ -139,14 +150,14 @@ export function CourseHealthPanel({ course, onFix, onEvenOut }: CourseHealthPane
               )}
             </section>
           )}
-          {shown.length === 0 && <p className="text-text-2">No structural problems found.</p>}
+          {shown.length === 0 && !keyFigures && <p className="text-text-2">No structural problems found.</p>}
 
           {/* The full round: everything the check found, back to the chat that
               wrote the lecture, which can see the notes. */}
-          {onFix && shown.length > 0 && (
-            <button type="button" onClick={onFix} className={`press mt-1 ${fix.length > 0 ? 'press-ink' : ''}`}>
+          {onFix && (shown.length > 0 || keyFigures) && (
+            <button type="button" onClick={onFix} className={`press mt-1 ${fix.length > 0 || keyFigures ? 'press-ink' : ''}`}>
               <Icon name="clipboard" size={14} />
-              Send {fix.length > 0 ? 'these' : 'the notes'} to your AI to fix
+              Finish this lecture
             </button>
           )}
         </div>

@@ -301,16 +301,16 @@ quoted, and the generator's own `explain` rules word for word
 writes from the slides; elsewhere from the quoted passages. The reply is
 explanations, merged into their sections like any fragment, with what the
 lecture and each section build to where they do not say yet (never over
-what one already says), and, with Diagrams chosen and the slides in the
-chat, notes on the figures the lecture has none of.
+what one already says). It asks for no figures (2026-12-20): those come
+from the lecture's own reply and its key figures (Figures, below).
 
 **Working means.** One to three per section where its questions turn on a
 mechanism, a cause, a comparison or a reason; none for a section of plain
 terms; nothing the slides do not support, and anything from outside them
-labelled. The lecture's questions and scores are untouched. A figure note
-it adds (only on a lecture made with Diagrams) is a figure like any other,
-so a figure to know brings the app's own questions on it (2026-12-20:
-before, the dialog dropped these notes though the prompt asked for them).
+labelled. The lecture's questions and scores are untouched. Only
+explanations are kept: a figure or question in the reply is left out and
+counted (2026-12-20; for a few hours that day figure notes were kept, until
+figures moved to the key-figures reply).
 
 ### Figures (the figure pass)
 
@@ -321,7 +321,19 @@ teach a student who missed the lecture and then test them, never "see
 slide N" (owner 2026-12-14; option C picked 2026-12-17,
 `docs/proposals/figure-scenes.md`).
 
-**How it works.** The Figures tab of Add to lecture copies a short prompt
+**Where it is** (the owner's pick of 2026-12-20, "Test it, then build";
+`docs/proposals/figure-system.md`): a lecture is one chat, two replies. The
+first reply is the lecture, its figures drawn as the main prompt draws them
+(the most illustrative only, the rest pointing to the slide). Made with
+diagrams, the New lecture sheet then stays open for the second reply, in
+the same chat that still has the slides: "Its key figures", one Copy and one
+upload, and "Study now" leaves it (the lecture is saved already). Skipped,
+the lecture check offers it under **Finish this lecture**, the action that
+also sends what the check found; the lecture is stamped `figures_drawn`
+once they come back, so it stops asking. There is no Figures tab, and Add
+explanations draws no figures: figures come from those two replies only.
+
+**How it works.** The second reply copies a short prompt
 (lib/prompts/buildFiguresPrompt, its rules in `prompts/figures.md` plus
 the generator's `graphic` rules): each section by id with its slide range,
 its terms and the figures it has, by id. Pasted into the chat that wrote

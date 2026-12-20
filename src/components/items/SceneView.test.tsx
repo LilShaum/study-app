@@ -54,6 +54,16 @@ describe('a scene', () => {
     await screen.findByText('Cooking needs the gas on.');
   });
 
+  it('never ignores Next step while a step is still moving: its words change at once and the next step starts', async () => {
+    // Full motion here: each move takes about a second, and nothing is awaited between taps.
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    render(<SceneView diagram={kitchen} title="Kitchen" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    expect(screen.getByText('The slip goes ahead of the food.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    await waitFor(() => expect(screen.getByText('Cooking needs the gas on.')).toBeTruthy(), { timeout: 300 });
+  });
+
   it('while learning, blocks a helper: the run starts again and the steps it holds up say so', async () => {
     render(<SceneView diagram={kitchen} title="Kitchen" />);
     fireEvent.click(screen.getByRole('button', { name: 'What if gas is blocked?' }));

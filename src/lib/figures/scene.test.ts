@@ -299,3 +299,100 @@ describe('a path name and the things in a place', () => {
     }
   });
 });
+
+describe('a place sized for what it holds', () => {
+  // Things climbed onto a place's name when it held more than one row of
+  // them (300 mOsm over "Proximal tubule", the countercurrent multiplier,
+  // 12-20). A made-up warehouse: a narrow dock that fills up, a lying
+  // conveyor too short for its name and its crates, and two rooms one above
+  // the other joined by a named stair.
+  const warehouse = {
+    kind: 'scene',
+    grid: [4, 3],
+    places: [
+      { id: 'dock', label: 'Loading dock (north side)', at: [0, 0], shape: 'box' },
+      { id: 'belt', label: 'Conveyor belt', at: [1, 0], shape: 'tube' },
+      { id: 'up', label: 'Upper store', at: [2, 0], span: [2, 1], shape: 'cell' },
+      { id: 'down', label: 'Lower store', at: [2, 1], span: [2, 1], shape: 'cell' },
+      { id: 'yard', label: 'Yard', at: [0, 2], span: [4, 1], shape: 'zone' },
+    ],
+    paths: [
+      { from: 'dock', to: 'belt' },
+      { from: 'belt', to: 'up' },
+      { from: 'up', to: 'down', label: 'the back staircase' },
+      { from: 'down', to: 'yard' },
+    ],
+    things: ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, name: `crate ${id}`, chip: `Crate ${id.toUpperCase()}` })),
+    start: { a: 'dock', b: 'dock', c: 'dock', d: 'dock', e: 'dock' },
+    steps: [
+      { name: 'Onto the belt', moves: ['a', 'b', 'c'].map((t) => ({ thing: t, to: 'belt' })) },
+      { name: 'Up', moves: ['a', 'b', 'c'].map((t) => ({ thing: t, to: 'up' })) },
+      { name: 'Down', moves: ['a', 'b', 'c', 'd', 'e'].map((t) => ({ thing: t, to: 'down' })) },
+    ],
+  };
+  const s: SceneDiagram = normalizeScene(warehouse)!;
+  const L = layoutScene(s);
+  const nameRect = (id: string): Box => {
+    const l = L.label[id];
+    const w = Math.max(...l.lines.map((line) => textWidth(line, 12.5)));
+    return { x: l.x - w / 2, y: l.y - 11, w, h: (l.lines.length - 1) * 14 + 14 };
+  };
+  const hit = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+  it('keeps every thing off its place’s name, at every step', () => {
+    for (let k = 0; k <= s.steps.length; k++) {
+      const st = stateAt(s, k);
+      for (const p of s.places) {
+        const here = s.things.filter((t) => st.at[t.id] === p.id);
+        if (!here.length) continue;
+        const sl = L.slot[p.id];
+        const pts = seats(L.seat[p.id] ?? L.box[p.id], sl.widths);
+        for (const t of here) {
+          const j = sl.ids.indexOf(t.id);
+          const w = sl.widths[j];
+          expect(hit({ x: pts[j].x - w / 2, y: pts[j].y - 9, w, h: 18 }, nameRect(p.id)), `step ${k}: ${t.id} on "${p.label}"`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('opens a gutter for a named path between two rows, and its name touches neither place', () => {
+    const stair = L.path.find((p) => p.label)!.label!;
+    const lines = stair.lines ?? [stair.text];
+    const w = Math.max(...lines.map((l) => textWidth(l, 11.5)));
+    const r = { x: stair.x - w / 2, y: stair.y - 10, w, h: lines.length * 13 };
+    for (const id of ['up', 'down']) {
+      const b = L.box[id];
+      const inside = r.x >= b.x && r.y >= b.y && r.x + r.w <= b.x + b.w && r.y + r.h <= b.y + b.h;
+      expect(!hit(r, b) || inside, `"${stair.text}" on the edge of ${id}`).toBe(true);
+    }
+  });
+
+  it('keeps a thing in its slot while others leave, so nothing slides into the gap', () => {
+    // Crates a, b, c leave the dock; d and e stay where they were.
+    // Slots are set by who ever rests in a place, not who is there now.
+    expect(L.slot.dock.ids).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(L.slot.belt.ids).toEqual(['a', 'b', 'c']);
+    expect(L.slot.down.ids).toEqual(['a', 'b', 'c', 'd', 'e']);
+  });
+
+  it('grows only the rows that need it', () => {
+    const rowsAt = (id: string) => L.box[id].h;
+    expect(rowsAt('yard')).toBeLessThan(100);
+    expect(L.H).toBeGreaterThan(3 * 82);
+  });
+});
+
+describe('a helper named mid-sentence', () => {
+  it('keeps an acronym or symbol as written and says "are" for more than one', async () => {
+    const { lowerFirst, isAre } = await import('./scene');
+    expect(lowerFirst('SGLT-1')).toBe('SGLT-1');
+    expect(lowerFirst('Na⁺/K⁺ ATPase')).toBe('Na⁺/K⁺ ATPase');
+    expect(lowerFirst('Carbonic anhydrase')).toBe('carbonic anhydrase');
+    expect(isAre('aquaporins')).toBe('are');
+    expect(isAre('disaccharidases')).toBe('are');
+    expect(isAre('carbonic anhydrase')).toBe('is');
+    expect(isAre('the Na⁺/K⁺ ATPase')).toBe('is');
+    expect(isAre('GLUT-2')).toBe('is');
+  });
+});

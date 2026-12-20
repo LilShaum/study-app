@@ -414,6 +414,8 @@ const CourseMetadataSchema = z.looseObject({
   student_notes: z.string().max(4000).optional().catch(undefined),
   /** The kinds of item the student chose to have made (lib/prompts/makeKinds); every kind when absent. */
   make: z.array(z.string()).max(20).optional().catch(undefined),
+  /** The day the key figures came back (the second reply, lib/prompts/figuresReply), so they are not offered again. */
+  figures_drawn: z.string().max(40).optional().catch(undefined),
   description: z.string().optional(),
   /** What the AI wants the student to know about this lecture (gaps, choices it made); a malformed list is dropped. */
   notes_for_student: z.array(z.string()).max(20).optional().catch(undefined),
