@@ -10,6 +10,36 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-20 — a table in order may hold up to eight things
+
+- What changed: the compare schema line says "2 to 4 things on the same
+  rows; up to 8 when they run in an order the axis names".
+- Goal: a table of the vessels from the heart, the layers of the atmosphere
+  or the stages of a process can hold all of them, and the app sets every
+  amount side by side down the list (All together, lib/figures/amounts
+  `together`), the act of his vessels proof of concept from the table's
+  own numbers.
+- Why: the 12-20 figure audit found the vessels chart he liked had no native
+  equal; a four-column cap cut a seven-vessel table in half.
+- Replaced: "2 to 4 things on the same rows".
+
+---
+
+## 2026-12-20 — a pathway can say where it crosses the midline
+
+- What changed: a flow's link may carry `"crosses": true` where the slides
+  say the pathway crosses the midline.
+- Goal: the app draws such a pathway on both sides and lets the student cut
+  one side (lib/figures/sides), the act of his favourite proof of concept
+  (the PSYC 351C spinal lesion), on any paired pathway: sensory and motor
+  tracts, the optic chiasm, hearing.
+- Why: the 2026-12-20 audit found every made lecture draws a pathway once,
+  with the crossing as a box, so the lesson of sides never appeared;
+  doubling every pathway in the prompt was rejected as heavy and error-prone
+  (docs/proposals/figure-gaps.md §1). One optional word, only where the
+  slide says it.
+- What it replaced: nothing.
+
 ## 2026-12-20 — no promise that the app looks quotes up
 
 - What changed: the line on `source_excerpt` said "the app looks the quote

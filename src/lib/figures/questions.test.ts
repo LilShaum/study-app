@@ -128,3 +128,18 @@ describe('a pathway to cut', () => {
     expect(t.question).toBe('Cut the left cable. Which still get through?');
   });
 });
+
+describe('the sketch task names its axis', () => {
+  const graph = (unit: string) =>
+    ({
+      id: 'g_oec',
+      type: 'graphic',
+      title: 'Oxygen equilibrium curve',
+      diagram: { kind: 'process', time: { from: 0, to: 100, unit }, traces: [{ id: 'sat', label: 'Percent saturation', min: 0, max: 100, points: [[0, 0], [20, 30], [40, 75], [60, 90], [100, 98]] }] },
+    }) as unknown as GraphicItem;
+  it('says "over time" only on a time axis (PO₂ read as time, 12-20)', () => {
+    const stem = (unit: string) => figureQuestions(graph(unit)).find((q) => q.figure.ask.kind === 'sketch')?.question;
+    expect(stem('Po₂ (mm Hg)')).toBe('Sketch “Percent saturation” against Po₂ (mm Hg), then see the real line.');
+    expect(stem('s')).toBe('Sketch “Percent saturation” over time, then see the real line.');
+  });
+});

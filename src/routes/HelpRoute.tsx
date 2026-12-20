@@ -187,13 +187,13 @@ const SECTIONS: HelpSection[] = [
         part to read what it does, <strong>Step through it</strong> to follow it in order, and try
         each <strong>What if</strong> to see what breaks when a part fails. Where a figure says what
         raises or lowers what, <strong>Push a part</strong> up or down and watch which way each part
-        goes, where the change turns over, and whether a loop pushes it back. A pathway with more
-        than one route has <strong>Cut and send</strong>: cut a part, say what still gets through,
+        goes, where the change turns over, and whether a loop pushes it back; a loop then plays out over time, and cutting one of its arrows shows what it was doing. A pathway with more
+        than one route has <strong>Cut and send</strong> (on both sides, left and right, where it crosses the midline): cut a part or an arrow, say what still gets through,
         then send a signal and watch where it stops. Steps in order ask <strong>Where does it get stuck?</strong>: one
         step fails, you tap where it stops, then run it and watch. Where things travel between places
         (air through a bird's lungs, an ion across a cell), <strong>Start</strong> plays it one step at a
         time; asked, you tap where something goes next, or block a helper and say which steps still go. A table can be filled in from its own values,
-        and one with amounts can be seen on a scale and put in order. A decision tree can be
+        and one with amounts can be seen on a scale and put in order; where its things run in an order, <strong>All together</strong> sets every amount side by side down the list. A decision tree can be
         walked one question at a time, and on a normal or T curve you drag the cut and watch the
         shaded area's probability change. Where the slides give a formula, move its inputs and the
         graph, the numbers and what the slides say follows move with them; where they show

@@ -20,6 +20,7 @@ import { kindsOf } from '../prompts/makeKinds';
 import { answerReached } from '../grading/problemAnswer';
 import { multiKey, multiReasons } from '../grading/multiKey';
 import { sceneFaults } from './sceneCheck';
+import { askedBeforeTaught } from './askedBeforeTaught';
 
 export type HealthSeverity = 'problem' | 'warning';
 
@@ -696,6 +697,20 @@ export function analyseCourseHealth(course: Course): CourseHealth {
       severity: 'warning',
       message: `${n} question${n === 1 ? ' asks' : 's ask'} the same fact as another card in ${n === 1 ? 'its' : 'their'} section, in nearly the same words. The app keeps them apart, but a second wording of one fact teaches less than a new angle on it. Fix can rewrite ${n === 1 ? 'it' : 'them'}.`,
       items: repeats,
+    });
+  }
+
+  // A question placed a section ahead of the term it names is asked in Learn
+  // before that term is read (lib/checks/askedBeforeTaught).
+  const early = questions ? askedBeforeTaught(course) : [];
+  if (early.length) {
+    const n = early.length;
+    const shown = early.slice(0, 3).map((e) => `“${e.asked}” (section ${e.section}) uses ${e.terms.map((t) => `“${t.term}”, defined in section ${t.section}`).join(' and ')}`);
+    findings.push({
+      id: 'asked-before-taught',
+      severity: 'warning',
+      message: `${n === 1 ? 'A question names a term' : `${n} questions name a term`} this lecture only defines in a later section, so Learn asks ${n === 1 ? 'it' : 'them'} before you have read the term: ${shown.join('; ')}${n > 3 ? `; +${n - 3} more` : ''}.`,
+      items: early.map((e) => e.id),
     });
   }
 

@@ -3,7 +3,9 @@ import type { DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { drawsAsRing } from '@/lib/lecture/diagram';
 import { heldBack, push, signOf, type Pushed, type Route, type Sign, type Way } from '@/lib/figures/signs';
 import { lower } from '@/lib/figures/amounts';
+import { loopAt, playLoop } from '@/lib/figures/loop';
 import { Measured, type LinkStyle } from './DrawnDiagram';
+import { LoopTrace } from './LoopTrace';
 
 /**
  * Push one part of a regulation figure up or down and watch the change
@@ -16,6 +18,11 @@ import { Measured, type LinkStyle } from './DrawnDiagram';
  * the student says which way each asked part goes, then sees it spread.
  * Nothing here was written for one figure: any figure whose links carry
  * signs, with at least one that lowers, gets it.
+ *
+ * A push on a loop also plays out over time (lib/figures/loop): the part's
+ * line leaves where it was and comes back, or runs away. Cutting one of the
+ * loop's arrows plays it again with the loop unable to answer, so the change
+ * stays: what the loop was doing is seen by its absence.
  */
 
 type Look = 'rest' | 'can' | 'pushed' | 'moved' | 'both' | 'unsaid' | 'off';
@@ -63,8 +70,14 @@ export function PushView({
   const [run, setRun] = useState<{ from: string; dir: Sign } | null>(null);
   const [shown, setShown] = useState(0);
   const [said, setSaid] = useState<Record<string, Sign>>({});
+  // One of the loop's arrows, cut, so the push spreads without it.
+  const [cut, setCut] = useState<string | null>(null);
 
-  const pushed: Pushed | null = useMemo(() => (run ? push(diagram, run.from, run.dir) : null), [diagram, run]);
+  const loop = useMemo(() => (run && !asking ? loopAt(diagram, run.from) : null), [asking, diagram, run]);
+  const pushed: Pushed | null = useMemo(
+    () => (run ? push(cut ? { ...diagram, links: diagram.links.filter((l) => l.id !== cut) } : diagram, run.from, run.dir) : null),
+    [cut, diagram, run],
+  );
   // The spread, then one more step when a loop brings the change back to where it started.
   const stages = pushed ? pushed.waves.length + (pushed.back ? 1 : 0) : 0;
   const done = pushed != null && shown >= stages;
@@ -93,6 +106,11 @@ export function PushView({
     setRun({ from, dir });
     setShown(0);
   };
+  const cutLink = (id: string | null) => {
+    setCut(id);
+    setShown(0);
+  };
+  const arrowName = (l: DiagramLink) => `the arrow from ${lower(name(l.from))} to ${lower(name(l.to))}`;
 
   const lookOf = (id: string): Look => {
     if (!pushed) return asking ? (id === fixed?.from ? 'pushed' : 'rest') : id === chosen ? 'pushed' : pushes.has(id) ? 'can' : 'rest';
@@ -103,7 +121,10 @@ export function PushView({
   };
 
   const linkLook = (l: DiagramLink): LinkStyle => {
+    if (l.id === cut) return 'broken';
     if (!pushed) return 'rest';
+    // Once the push has played out, the loop's own arrows can be cut.
+    if (done && !cut && loop?.links.includes(l.id)) return 'can';
     const on = lit.has(l.from) && (lit.has(l.to) || (l.to === pushed.from && backShown));
     if (!on) return 'faint';
     // A link that turns the change over is the one worth seeing.
@@ -143,6 +164,7 @@ export function PushView({
         onClick={() => {
           setChosen(p.id);
           setRun(null);
+          setCut(null);
         }}
         className={cls + ' tap-safe'}
       >
@@ -153,9 +175,17 @@ export function PushView({
     );
   };
 
-  const upshot = pushed && done ? upshotLine(diagram, pushed, name) : null;
-  const listed = asking ? ask : pushed ? diagram.parts.map((p) => p.id).filter((id) => id !== pushed.from && pushed.way.has(id)).concat(pushed.back ? [pushed.from] : []) : [];
-  const flips = pushed ? diagram.links.some((l) => signOf(l) < 0 && lit.has(l.from) && (lit.has(l.to) || l.to === pushed.from)) : false;
+  const cutOne = cut ? diagram.links.find((l) => l.id === cut) : undefined;
+  const upshot = !pushed || !done ? null : cutOne && run && loop ? cutLine(arrowName(cutOne), lower(name(run.from)), run.dir, loop.corrects) : upshotLine(diagram, pushed, name);
+  const canCut = !!loop;
+  // In the order the change reaches them, so a loop reads as the story it is.
+  const listed = asking ? ask : pushed ? pushed.waves.flat().filter((id) => id !== pushed.from && pushed.way.has(id)).concat(pushed.back ? [pushed.from] : []) : [];
+  const turnedAt = (id: string | undefined) => {
+    if (!id || !pushed) return null;
+    const r = id === pushed.from ? pushed.back?.route : pushed.route.get(id);
+    return r ? turned(r, name) : null;
+  };
+  const flips = pushed && !(done && loop && !cut) ? diagram.links.some((l) => signOf(l) < 0 && lit.has(l.from) && (lit.has(l.to) || l.to === pushed.from)) : false;
   const lesson = whatIf != null ? diagram.what_ifs[whatIf] : undefined;
 
   return (
@@ -165,7 +195,19 @@ export function PushView({
           {chosen ? `Push ${lower(name(chosen))} up or down, and watch where the change goes.` : 'Tap a part in blue to push it.'}
         </p>
       )}
-      <Measured parts={diagram.parts} links={diagram.links} ring={drawsAsRing(diagram)} diagram={diagram} renderPart={renderPart} linkState={linkLook} version={`${run?.from}|${run?.dir}|${shown}`} />
+      <Measured
+        parts={diagram.parts}
+        links={diagram.links}
+        ring={drawsAsRing(diagram)}
+        diagram={diagram}
+        renderPart={renderPart}
+        linkState={linkLook}
+        version={`${run?.from}|${run?.dir}|${shown}|${cut}`}
+        onLinkTap={canCut ? (l) => cutLink(cut === l.id ? null : l.id) : undefined}
+        linkTappable={(l) => !!loop?.links.includes(l.id)}
+        linkName={arrowName}
+      />
+      {loop && done && !cut && <p className="mt-3 text-small text-text-2">Tap a blue arrow to cut the loop, and see what it was doing.</p>}
       {flips && (
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-micro text-text-3" aria-hidden>
           <span className="inline-flex items-center gap-1.5">
@@ -238,13 +280,19 @@ export function PushView({
             {run.dir > 0 ? '↓ Push it down instead' : '↑ Push it up instead'}
           </button>
         )}
+        {cut && done && (
+          <button type="button" className="press" onClick={() => cutLink(null)}>
+            Mend the loop
+          </button>
+        )}
       </div>
 
       {pushed && done && (
         <div aria-live="polite" className="mt-4">
           {upshot && <p className="mb-2 font-display text-body text-text">{upshot}</p>}
+          {loop && run && <LoopTrace part={name(run.from)} line={playLoop(loop, run.dir, !!cut)} whole={playLoop(loop, run.dir)} cut={!!cut} />}
           <ul className="space-y-2">
-            {listed.map((id) => {
+            {listed.map((id, i) => {
               const loop = id === pushed.from;
               const w = truth(id);
               const route = loop ? pushed.back?.route : pushed.route.get(id);
@@ -256,7 +304,8 @@ export function PushView({
                     {loop ? `: ${w === -pushed.dir ? 'pushed back' : w === pushed.dir ? 'pushed further' : wayWords(w)}` : ` ${verb(diagram, id, w)}`}
                     {asking && (wrong ? ', not as you said' : ' ✓')}
                   </span>
-                  {route && turned(route, name) && <span className="block text-text-3">{turned(route, name)}</span>}
+                  {/* Said once where several parts in a row turned over at the same place. */}
+                  {route && turned(route, name) && turned(route, name) !== turnedAt(listed[i - 1]) && <span className="block text-text-3">{turned(route, name)}</span>}
                   {!loop && (w === 1 || w === -1) && (pushed.routes.get(id) ?? 0) > 1 && (
                     <span className="block text-text-3">{(pushed.routes.get(id) ?? 0) === 2 ? 'It is reached two ways, and both move it the same way.' : `It is reached ${pushed.routes.get(id)} ways, and all move it the same way.`}</span>
                   )}
@@ -285,13 +334,24 @@ function verb(d: FlowDiagram, id: string, w: Way | undefined): string {
   return wayWords(w);
 }
 
+/** A link's label reads as what it does ("inhibits"), not as a name for it ("negative feedback"). */
+const saysAction = (label: string | undefined): label is string => !!label && /^[a-z]+s\b/i.test(label) && !/^(negative|positive)\b/i.test(label);
+
 /** Where a route turned the change over, in the links' own words: two turns cancel, which is the point of a double block. */
 function turned(route: Route, name: (id: string) => string): string | null {
-  const at = route.filter((s) => s.sign < 0).map((s) => `${lower(name(s.link.from))} ${s.link.label ?? (s.link.kind === 'blocks' ? 'holds back' : 'lowers')} ${lower(name(s.link.to))}`);
+  const at = route.filter((s) => s.sign < 0).map((s) => `${lower(name(s.link.from))} ${saysAction(s.link.label) ? s.link.label : s.link.kind === 'blocks' ? 'holds back' : 'lowers'} ${lower(name(s.link.to))}`);
   if (!at.length) return null;
   if (at.length === 1) return `Turned over where ${at[0]}.`;
   if (at.length === 2) return `Turned over twice, so the two cancel: where ${at[0]}, and where ${at[1]}.`;
   return `Turned over ${at.length} times: where ${at.join('; where ')}.`;
+}
+
+/** What cutting the loop showed: the change stays, so the loop was what moved it. */
+function cutLine(arrow: string, part: string, dir: Sign, corrects: boolean): string {
+  const where = dir > 0 ? 'up' : 'down';
+  return corrects
+    ? `With ${arrow} cut, nothing brings ${part} back: it stays ${where}. So the loop was what pulled it back.`
+    : `With ${arrow} cut, ${part} stops ${dir > 0 ? 'climbing' : 'falling'}: it stays where the push left it. So the loop was what kept it going.`;
 }
 
 /** The margin note: what a loop does to a change, or where the figure's ends finish. */
