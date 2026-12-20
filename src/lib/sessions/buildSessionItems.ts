@@ -9,14 +9,15 @@ import { sortedSections } from '../lecture/sortedSections';
 import { recallId, scoredEntries } from '../progress/scored';
 import { CATCH_UP_HOURS, isDueFor, retrievability, reviewUrgency } from '../scheduling/memory';
 import { acceptedForms, normalise } from '../grading/typedAnswer';
-import { spaced, stepSection } from './learnSteps';
+import { ideaOf, spaced, stepSection } from './learnSteps';
 import { givesAway, restatesDefinition } from '../checks/contentChecks';
 import { sectionsToLearn } from '../scheduling/nextToLearn';
 import { cardSeconds, DEFAULT_MINUTES, splitSitting } from '../scheduling/today';
 import type { ExamRule } from '../scheduling/exam';
 import { AGAIN_KEY, AGAIN_SHARE } from '@/store/studyLog';
-import { figureQuestions, graphicsOf, withItsFigure } from '../figures/questions';
+import { asksAside, figureQuestions, graphicsOf, isFigureTask, withItsFigure } from '../figures/questions';
 import { chainQuestions } from '../figures/chains';
+import { pathwayQuestions } from '../figures/pathways';
 import { kindOfItem, whichOf, type Order, type PracticeKind, type Which } from './practiceChoice';
 
 export const STUDY_MODES = [
@@ -176,6 +177,15 @@ export type SessionItem = AnyItem & {
    * to it are recorded. Absent everywhere else: the session's own lecture.
    */
   _courseId?: string;
+  /**
+   * Where the card sits in the lecture's teaching order, the same for every
+   * mode (teachingOrder): its place in Learn, the idea it serves (the
+   * lecture's own, or Learn's step for a lecture without a plan), and the
+   * ideas that idea builds on. Set on the cards of Practice and the adaptive quiz.
+   */
+  _rank?: number;
+  _idea?: string;
+  _needs?: readonly string[];
 };
 
 function toRecall(item: SessionItem & DefinitionItem, pool: readonly DefinitionItem[], original: DefinitionItem): SessionItem {
@@ -272,6 +282,8 @@ function learnOrder(
   openings?: ReadonlyMap<string, { range?: string; buildsTo?: string; lectureBuildsTo?: string }>,
   /** Questions first (store/learn.ts): no reading cards, and no slides card to ask for it. */
   questionsFirst = false,
+  /** Each section's plan of ideas, in order, where the lecture wrote one (ideasOf). */
+  ideas?: ReadonlyMap<string, readonly string[]>,
 ): SessionItem[] {
   // Grouped by section first: the sections are already in authored order,
   // and ordering across a boundary would put the whole course's terms first.
@@ -282,7 +294,7 @@ function learnOrder(
     else groups.set(item._sectionId, [item]);
   }
   return [...groups.values()].flatMap((group) => {
-    const all = stepSection(group, progress);
+    const all = stepSection(group, progress, ideas?.get(group[0]._sectionId));
     // The steps are cut with the reading in, so a step still holds the
     // terms it would have taught; only the cards that give answers go.
     // The simulator's every-section questions first (store/learn.ts everySection).
@@ -310,6 +322,60 @@ function learnOrder(
       _block: first._block,
     };
     return [slides, ...steps];
+  });
+}
+
+/**
+ * Each section's plan of ideas, in teaching order, where the lecture wrote
+ * one (docs/proposals/prompt-ideas.md): the ids only, read loosely so a file
+ * from before the plan, or a malformed entry, simply has none.
+ */
+function ideasOf(course: Course): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const section of course.sections) {
+    const raw = (section as { ideas?: unknown }).ideas;
+    if (!Array.isArray(raw)) continue;
+    const ids = raw.map((e) => (e && typeof e === 'object' && typeof (e as { id?: unknown }).id === 'string' ? (e as { id: string }).id.trim() : '')).filter(Boolean);
+    if (ids.length) out.set(section.id, ids);
+  }
+  return out;
+}
+
+/** What each idea of a lecture builds on, from its plan (empty for a lecture without one). */
+function needsOf(course: Course): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const section of course.sections) {
+    const raw = (section as { ideas?: unknown }).ideas;
+    if (!Array.isArray(raw)) continue;
+    for (const e of raw) {
+      const id = e && typeof e === 'object' ? (e as { id?: unknown }).id : null;
+      const on = e && typeof e === 'object' ? (e as { builds_on?: unknown }).builds_on : null;
+      if (typeof id === 'string' && Array.isArray(on)) out.set(id.trim(), on.filter((x): x is string => typeof x === 'string').map((x) => x.trim()));
+    }
+  }
+  return out;
+}
+
+/**
+ * One teaching order for every mode (docs/proposals/item-order.md): each
+ * card's place in Learn's walk of the whole lecture, the idea it serves and
+ * what that idea builds on. Practice "in order" follows it and the adaptive
+ * quiz uses it to ask what a card builds on before the card. A lecture with
+ * a plan of ideas names them; one without gets Learn's steps as its ideas,
+ * so every lecture has one order, the same in every mode.
+ */
+function withTeachingOrder(cards: SessionItem[], taught: readonly SessionItem[], needs: ReadonlyMap<string, string[]>): SessionItem[] {
+  const place = new Map<string, { rank: number; idea: string }>();
+  taught.forEach((item, rank) => {
+    if (place.has(item.id)) return;
+    const own = ideaOf(item);
+    place.set(item.id, { rank, idea: own ?? item._block ?? item._sectionId });
+  });
+  return cards.map((card) => {
+    const p = place.get(card.id);
+    if (!p) return card;
+    const n = needs.get(p.idea);
+    return { ...card, _rank: p.rank, _idea: p.idea, ...(n?.length ? { _needs: n } : {}) };
   });
 }
 
@@ -382,18 +448,21 @@ export function buildSessionItems(
     ? sortedSections(course).filter((s) => s.id === sectionId)
     : sortedSections(course);
 
-  // Questions joining figures across slides come after the later figure's section.
+  // Questions joining figures across slides come after the later figure's section:
+  // a connection the lecture lists (lib/figures/chains), and a lesion across pathways that share parts (lib/figures/pathways).
   const chains = new Map<string, StudyItem[]>();
-  if (mode !== 'browse') for (const c of chainQuestions(course)) chains.set(c.sectionId, [...(chains.get(c.sectionId) ?? []), c.item]);
+  if (mode !== 'browse') for (const c of [...chainQuestions(course), ...pathwayQuestions(course)]) chains.set(c.sectionId, [...(chains.get(c.sectionId) ?? []), c.item]);
 
   const graphics = graphicsOf(course);
+  // A question the app asks on a figure, set aside on its own (schema: asks_aside).
+  const askedAside = mode === 'browse' ? new Set<string>() : asksAside(course);
   let items: SessionItem[] = sections.flatMap((section) =>
     // Set aside by the student (schema: set_aside): out of every session.
     // Browse renders from the file and shows them with Put back.
     [...section.items, ...(chains.get(section.id) ?? [])]
       // A figure to know brings the questions asked on it (lib/figures/questions), right behind it.
       .flatMap((item): StudyItem[] => (mode !== 'browse' && item.type === 'graphic' ? [item, ...figureQuestions(item)] : [mode === 'browse' ? item : (withItsFigure(item, graphics) as StudyItem)]))
-      .filter((item) => (mode === 'browse' || !item.set_aside) && (!onlyIds || onlyIds.has(item.id))).map((item) => ({
+      .filter((item) => (mode === 'browse' || !item.set_aside) && !askedAside.has(item.id) && (!onlyIds || onlyIds.has(item.id))).map((item) => ({
       // A long answer laid out as an example is asked, not shown (lib/grading/answerPoints).
       ...(mode !== 'browse' && isWrittenExample(item) ? writtenFromExample(item) : item),
       _sectionTitle: section.title,
@@ -405,7 +474,7 @@ export function buildSessionItems(
   // Before the mode turns definitions into typed recall, and right-answered
   // questions into typed questions, so each kind keeps what it was.
   if (kind && (mode === 'review' || mode === 'weakest' || mode === 'missed')) {
-    items = items.filter((i) => KIND_TYPES[kind].includes(i.type));
+    items = items.filter((i) => KIND_TYPES[kind].includes(i.type) && !(kind === 'questions' && isFigureTask(i)));
   }
 
   const firstSectionId = sortedSections(course).find((s) => s.items.some((i) => !i.set_aside))?.id;
@@ -427,6 +496,11 @@ export function buildSessionItems(
   // section: a term confused with one from another section is still a
   // confusion. Built from the course's own objects, so the grader's cache of
   // accepted forms survives from one question to the next.
+  const ideas = ideasOf(course);
+  /** The lecture's teaching order on a list of cards (withTeachingOrder), for the modes that pick across it. */
+  const inTeachingOrder = (cards: SessionItem[]) =>
+    withTeachingOrder(cards, learnOrder(withRecall(items), {}, openings, false, ideas), needsOf(course));
+
   const pool: DefinitionItem[] = course.sections.flatMap((s) =>
     s.items.filter((i): i is DefinitionItem => i.type === 'definition'),
   );
@@ -586,7 +660,7 @@ export function buildSessionItems(
    * lesson (the owner, 2026-12-14). Never a reading card.
    */
   const adaptivePool = (list: SessionItem[]): SessionItem[] =>
-    asRecall(list)
+    inTeachingOrder(asRecall(list))
       .filter(isGradable)
       .filter((i) => !exclude?.has(i.id))
       .filter((i) => {
@@ -600,8 +674,9 @@ export function buildSessionItems(
     case 'quiz':
       // Multiple choice, chosen as such: asked with its options, even once
       // right before. Review and the mixed sittings ask those typed. Select
-      // all that apply is multiple choice too, never typed.
-      items = items.filter((i) => i.type === 'mcq' || i.type === 'multi');
+      // all that apply is multiple choice too, never typed. A task done on a
+      // figure (drawn, placed, filled) is not a choice, so it is left out.
+      items = items.filter((i) => (i.type === 'mcq' || i.type === 'multi') && !isFigureTask(i));
       break;
     case 'flashcards':
       items = items.filter((i) => i.type === 'flashcard');
@@ -626,8 +701,15 @@ export function buildSessionItems(
         for (const w of whichOf(i, progress, missedIds, due)) if (practice.which.has(w)) return true;
         return false;
       });
+      // In order is the lecture's teaching order, as Learn walks it
+      // (withTeachingOrder), not the order the file lists the cards in.
+      const byRank = (list: SessionItem[]) =>
+        inTeachingOrder(list)
+          .map((item, i) => ({ item, i }))
+          .sort((a, b) => (a.item._rank ?? Infinity) - (b.item._rank ?? Infinity) || a.i - b.i)
+          .map(({ item }) => item);
       const ordered = (list: SessionItem[]) =>
-        practice.order === 'weakest' ? weakestFirst(list, now, progress) : practice.order === 'mixed' ? spaced(shuffle(list)) : list;
+        practice.order === 'weakest' ? weakestFirst(list, now, progress) : practice.order === 'mixed' ? spaced(shuffle(list)) : byRank(list);
       if (practice.newCap == null) items = ordered(kept);
       else {
         // Every card already met first, in the order chosen; then new ones in
@@ -652,7 +734,7 @@ export function buildSessionItems(
       break;
     case 'learn': {
       // Read the definition, then recall it a few cards later in its step.
-      const all = learnOrder(withRecall(items), progress, openings, questionsFirst);
+      const all = learnOrder(withRecall(items), progress, openings, questionsFirst, ideas);
       // Pick up where you stopped, as Today does: a step whose every question
       // has been answered is done, and Review brings it back when it fades.
       // Once every step is done, Learn is the whole thing again.
@@ -726,7 +808,7 @@ export function buildSessionItems(
       let full = false;
       for (const { section } of sectionsToLearn(course, progress ?? {}, now)) {
         if (full) break;
-        const steps = learnOrder(withRecall(items.filter((i) => i._sectionId === section.id)), progress, openings, questionsFirst);
+        const steps = learnOrder(withRecall(items.filter((i) => i._sectionId === section.id)), progress, openings, questionsFirst, ideas);
         for (let s = 0; s < (steps[0]?._steps ?? 0); s++) {
           const step = steps.filter((i) => i._step === s);
           // Carry on where Learn left off: a step whose every question has

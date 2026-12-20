@@ -10,6 +10,7 @@ import { buildAddPrompt } from '@/lib/prompts/buildAddPrompt';
 import { buildPractisePrompt } from '@/lib/prompts/buildPractisePrompt';
 import { buildFixPrompt, planFixes } from '@/lib/prompts/buildFixPrompt';
 import { buildExplainPrompt } from '@/lib/prompts/buildExplainPrompt';
+import { buildFiguresPrompt } from '@/lib/prompts/buildFiguresPrompt';
 import { hasStudies } from '@/lib/prompts/generatorSpec';
 import { StudiesField } from './StudiesField';
 import { MakeKindsField } from './MakeKindsField';
@@ -35,7 +36,7 @@ import { plural } from '@/lib/ui/plural';
 const STORAGE_FULL =
   "Browser storage is full, so this wasn't saved. It will disappear when you reload. Export a lecture you've finished and remove it, then try again.";
 
-export type AddMode = 'material' | 'practice' | 'explain' | 'fix' | 'options';
+export type AddMode = 'material' | 'practice' | 'explain' | 'figures' | 'fix' | 'options';
 
 interface AddToCourseDialogProps {
   courseId: string;
@@ -145,6 +146,20 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
       };
     }
 
+    // Figures only, the same way: new ones into their sections, a redraw under its own id.
+    if (mode === 'figures') {
+      const sections = (parsed.fragment.sections ?? []).map((sec) => ({ ...sec, items: sec.items.filter((i) => i.type === 'graphic') }));
+      const corrections = (parsed.fragment.corrections ?? []).filter((i) => i.type === 'graphic');
+      const kept = sections.reduce((n, sec) => n + sec.items.length, 0) + corrections.length;
+      const all = (parsed.fragment.sections ?? []).reduce((n, sec) => n + sec.items.length, 0) + (parsed.fragment.corrections?.length ?? 0);
+      if (!kept) return { error: 'The reply has no figures in it (items of type "graphic"). Copy the prompt again into the chat that wrote this lecture, where your slides are.' };
+      return {
+        plan: planMerge(course, { sections: sections.filter((sec) => sec.items.length), ...(corrections.length ? { corrections } : {}) }, { skipDuplicates }),
+        cut,
+        note: all > kept ? `Left out ${plural(all - kept, 'item')} that ${all - kept === 1 ? 'is not a figure' : 'are not figures'}.` : undefined,
+      };
+    }
+
     return { plan: planMerge(course, parsed.fragment, { skipDuplicates }), cut };
   }, [pasted, course, firstSectionId, skipDuplicates, mode]);
 
@@ -174,7 +189,9 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
           ? buildPractisePrompt(course, kept, practiceKinds)
           : mode === 'explain'
             ? buildExplainPrompt(course, kept)
-            : buildAddPrompt(course, kept, studies, kinds);
+            : mode === 'figures'
+              ? buildFiguresPrompt(course, kept)
+              : buildAddPrompt(course, kept, studies, kinds);
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied(true);
@@ -244,6 +261,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
     material: 'Add material to this lecture',
     practice: 'Add questions to this lecture',
     explain: 'Add explanations',
+    figures: 'Draw the figures',
     fix: 'Fix what the check found',
     options: 'Even out the answers',
   };
@@ -268,6 +286,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
               ['material', 'New material'],
               ['practice', 'Add questions'],
               ['explain', 'Explanations'],
+              ['figures', 'Figures'],
               ['fix', 'Fix gaps'],
               ['options', 'Even out answers'],
             ] as const
@@ -325,6 +344,18 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
                     <p>
                       Guessing the longest option gets {shareNow}% of this lecture&rsquo;s questions right; fair is about
                       25%. The questions, their right answers and your scores stay as they are.
+                    </p>
+                  </More>
+                </>
+              ) : mode === 'figures' ? (
+                <>
+                  <p className="text-sm text-text-2">
+                    The three to six figures this lecture builds on most, drawn so you can step through them and be asked on them.
+                  </p>
+                  <More label="More about this">
+                    <p>
+                      Paste it into the chat that made this lecture, where your slides are: a figure is drawn from its slide.
+                      A figure the lecture already has is redrawn in place, never added twice.
                     </p>
                   </More>
                 </>

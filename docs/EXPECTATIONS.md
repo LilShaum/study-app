@@ -79,7 +79,9 @@ These hold for every feature.
 - Honest signals: the reason to come back is when knowledge will fade,
   never a streak or guilt.
 - Local first: everything works offline without an account; sync is
-  optional and merges.
+  optional and merges. It keeps a row per lecture and sends only the
+  lectures that changed (lib/data/lectureRows, 2026-12-17), so a sync costs
+  the same however big the library or its history grows.
 - Phone first (390 px), plain words, a way back from every page, Undo for
   anything destructive (`.claude/skills/arborous-design`).
 - Back goes where the student came from: a lecture in a class goes up to
@@ -285,6 +287,30 @@ mechanism, a cause, a comparison or a reason; none for a section of plain
 terms; nothing the slides do not support, and anything from outside them
 labelled. Questions and scores are untouched.
 
+### Figures (the figure pass)
+
+**Goal.** The few figures a lecture's ideas rest on, drawn well enough to
+teach a student who missed the lecture and then test them, never "see
+slide N" (owner 2026-12-14; option C picked 2026-12-17,
+`docs/proposals/figure-scenes.md`).
+
+**How it works.** The Figures tab of Add to lecture copies a short prompt
+(lib/prompts/buildFiguresPrompt, its rules in `prompts/figures.md` plus
+the generator's `graphic` rules): each section by id with its slide range,
+its terms and the figures it has, by id. Pasted into the chat that wrote
+the lecture, the AI draws three to six figures from the slides: a moving
+figure (`scene`) where things travel between places, a flow or cycle for
+chains of cause, the other kinds as the generator describes them. Without
+the slides it writes none. The reply keeps only figures: new ones join
+their section, a redraw of one the lecture has comes back under its own id
+and replaces it. The lecture check names anything a moving figure says
+that the app cannot show (lib/checks/sceneCheck: a move to a missing place,
+a helper no step names, a move with no path).
+
+**Working means.** Three to six figures, each one the slides stress, in
+the slides' terms, every step and effect from the slides; nothing drawn
+twice; the check finds nothing.
+
 ### The lecture check and Fix
 
 **Goal.** Show the student what is wrong or missing in a lecture file,
@@ -336,19 +362,76 @@ card's "From your notes" line names its slide ("From your notes, slide
 12").
 
 A figure the generator marked as something to know that no question asks
-about is reported with the slides' findings (`untested-figures`). The app
+about is reported with the slides' findings (`untested-figures`), unless
+the app asks on it itself or a question is set on it (`on_figure`). The app
 asks a few questions on a figure itself (lib/figures/questions: a
 what-if's consequence, a model's prediction, which phase a moment is in; never a
 comparison table's cell, which is memorising a grid, owner 2026-12-12), shown on the figure in Learn's
 Apply, Review, Practice and the test like any multiple choice, the figure
 still before the answer and alive in the asked case after; those do not
-stand in for the lecture's own questions on it. A mechanism is asked as
-arrows to push (lib/figures/mechanism checks what the arrows do, in any
-order, and explains a step that breaks chemistry), right only if every
-step was right first time; the practice test leaves it out, with the
+stand in for the lecture's own questions on it. A mechanism is drawn
+the way a textbook draws it, laid out by the app (lib/figures/molecule2d:
+skeletal, rings as polygons, chains zigzag, hidden hydrogens counted, the
+molecules facing the atoms they react with, still from step to step), and
+asked as arrows to push (a tap takes the nearest atom or bond within a
+fingertip, so atoms drawn close on a phone are still each tappable;
+lib/figures/mechanism checks what the arrows do,
+in any order, and explains a step that breaks chemistry), right only if
+every step was right first time; the practice test leaves it out, with the
 rebuild and sketch tasks, since it marks at the end. Where a figure's `joins` names a connection the lecture makes,
 the app finds its steps through the figures' shared `term`s and asks which
 way each goes (lib/figures/chains), never a chain the lecture did not list.
+A pathway is asked as a lesion (Cut and send, lib/figures/trace): with
+two or more starts, which still get through a cut part; with one start
+that branches, which ends are still reached; never on a chain of causes.
+Steps in order (a cycle or a straight chain of four or more, one way
+through, nothing signed) are asked as a block (Where does it get stuck?,
+lib/figures/stall): the app picks the one cause near the middle whose label
+names something that can fail, not a condition or a plain "leads to", hides
+the causes, the student taps where it stops, and a run lights the steps up
+to that one, the rest left dark, with the stuck step's note.
+A figure whose links say what raises or lowers what (an `effect`, or a
+block), with at least one that lowers, can be pushed (lib/figures/signs,
+figure-foundation §17). In Learn, Push a part sits beside Cut and send:
+tap a part, push it up or down, and the change spreads step by step, each
+part it reaches marked with which way it goes, every link that turns the
+change over drawn in the warning colour and named in its own words (two
+turns said to cancel), a loop's return called negative or positive
+feedback. Routes that disagree are said to pull a part both ways, never
+weighed; an arrow with no sign claims nothing past it; a part the slides
+only block is held back more or less, never said to rise. Asked, the push
+is the lecture's own what-if on one part, else a loop from its first part,
+else a part nothing leads into, raised, and only where a route turns the
+change over: the student says which way two or three parts two steps or
+more out go (and, for a loop, whether the change comes back to push the
+part back or further), then sees it spread; right only if all were. That
+what-if is not asked again in words, and the practice test leaves it out.
+Where things travel between places (a scene, lib/figures/scene, planned in
+`docs/proposals/figure-scenes.md`; owner chose it 2026-12-17 for movement,
+with boxes kept for chains of cause and cycles), places sit on a grid of at
+most 6 by 6 and the things in them move one step at a time, several at
+once where the slides say they do: Start, Next step, Back, each step's
+note, the point at the end. A thing is a named chip or a dot with a legend;
+each step draws the whole way each thing went (through a named gate where
+the move says `via`, never straight across); arrows saying one way are
+drawn only where the steps make it true; a path's name never sits on a
+line or an outline. A helper the steps name can be blocked while learning
+(What if … is blocked?): the run starts again, the steps it holds up are
+struck through and say why, and the file's `blocked` words close it. Asked,
+the app writes the questions itself: where the focus thing goes next (not
+on the first step, never a cue that names the answer), where it goes while
+something else moves, and, for a helper the steps name, which steps still
+go when it is blocked (a speeder slows its steps to a trickle, a needed one
+stops them, and what waited on them waits too). The student taps a place
+on the figure or ticks steps, then watches it play, each step's verdict
+landing as the run reaches it; a wrong place gets why it is not there
+(where it goes another time, or what passes through it on this step). The practice test leaves these out, since it marks at
+the end.
+Pathways drawn as separate figures that share two or more `term`s are
+joined into one (lib/figures/pathways), so a cut shared structure stops
+every pathway through it and each keeps its own route; that question is
+asked after the last of their sections, in every mode but Browse; the
+practice test leaves it out, since it marks at the end.
 
 **Working means.** Findings are plain, each says what to do, and none
 blocks studying. They are grouped by what they ask (`findingGroup`): to
@@ -444,7 +527,14 @@ statistics lectures read terms and named them on the spot). A step left
 with only reading once spacing has moved its questions on is read with the
 next step, or in the second look when its questions all went there; it is
 never skipped (2026-12-17: "test statistic" and "p-value" were never shown
-in a real statistics lecture). Where every question on a
+in a real statistics lecture). A lecture that writes down its plan of
+ideas (each section's `ideas`, each card's `idea`: the latest idea it
+relies on) is taught idea by idea instead, in the plan's order: each card
+with its idea, small ideas sharing a step, an idea never split, an idea
+with only terms read with the step before; the word matching, the
+3-cards-a-term budget and the joins above apply only to lectures without a
+plan (2026-12-17, docs/proposals/item-order.md: the owner's tidal
+ventilation question came a section before its definition). Where every question on a
 term only restates its definition, the question still waits five cards
 after it, and the typed terms are what comes between; a term named in a
 question waits five cards before it is typed, so in a short section it can
@@ -588,8 +678,13 @@ none right, about x1.2 at 70%, x2 at all right); at most one recheck a
 sitting; new cards drawn more from the sections going worst, and never a card held well and not due (the
 owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere
-in scope, a section's apply-it questions held until something on that section
-was asked; with 6 misses open (4 held back over half the new cards in a cram, 2026-12-15), checks instead of new cards when there are any;
+in scope in the order Learn teaches (`withTeachingOrder`), an idea's
+apply-it questions held until something on that idea was asked, and a card
+held until the ideas it builds on were met where the lecture has a plan; an
+idea got right every time (twice or more) draws new cards less (x0.4), one
+with a miss more (x1.5) (the owner, 2026-12-14: strong on a topic, its
+unseen cards need not rush in); an idea is the lecture's own, or Learn's
+step for a lecture without a plan (2026-12-17, docs/proposals/item-order.md); with 6 misses open (4 held back over half the new cards in a cram, 2026-12-15), checks instead of new cards when there are any;
 a card missed 3 times in a sitting, or a problem or several-point written
 answer, waits for a later day. Never the last two cards again. The bar above
 the card: known / to revisit / new over the chosen cards (`coverage`; a
@@ -635,7 +730,8 @@ sentence; the owner, 2026-11-03: "having it hidden is bad").
   sections"). Studies, when there are any: every card, every study's, or
   one study's. Each tick shows how many cards it holds.
 - **Order**, one of: Mixed (shuffled, cards on one fact kept apart),
-  In order (as taught; a class's lectures one after another, each end
+  In order (as taught: the order Learn teaches in, the same for every
+  mode, not the order of the file; a class's lectures one after another, each end
   offering the next), Weakest first. A class mixes its lectures by default
   in the last week before one of its exams and says why ("Mixed because
   Midterm 2 is in 3 days"); a pick holds in the situation it was made in.
@@ -643,8 +739,10 @@ sentence; the owner, 2026-11-03: "having it hidden is bad").
   give, so every tick shows its effect.
 
 Under a lecture's and a section's Practice row are one-tap links per kind
-(Multiple choice, Flashcards, Written answers, Terms, Problems: every card
-of that kind, in order) and the practice test. A sitting carries its
+(Multiple choice, On a diagram, Flashcards, Written answers, Terms,
+Problems: every card of that kind, in order; a task done on a figure, drawn,
+placed, filled, ordered, traced or blocked, is On a diagram, never Multiple choice,
+so Multiple choice and its header hold choices only) and the practice test. A sitting carries its
 choice in its link (`?p=`), so Continue and a reload keep it. Choices are
 remembered per lecture and per class (`lib/sessions/practiceChoice`, the
 `practice` session mode).
@@ -936,7 +1034,15 @@ badly written. The Set aside page lists them with Put back; Fix sends the
 wrong ones to the AI to rewrite. A missed card set aside leaves the sitting with
 its copies still to come, and is not in the step's "Not yet", "Try the
 ones you missed" or anything else that brings misses back (the owner,
-2026-11-17); Undo puts it back in them.
+2026-11-17); Undo puts it back in them. On a question the app asks on a
+figure (a sketch, a cut, a which-phase, a join between figures), it sets that
+one question aside (schema: asks_aside, kept on the figure the question is
+named after), and the figure and its other questions stay: not needing one
+question says nothing about the figure (the owner, 2026-12-11: "there is no
+way to say not needed to any of the diagrams question's"; before, the button
+showed and did nothing). The Set aside page lists it under its figure with
+Put back; set aside as wrong, it stays out of Fix, which rewrites the
+lecture, not the app's questions.
 
 ## Seeing progress and the material
 
@@ -1309,14 +1415,44 @@ measured against.
   different units. Each line is named at its end with how much it changed,
   and the reading below lists each value and its change since the start
   (lib/figures/processLayout.ts; the owner, 2026-12-07).
+  Every line is drawn smooth through its points, never past them (a
+  monotone curve, lib/figures/reading.ts), and the dot and readings sit on
+  that curve. A line that repeats has one whole cycle the plot shows
+  marked, turn to the same turn, with how long it takes and how far it
+  swings read out, so the student never reads a gap that runs past the
+  plot's edge (the owner, 2026-12-11, 51 Pegasi). A line repeats when
+  three turns of one kind come evenly, or two do with the stretch between
+  them shaped like one swing (same height, the other turn near halfway,
+  not lying flat), so one heartbeat's two atrial bumps or a receptor's
+  burst at a press and at its release are never called a rhythm. The
+  check on a graph's words reads, on a plot of several lines, only the
+  sentences that name the line. Under a question about
+  the figure as a whole, the graph shows no moment: no cursor, no phase in
+  bold, no reading; under a which-phase question, only the asked moment.
+  The lecture check flags a graph whose caption measures peak to next
+  peak on a plot that shows one, gives a period the line does not repeat
+  at, says the line repeats every so long on a plot shorter than that (less
+  than one whole cycle drawn), or points past the time axis. A line its
+  words call a repeating wave gets no sketch, even when the plot shows
+  less than a cycle and its shape alone cannot tell.
   A figure's own modes (lib/figures/modes.ts, docs/proposals/figure-modes.md;
   the owner, 2026-12-07: "high yield", never interactive for show): a
   pathway that splits, joins or names what travels is rebuilt (its names
   lifted off, put back, each wrong place marked with what it receives and
-  sends); a graph over time, or a study's results with no written
-  prediction, is sketched first and the real ones drawn over, marked on
-  each rise and fall, never on exact values, with nothing on screen that
-  gives the shape away. Both come back like any question, except in the
+  sends; tapping an empty place opens the names right under it, so on a
+  phone they are beside the place, not below the whole figure); a graph over time is sketched first and the real line drawn
+  over, marked on each rise and fall, never on exact values, with nothing
+  on screen that gives the shape away. A line's handles sit on its start
+  and its end, then each where a line through the handles so far would
+  miss the real line most, so a second burst, or the dip between two, is
+  held before any detail; the real line drawn back is the whole line,
+  smooth; a line that repeats is not sketched, since "up, down, up" tests
+  nothing (the owner, 2026-12-11: "what is this meant to teach me at
+  all"). The sketch's scale stays inside the figure's own axis (no
+  negative firing rate to drag to), and times too close to print apart on
+  a phone show only the later one. No two handles sit closer than a finger
+  can tell apart (an eighth of the plot): a turn that close to a handle
+  gets none and shows in the line drawn back. Both come back like any question, except in the
   practice test. A question with `on_figure` shows that figure above it, its title hidden until the answer (it can state the answer, 2026-12-16), and so is the text under it: a process figure's phase, note and values at that moment, a mechanism step's note ("that massive chunk of irrelevant text under the graphs", 2026-12-14). A process figure keeps its phase names on the plot, since the question may need them to read it.
   A comparison is a true table, the column names once at the top: tapping
   one reads that column alone; rows the same in all show once, stepping
@@ -1345,7 +1481,9 @@ measured against.
   found it hidden under More). The same diagram is interactive in Learn, the section page
   and here, a grid tile on a computer included: a still tile read as a picture and was never opened (the owner, 2026-11-30: "none of the diagrams … were interactable"). A diagram the app
   cannot draw falls back to the svg or `where`, and the lecture check
-  reports it (`diagram-undrawable`) for Fix.
+  reports it (`diagram-undrawable`) for Fix. A figure marked to know that
+  no question uses (the app asks nothing on a straight chain by itself) is
+  reported too (`figure-unasked`), so it is not only ever seen.
 - **Help**: the answer to what a student wonders while studying, short,
   found without reading the rest.
 - **The first run**: from opening the app for the first time to studying a

@@ -1,4 +1,5 @@
 import type { ProcessTrace } from '@/schema/figureKinds';
+import { smoothAt } from './reading';
 
 /**
  * How several measures over one time axis are drawn so a student sees what
@@ -57,16 +58,8 @@ export function niceScale(lo: number, hi: number, want = 4) {
   return { lo: a, hi: b, ticks };
 }
 
-export const valueAt = (pts: [number, number][], x: number): number => {
-  if (x <= pts[0][0]) return pts[0][1];
-  for (let i = 1; i < pts.length; i++) {
-    if (x <= pts[i][0]) {
-      const [a, b] = [pts[i - 1], pts[i]];
-      return b[0] === a[0] ? b[1] : a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
-    }
-  }
-  return pts[pts.length - 1][1];
-};
+/** A trace's value at a moment, on the smooth curve the figure draws (lib/figures/reading). */
+export const valueAt = (pts: [number, number][], x: number): number => smoothAt(pts, x);
 
 /** A trace's value as the panel draws it. */
 export const drawn = (p: Panel, tr: ProcessTrace, v: number, from: number) => (p.mode === 'change' ? (v / valueAt(tr.points, from)) * 100 : v);
@@ -137,4 +130,15 @@ export function wrap(text: string, n: number): string[] {
   }
   if (line) lines.push(line);
   return lines.slice(0, 3);
+}
+
+/**
+ * What the handle moves through. A process is mostly over time, but the same
+ * graph serves any one axis the slides draw along (PO₂ along a gill, in the
+ * figure step's run, 12-18), where "through time" would be wrong.
+ */
+export function dragLabel(unit: string | undefined): string {
+  const u = (unit ?? '').trim();
+  if (!u || /^(ms|s|sec|secs|seconds?|min|mins|minutes?|h|hr|hrs|hours?|days?|weeks?|months?|years?|yr|ka|ma|ga|myr|million years|generations?|beats?|cycles?)$/i.test(u)) return 'Drag through time';
+  return 'Drag along the axis';
 }

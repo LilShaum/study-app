@@ -4,6 +4,7 @@ import { isWrittenExample } from '@/lib/grading/answerPoints';
 import { choiceLink } from '@/lib/sessions/practice';
 import { kindOfItem, PRACTICE_KINDS, WHICH, type PracticeKind } from '@/lib/sessions/practiceChoice';
 import { recallId, scoredEntries } from '@/lib/progress/scored';
+import { figureQuestions } from '@/lib/figures/questions';
 
 /**
  * One kind of card at a time, one tap from the lecture or section page:
@@ -15,7 +16,8 @@ import { recallId, scoredEntries } from '@/lib/progress/scored';
  * anything else.
  */
 export function PracticeKinds({ courseId, course, sectionId }: { courseId: string; course: Course; sectionId?: string }) {
-  const items = course.sections.filter((s) => !sectionId || s.id === sectionId).flatMap((s) => s.items);
+  // A figure counts by what is asked on it (lib/figures/questions), so its tasks show as their own kind.
+  const items = course.sections.filter((s) => !sectionId || s.id === sectionId).flatMap((s) => s.items).flatMap((i) => (i.type === 'graphic' ? figureQuestions(i) : [i]));
   const scored = new Set(scoredEntries(items).map((e) => e.id));
   const n = new Map<PracticeKind, number>();
   for (const i of items) {

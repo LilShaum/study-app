@@ -773,14 +773,19 @@ describe('buildSessionItems — a Practice sitting built by ticks', () => {
     }).map((i) => i.id);
 
   it('keeps each kind it is given, a written answer apart from flashcards, a term asked typed', () => {
-    expect(build({})).toEqual(['q1', 'q2', 'f1', 'w1', 'd1~recall', 'p1']);
-    expect(build({ kinds: new Set(['written', 'terms']) })).toEqual(['w1', 'd1~recall']);
+    expect(build({}).sort()).toEqual(['q1', 'q2', 'f1', 'w1', 'd1~recall', 'p1'].sort());
+    expect(build({ kinds: new Set(['written', 'terms']) }).sort()).toEqual(['w1', 'd1~recall'].sort());
+  });
+
+  it('in order is the order Learn teaches in, the same for every mode, not the order of the file', () => {
+    // Recall before apply in a step, the card to write last, the next section after.
+    expect(build({})).toEqual(['f1', 'd1~recall', 'q1', 'q2', 'w1', 'p1']);
   });
 
   it('keeps the cards ticked by how they are known, any of them', () => {
     expect(build({ which: new Set(['due']) })).toEqual(['q1']);
-    expect(build({ which: new Set(['missed', 'strong']) })).toEqual(['q2', 'f1']);
-    expect(build({ which: new Set(['new']) })).toEqual(['w1', 'd1~recall', 'p1']);
+    expect(build({ which: new Set(['missed', 'strong']) }).sort()).toEqual(['f1', 'q2']);
+    expect(build({ which: new Set(['new']) })).toEqual(['d1~recall', 'w1', 'p1']);
   });
 
   it('keeps only the sections ticked', () => {

@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import type { McqItem } from '@/schema/course';
 import type { FigureMcq } from '@/lib/figures/questions';
-import { sketchProcess, sketchResults } from '@/lib/figures/modes';
+import { sketchProcess } from '@/lib/figures/modes';
 import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
 import { RebuildView } from './RebuildView';
 import { SketchView } from './SketchView';
+import { TraceView } from './TraceView';
+import { PushView } from './PushView';
+import { StallView } from './StallView';
+import { SceneView } from './SceneView';
 
 /**
  * A figure's own modes that are done on the figure, not picked from options
- * (lib/figures/modes): rebuild a pathway, sketch a graph or a study's bars
- * first. Like the arrows (ArrowsCard), it counts as right only when all of
+ * (lib/figures/modes): rebuild a pathway, sketch a graph over time first,
+ * say what gets through a cut,
+ * say which way a push goes, say where a blocked sequence gets stuck. Like the arrows (ArrowsCard), it counts as right only when all of
  * it was, so Review brings back a figure that was half known.
  */
 export function FigureTaskCard({
@@ -37,10 +42,17 @@ export function FigureTaskCard({
   let body: React.ReactNode = null;
   if (ask.kind === 'rebuild' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
     body = <RebuildView diagram={diagram} title={title} blanks={ask.blanks} onDone={done} />;
-  } else if (ask.kind === 'sketch') {
-    const plan = (diagram.kind === 'process' ? sketchProcess(diagram) : diagram.kind === 'results' ? sketchResults(diagram) : [])[ask.at];
-    const after = diagram.kind === 'results' ? (diagram.finding ?? figure.why) : figure.why;
-    if (plan) body = <SketchView plan={plan} onDone={done} after={after} />;
+  } else if (ask.kind === 'trace' && diagram.kind === 'flow') {
+    body = <TraceView diagram={diagram} title={title} cut={ask.cut} onDone={done} />;
+  } else if (ask.kind === 'push' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
+    body = <PushView diagram={diagram} title={title} push={{ from: ask.from, dir: ask.dir }} ask={ask.ask} whatIf={ask.whatIf} onDone={done} />;
+  } else if (ask.kind === 'stall' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
+    body = <StallView diagram={diagram} title={title} link={ask.link} onDone={done} />;
+  } else if (ask.kind === 'scene' && diagram.kind === 'scene') {
+    body = <SceneView diagram={diagram} title={title} ask={ask.scene} onDone={done} />;
+  } else if (ask.kind === 'sketch' && diagram.kind === 'process') {
+    const plan = sketchProcess(diagram)[ask.at];
+    if (plan) body = <SketchView plan={plan} onDone={done} after={figure.why} />;
   }
   if (!body) return null;
   return (

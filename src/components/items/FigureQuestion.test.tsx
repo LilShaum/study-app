@@ -10,7 +10,7 @@ const figure: FigureMcq['figure'] = {
   graphicId: 'g',
   title: 'Two breaths move one parcel of air through a bird',
   ask: { kind: 'shown' },
-  diagram: {
+  diagram: normalizeDiagram({
     kind: 'cycle',
     parts: [
       { id: 'a', label: 'Posterior air sacs' },
@@ -22,7 +22,7 @@ const figure: FigureMcq['figure'] = {
       { from: 'b', to: 'c' },
       { from: 'c', to: 'a' },
     ],
-  } as unknown as FigureMcq['figure']['diagram'],
+  })!,
 };
 
 describe('the figure above a question', () => {

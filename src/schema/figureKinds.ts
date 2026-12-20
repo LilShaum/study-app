@@ -13,6 +13,23 @@ import { checkFormula, formulasIn } from '@/lib/figures/expr';
 const num = (v: unknown): number | undefined =>
   typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined;
 const str = (v: unknown, max: number): string | undefined => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : typeof v === 'number' ? String(v) : undefined);
+/**
+ * A unit kept whole: one too long for its place loses its trailing note in
+ * brackets ("mm Hg (relative to atmospheric)" is "mm Hg"), then whole words
+ * from the end, never half a word or an open bracket. Cut at 16 characters,
+ * it read "mm Hg (relative" on the axis and "(mm Hg (relative )" in a task
+ * (Respiration, 2026-12-17).
+ */
+const unitStr = (v: unknown, max: number): string | undefined => {
+  const s = str(v, 400);
+  if (!s || s.length <= max) return s;
+  const bare = s.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  if (bare && bare.length <= max) return bare;
+  let cut = bare.slice(0, max + 1);
+  cut = cut.includes(' ') ? cut.slice(0, cut.lastIndexOf(' ')) : cut.slice(0, max);
+  if (cut.split('(').length > cut.split(')').length) cut = cut.slice(0, cut.lastIndexOf('('));
+  return cut.replace(/[\s,;:(–-]+$/, '') || undefined;
+};
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 /** A formula: a number, or text the language reads. */
@@ -70,7 +87,7 @@ function readInput(raw: unknown): ModelInput | undefined {
   const s = step != null && step > 0 && step <= max - min ? step : (max - min) / 100;
   const value = Math.min(max, Math.max(min, num(r.value) ?? min));
   const digits = Math.min(4, Math.max(0, Math.round(num(r.digits) ?? (s >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(s) - 1e-9))))));
-  const unit = str(r.unit, 16);
+  const unit = unitStr(r.unit, 16);
   return { id, label, min, max, step: s, value, digits, ...(unit ? { unit } : {}) };
 }
 
@@ -259,7 +276,7 @@ export function normalizeProcess(d: Record<string, unknown>): ProcessDiagram | u
     let min = num(r.min) ?? lo;
     let max = num(r.max) ?? hi;
     if (!(max > min)) [min, max] = [lo - 1, hi + 1];
-    const unit = str(r.unit, 16);
+    const unit = unitStr(r.unit, 16);
     traces.push({ id, label, min, max, points, digits: Math.min(3, Math.max(0, Math.round(num(r.digits) ?? 0))), ...(unit ? { unit } : {}) });
   }
   if (traces.length === 0) return undefined;
@@ -284,5 +301,5 @@ export function normalizeProcess(d: Record<string, unknown>): ProcessDiagram | u
   const start = Math.min(to, Math.max(from, num(d.start) ?? from));
   // A variant list needs the unchanged case to switch back to.
   const withBase = variants.length > 0 && !variants.some((v) => Object.keys(v.traces).length === 0 && !v.phases) ? [{ id: 'base', label: str(d.base_label, 40) ?? 'Normal', traces: {} }, ...variants] : variants;
-  return { kind: 'process', time: { from, to, unit: str(t.unit, 12) ?? '', ticks }, traces, phases, variants: withBase.length >= 2 ? withBase : [], start };
+  return { kind: 'process', time: { from, to, unit: unitStr(t.unit, 12) ?? '', ticks }, traces, phases, variants: withBase.length >= 2 ? withBase : [], start };
 }

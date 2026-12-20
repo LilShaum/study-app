@@ -117,6 +117,28 @@ describe('analyseCourseHealth — structural problems', () => {
     expect(find(good, 'diagram-undrawable')).toBeUndefined();
   });
 
+  it("flags a graph whose caption measures peak to peak on a plot that shows one peak", () => {
+    // A made-up buoy: one peak at hour 3.7, a cycle every 4.2 hours, the plot ending at 6.5.
+    const points: [number, number][] = [];
+    for (let t = 0; t <= 6.5; t += 0.25) points.push([t, 50 * Math.cos((2 * Math.PI * (t - 3.7)) / 4.2)]);
+    const graph = (caption: string) =>
+      ({ id: 'g1', type: 'graphic', title: 'Buoy height', caption, diagram: { kind: 'process', time: { from: 0, to: 6.5, unit: 'hours' }, traces: [{ id: 'h', label: 'Height', unit: 'cm', min: -60, max: 60, points }] } }) as StudyItem;
+    const bad = analyseCourseHealth(course([graph('From one peak (near hour 3.7) to where the next would be is about 4 hours.')]));
+    expect(find(bad, 'graph-words-mismatch')).toMatchObject({ severity: 'warning', items: ['g1'] });
+    expect(find(bad, 'graph-words-mismatch')!.message).toContain('trough to trough');
+    const good = analyseCourseHealth(course([graph('From one trough to the next is about 4 hours.')]));
+    expect(find(good, 'graph-words-mismatch')).toBeUndefined();
+  });
+
+  it('flags a figure marked to know that nothing asks about, and passes it once a question uses it', () => {
+    const chain = { kind: 'flow', parts: ['Root', 'Stem', 'Leaf', 'Bud'].map((label) => ({ id: label.toLowerCase(), label })), links: [{ from: 'root', to: 'stem' }, { from: 'stem', to: 'leaf' }, { from: 'leaf', to: 'bud' }] };
+    const g = { id: 'g1', type: 'graphic', title: 'Made-up chain', purpose: 'know', diagram: chain } as unknown as StudyItem;
+    expect(find(analyseCourseHealth(course([g, mcq('q1', 'A?')])), 'figure-unasked')).toMatchObject({ severity: 'warning', items: ['g1'] });
+    expect(find(analyseCourseHealth(course([g, mcq('q1', 'A?', { on_figure: 'g1' })])), 'figure-unasked')).toBeUndefined();
+    const picture = { ...g, purpose: 'picture' } as unknown as StudyItem;
+    expect(find(analyseCourseHealth(course([picture, mcq('q1', 'A?')])), 'figure-unasked')).toBeUndefined();
+  });
+
   it('reports a clean course as clean', () => {
     const h = analyseCourseHealth(course([mcq('q1', 'A?'), mcq('q2', 'B?')]));
     expect(h.findings).toHaveLength(0);
@@ -498,6 +520,12 @@ describe('a diagram marked as something to know', () => {
   it('is not when a question names it, or shares its tag', () => {
     expect(found(lecture({}, { front: 'What does xylem carry?' }))).toBeUndefined();
     expect(found(lecture({ title: 'The whole of the long route water takes', tags: ['transport'] }, { tags: ['transport'] }))).toBeUndefined();
+  });
+
+  it('is not when the app asks on it itself, or a question is set on it', () => {
+    const what_if = { kind: 'flow', parts: [{ id: 'r', label: 'Root' }, { id: 'x', label: 'Xylem' }, { id: 'l', label: 'Leaf' }], links: [{ from: 'r', to: 'x', label: 'draws water in' }, { from: 'x', to: 'l', label: 'carries water up' }], what_ifs: [{ ask: 'What if the xylem is blocked?', breaks: ['x'], then: 'The leaf wilts.' }, { ask: 'What if the root dies?', breaks: ['r'], then: 'No water enters.' }] };
+    expect(found(lecture({ tags: ['transport'], diagram: what_if }))).toBeUndefined();
+    expect(found(lecture({ tags: ['transport'] }, { type: 'mcq', question: 'Which way?', options: ['Up', 'Down'], correct_index: 0, on_figure: 'g1' }))).toBeUndefined();
   });
 
   it('is judged by its tag when it has one', () => {

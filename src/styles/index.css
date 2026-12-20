@@ -89,6 +89,13 @@
   th {
     overflow-wrap: normal;
   }
+  /* A figure's part names sit in flex rows that shrink them: under `anywhere`
+     "Pons" broke to "Pon / s" and "chemoreceptors" to "chemorecepto / rs"
+     (Push a part, Respiration, 2026-12-17). `break-word` still breaks a
+     name too long for the whole line, but never lets the row squeeze a word. */
+  [data-diagram] {
+    overflow-wrap: break-word;
+  }
   /* Controls set in the page's own face.
 
      They used to be "the app's own furniture": the system sans, while the
@@ -204,8 +211,10 @@
       text-decoration-color 120ms ease,
       opacity 120ms ease;
   }
-  .press:hover:not(:disabled) {
-    text-decoration-color: var(--color-text);
+  @media (hover: hover) and (pointer: fine) {
+    .press:hover:not(:disabled) {
+      text-decoration-color: var(--color-text);
+    }
   }
   .press:active:not(:disabled) {
     opacity: 0.6;
@@ -234,8 +243,10 @@
       transform 120ms var(--ease-out),
       opacity 120ms ease;
   }
-  .press-ink:hover:not(:disabled) {
-    opacity: 0.88;
+  @media (hover: hover) and (pointer: fine) {
+    .press-ink:hover:not(:disabled) {
+      opacity: 0.88;
+    }
   }
   .press-ink:active:not(:disabled) {
     opacity: 1;
@@ -252,13 +263,17 @@
     color: var(--color-error);
     text-decoration-color: var(--color-error);
   }
-  .press-yes:hover:not(:disabled) {
-    color: var(--color-success-hover);
-    text-decoration-color: var(--color-success-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .press-yes:hover:not(:disabled) {
+      color: var(--color-success-hover);
+      text-decoration-color: var(--color-success-hover);
+    }
   }
-  .press-no:hover:not(:disabled) {
-    color: var(--color-error-hover);
-    text-decoration-color: var(--color-error-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .press-no:hover:not(:disabled) {
+      color: var(--color-error-hover);
+      text-decoration-color: var(--color-error-hover);
+    }
   }
   /* An ink block keeps its block when it is also a verdict. */
   .press-ink.press-yes {
@@ -272,9 +287,11 @@
     color: var(--color-text-2);
     text-decoration-color: transparent;
   }
-  .press-quiet:hover:not(:disabled) {
-    color: var(--color-text);
-    text-decoration-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    .press-quiet:hover:not(:disabled) {
+      color: var(--color-text);
+      text-decoration-color: currentColor;
+    }
   }
 
   /* The cue card: the one rounded object in a sitting, a card you hold
@@ -295,6 +312,42 @@
     gap: 0.5rem;
     width: 100%;
   }
+  /* A piece: a name or value the student places, orders or picks inside a
+     figure (fill a table, rebuild a figure, put things in order). Soft keys
+     like the cue card's verdicts, at least 44px each way on every device, so
+     a one-letter name like "C" is as easy to hit with a thumb as a long one
+     (phone check, 2026-12-11: they were underlined words, the smallest a
+     letter wide). Held, it takes the accent, so what the next tap places is
+     plain. */
+  .piece {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.45em 0.9em;
+    border-radius: 12px;
+    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+    font-family: var(--font-display);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-text);
+    text-align: center;
+    transition:
+      background-color 120ms ease,
+      box-shadow 120ms ease,
+      opacity 120ms ease;
+  }
+  .piece:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-text) 11%, transparent);
+  }
+  .piece[aria-pressed='true'] {
+    color: var(--color-accent);
+    background-color: var(--color-accent-light);
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+
   .grade {
     flex: 1 1 0;
     max-width: 8.5rem;
@@ -762,6 +815,12 @@
   @media (pointer: coarse) {
     .tap-safe {
       min-height: 44px;
+    }
+    /* Wide as well as tall: a one-letter name ("C", a column of a table)
+       was 44px tall and a letter wide (phone check, 2026-12-11). A checkbox
+       keeps its own size and takes its hit area from its label. */
+    .tap-safe:not(input) {
+      min-width: 44px;
     }
   }
 
@@ -1286,4 +1345,20 @@
   border-radius: 1px;
   background: var(--color-bg);
   border: 1.5px solid var(--color-accent);
+}
+
+/* A scene's channel in use: dashes marching the way things travel
+   (SceneView). Still under reduced motion: the arrowhead says the way. */
+@keyframes scene-march {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+.scene-march {
+  animation: scene-march 0.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-march {
+    animation: none;
+  }
 }

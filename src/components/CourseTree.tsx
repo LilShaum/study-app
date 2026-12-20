@@ -1,7 +1,7 @@
 /**
  * The drawing of a lecture as a tree, with a limb per section and its progress.
  */
-import { Fragment, memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { Fragment, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
@@ -100,27 +100,20 @@ interface CourseTreeProps {
  */
 const arrivedThisVisit = new Set<string>();
 
-/**
- * How the tree draws itself on. 'stitch': every stroke inks in at once, and
- * since a branch is many short strokes, mid-way it reads as a dashed line
- * closing up. 'outward': each stroke starts when growth from the foot of the
- * trunk reaches it, so the tree grows from the ground up and out. Both are
- * shown to the owner (2026-11-25: "that looks kinda interesting, the dashes").
- */
-const GROWTH = 'outward' as 'stitch' | 'outward';
-/** Outward growth: how long the wood takes to reach the furthest tip, and each stroke to ink in. */
-const OUTWARD_SPAN_MS = 900;
-const OUTWARD_STROKE_MS = 420;
-
 /** How the arrival brings the leaves down: with a shake of the tree, or a plain fall. */
 const ARRIVAL_FALL = 'shake' as 'shake' | 'plain';
-/** When the arrival's fall begins: after the drawing-on, or almost at once. */
-const FALL_AFTER_UNFURL_MS = GROWTH === 'outward' ? 1700 : 1250;
+/**
+ * When the arrival's fall begins: as the reveal reaches the tips (the
+ * motions overlap, as they would in life), or almost at once.
+ */
+const FALL_AFTER_UNFURL_MS = 1200;
 const FALL_AFTER_OPEN_MS = 350;
 /** How long the shiver lasts (styles/index.css, branch-shiver). */
 const SHAKE_MS = 1800;
-/** How long the drawing-on lasts, wood then leaves (styles/index.css, tree-grow). */
-const UNFURL_MS = GROWTH === 'outward' ? 2100 : 1400;
+/** Past the furthest point a path starts from, in drawing units: about a leaf's length. */
+const REVEAL_SPARE = 14;
+/** How long the arrival's reveal lasts, from the foot to the furthest tip. */
+const UNFURL_MS = 1500;
 
 /** A small stable hash, to give each moving leaf its own path and timing. */
 function leafHash(s: string): number {
@@ -241,11 +234,8 @@ function limbWithVein(
   animate: boolean,
   pointable: boolean,
   motion?: Motion,
-  growDelay?: Record<string, string>,
 ) {
   const paint = paintLimb(limb, held, animate, pointable);
-  // Growing outward: no bud of its own, so the drawing-on's timing for where it is.
-  if (!motion && growDelay) motion = { className: '', style: growDelay };
   const className = motion?.className ? `${paint.className} ${motion.className}` : paint.className;
   if (!limb.vein) return <path key={key} {...paint} className={className} style={motion?.style} />;
   return (
@@ -271,20 +261,17 @@ export const LimbPaths = memo(function LimbPaths({
   animate,
   pointable,
   grow,
-  growDelays,
 }: {
   limbs: Limb[];
   held: boolean;
   animate: boolean;
   pointable: boolean;
   grow?: Map<string, Motion>;
-  /** Growing outward: each path's own start in the drawing-on (CourseTree GROWTH). */
-  growDelays?: Map<Limb, Record<string, string>>;
 }) {
   return (
     <>
       {limbs.map((limb, i) =>
-        limbWithVein(limb, i, held, animate, pointable, limb.leafKey ? grow?.get(limb.leafKey) : undefined, growDelays?.get(limb)),
+        limbWithVein(limb, i, held, animate, pointable, limb.leafKey ? grow?.get(limb.leafKey) : undefined),
       )}
     </>
   );
@@ -745,12 +732,47 @@ export function CourseTree({
    * just drawn itself.
    */
   const [falls, setFalls] = useState<{ sid: string; at: number; leaves: Falling[] }[]>(() =>
-    arrival && arrival.fresh.length && !arrival.still && !arrival.unfurl
+    arrival && arrival.fresh.length && !arrival.still
       ? [{ sid: 'arrival', at: 0, leaves: fallingFor(arrival.fresh, arrival.startAt) }]
       : [],
   );
   const [unfurling, setUnfurling] = useState(() => !!arrival?.unfurl);
   const [shaking, setShaking] = useState(false);
+  /*
+   * The arrival: the tree, drawn once, shown by a circle growing from the
+   * foot of the trunk out to the furthest tip, so it grows from the ground
+   * up and out. One clip on one picture, which the graphics card plays on
+   * its own: drawing each of a big lecture's ~3,600 paths on with its own
+   * animation froze a PC for over a second (Respiration, 2026-12-17).
+   * Measured at the size it is shown, so a small tree on a phone and a big
+   * one on a PC take the same time.
+   */
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!unfurling || !svg || !layers.foot || typeof svg.animate !== 'function') return;
+    const { width, height } = svg.getBoundingClientRect();
+    const scale = width / (tree.width + pad * 2);
+    const [footX, footY] = layers.foot;
+    const fx = (footX + pad) * scale;
+    const fy = (footY - top) * scale;
+    // Out to the furthest leaf, with a leaf's length to spare, not to the
+    // empty corners: the growth should take the whole time to reach the tips.
+    let reach = 0;
+    for (const l of tree.limbs) {
+      const p = startOf(l.d);
+      if (p) reach = Math.max(reach, Math.hypot(p[0] - footX, p[1] - footY));
+    }
+    const far = reach > 0 ? (reach + REVEAL_SPARE) * scale : Math.hypot(width, height);
+    const at = `at ${Math.round(fx)}px ${Math.round(fy)}px`;
+    const reveal = svg.animate([{ clipPath: `circle(0px ${at})` }, { clipPath: `circle(${Math.ceil(far)}px ${at})` }], {
+      duration: UNFURL_MS,
+      easing: 'cubic-bezier(0.25, 0.55, 0.35, 1)',
+      fill: 'backwards',
+    });
+    return () => reveal.cancel();
+    // Once, as the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!arrival) return;
@@ -767,7 +789,6 @@ export function CourseTree({
               setShaking(true);
               timers.push(window.setTimeout(() => setShaking(false), SHAKE_MS));
             }
-            if (arrival.unfurl) setFalls([{ sid: 'arrival', at: Date.now(), leaves: fallingFor(arrival.fresh, 0) }]);
             timers.push(window.setTimeout(() => setFalls([]), FALL_LASTS_MS + 600));
           }, arrival.startAt),
         );
@@ -816,34 +837,7 @@ export function CourseTree({
   }
   /** What buds in the foliage: a sitting's new leaves, or the end of a session's regrowth. */
   const grow = growOnly ? buds : motion.grow;
-  const drawOn = animate || unfurling;
-  /*
-   * Growing outward: each path starts when growth from the foot of the
-   * trunk would reach it, wood first and its leaves just after.
-   */
-  const growDelays = useMemo(() => {
-    if (GROWTH !== 'outward' || !layers.foot) return undefined;
-    const [fx, fy] = layers.foot;
-    const out = new Map<Limb, Record<string, string>>();
-    const reach = (l: Limb) => {
-      const p = startOf(l.d);
-      return p ? Math.hypot(p[0] - fx, p[1] - fy) : 0;
-    };
-    const all = tree.limbs.filter((l) => !l.fallen && !l.ghost);
-    const far = Math.max(1, ...all.map(reach));
-    for (const l of all) {
-      const at = (reach(l) / far) * OUTWARD_SPAN_MS;
-      out.set(
-        l,
-        l.solid
-          ? { animationDelay: `${Math.round(at + 350)}ms`, animationDuration: '600ms' }
-          : { animationDelay: `${Math.round(at)}ms`, animationDuration: `${OUTWARD_STROKE_MS}ms` },
-      );
-    }
-    return out;
-  }, [layers.foot, tree]);
-  /** The per-path timing, only while the arrival draws the tree on (the end of a session keeps its own). */
-  const outward = unfurling && !animate ? growDelays : undefined;
+  const drawOn = animate;
   const lifted = active && !drawOn && !(grewFrom && spotlight) ? active : null;
 
   const swing = (id: string): CSSProperties | undefined => {
@@ -1168,19 +1162,19 @@ export function CourseTree({
       {/* Wood first, then foliage, so a canopy hides the branches behind it. */}
       <g>
         {layers.structural.map((limb, i) => (
-          <path key={`s${i}`} {...paintLimb(limb, false, drawOn, false)} style={outward?.get(limb)} />
+          <path key={`s${i}`} {...paintLimb(limb, false, drawOn, false)} />
         ))}
         {[...layers.wood].map(([id, limbs]) => (
           <g key={id} data-sid={id} data-held={id === active || undefined} data-dim={dim(id) || undefined} data-back={stepsBack(id) || undefined} className={limbSet} style={swing(id)}>
-            <LimbPaths limbs={limbs} held={id === active} animate={drawOn} pointable={interactive} growDelays={outward} />
+            <LimbPaths limbs={limbs} held={id === active} animate={drawOn} pointable={interactive} />
           </g>
         ))}
       </g>
       <g>
-        {layers.structuralFoliage.map((limb, i) => limbWithVein(limb, `sf${i}`, false, drawOn, false, undefined, outward?.get(limb)))}
+        {layers.structuralFoliage.map((limb, i) => limbWithVein(limb, `sf${i}`, false, drawOn, false))}
         {[...layers.foliage].map(([id, limbs]) => (
           <g key={id} data-sid={id} data-held={id === active || undefined} data-dim={dim(id) || undefined} data-back={stepsBack(id) || undefined} className={limbSet} style={swing(id)}>
-            <LimbPaths limbs={limbs} held={id === active} animate={drawOn} pointable={false} grow={grow} growDelays={outward} />
+            <LimbPaths limbs={limbs} held={id === active} animate={drawOn} pointable={false} grow={grow} />
           </g>
         ))}
       </g>

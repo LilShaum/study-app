@@ -68,5 +68,12 @@ no extra design. B fixes the part that is not growing.
   lecture, a failed half-write.
 - A security review (auth and data).
 
-It changes the live database, so it waits for the owner's yes (asked
-2026-12-17).
+**Built 2026-12-17**, after the owner picked A on the card. Two changes to
+the design while building: the row for what is not a lecture's (layout,
+the plan's total) is a row in the new table with an empty lecture id, not
+the old `user_state` row, so the old row is never written and stays whole
+as the backup for an older app; and the save time is stamped by the
+server (a trigger), so devices with clocks apart see each other's saves.
+A safety copy of `user_state` was taken first
+(`user_state_backup_2026_12_17`, no access through the API). Not yet in
+the rows: the full answer log (lib/data/answerLog), which is next.

@@ -900,7 +900,8 @@ note, and try each what-if. So write no coordinates, sizes or colours
                   "affects"?: [part ids that stop working], "then": what follows, as the slides say }] }
 { "kind": "cycle", "parts": [...in order around the cycle], "links"?: [labels for steps], "what_ifs"? }
 { "kind": "compare",    // 2 to 4 things on the same rows
-  "columns": [{ "label" }], "rows": [{ "label", "values": [one per column] }] }
+  "columns": [{ "label" }], "rows": [{ "label", "values": [one per column] }],
+  "axis"?: the row label the other rows are read against, or what the columns are in order of }
 { "kind": "curve",      // an area under a normal or t curve; the student drags the cut
   "dist": "normal" | "t", "mean"?, "sd"? (normal; leave out for Z), "df"? (t),
   "shade": "left" | "right" | "between" | "outside", "at": cut or [low, high] in the variable's units,
@@ -921,14 +922,15 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "outcomes"?: [{ "when": condition, "text": what the slides say follows }],
   "compare"?: true,                          // offer "keep this curve" to set two settings side by side
   "predict"?: { "question", "options", "answer" (the right option, written out), "set": { input id: value }, "why" } }
-{ "kind": "process",    // traces over one time axis; the student scrubs along it
-  "time": { "from", "to", "unit", "ticks"? },
+{ "kind": "process",    // traces over one axis, time or a distance along something; the student scrubs along it
+  "time": { "from", "to", "unit" (seconds, or the axis's name when it is not time: "distance along the gill"), "ticks"? },
   "traces": [{ "id", "label", "unit"?, "min", "max", "points": [[t, value], …] }],   // 1 to 4
   "phases"?: [{ "name", "short"? (a few letters for the axis), "from", "to", "note"? (what happens, from the slides) }],
   "variants"?: [{ "id", "label", "note", "traces"?: { trace id: points }, "phases"? }],  // a changed case
+  "base_label"? (the unchanged case's name, when "Normal" is wrong: "Countercurrent flow"),
   "start"? }
 { "kind": "mechanism",  // curved arrows, step by step; the student pushes them and is marked
-  "atoms": [{ "id", "el" (H C N O F S P Cl Br I), "at": [x, y] (in bond lengths, y down), "charge"? }],
+  "atoms": [{ "id", "el" (H C N O F S P Cl Br I), "charge"? }],   // the app lays the molecules out
   "bonds": [{ "a", "b", "order"? 1 | 2 | 3 }],
   "steps": [{ "arrows": [{ "from": an atom id (its lone pair) or a bond "A-B",
                            "to": an atom id }], "note": what happens in this step, from the slides }] }
@@ -953,6 +955,18 @@ floor ceil sin cos tan atan atan2 rad deg clamp normpdf normcdf normq tpdf
 tcdf tq choose binom(k,n,p) pois(k,λ) fact sum(k, from, to, body)`. A
 condition is a formula that is true when not 0. Anything the app cannot
 read is left out of the figure, so use only these.
+
+**Tables of amounts.** When a table of measured or stated values (sizes,
+speeds, distances, temperatures, times) is one the lecture turns on, and
+lectures often keep their numbers in one, write each cell as an amount: one
+number or range ("13–20", "5.2", "1.5×10⁸") and the row's one unit, the
+same unit down the whole row, with any extra detail in brackets after it
+("650 K (100 K at night)"). The app reads these, puts them on a scale and
+asks the student to order them, so a cell in words ("very fast") or a row
+in mixed units is left as text. Set `axis` only when the slides read the
+table that way: the row the others depend on ("Diameter", when speed is
+shown to grow with it), or what the columns are in order of ("Distance from
+the Sun"). Without `axis` the app claims no pattern.
 
 **When a figure is interactive.** Make a `model`, `process`, a `flow` with
 what-ifs or a `curve` only when all three hold; otherwise draw it still, or
@@ -980,25 +994,32 @@ one has a stated result, is a `flow` with what-ifs.
   happen before `set` shows it, with the misconceptions as wrong options.
 - **Process**: points are the shape the slides draw, from their axes
   (enough points that the shape reads, rarely more than 20 a trace); one
-  trace per measure the slides read together. A variant is a case the
+  trace per measure the slides read together. A shape drawn with no numbers
+  on its axis (a spike train, a sketched response) is still drawn, not
+  invented: give it `min` 0, `max` 1, a label that says it is relative
+  ("Firing rate (relative)"), and points that follow the drawing, a dense
+  run of spikes high and none at zero. A variant is a case the
   slides contrast (a channel blocked, a valve leaking, a catalyst added),
   with its own points and a note saying what changed and why.
 - **Mechanism** wherever the slides draw curved arrows: one per mechanism
-  the lecture teaches, every atom drawn (hydrogens too, on the atoms that
-  react), formal charges as the slides show them; the app counts lone
-  pairs from them. Each step's arrows happen together. An arrow from a bond
+  the lecture teaches: every atom but hydrogen, and a hydrogen only where
+  an arrow moves it or a bond to it forms or breaks; formal charges as the
+  slides show them. The app adds the other hydrogens and the lone pairs
+  from each atom's bonds and charge, as a skeletal drawing does. Each step's arrows happen together. An arrow from a bond
   to one of its own atoms leaves the pair there (a leaving group); from a
   bond to a third atom, the bond's first-named atom forms the new bond
   (write the alkene's carbon that bonds first: "C2-C1"). The app runs
   every step: a step that breaks chemistry (five bonds to carbon, a lone
   pair that is not there) makes the whole mechanism a still picture, so
-  check each step's electron count. Place atoms on a small grid, a bond
-  length apart, laid out as the slides draw them.
+  check each step's electron count. The app lays the atoms out.
 
 - **Parts in teaching order.** The student steps through them in the order
   written, so list them the way the teacher would walk the figure: the
   pathway's direction, the cycle's turn. At most 16 parts; a figure with
-  more is several diagrams or a `where`.
+  more is several diagrams or a `where`. It is read down a phone, so keep
+  one main chain with at most three parts side by side: a factor that only
+  changes one step is that part's `note` or a what-if, not another start
+  with a line across the figure.
 - **Every part the slides name, and only those.** A part's `note` says what
   it does in this figure, from the slides. Labels are the slides' own terms.
 - **A test or procedure ends in what its result means.** The inference is
@@ -1033,7 +1054,7 @@ one has a stated result, is a `flow` with what-ifs.
   cut): the app computes the area as the cut moves, so give the cut and the
   side the slides use, and let the `why` speak of that shaded area. Any
   other curve the slides give a formula for is a `model`; one they only
-  draw is a `process` (over time) or an `svg`.
+  draw is a `process` (along time or any one axis, its points as drawn) or an `svg`.
 - **Results** wherever a slide shows a study's results as a bar or line
   chart you can read: values as close as you can read them (the app shows
   them as "about" unless `exact`), groups as the legend names them, the
@@ -1069,7 +1090,7 @@ in, a mechanism's arrows to push,
 a chain a `joins` entry names, a study's predicted pattern and the account
 its results support), so give these where the slides state them. From the
 figure alone it also has the student put a pathway's names back in place
-and sketch a graph's line or a study's results before seeing them, so a
+and sketch a graph's line before seeing it, so a
 figure's parts, links and data are what the slides show, not a summary.
 When the slides name stages or periods on a time course, give them as
 `phases`. These do not replace the figure's own items: a figure marked
@@ -1080,7 +1101,10 @@ with `on_figure`.
 draw honestly. Use `currentColor` for every stroke and text fill (the app has
 a dark mode), `fill="none"` for interiors, a literal colour only when the
 colour is the information, a `viewBox` and no `width` or `height`. No
-`<script>`, `on*` attributes or external images: they are stripped.
+`<script>`, `on*` attributes or external images: they are stripped. It is
+shown at most 320 points high and 360 wide on a phone, so draw one picture,
+about as wide as tall, in a `viewBox` about 360 wide with text at 14 or
+more: three graphs stacked in one shrank their words to 5 points.
 
 <!-- end kind -->
 ## Quality bar

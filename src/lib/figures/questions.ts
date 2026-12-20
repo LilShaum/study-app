@@ -1,8 +1,14 @@
 import type { GraphicItem, McqItem } from '@/schema/course';
+import { stallLink, stallQuestion } from './stall';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
-import { canRebuild, rebuildBlanks, sketchProcess, sketchResults } from './modes';
+import { canRebuild, rebuildBlanks, sketchProcess } from './modes';
+import { statedPeriod, wordsAbout } from './reading';
+import { canTrace, traceCut, traceQuestion } from './trace';
+import { pushQuestion } from './signs';
 import { asDecisionTree } from '@/lib/lecture/diagram';
+import { lower } from './amounts';
+import { askText, sceneAsks, type SceneAsk } from './scene';
 
 /**
  * Questions asked ON a figure, made by the app from the figure itself
@@ -34,8 +40,16 @@ export type FigureAsk =
   | { kind: 'account' }
   /** A pathway with its parts' names lifted off, to put back (lib/figures/modes). */
   | { kind: 'rebuild'; blanks: string[] }
-  /** A graph over time or a study's bars, hidden, to sketch before the real ones are drawn (lib/figures/modes). */
+  /** A graph over time, hidden, to sketch before the real one is drawn (lib/figures/modes). */
   | { kind: 'sketch'; at: number }
+  /** A pathway with one part cut: which starts still get through, said, then sent (lib/figures/trace). */
+  | { kind: 'trace'; cut: string[] }
+  /** A regulation figure pushed at one part: say which way each asked part goes, then watch the change spread (lib/figures/signs). */
+  | { kind: 'push'; from: string; dir: 1 | -1; ask: string[]; whatIf?: number }
+  /** A chain or ring of steps with one blocked: tap where it gets stuck, then watch it run to the block (lib/figures/stall). */
+  | { kind: 'stall'; link: string }
+  /** A scene: tap where a thing goes, or block an agent and say which steps still go (lib/figures/scene). */
+  | { kind: 'scene'; scene: SceneAsk }
   /** A question the generator wrote about a figure (`on_figure`): the figure shown as it is. */
   | { kind: 'shown' };
 
@@ -45,6 +59,15 @@ export type FigureMcq = McqItem & {
 };
 
 export const isFigureMcq = (item: unknown): item is FigureMcq => !!item && typeof item === 'object' && 'figure' in item && (item as { type?: unknown }).type === 'mcq';
+
+/** What is done on the figure itself rather than picked from options: drawn, placed, filled, ordered, traced, pushed. */
+const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'sketch', 'trace', 'push', 'stall', 'scene'];
+
+/**
+ * A task done on a figure, not a multiple-choice question: its own kind
+ * wherever cards are chosen by kind, so ticking Multiple choice gets choices only.
+ */
+export const isFigureTask = (item: unknown): item is FigureMcq => isFigureMcq(item) && FIGURE_TASKS.includes(item.figure.ask.kind);
 
 /** The study a figure reports, as its `study:` tag names it. */
 export function studyOf(g: { tags?: string[] }): string | undefined {
@@ -115,12 +138,25 @@ function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
     if (opts) out.push({ ...base(g, diagram, { kind: 'predict' }, 'predict'), question: p.question, ...opts, ...(p.why ? { explanation: p.why } : {}) });
   }
 
+  // Which way a change goes is what a regulation figure is drawn to teach, so it comes first.
+  const pushed = diagram.kind === 'flow' || diagram.kind === 'cycle' ? pushQuestion(diagram) : null;
+  if (pushed && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
+    // The lecture's own what-if when the push is one; otherwise the part, as the slide names it.
+    const said = pushed.whatIf != null ? diagram.what_ifs[pushed.whatIf]?.ask.trim() : undefined;
+    const start = lower(diagram.parts.find((p) => p.id === pushed.from)?.label ?? pushed.from);
+    const question = said ? `${said.replace(/([^?.])$/, '$1?')} Say which way each goes.` : `If ${start} ${pushed.dir > 0 ? 'rises' : 'falls'}, which way does each go?`;
+    const ask: FigureAsk = { kind: 'push', from: pushed.from, dir: pushed.dir, ask: pushed.ask, ...(pushed.whatIf != null ? { whatIf: pushed.whatIf } : {}) };
+    out.push({ ...base(g, diagram, ask, 'push'), question, options: ['Right', 'Not right'], correct_index: 0 });
+  }
+
   if ((diagram.kind === 'flow' || diagram.kind === 'cycle') && diagram.what_ifs.length >= 2) {
     // Each what-if asked with the others' consequences as the wrong options:
     // the lecture's own contrasts (Broca's against Wernicke's) are the misconceptions.
     // Two at most: each shares its options with the others, so a third is
     // answered by elimination, not understanding (fresh-eyes review, 2026-12-04).
     diagram.what_ifs.slice(0, 2).forEach((w, i) => {
+      // A what-if the push already asks, change by change, is not asked again in words.
+      if (pushed?.whatIf === i) return;
       const opts = withAnswer(w.then, diagram.what_ifs.filter((_, j) => j !== i).map((x) => x.then));
       if (!opts) return;
       const ask = w.ask.replace(/^\s*what if\s+/i, 'If ').replace(/\?\s*$/, '');
@@ -128,9 +164,22 @@ function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
     });
   }
 
+  if (diagram.kind === 'flow' && canTrace(diagram)) {
+    // The cut that splits the starts: the lesion an exam asks about. Done on the figure, said then sent;
+    // the options only let every mode treat it as a question.
+    const t = traceCut(diagram)!;
+    out.push({ ...base(g, diagram, { kind: 'trace', cut: t.cut }, 'trace'), question: traceQuestion(diagram, t.cut), options: ['Right', 'Not right'], correct_index: 0 });
+  }
+
   if ((diagram.kind === 'flow' || diagram.kind === 'cycle') && !asDecisionTree(diagram) && canRebuild(diagram)) {
     // Done on the figure, not chosen: the options only let every mode treat it as a question.
     out.push({ ...base(g, diagram, { kind: 'rebuild', blanks: rebuildBlanks(diagram) }, 'rebuild'), question: 'Put the names back in place.', options: ['Right', 'Not right'], correct_index: 0 });
+  }
+
+  if (diagram.kind === 'flow' || diagram.kind === 'cycle') {
+    // A plain chain or ring: block the step that moves it on, and say where it sticks.
+    const blocked = stallLink(diagram);
+    if (blocked) out.push({ ...base(g, diagram, { kind: 'stall', link: blocked.id }, 'stall'), question: stallQuestion(diagram, blocked), options: ['Right', 'Not right'], correct_index: 0 });
   }
 
   if (diagram.kind === 'process') {
@@ -155,14 +204,27 @@ function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
   }
 
   if (diagram.kind === 'process') {
-    sketchProcess(diagram).forEach((plan, at) =>
-      out.push({ ...base(g, diagram, { kind: 'sketch', at }, `sketch-${at}`), question: `Sketch “${plan.name}” over time, then see the real line.`, options: ['Right', 'Not right'], correct_index: 0 }),
-    );
+    // A line its words call a repeating wave is not sketched either, even when
+    // the plot shows less than one cycle, where the shape alone cannot tell
+    // (lib/figures/modes, on waves). `at` stays the plan's own index.
+    const words = [g.caption, g.why].filter(Boolean).join(' ');
+    const labels = diagram.traces.map((t) => t.label);
+    sketchProcess(diagram).forEach((plan, at) => {
+      if (plan.name && statedPeriod(wordsAbout(words, plan.name, labels), diagram.time.unit) != null) return;
+      out.push({ ...base(g, diagram, { kind: 'sketch', at }, `sketch-${at}`), question: `Sketch “${plan.name}” over time, then see the real line.`, options: ['Right', 'Not right'], correct_index: 0 });
+    });
   }
 
   // A comparison table gets no questions of its own: asking one cell back is
   // memorising a grid (owner, 2026-12-12). Questions the generator writes on it
   // (`on_figure`) ask what a difference means.
+
+  if (diagram.kind === 'scene') {
+    // Tapped on the figure, not chosen: the options only let every mode treat it as a question.
+    sceneAsks(diagram).forEach((a, i) => {
+      out.push({ ...base(g, diagram, { kind: 'scene', scene: a }, `scene-${a.mode}-${i}`), ...(a.mode === 'block' ? { difficulty: 'hard' as const } : {}), question: askText(diagram, a), options: ['Right', 'Not right'], correct_index: 0 });
+    });
+  }
 
   if (diagram.kind === 'mechanism') {
     // Drawn, not chosen: the options are only there so every mode can treat it as a question.
@@ -175,13 +237,10 @@ function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
     if (p) {
       const opts = withAnswer(p.answer, p.options.filter((o) => o !== p.answer));
       if (opts) out.push({ ...base(g, diagram, { kind: 'pattern' }, 'pattern'), question: p.question, ...opts, ...(p.why ? { explanation: p.why } : {}) });
-    } else {
-      // No prediction written: the student sets the results themselves, which asks the same and more.
-      sketchResults(diagram).forEach((plan, at) => {
-        const question = plan.shape === 'line' ? `Sketch “${plan.name}” from ${diagram.conditions[0]} to ${diagram.conditions[diagram.conditions.length - 1]}, then see the real line.` : 'Set the bars as you expect the results, then see the real ones.';
-        out.push({ ...base(g, diagram, { kind: 'sketch', at }, `sketch-${at}`), question, options: ['Right', 'Not right'], correct_index: 0 });
-      });
     }
+    // No prediction written: no question. Setting a study's bars or dots by guess was tried and
+    // dropped (owner, 2026-12-11: "genuinely sucked"): it scores how close a guessed number lands,
+    // which is not what a study is taught for. Its finding and its accounts are what get asked.
     // Reading the data against the models: what the study guide calls a study's implications.
     const fit = supportedAccount(diagram);
     if (fit) {
@@ -215,6 +274,17 @@ export function withItsFigure<T extends { type: string; id: string; on_figure?: 
 }
 
 /** Every drawn figure in a course, by id, for `withItsFigure`. */
+/**
+ * The questions the app asks on figures that the student set aside one by
+ * one (schema: asks_aside), by question id: out of every session and test,
+ * the figure and its other questions staying in.
+ */
+export function asksAside(course: { sections: { items: { type: string }[] }[] }): Set<string> {
+  const out = new Set<string>();
+  for (const s of course.sections) for (const i of s.items) if (i.type === 'graphic') for (const id of Object.keys((i as GraphicItem).asks_aside ?? {})) out.add(id);
+  return out;
+}
+
 export function graphicsOf(course: { sections: { items: { type: string }[] }[] }): Map<string, GraphicItem> {
   const out = new Map<string, GraphicItem>();
   for (const s of course.sections) for (const i of s.items) if (i.type === 'graphic') out.set((i as GraphicItem).id, i as GraphicItem);

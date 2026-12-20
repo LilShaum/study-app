@@ -10,6 +10,44 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-18 — what the figure step's first real run showed
+
+- What changed: the figure prompt now says the fields every figure carries
+  in the form the app reads (`difficulty` as a word, `source_page` and
+  `where` as "Part 2, slide 14", never the PDF page). In `generator.md`'s
+  figure rules: a `flow` is read down a phone, one main chain with at most
+  three parts side by side; an `svg` is one picture about as wide as tall,
+  text at 14 or more in a `viewBox` about 360 wide. `figures.md`: an agent
+  needs only the slides naming it doing a step (an enzyme that catalyses
+  it), not a stated "without it"; a place `in` another is joined to it
+  without a path. After a second run: a `process` may run along any one
+  axis, not only time (PO₂ along a gill), with `base_label` naming the
+  unchanged case, and a curve the slides only draw is a `process` with its
+  points as drawn.
+- Goal: a reply that imports, and figures a student can read on a phone.
+- Why: the first run on Respiration (Opus 5.5, the slides attached) gave
+  `difficulty: 2` and `source_page: "17"`, so Add to lecture refused the
+  whole reply; drew the three flow-pattern graphs stacked in one `svg`
+  (text shrank to 5 points); and a breathing chain with five starts side
+  by side that ran off the phone. The prompt quoted the generator's
+  `graphic` rules, which point to fields defined elsewhere.
+- What it replaced: nothing; these are additions.
+
+## 2026-12-18 — the figure pass (a new prompt, `prompts/figures.md`)
+
+- What changed: a second, short prompt, handed out from Add to lecture →
+  Figures after a lecture is made. It quotes its own two sections (which
+  figures to draw; how to write a `scene`, the moving figure) and the
+  generator's `graphic` rules. `generator.md` itself is unchanged for now.
+- Goal: the few figures a lecture rests on drawn properly, with the AI's
+  whole effort on them, instead of squeezed in among the cards and coming
+  out as "see slide N" (owner 2026-12-14; option C, 2026-12-17).
+- Why not move the figure rules out of `generator.md` yet: the pass has
+  not been run on a real lecture. Once a run shows it draws better
+  figures than the lecture prompt does, the lecture prompt's drawing rules
+  move here (docs/proposals/figure-scenes.md §4) and it only notes where
+  figures are.
+- Replaced: nothing.
 ## 2026-12-17 — the plan goes into the file; hard is built, not labelled
 
 - Goal: the owner's Dec 14 and Dec 17 asks for big changes to how the
