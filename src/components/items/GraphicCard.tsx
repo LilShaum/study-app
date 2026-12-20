@@ -1,3 +1,4 @@
+import { HandDrawnFigure } from './HandDrawnFigure';
 import { useMemo } from 'react';
 import type { GraphicItem } from '@/schema/course';
 import { prepareSvg } from '@/lib/lecture/prepareSvg';
@@ -103,12 +104,7 @@ export function GraphicCard({
           <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} focus={diagram.kind === 'results' ? { study: studyOf(item) } : undefined} />
         </div>
       ) : svg ? (
-        <div
-          role="img"
-          aria-label={item.alt_text || item.title}
-          className="figure-svg mt-3 flex items-center justify-center text-text [&_svg]:max-h-80 [&_svg]:max-w-full"
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
+        <div className="mt-3"><HandDrawnFigure svg={svg} label={item.alt_text || item.title} className="figure-svg flex items-center justify-center text-text [&_svg]:max-h-80 [&_svg]:max-w-full" /></div>
       ) : null}
 
       {item.caption && <div className="mt-2 text-sm text-text-2">{item.caption}</div>}

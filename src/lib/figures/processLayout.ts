@@ -138,7 +138,7 @@ export function wrap(text: string, n: number): string[] {
  * figure step's run, 12-18), where "through time" would be wrong.
  */
 export function dragLabel(unit: string | undefined): string {
-  const u = (unit ?? '').trim();
-  if (!u || /^(ms|s|sec|secs|seconds?|min|mins|minutes?|h|hr|hrs|hours?|days?|weeks?|months?|years?|yr|ka|ma|ga|myr|million years|generations?|beats?|cycles?)$/i.test(u)) return 'Drag through time';
-  return 'Drag along the axis';
+  // Time unless the axis names a place or length: "billion" (years ago) and
+  // "ms" are both time, and only an axis along something is not (12-20).
+  return /\b(distance|along|position|length|depth|height|width|mm|cm|m|km|µm|um|nm)\b/i.test(unit ?? '') ? 'Drag along the axis' : 'Drag through time';
 }
