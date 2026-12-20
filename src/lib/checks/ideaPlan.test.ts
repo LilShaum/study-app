@@ -105,7 +105,7 @@ describe('the lecture against its own plan', () => {
     expect(o.planned).toBe(false);
     expect(o.unplanned).toEqual([]);
     expect(o.hardOnePlace).toEqual([]);
-    expect(o.termAhead).toEqual([{ item: 'm1', term: 'countercurrent exchange' }]);
+    expect(o.termAhead).toMatchObject([{ item: 'm1', term: 'countercurrent exchange', section: 1, taught: 2 }]);
   });
 
   it('does not count a term the lecture already defined earlier, or a short alias matching an everyday word', () => {

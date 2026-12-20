@@ -336,7 +336,7 @@ Fix turns into multiple choice, terms never defined, sections that only test rec
 sections with far fewer or far more items for their slides than the
 rest of the lecture (`lib/checks/sectionDensity.ts`), and questions that name a term
 the lecture only defines in a later section, so Learn asks them before the term is
-read (`asked-before-taught`, `lib/checks/askedBeforeTaught.ts`, 2026-12-20: the owner's
+read (`asks-ahead`, matched by `lib/checks/askedBeforeTaught.ts`, 2026-12-20: the owner's
 Respiration example; minor, since only whoever made the file can move them; the same
 rule in `scripts/audit-course.mjs`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
@@ -531,7 +531,7 @@ in all, the first struck hardest. A class whose exams are all behind it
 suggests nothing; on an exam's own day it still counts.
 It replaced one Start over every lecture and a row per lecture with a
 share of the daily time, which shrank as the library grew.
-Since option D (2026-12-17, grading report reworks 1 and 3): on a phone
+Since option D (designed 2026-12-17, picked and merged 2026-12-20, PR 81; grading report reworks 1 and 3): on a phone
 the home page opens on the day's time, set large with "change" under it,
 one Start into the first suggestion, the others as quiet links after
 "Then", and "Stop whenever. What's left waits for tomorrow." Under it, one
@@ -1472,8 +1472,10 @@ project files (work-with-you-2026-12-20/goals-check.md).
 - **The library**: every class at a glance, and a few suggestions for
   what to study today, each one tap into studying (reworded 2026-12-20 to
   match the owner: classes folded, 11-16 and 11-22; a suggestion rather
-  than an all-lectures Today, 11-22; which next step the library, class
-  page and Today agree on is still his open decision, ASKS).
+  than an all-lectures Today, 11-22). Since his pick of home page D
+  (2026-12-20, PR 81, with "keep what you studied fresh first"), home opens
+  on one Start for the day and each exam says what the daily time reaches;
+  the Today entry above has the detail.
   Each class is folded under its name, with its count of lectures and what
   is due; a tap opens it, and which are open is remembered on the device.
   A search or filter shows what it found, folded or not. Lectures are
