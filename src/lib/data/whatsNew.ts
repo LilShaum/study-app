@@ -19,7 +19,6 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
-    // The day PR 62 ships: set to that day when it merges.
     date: '2026-12-21',
     items: [
       'Lectures made from now on are planned first: each card is written for one of the lecture\'s ideas, and hard questions join two slides.',
