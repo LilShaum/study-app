@@ -32,6 +32,20 @@ enforced.
 - **Enforced:** `scripts/freshness.mjs`; CLAUDE.md "The keeper"; the
   `docs/RIPPLES.md` row "Any living document"; the gatekeeper checks it.
 
+### 2026-12-20 · Rule: every change passes the gate before it merges or reaches him
+- **What happened:** six PRs merged in 25 minutes. Two each added a
+  What's new line to the same day; each passed its checks alone, and
+  together they stopped the deploy. A plan he approved ("Build it all")
+  reversed his own Dec 7 ask ("write the source quote first, then the card
+  from it") without saying so, and a draft of the asks list still asked him
+  six things he had answered that afternoon.
+- **Why:** each thread checked its own work against its own task. Nobody
+  read every change against all of his asks, the visions, the other
+  threads' work and the reasons behind what was already built.
+- **Enforced by:** CLAUDE.md "Everything passes the gate"; `docs/REVIEW.md`
+  part 3, run by the gatekeeper thread; `scripts/gate-history.mjs` (what a
+  change undoes and why it was there).
+
 ### 2026-12-20 · Rule: every ask has one path, one owner and one finish
 - **What happened:** on one call the owner met most of the ways work goes
   wrong between him and the threads: relays that dropped his words, two ask
