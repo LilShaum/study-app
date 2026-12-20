@@ -50,6 +50,10 @@ export const OPEN_MISS_BRAKE = 6;
 /** A new card's weight when its idea was got right every time (twice or more), and when it has a miss. */
 const IDEA_STRONG = 0.4;
 const IDEA_WEAK = 1.5;
+/** After a miss, at most this many of the ideas it builds on are asked about. */
+const FOUNDATIONS_PER_MISS = 2;
+/** A foundation got right, sure, within this many answers before the miss is not asked again. */
+const FOUNDATION_SECURE = 10;
 /** New cards wait until this many questions have passed since one from their slide. */
 export const SLIDE_SPACING = 6;
 /** A card missed this many times in one sitting is left for a later day, as in Learn (store/session AGAIN_MAX). */
@@ -229,6 +233,12 @@ export function pickNext(
     .sort((a, b) => (a.m.kind === b.m.kind ? 0 : a.m.kind === 'miss' ? -1 : 1) || a.m.dueAt - b.m.dueAt);
   if (ready.length) return ready[0].c;
 
+  // 1b. Missed an idea that builds on others: a question on what it builds on,
+  // in the gap before the miss comes back, so a gap underneath is found and
+  // the re-ask meets the idea on firm ground.
+  const under = foundationFor(cands, asked, marks, fresh);
+  if (under) return under;
+
   // Fresh too: a skipped card has no mark, and must not come straight back.
   const unasked = cands.filter((c) => !marks.has(c.key) && fresh(c));
   const newOnes = unasked.filter((c) => !answeredBefore(c));
@@ -348,6 +358,50 @@ export function pickNext(
   const oldest = (notParked.length ? notParked : cands.filter(fresh)).sort((a, b) => (lastAsked.get(a.key) ?? -1) - (lastAsked.get(b.key) ?? -1))[0];
   const last = asked.at(-1)?.key;
   return oldest ?? cands.find((c) => c.key !== last) ?? cands[0];
+}
+
+/**
+ * After a miss on an idea that builds on others (its plan's builds_on), one
+ * question on each of those, in the gap before the miss comes back: a miss
+ * on what rests on a foundation is often a gap in the foundation, and asking
+ * it again on its own only tests the top. Not one got right sure in the last
+ * FOUNDATION_SECURE answers before the miss (that ground was firm), nor one
+ * asked since the miss (brought back already). A card met before first, then
+ * an easier one, then the idea's core (its earliest in the teaching order).
+ */
+function foundationFor(
+  cands: readonly Candidate[],
+  asked: readonly Asked[],
+  marks: ReadonlyMap<string, SittingMark>,
+  fresh: (c: Candidate) => boolean,
+): Candidate | null {
+  const byKey = new Map(cands.map((c) => [c.key, c]));
+  const byIdea = new Map<string, Candidate[]>();
+  for (const c of cands) {
+    const k = ideaKeyOf(c);
+    byIdea.set(k, [...(byIdea.get(k) ?? []), c]);
+  }
+  const answered = asked.map((a, at) => ({ ...a, at })).filter((a) => a.got != null);
+  // The misses whose re-ask has not come yet, latest first.
+  for (const miss of answered.slice(-MISS_GAP).reverse()) {
+    if (miss.got) continue;
+    const c = byKey.get(miss.key);
+    for (const need of (c?.item._needs ?? []).slice(0, FOUNDATIONS_PER_MISS)) {
+      const idea = ideaKey(c!, need);
+      const on = byIdea.get(idea);
+      if (!on?.length) continue;
+      const keys = new Set(on.map((x) => x.key));
+      if (asked.slice(miss.at + 1).some((a) => keys.has(a.key))) continue;
+      const firm = answered.filter((a) => a.at < miss.at).slice(-FOUNDATION_SECURE).some((a) => a.got && !a.unsure && keys.has(a.key));
+      if (firm) continue;
+      const usable = on.filter((x) => fresh(x) && marks.get(x.key)?.kind !== 'missed');
+      const score = (x: Candidate) =>
+        (marks.has(x.key) ? 4 : 0) + (answeredBefore(x) ? 0 : 2) + (phaseOfItem(x.item) === 'apply' ? 1 : 0);
+      const pick = usable.sort((a, b) => score(a) - score(b) || (a.item._rank ?? Infinity) - (b.item._rank ?? Infinity))[0];
+      if (pick) return pick;
+    }
+  }
+  return null;
 }
 
 /** The slide a card is from, within its lecture, or null when the file does not say. */

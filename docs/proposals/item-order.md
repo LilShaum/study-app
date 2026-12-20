@@ -94,6 +94,13 @@ schema lands.
   - An idea got right every time (twice or more) draws less, and one with a
     miss draws more. This is his topic-aware ask: strong on a topic, its
     unseen cards need not rush in.
+- **After a miss on an idea, what it builds on comes back** (2026-12-20).
+  The quiz asks one question on each of up to two ideas it builds on in the
+  gap before the miss is re-asked, so the re-ask is the "one card that
+  builds on it"; not an idea got right, sure, in the 10 answers before.
+  Today puts one studied card on each such idea just before a due card got
+  wrong last time (at most 4 a sitting). Learn is unchanged: it taught those
+  ideas just before, in the lecture's order.
 - **Learn on old lectures** keeps the word matching, unchanged. The order audit on the
   9 real lectures gives the same numbers before and after this change.
 
@@ -102,8 +109,6 @@ schema lands.
 These wait for a real lecture made with the plan. The prompt work's proof
 run is on Respiration, old prompt against new.
 
-- After a miss on an idea, bring back what it builds on, then one card that
-  builds on it.
 - Review's due cards are still scheduled per card: holding a due card back
   a day costs points in the simulator (sim/FINDINGS.md), so being strong on
   an idea does not delay a due card. Today (2026-12-20) uses the plan where
