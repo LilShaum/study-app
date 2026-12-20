@@ -27,7 +27,7 @@ The root layout and the error screen.
 
 One component per screen (the hash route it serves is in src/router.tsx).
 
-- `AccountRoute.tsx`: The account page: the student's name, study heatmap and time studied by class.
+- `AccountRoute.tsx`: The account page: the student's name, study heatmap and time by class, how much of each class they hold now, every lecture's tree, and the quiet milestones passed.
 - `ClassRoute.tsx`: "I–III, V, part of VI": the lectures an exam covers, by their numbers on this page.
 - `CourseRoute.tsx`: The lecture page: its tree, sections, and the ways to study it.
 - `DiagramsRoute.tsx`: The diagrams page: a lecture's figures in one gallery, to flick through and read.
@@ -231,6 +231,7 @@ How far along a student is: per section and per lecture, the heatmap, classes an
 - `due.ts`: How many items are due in a section or a lecture, and the accuracy share: the one place each is worked out.
 - `heatmap.ts`: A day counts as studied from one minute.
 - `linkedTerms.ts`: One term taught in two lectures, scored once; and one question asked in two lectures, answered once.
+- `record.ts`: The student's own record, for their page (routes/AccountRoute, docs/proposals/account.md items 2 and 4): how much of each class they hold now, as the trees show it, and the quiet milestones they have passed.
 - `scored.ts`: The id a definition's typed-recall question is scored under.
 - `sectionMemory.ts`: How much of a section counts as learned, 0..1.
 - `sectionStats.ts`: Computes per-section progress (studied, got, missed, accuracy) from the stored item results.
