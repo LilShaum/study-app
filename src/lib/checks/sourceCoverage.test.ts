@@ -101,6 +101,31 @@ describe('sourceCoverage', () => {
     expect(sourceCoverage(c)).toMatchObject({ gaps: 1, where: 'Nervous Part 2, slide 4' });
   });
 
+  it('lets a slide named in a file that counts pages be taught without stretching its part', () => {
+    const fig = { id: 'g', type: 'graphic', title: 'F', where: 'Part 2, slide 2; Part 1, slide 26', source_excerpt: 'Figure: x' } as StudyItem;
+    const c = course(
+      [
+        { range: 'Part 1, pages 1–5', items: [fig, card('a', 'Part 1, page 7')] },
+        { range: 'Part 2, pages 1–4', items: [card('b', 'Part 2, page 4')] },
+      ],
+      { count: 12, unit: 'page' },
+    );
+    expect(sourceCoverage(c)).toMatchObject({ gaps: 1, where: 'Part 1, page 6' });
+  });
+
+  it('reads a part written with and without its deck\'s name as one part', () => {
+    const c = course(
+      [{ range: 'Respiration Part 1, slides 1–9', items: [card('a', 'Part 1, slide 3'), card('b', 'Part 1, slide 11')] }],
+      { count: 11 },
+    );
+    expect(sourceCoverage(c)).toMatchObject({ gaps: 1, where: 'Respiration Part 1, slide 10' });
+    const n = course(
+      [{ range: 'Nervous Part 3, slides 2–4', items: [card('a', 'Nervous Part 3, slide 5')] }],
+      { count: 5, not_taught: [{ range: 'Part 3, slide 1', why: 'title' }] },
+    );
+    expect(sourceCoverage(n)).toMatchObject({ gaps: 0 });
+  });
+
   it('reads the part through the words of a sentence', () => {
     expect(placesIn('taught again in Part 3, slide 1; also Part 1, slides 2–3').map((p) => `${p.part} ${p.n}`)).toEqual(['Part 3 1', 'Part 1 2', 'Part 1 3']);
     expect(placesIn('See Muscles Part 2, slide 4').map((p) => p.part)).toEqual(['Muscles Part 2']);

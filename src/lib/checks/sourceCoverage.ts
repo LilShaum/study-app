@@ -68,11 +68,12 @@ const UNIT = /\b(?:slides?|pages?|pp?\.)\s*((?:\d+(?:\s*(?:[–—-]|to)\s*\d+)?
  * The slides a place names, each with the numbering it belongs to: "Part 2,
  * slide 3; Part 1, slide 26" gives Part 2's 3 and Part 1's 26. `part` is the
  * label as written ("" for a number with none), `key` the same label
- * lower-cased, to match it wherever it is written.
+ * lower-cased, to match it wherever it is written, and `unit` the word it
+ * was counted in.
  */
-export function placesIn(text: string | undefined): { part: string; key: string; n: number }[] {
+export function placesIn(text: string | undefined): { part: string; key: string; n: number; unit: 'slide' | 'page' }[] {
   if (!text) return [];
-  const out: { part: string; key: string; n: number }[] = [];
+  const out: { part: string; key: string; n: number; unit: 'slide' | 'page' }[] = [];
   // "Nervous Part 2, slide 14; Part 3, slide 6": a later part with no deck
   // named is the same deck's.
   let lastDeck: string[] = [];
@@ -87,7 +88,8 @@ export function placesIn(text: string | undefined): { part: string; key: string;
       if (label && !deck.length) deck.push(...lastDeck);
       else if (label) lastDeck = deck;
       const part = label ? [...deck, `${label[2][0].toUpperCase()}${label[2].slice(1)}`, String(Number(label[3]))].join(' ') : '';
-      for (const n of pagesIn(m[0])) out.push({ part, key: part.toLowerCase(), n });
+      const unit = /^slide/i.test(m[0]) ? 'slide' : 'page';
+      for (const n of pagesIn(m[0])) out.push({ part, key: part.toLowerCase(), n, unit });
       from = m.index! + m[0].length;
     }
   }
@@ -118,6 +120,7 @@ export function sourceCoverage(course: Course): SourceCoverage | null {
   // another lecture ("lecture 4, slide 29"), not a numbering of this one.
   const uses = new Map<string, number>();
   const own = new Set<string>();
+  const alias = new Map<string, string>();
   let labelled = 0;
   let numbered = 0;
   for (const pl of places) {
@@ -143,37 +146,54 @@ export function sourceCoverage(course: Course): SourceCoverage | null {
     return { count: src.count, unit, taught: taught.size, notTaught: explained.size, missing, gaps: missing.length, where };
   }
 
+  // One part written with its deck's name and without ("Respiration Part 1",
+  // "Part 1") is one part, when only one deck has that part.
+  for (const k of [...own]) {
+    if (/\s/.test(k.replace(/^(part|week|lecture|chapter|deck|file) /, ''))) continue;
+    const named = [...own].filter((o) => o !== k && o.endsWith(` ${k}`));
+    if (named.length === 1) alias.set(k, named[0]);
+  }
+  for (const k of alias.keys()) own.delete(k);
+  const keyOf = (k: string) => alias.get(k) ?? k;
+
   // Material in parts. A bare number takes its section's part when the
   // section's range names exactly one; one that cannot be placed would show
   // its slide as skipped, so the check stays out rather than guess.
   const partOf = new Map<number, string>();
   course.sections.forEach((s, i) => {
-    const keys = new Set(placesIn(s.source_range).map((p) => p.key).filter((k) => own.has(k)));
+    const keys = new Set(placesIn(s.source_range).map((p) => keyOf(p.key)).filter((k) => own.has(k)));
     if (keys.size === 1) partOf.set(i, [...keys][0]);
   });
+  // A number in another unit than the file counts in ("slide 26" in a file
+  // that counts pages) is taught, but never says how long a part runs: it
+  // would stretch the part and report pages that do not exist.
   const label = new Map<string, string>();
   const taught = new Set<string>();
+  const sized = new Set<string>();
   for (const pl of places) {
     for (const p of placesIn(pl.text)) {
-      const key = p.key || partOf.get(pl.section);
+      const key = p.key ? keyOf(p.key) : partOf.get(pl.section);
       if (!key) return null;
       if (!own.has(key) || p.n < 1 || p.n > src.count) continue;
-      if (p.key && !label.has(key)) label.set(key, p.part);
+      if (p.key && p.key === key && !label.has(key)) label.set(key, p.part);
       taught.add(`${key}#${p.n}`);
+      if (p.unit === unit) sized.add(`${key}#${p.n}`);
     }
   }
   const explained = new Set<string>();
   for (const p of skipped.flatMap((t) => placesIn(t))) {
-    if (!p.key || !own.has(p.key) || p.n < 1 || p.n > src.count) continue;
-    if (!label.has(p.key)) label.set(p.key, p.part);
-    if (!taught.has(`${p.key}#${p.n}`)) explained.add(`${p.key}#${p.n}`);
+    const key = keyOf(p.key);
+    if (!key || !own.has(key) || p.n < 1 || p.n > src.count) continue;
+    if (p.key === key && !label.has(key)) label.set(key, p.part);
+    if (!taught.has(`${key}#${p.n}`)) explained.add(`${key}#${p.n}`);
+    if (p.unit === unit) sized.add(`${key}#${p.n}`);
   }
   // The file states one count for all of it, not each part's, so a part runs
   // to the highest number anything names in it. A slide after that, at the end
   // of a part, cannot be told from the end of the deck: it is not reported
   // (the slides' own files, docs/proposals/trust.md §8, would settle it).
   const last = new Map<string, number>();
-  for (const k of [...taught, ...explained]) {
+  for (const k of sized) {
     const [key, n] = [k.slice(0, k.lastIndexOf('#')), Number(k.slice(k.lastIndexOf('#') + 1))];
     last.set(key, Math.max(last.get(key) ?? 0, n));
   }

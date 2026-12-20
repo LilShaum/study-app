@@ -369,7 +369,10 @@ before the slide numbers, with the deck's name in front when there is one
 title, names nothing. A label in only a place or two of a file of bare
 numbers is a reference to another lecture, not a part. A bare number in a
 lecture in parts takes its section's part; if one cannot be placed the check
-stays out rather than report its slide as skipped. The file gives one count
+stays out rather than report its slide as skipped. "Part 1" and "Respiration
+Part 1" are one part when only one deck has a Part 1. A number in another unit
+than the file counts in ("slide 26" in a file of pages) is taught but never
+sets how long a part runs. The file gives one count
 for all the parts, so a part runs to the highest number anything names in it,
 and a slide after that, at the very end of a part, is not reported (the
 slides' own files, docs/proposals/trust.md, would settle it). Until
