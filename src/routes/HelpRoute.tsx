@@ -187,7 +187,7 @@ const SECTIONS: HelpSection[] = [
         part to read what it does, <strong>Step through it</strong> to follow it in order, and try
         each <strong>What if</strong> to see what breaks when a part fails. Where a figure says what
         raises or lowers what, <strong>Push a part</strong> up or down and watch which way each part
-        goes, where the change turns over, and whether a loop pushes it back. A pathway with more
+        goes, where the change turns over, and whether a loop pushes it back; a loop then plays out over time, and cutting one of its arrows shows what it was doing. A pathway with more
         than one route has <strong>Cut and send</strong> (on both sides, left and right, where it crosses the midline): cut a part or an arrow, say what still gets through,
         then send a signal and watch where it stops. Steps in order ask <strong>Where does it get stuck?</strong>: one
         step fails, you tap where it stops, then run it and watch. Where things travel between places

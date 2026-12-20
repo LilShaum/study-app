@@ -70,6 +70,13 @@ do: tapping a link cuts it.
 
 **Pick: B**, beside the existing push.
 
+**Built (2026-12-20):** inside Push a part rather than as another button: a
+push on a loop part draws the trace under the result; the loop's arrows turn
+blue to cut; the words say what the loop was doing. On his files only two
+native figures have a fully signed loop (ASTR L04 CO₂ thermostat, BIOL Ion and
+Water Balance filtration control); the blood-pressure loop he liked is a
+hand-built gallery figure, so new lectures need signed loop links to get it.
+
 ## 3. Linked views
 
 - **A. A new `linked` kind the generator writes, with formulas.** Against:

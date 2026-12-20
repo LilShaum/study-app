@@ -387,6 +387,16 @@ change over: the student says which way two or three parts two steps or
 more out go (and, for a loop, whether the change comes back to push the
 part back or further), then sees it spread; right only if all were. That
 what-if is not asked again in words, and the practice test leaves it out.
+Exploring, a push on a part that sits on a loop also plays out over time
+(lib/figures/loop, LoopTrace; `docs/proposals/figure-gaps.md` §2): a line of
+the pushed part leaves where it was and comes back (negative feedback) or
+climbs off the chart (positive), from the signs alone, captioned "which way
+it goes, not how far or how fast". The loop's arrows then turn blue: tapping
+one cuts it, the push plays again without it, the line stays where the push
+left it against the faint line with the loop whole, and the words say what
+the loop was doing ("So the loop was what pulled it back"). Mend the loop
+puts it back. The parts reached are listed in the order the change reaches
+them, and a turn shared by several in a row is said once.
 Where things travel between places (a scene, lib/figures/scene, planned in
 `docs/proposals/figure-scenes.md`; owner chose it 2026-12-17 for movement,
 with boxes kept for chains of cause and cycles), places sit on a grid of at

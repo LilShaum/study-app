@@ -252,7 +252,7 @@ function FlowView({ diagram: given, title, still, whatIf }: { diagram: FlowDiagr
 }
 
 type PartState = 'rest' | 'current' | 'reached' | 'ahead' | 'broken' | 'affected';
-export type LinkStyle = 'rest' | 'on' | 'faint' | 'broken' | 'affected' | 'lost';
+export type LinkStyle = 'rest' | 'on' | 'faint' | 'broken' | 'affected' | 'lost' | 'can';
 
 function linkState(l: DiagramLink, effect: WhatIfEffect | null, reached: Set<string> | null, still: boolean): LinkStyle {
   // A still figure shows a case only when one is set (a question's answer), never a step.
@@ -322,6 +322,7 @@ export function Measured({
   linkState: styleOf,
   version,
   onLinkTap,
+  linkTappable,
   linkName,
 }: {
   parts: DiagramPart[];
@@ -334,6 +335,8 @@ export function Measured({
   version?: string;
   /** Links that can be tapped (cut and send: a tract or nerve drawn as an arrow), with the name a screen reader says. */
   onLinkTap?: (l: DiagramLink) => void;
+  /** Only these links take a tap, when not every one does (a loop's own arrows). */
+  linkTappable?: (l: DiagramLink) => boolean;
   linkName?: (l: DiagramLink) => string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -522,7 +525,7 @@ export function Measured({
         <text ref={probe} className="diagram-link-label" visibility="hidden" />
         {midline != null && <line x1={midline} x2={midline} y1={0} y2={size.h} stroke="currentColor" strokeWidth={0.75} strokeDasharray="2 4" className="text-text-3" />}
         {drawn.map(({ link, shape }) => (
-          <LinkPath key={link.id} link={link} shape={shape} label={labelAt.get(link.id)} style={styleOf(link)} onTap={onLinkTap && (() => onLinkTap(link))} name={linkName?.(link)} />
+          <LinkPath key={link.id} link={link} shape={shape} label={labelAt.get(link.id)} style={styleOf(link)} onTap={onLinkTap && (linkTappable?.(link) ?? true) ? () => onLinkTap(link) : undefined} name={linkName?.(link)} />
         ))}
       </svg>
     </div>
@@ -550,6 +553,8 @@ const LINK_CLASS: Record<LinkStyle, string> = {
   affected: 'text-warning',
   // The way a lost signal ran until it met a cut (TraceView).
   lost: 'text-error',
+  // Can be tapped (a loop's arrows, to cut one): blue, as everything tappable is.
+  can: 'text-accent',
 };
 
 function LinkPath({
