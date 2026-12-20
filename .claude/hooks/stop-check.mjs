@@ -63,10 +63,10 @@ const changedFiles = blocks.some(
 );
 if (!changedFiles) allow();
 
-// In a project thread the report the owner reads is a post_message call,
-// not the turn's text, so its text counts too.
+// In a project thread the report is a post_message, message_thread or
+// message_coordinator call, not the turn's text, so their text counts too.
 const texts = blocks.flatMap((b) =>
-  b.type === 'text' ? [b.text] : b.type === 'tool_use' && /post_message$/.test(String(b.name)) ? [String(b.input?.text ?? '')] : [],
+  b.type === 'text' ? [b.text] : b.type === 'tool_use' && /(post_message|message_thread|message_coordinator)$/.test(String(b.name)) ? [String(b.input?.text ?? '')] : [],
 );
 if (texts.some((t) => /self-check/i.test(t)) || /self-check/i.test(String(input.last_assistant_message ?? ''))) allow();
 

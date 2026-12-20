@@ -230,13 +230,55 @@ this is the intent it serves.
   Claude once its checks pass and the diff is checked ("dont wait for me
   to merge shit"); a new direction or design pick still waits for them.
   "Checked" means `docs/REVIEW.md` (2026-12-20): every decision made
-  without him listed in the PR and the reply, and a fresh reviewer that
-  never saw the plan reads the diff before the merge.
+  without him listed in the PR and the reply, a fresh reviewer that
+  never saw the plan reads the diff, and the gate passes it ("Everything
+  passes the gate") before the merge.
+- **How an ask travels** (2026-12-20, his ask, through Duet, for a clear
+  workflow between his messages, Duet and this project; the design is Duet's doc
+  "How your requests get worked through"). Duet's main chat takes in
+  everything and brings him decisions; this project owns Arborous; the
+  workshop owns his other apps and the rules shared across repos. An ask
+  relayed with his own message goes on `docs/ASKS.md` and its live page
+  (https://claude.ai/artifact/J7QQfhMijmkUQ9d9s1AKGA) the same day with the next id (A1, A2 … kept as NEXT_ID in
+  the page's data.js), and the reply names that id so Duet can index it. Ideas,
+  spitballs, new features and UI changes are planned first: his goal in his
+  words, two or three designs with at least one past his example, a fresh
+  critic arguing against them, one recommendation to him, written in
+  `docs/proposals/`. A bug or an ask with one obvious way is just built.
+  Inside a direction he has already set, a recommended choice that can be
+  undone (a default, a wording, the obvious fix) goes ahead and he is told
+  after (his words on the Dec 20 call, as Duet's doc records them: "if you
+  think they're obvious yeses, then yes"); a new direction or design pick,
+  a step that cannot be undone, and heavy usage still wait for him
+  ("Merging"), and when unsure which he means, ask ("Thinking out loud"). Results go back as one "For Duet:" line when something finishes,
+  needs him or changes the plan: result first, the proof, what was not
+  checked; progress stays on the thread. An ask closes only with proof; one
+  that needs him stays open as his. Details: `docs/WORKFLOW.md`.
 - **Every decision made alone is listed** (2026-12-20, from the Dec 15
   retro): a default, wording, threshold or reading of an ask he did not
   choose is one line under "Decisions I made on my own", at the bottom of
   the PR and of the reply, so nothing he would have chosen differently
   slips past him.
+- **Everything passes the gate** (2026-12-20, his words on a call:
+  "everything needs to be overseen by some main manager or someone that
+  their job is just to make sure that everything is in line with visions of
+  the apps and my ask. And like dissecting my asks and seeing like what they
+  actually mean, and if what's being done is actually addressing it fully
+  … that like other systems aren't fucked up, and other changes that have
+  been done in the past for specific reasons aren't fucked up"; "everything
+  within reason too … if my opinion since then has changed, then sure it
+  can be overrun"). Before any PR merges, and before any design, plan,
+  verdict or decision goes to him, it passes `docs/REVIEW.md` part 3: his
+  asks met in full as he meant them, the visions above intact, no other
+  system broken, and nothing done before for a reason undone unless the
+  new change still meets what the old one was for, tested on real output
+  (2026-12-20: "does the new change somehow still answer those old concerns
+  or asks … has my opinion changed since then").
+  The gatekeeper is the project thread "Check every change against your
+  asks" (the maker sends it the PR or page and merges or sends only on its
+  pass); a session outside the project runs part 3 with a fresh Opus 5.5
+  agent. His newer word beats an older one, and the PR says which it
+  overrides; where it is unclear which he holds now, he is asked.
 - **The adaptive quiz is held to covering the lecture** (2026-12-20):
   `src/lib/sessions/adaptiveCoverage.test.ts` runs a whole lecture through
   the engine and fails if new cards are starved (his 12-17 report: coverage
@@ -293,6 +335,17 @@ this is the intent it serves.
   its own, smaller allowance: kept for the grading session, a fresh
   session at high effort (Anthropic: most of its gain is there; max is
   slow and costly), never switched into a long chat.
+  **Spend check** (2026-12-20, after a Fable grading run started without
+  its rubric checked and a two-day study walk ran on Fable): before any
+  Fable run, multi-thread run, or high-effort run beyond the usual (course
+  generation at high effort is the usual), one "For Duet:" question shows
+  his deadline and the time he has, what it judges or
+  builds against (checked against the latest `main`, so it cannot undo
+  recent decisions), which steps need that model and which go cheaper
+  (gathering, counting, test runs, taking screenshots: Sonnet 5.5), a rough
+  cost and whose usage it draws on, and that every reason still holds for
+  him today. Duet's doc reports Fable is weakest on taste, so a Fable
+  design audit sticks to what can be seen in a picture.
 - **Plans for reimagining, auditing or improving something** (2026-11-03:
   "make well thought out plans, and plan the plans. dont make them in one
   go, debate with urself what is better or worse between certain options
