@@ -401,6 +401,7 @@ Server code for push reminders (Deno, deployed to Supabase).
 Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 
 - `account.md`: A page of your own ("My account")
+- `chunks.md`: What the AI writes, and what the app makes from it
 - `classes.md`: Classes: a sketch
 - `cleanup.md`: Organising the code and removing leftovers
 - `content-quality.md`: Content quality: what gets asked, in what order, and how well
