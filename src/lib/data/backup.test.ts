@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Course } from '@/schema/course';
 import { useCoursesStore } from '@/store/courses';
@@ -181,5 +182,18 @@ describe('restore sheet and Undo', () => {
   it('nothing to say when no restore happened', () => {
     announceRestore();
     expect(useToastStore.getState().toasts).toEqual([]);
+  });
+
+  it('carries the answer log in the file, and a restore adds its answers without doubling any', async () => {
+    const { readBackup, restoreAnswers } = await import('./backup');
+    const { logAnswers, answersOf } = await import('./answerLog');
+    const here = { c: 'z', i: 'q1', at: 5, got: true };
+    logAnswers([here]);
+    const file = JSON.stringify({ ...makeBackup(), answers: [here, { c: 'z', i: 'q2', at: 6, got: false }, { junk: 1 }] });
+    const read = readBackup(file);
+    expect(read.ok).toBe(true);
+    if (!read.ok) return;
+    await restoreAnswers(read.backup);
+    expect((await answersOf('z')).map((e) => e.i)).toEqual(['q1', 'q2']);
   });
 });

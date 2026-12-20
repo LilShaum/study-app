@@ -12,6 +12,7 @@ import { useSessionStore, restartCardTimer, fileItemOf, isFigureMade, isSetAside
 import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
 import { resumesOnOpen, takeReload, useResumeStore } from '@/store/resume';
+import { dropSitting } from '@/store/adaptiveSitting';
 import { CourseTree } from '@/components/CourseTree';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { ItemRenderer } from '@/components/items/ItemRenderer';
@@ -361,6 +362,8 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   /** `fullDay`: "Keep going" carries on past the day's plan, so Today is planned afresh at the full time. */
   const restart = (fullDay = false) => {
     useResumeStore.getState().clear(courseId);
+    // The quiz's kept sitting too, or it would carry on (store/adaptiveSitting).
+    if (mode === 'adaptive') dropSitting();
     if (mixedClass) useSessionStore.getState().initMixed(courseId, classLectures(), mode);
     else init(courseId, course, mode, sectionId, undefined, fullDay);
   };

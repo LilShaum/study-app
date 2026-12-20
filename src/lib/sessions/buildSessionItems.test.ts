@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Course } from '@/schema/course';
 import { buildSessionItems } from './buildSessionItems';
 import { scoredEntries } from '../progress/scored';
 import type { ExamRule } from '../scheduling/exam';
-import { shownOf } from './learnSteps';
+import { phaseOf, shownOf } from './learnSteps';
 import { auditSession } from './sessionAudit';
 
 const course = {
@@ -345,6 +346,55 @@ describe('buildSessionItems — today', () => {
     })),
   } as unknown as Course;
   const old = { got: 1, missed: 0, lastSeen: now - 30 * DAY_MS, stability: 2 };
+
+  it('keeps due cards on one idea of the lecture\'s plan apart, so one does not hand the next its answer', () => {
+    const on = (id: string, idea: string) => ({ ...q('p', Number(id.slice(1))), id, question: `Question ${id} about the planned material?`, idea });
+    const planned = {
+      schema_version: '1.0',
+      metadata: { title: 'P' },
+      sections: [{ id: 'p', title: 'P', ideas: [{ id: 'x', title: 'X' }, { id: 'y', title: 'Y' }], items: [on('x1', 'x'), on('x2', 'x'), on('x3', 'x'), on('y4', 'y'), on('y5', 'y'), on('y6', 'y')] }],
+    } as unknown as Course;
+    const progress = Object.fromEntries(['x1', 'x2', 'x3', 'y4', 'y5', 'y6'].map((id) => [id, old]));
+    const review = buildSessionItems(planned, 'today', { now, progress, minutes: 30 }).filter((i) => i._block === 'review');
+    expect(review).toHaveLength(6);
+    const ideas = review.map((i) => i.id[0]);
+    expect(ideas.some((x, k) => k > 0 && x === ideas[k - 1])).toBe(false);
+  });
+
+  it('leaves the held-back cards of an idea got right every time for later, but not its written answers or problems', () => {
+    const c = JSON.parse(readFileSync('scripts/__fixtures__/ideas.study.json', 'utf8')) as Course;
+    const first = buildSessionItems(c, 'learn', { progress: {} });
+    const right = Object.fromEntries(first.filter((i) => phaseOf(i.type) !== 'read').map((i) => [i.id, { got: 1, missed: 0, lastSeen: now - 2 * DAY_MS, lastGot: true, stability: 30 }]));
+    const held = buildSessionItems(c, 'learn', { progress: right, now }).filter((i) => i._second && i.type !== 'definition');
+    expect(held.length).toBeGreaterThan(0);
+    const today = buildSessionItems(c, 'today', { progress: right, now, minutes: 120 });
+    const ideaOfId = new Map(c.sections.flatMap((sec) => sec.items.map((i) => [i.id, (i as { idea?: string }).idea])));
+    for (const h of held) {
+      const asked = today.some((i) => i.id === h.id);
+      const keeps = h.type === 'problem' || !ideaOfId.get(h.id);
+      if (keeps) continue;
+      expect(asked, h.id).toBe(false);
+    }
+  });
+
+  it('puts a card on what a missed idea builds on just before it (2026-12-20)', () => {
+    const c = JSON.parse(readFileSync('scripts/__fixtures__/ideas.study.json', 'utf8')) as Course;
+    // q_half_max (Km, which builds on the equation) was got wrong; the equation's cards were studied and are held well.
+    const held = { got: 2, missed: 0, lastSeen: now - DAY_MS, lastGot: true, stability: 60 };
+    const progress = {
+      q_half_max: { got: 0, missed: 1, lastSeen: now - DAY_MS, lastGot: false, stability: 1 },
+      q_curve_shape: held,
+      q_mm_apply_v0: { ...held, lastSeen: now - 5 * DAY_MS },
+    };
+    const today = buildSessionItems(c, 'today', { progress, now, minutes: 30 });
+    const at = today.findIndex((i) => i.id === 'q_half_max');
+    expect(at).toBeGreaterThan(0);
+    expect(today[at - 1].id).toBe('q_mm_apply_v0');
+    expect(today.filter((i) => i._block === 'review').map((i) => i.id)).toEqual(['q_mm_apply_v0', 'q_half_max']);
+    // Got right last time: nothing brought in.
+    const fine = buildSessionItems(c, 'today', { progress: { ...progress, q_half_max: { ...progress.q_half_max, got: 1, lastGot: true, lastSeen: now - 40 * DAY_MS } }, now, minutes: 30 });
+    expect(fine.filter((i) => i._block === 'review').map((i) => i.id)).toEqual(['q_half_max']);
+  });
 
   it('opens with what is due, then teaches, in whole steps', () => {
     const progress = { aq0: old, aq1: old };

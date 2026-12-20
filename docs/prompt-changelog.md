@@ -35,6 +35,31 @@ owner's words), and **what it replaced**.
 - Measured: Respiration rerun 2026-12-20 on this prompt and on main's, same
   notes, Opus 5.5 high effort. See PR 62 for the numbers.
 
+## 2026-12-20 — no promise that the app looks quotes up
+
+- What changed: the line on `source_excerpt` said "the app looks the quote
+  up there, so a quote that is not on its slide marks the card as
+  untrustworthy". It now says "The student checks the card against that
+  slide, so a quote that is not on its slide is a card they cannot trust."
+- Goal: the prompt says only what the app does.
+- Why: the app has no slide text to look a quote up in; nothing in it
+  checks an excerpt against a slide (found by the figures audit,
+  2026-12-20). Same wording as PR 62, so the two do not conflict.
+- What it replaced: the sentence quoted above.
+
+## 2026-12-20 — figures are scored through their questions
+
+- What changed: "What is graded" said diagrams are read, not scored. It now
+  says a figure is scored only through the questions asked on it
+  (`on_figure`).
+- Goal: the prompt says what the app does.
+- Why: since the figure work (PRs 30 to 37, folded into direction C) the
+  app asks its own questions on a figure and scores them
+  (lib/progress/scored), and a multiple-choice question can name its
+  figure. The lecture check said the same stale thing to students ("never
+  scored", the roadmap's small-fix list, 2026-12-15).
+- What it replaced: "Explanations, examples and diagrams are read, not scored."
+
 ## 2026-12-18 — what the figure step's first real run showed
 
 - What changed: the figure prompt now says the fields every figure carries

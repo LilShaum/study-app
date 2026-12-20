@@ -1495,7 +1495,8 @@ measures this overlap across the whole course and reports the share.
 **What is graded.** Questions, flashcards, problems, and each definition as
 a typed term, which tests naming, never use: a definition is the whole card
 for a basic term, and every concept the student must *apply* also needs a
-question. Explanations, examples and diagrams are read, not scored.
+question. Explanations and examples are read, not scored; a figure is
+scored only through the questions asked on it (`on_figure`).
 
 **Across the whole file:**
 - Item `id`s must be unique across the whole course, not just within their

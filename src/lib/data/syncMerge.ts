@@ -1,6 +1,7 @@
 import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import { pickKept, MAX_ANSWERS, type AnswerEvent, type CourseLog } from '@/store/studyLog';
+import { mergeAnswers, type LoggedAnswer } from './answerLog';
 
 /**
  * Two devices' saved state, merged. Pure, so it can be tested without either.
@@ -16,6 +17,8 @@ import { pickKept, MAX_ANSWERS, type AnswerEvent, type CourseLog } from '@/store
  *   so the same one is kept once); studied time per day the larger of the
  *   two (exact when one device studied that day, short when both did, never
  *   counted twice by syncing again); card times this device's.
+ * - The answer log: every answer either device holds, kept once; a removed
+ *   lecture's too, since answers are history.
  * - The shared daily time: whichever device set it last.
  * - Everything else is per course and small: this device's copy where it has
  *   one, the other's where it does not.
@@ -35,6 +38,11 @@ export interface Snapshot {
    * side wins whole. Absent in copies saved before it synced.
    */
   layout?: Layout;
+  /**
+   * Every answer, by lecture (lib/data/answerLog). Absent where a device
+   * keeps no log, which then neither sends nor fetches it.
+   */
+  answers?: Record<string, LoggedAnswer[]>;
 }
 
 export interface Layout {
@@ -148,6 +156,14 @@ export function mergeSnapshots(local: Snapshot, remote: Snapshot): Snapshot {
       else delete merged[id];
     }
     out.perCourse[key] = merged;
+  }
+
+  if (local.answers || remote.answers) {
+    out.answers = {};
+    for (const id of new Set([...Object.keys(local.answers ?? {}), ...Object.keys(remote.answers ?? {})])) {
+      const list = mergeAnswers(local.answers?.[id], remote.answers?.[id]);
+      if (list.length) out.answers[id] = list;
+    }
   }
 
   const total = [local.planTotal, remote.planTotal].filter((t): t is NonNullable<Snapshot['planTotal']> => !!t);

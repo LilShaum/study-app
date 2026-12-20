@@ -43,6 +43,8 @@ describe('what the handle moves through', () => {
     expect(dragLabel('seconds')).toBe('Drag through time');
     expect(dragLabel('ms')).toBe('Drag through time');
     expect(dragLabel(undefined)).toBe('Drag through time');
+    expect(dragLabel('billion')).toBe('Drag through time');
+    expect(dragLabel('cm')).toBe('Drag along the axis');
     expect(dragLabel('distance along the gill')).toBe('Drag along the axis');
   });
 });

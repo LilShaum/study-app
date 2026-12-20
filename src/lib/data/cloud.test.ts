@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Course } from '@/schema/course';
 
@@ -184,5 +185,32 @@ describe('syncNow', () => {
     expect(useSyncMetaStore.getState().editedAt.c).toBeGreaterThan(0);
     useCoursesStore.getState().removeCourse('c');
     expect(useSyncMetaStore.getState().deletedAt.c).toBeGreaterThan(0);
+  });
+
+  it("sends a lecture's answers in a row of their own, takes in another device's, and keeps each once", async () => {
+    const { syncNow, readRow } = await import('./cloud');
+    const { useCoursesStore } = await import('@/store/courses');
+    const { logAnswers, answersOf } = await import('./answerLog');
+    useCoursesStore.setState({ courses: { a: course('A') } });
+    const mine = [
+      { c: 'a', i: 'q1', at: 1000, got: true },
+      { c: 'a', i: 'q2', at: 2000, got: false },
+    ];
+    logAnswers(mine);
+    await syncNow();
+    expect((readRow(db.rows.get('answers/a')?.data) as { answers: unknown[] }).answers).toEqual(mine);
+
+    // The phone has one of these and one of its own.
+    const theirs = { c: 'a', i: 'q3', at: 1500, got: true };
+    await saveElsewhere('answers/a', { answers: [mine[0], theirs] });
+    await syncNow();
+    expect((await answersOf('a')).map((e) => e.i).sort()).toEqual(['q1', 'q2', 'q3']);
+    expect((readRow(db.rows.get('answers/a')?.data) as { answers: { i: string }[] }).answers.map((e) => e.i)).toEqual(['q1', 'q3', 'q2']);
+
+    // Level now: nothing more goes up, and nothing is doubled.
+    const uploads = calls.uploads;
+    await syncNow();
+    expect(calls.uploads).toBe(uploads);
+    expect(await answersOf('a')).toHaveLength(3);
   });
 });

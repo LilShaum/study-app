@@ -19,6 +19,22 @@ enforced.
 
 ---
 
+### 2026-12-20 · Rule: the label check is run on every lecture, not only the one being worked on
+- **What happened:** "no labels on top of each other" had been logged since
+  12-06 and checked one lecture at a time. Running `app-check --only
+  figures` on all 44 different lecture files in the project found two
+  overlaps (a chart's value on its title, a graph's unit under a phase
+  name), hand-drawn figures fitted to a phone with 6 to 9px words in 13
+  files, and a slider label the 12-18 fix had made wrong ("Drag along the
+  axis" on a time in billions of years). The 12-18 change had been checked
+  only on Respiration.
+- **Why:** a layout rule changed for one lecture can break another; he
+  meets every lecture, not the test one.
+- **Enforced by:** `app-check` skill: a change to how figures are laid out
+  is re-checked on every lecture with drawn figures in the project, not one;
+  hand-drawn figures are kept at a readable size by the app
+  (`HandDrawnFigure`), so a file cannot bring the fault back.
+
 ### 2026-12-18 · Rule: a new prompt is proved by one real run, imported in the app, before it is called done
 - **What happened:** the figure step's prompt shipped with its tests green.
   Its first real run (Respiration, Opus 5.5, his slides) came back with

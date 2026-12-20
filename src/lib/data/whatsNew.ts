@@ -19,12 +19,23 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
-    date: '2026-12-20',
+    // The day PR 62 ships: set to that day when it merges.
+    date: '2026-12-21',
     items: [
       'Lectures made from now on are planned first: each card is written for one of the lecture\'s ideas, and hard questions join two slides.',
       'The lecture check now says when a key idea is asked too little, or a card asks about something taught later.',
-      'Practice has a Key ideas deck: one card for each idea a lecture is about, to say what makes it up (new lectures).',
+      'Practice has a Key ideas deck: one card for each big idea of a lecture, to recall all its points (lectures made from now on).',
       'The lecture check finds everyday words used where your slides have the term ("one way" for "unidirectional").',
+    ],
+  },
+  {
+    date: '2026-12-20',
+    items: [
+      'The adaptive quiz carries on after a reload or a look away, misses and tally kept, until you press Stop here.',
+      'Practice and the quiz setup have "only" beside each kind, to quiz on just that kind in one tap.',
+      'Figures drawn by the lecture keep their words readable on a phone: a wide one scrolls sideways instead of shrinking to tiny text.',
+      'A right answer grows a few leaves on its branch, rather than a clump every few answers.',
+      'Sync and backups now carry every answer you have given, not only a summary of each card.',
     ],
   },
   {

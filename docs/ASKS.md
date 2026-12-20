@@ -51,15 +51,12 @@ working on it.
 - **Upload several lecture files at once** (Dec 11.) Built in PR 64 (open): glossary on every lecture, Arrange on phones, several files at once. Owner: "Ship the smaller missing app asks".
 - **The ways to study as one system (Practice, quiz, Today, maybe a cram mode)** (Oct, Nov 22 ("harmonious, not features stapled on"), Dec 11.) Taken by the order thread with the order rebuild. Cram mode still waits on your answer. Owner: "Rebuild the order questions are taught in".
 - **Adaptive quiz leftovers** (From the Dec 14-15 rebuild.) Linked twin terms, an "only this kind" shortcut, reload keeping the sitting's plan. Taken by the order thread. Owner: "Rebuild the order questions are taught in".
-- **A full answer log (every answer kept, not just a summary)** (Grading report rework 5 (Nov 17).) The app keeps a summary per card and trims the log when storage fills, so the memory model can never be checked or refitted. Cheap to start; every day it waits is history lost. Taken by the bugs thread with the sync rework, since both change what is saved. Dec 17: every answer now also goes to a log on the device (card, when, right or wrong, how given, grade, sure, seconds, corrections), and a test proves replaying it gives the stored progress; nothing you see changes. Sync and backups carry it once the sync rows are built. Owner: "Fix study-time bugs after finals".
 - **docs/ASKS.md is out of date** (Found today: many asks it lists as Open are live.) Being brought in line with this page in a small pull request. Owner: "Track every Arborous ask to an owner".
 
 ### No owner yet
 
-- **Figure-question message that still says "never scored"** (From the roadmap's small-fix list (Dec 15).) Not fixed. Small. Owner: none yet.
 - **Keep the figure notes "Add explanations" asks for** (Roadmap question 3: keep asking and have the app keep them, or stop asking.) Needs your answer first (see Waiting on you). Owner: none yet.
 - **A skill that makes generating files better** ("the only part of the app that I kind of dont like" (Dec 14).) The roadmap recommends one "make and fix a lecture" skill right after the prompt plan. No thread yet. Owner: none yet.
-- **Leaves growing on each right answer** (Dec 6: "would make the app feel more alive".) Found that leaves arrive in clumps, not one per answer. Not changed. Owner: none yet.
 - **How we build the app: the what, how and when with Claude and Duet** (Dec 14: a real workflow plan, including Duet stress-testing the app.) PR 59 covers the checking half. The plan itself (who does what, when) has no thread. Owner: none yet.
 - **Duet's packs rebuilt from the live prompt, with a "how the app really works" sheet** (Dec 15 lesson: Duet guessed how the app behaves.) Not started. Owner: none yet.
 - **The code audit, and a fresh grading session of the whole app** (Nov 22 and Nov 3.) Removal pass done Nov 24; the audit proper and a second grading run not started. Owner: none yet.
@@ -93,6 +90,10 @@ working on it.
 
 ## Done
 
+- **Checked live on 2026-12-20** (PR merged the same day):
+  - **A full answer log (every answer kept, not just a summary)** (Grading report rework 5, Nov 17.) Dec 17 (PR 67): every answer is logged on the device. Dec 20: sync carries it (a row of answers per lecture) and so does a backup file; a restore adds its answers, never removes any. Checked in the app: three answers backed up on one device were all in the log of a second after restoring, and restoring again doubled none.
+  - **Figure-question message that still says "never scored"** (roadmap small fixes, Dec 15.) Dec 20: the lecture check now says a figure nothing asks about yet "is only read" until something does; the same stale line in the generator prompt and code notes fixed (docs/prompt-changelog.md).
+  - **Leaves growing on each right answer** (Dec 6: "would make the app feel more alive".) Dec 20: a branch fills a leaf at a time instead of a clump at a time. On Respiration's biggest section, answers 3 to 7 each grow 5 to 7 leaves; before, every other answer grew none and the next grew a dozen.
 - **Checked live on 2026-12-17** (from the asks tracker; each against `main`):
   - **Figure labels that overlap: fix the drawing engine** (Dec 6, again Dec 14 ("never double checked").) PR 70, live Dec 17: lines keep to the gaps between rows, names never break mid-word, long units are never cut; every figure of Respiration and Circulatory passes the app check, light and dark.
   - **The six figure pull requests (30, 33 to 37)** ("especially if u fixed them" (Dec 14).) Folded into PR 70 with fixes, live Dec 17; the fill-in-table questions left out under your Dec 12 rule.
