@@ -7,7 +7,7 @@ import { answerReached } from '../grading/problemAnswer';
  * The measured half of the course-generation rubric (docs/rubric.md): what a
  * script can count on a generated lecture, the same way every time, so runs
  * on different classes and prompt versions can be compared. The judged half
- * (accuracy on a sample, whether the teaching works) is read by a person or a
+ * (accuracy on every gradable item, whether the teaching works) is read by a person or a
  * fresh model, with the criteria in docs/rubric.md.
  *
  * Nothing here reads course content into the report beyond item ids, so a
