@@ -104,6 +104,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
+- `HandDrawnFigure.tsx`: The smallest a hand-drawn figure's words may be drawn, as the height of a line of them in px.
 - `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/sessions/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
 - `InteractiveFigure.tsx`: A hand-built interactive figure (schema/diagram InteractiveDiagram), drawn by the figure gallery's engine into a box the engine owns.
 - `ItemRenderer.tsx`: Picks the right card for an item by its type.
@@ -150,6 +151,7 @@ The study screen: the card session, browsing, the rail and glossary.
 
 Zustand stores: lectures, progress, the study log, settings. Everything saved on the device.
 
+- `adaptiveSitting.ts`: An adaptive quiz's sitting, kept so a reload carries it on (the owner's leftover from 2026-12-15: "a reload loses the sitting's plan").
 - `courses.ts`: Holds every imported lecture, persisted, with actions to import, merge, edit and remove them.
 - `fallen.ts`: Which of a section's lost leaves have already been seen to fall.
 - `learn.ts`: Which sections were started questions first, so a sitting left partway and opened again carries on the way the section began.

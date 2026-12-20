@@ -21,6 +21,9 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-20',
     items: [
+      'The adaptive quiz carries on after a reload or a look away, misses and tally kept, until you press Stop here.',
+      'Practice and the quiz setup have "only" beside each kind, to quiz on just that kind in one tap.',
+      'Figures drawn by the lecture keep their words readable on a phone: a wide one scrolls sideways instead of shrinking to tiny text.',
       'A right answer grows a few leaves on its branch, rather than a clump every few answers.',
       'Sync and backups now carry every answer you have given, not only a summary of each card.',
     ],

@@ -608,10 +608,13 @@ function renderLinked(root, spec) {
     const env = (i) => { const e = { ...vals }; for (const [k, col] of Object.entries(spec.columns)) e[k] = col[i]; return e; };
     s.append(sv('rect', { x: L + sel * cw, y: 4, width: cw, height: H - 8, class: 'selband' }));
     spec.charts.forEach((ch, k) => { const y0 = 18 + k * rowH, y1 = y0 + rowH - 18; const vs = cats.map((_, i) => ev(ch.expr, env(i)));
-      const f = ch.log ? (v) => Math.log10(Math.max(v, ch.floor || 1e-3)) : (v) => v; const lo = ch.log ? f(ch.floor || 1e-3) : 0; const top = Math.max(...vs.map(f)); const hi = lo + (top - lo) * 1.3 || 1;
+      const f = ch.log ? (v) => Math.log10(Math.max(v, ch.floor || 1e-3)) : (v) => v; const lo = ch.log ? f(ch.floor || 1e-3) : 0; const top = Math.max(...vs.map(f));
+      // The tallest value's number sits above its bar, clear of the chart's name: a
+      // 30% margin put "2500" on "Total cross-sectional area" (every-lecture check, 12-20).
+      const span = (top - lo) || 1, room = y1 - y0 - 15;
       s.append(sv('text', { x: L, y: y0 - 4, class: 'serieslabel', text: ch.label + (ch.log ? ' (log scale)' : '') }));
-      if (ch.style === 'line') s.append(sv('path', { d: vs.map((v, i) => (i ? 'L' : 'M') + (L + (i + 0.5) * cw).toFixed(1) + ',' + (y1 - (f(v) - lo) / (hi - lo) * (y1 - y0)).toFixed(1)).join(' '), class: 'curve' }));
-      vs.forEach((v, i) => { const h = Math.max(1, (f(v) - lo) / (hi - lo) * (y1 - y0)); if (ch.style !== 'line') s.append(sv('rect', { x: L + i * cw + cw * 0.22, y: y1 - h, width: cw * 0.56, height: h, class: i === sel ? 'bar on' : 'bar' }));
+      if (ch.style === 'line') s.append(sv('path', { d: vs.map((v, i) => (i ? 'L' : 'M') + (L + (i + 0.5) * cw).toFixed(1) + ',' + (y1 - (f(v) - lo) / span * room).toFixed(1)).join(' '), class: 'curve' }));
+      vs.forEach((v, i) => { const h = Math.max(1, (f(v) - lo) / span * room); if (ch.style !== 'line') s.append(sv('rect', { x: L + i * cw + cw * 0.22, y: y1 - h, width: cw * 0.56, height: h, class: i === sel ? 'bar on' : 'bar' }));
         else s.append(sv('circle', { cx: L + (i + 0.5) * cw, cy: y1 - h, r: i === sel ? 4 : 2.5, class: 'pt' }));
         if (i === sel) s.append(sv('text', { x: L + (i + 0.5) * cw, y: y1 - h - 4, 'text-anchor': 'middle', class: 'marklabel', text: fmt(v, ch.digits ?? 0) })); });
       s.append(sv('line', { x1: L, x2: W - R, y1, y2: y1, class: 'axis' }));

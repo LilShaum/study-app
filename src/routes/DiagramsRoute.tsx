@@ -1,6 +1,7 @@
 /**
  * The diagrams page: a lecture's figures in one gallery, to flick through and read.
  */
+import { HandDrawnFigure } from '@/components/items/HandDrawnFigure';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
@@ -193,20 +194,20 @@ function PlateFigure({
             <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} />
           </div>
         )
-      ) : svg && (
+      ) : svg && (tile ? (
         <div
           role="img"
           aria-label={item.alt_text || item.title}
-          onClick={tile ? onOpen : undefined}
-          className={'figure-svg ' + 
-            tile
-              ? 'mt-4 flex h-48 cursor-zoom-in items-center justify-center text-text [&_svg]:max-h-full [&_svg]:max-w-full'
-              : // On a phone the plate runs the full width of the page, ruled above and below.
-                'mt-4 flex items-center justify-center border-y border-border py-5 text-text [&_svg]:max-h-[60dvh] [&_svg]:w-full'
-          }
+          onClick={onOpen}
+          className="figure-svg mt-4 flex h-48 cursor-zoom-in items-center justify-center text-text [&_svg]:max-h-full [&_svg]:max-w-full"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
-      )}
+      ) : (
+        // On a phone the plate runs the full width of the page, ruled above and below.
+        <div className="mt-4 border-y border-border py-5">
+          <HandDrawnFigure svg={svg} label={item.alt_text || item.title} className="figure-svg flex items-center justify-center text-text [&_svg]:max-h-[60dvh] [&_svg]:w-full" />
+        </div>
+      ))}
 
       <figcaption className={svg || diagram ? 'mt-4' : 'mt-3'}>
         {tile ? (
@@ -279,7 +280,7 @@ function PlateDetail({
           {diagram ? (
             <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} />
           ) : svg ? (
-            <div role="img" aria-label={item.alt_text || item.title} className="figure-svg w-full [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
+            <HandDrawnFigure svg={svg} label={item.alt_text || item.title} className="figure-svg w-full [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:w-full" />
           ) : (
             <FigureElsewhere where={item.where} />
           )}
