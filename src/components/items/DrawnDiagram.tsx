@@ -321,6 +321,8 @@ export function Measured({
   renderPart,
   linkState: styleOf,
   version,
+  onLinkTap,
+  linkName,
 }: {
   parts: DiagramPart[];
   links: DiagramLink[];
@@ -330,6 +332,9 @@ export function Measured({
   linkState: (l: DiagramLink) => LinkStyle;
   /** Changes whenever the parts' contents do, so they are measured again (a pathway being rebuilt). */
   version?: string;
+  /** Links that can be tapped (cut and send: a tract or nerve drawn as an arrow), with the name a screen reader says. */
+  onLinkTap?: (l: DiagramLink) => void;
+  linkName?: (l: DiagramLink) => string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Record<string, Box>>({});
@@ -513,11 +518,11 @@ export function Measured({
         </div>
       )}
 
-      <svg className="pointer-events-none absolute inset-0 overflow-visible" width={size.w} height={size.h} aria-hidden>
+      <svg className="pointer-events-none absolute inset-0 overflow-visible" width={size.w} height={size.h} aria-hidden={!onLinkTap}>
         <text ref={probe} className="diagram-link-label" visibility="hidden" />
         {midline != null && <line x1={midline} x2={midline} y1={0} y2={size.h} stroke="currentColor" strokeWidth={0.75} strokeDasharray="2 4" className="text-text-3" />}
         {drawn.map(({ link, shape }) => (
-          <LinkPath key={link.id} link={link} shape={shape} label={labelAt.get(link.id)} style={styleOf(link)} />
+          <LinkPath key={link.id} link={link} shape={shape} label={labelAt.get(link.id)} style={styleOf(link)} onTap={onLinkTap && (() => onLinkTap(link))} name={linkName?.(link)} />
         ))}
       </svg>
     </div>
@@ -547,7 +552,21 @@ const LINK_CLASS: Record<LinkStyle, string> = {
   lost: 'text-error',
 };
 
-function LinkPath({ link, shape, label, style }: { link: DiagramLink; shape: LinkShape; label?: { rect: Rect; pick: number; onLine?: boolean }; style: LinkStyle }) {
+function LinkPath({
+  link,
+  shape,
+  label,
+  style,
+  onTap,
+  name,
+}: {
+  link: DiagramLink;
+  shape: LinkShape;
+  label?: { rect: Rect; pick: number; onLine?: boolean };
+  style: LinkStyle;
+  onTap?: () => void;
+  name?: string;
+}) {
   const { end, dir } = shape;
   const n = { x: -dir.y, y: dir.x };
   const head =
@@ -557,6 +576,28 @@ function LinkPath({ link, shape, label, style }: { link: DiagramLink; shape: Lin
 
   return (
     <g className={LINK_CLASS[style] + ' transition-opacity duration-150 motion-reduce:transition-none'}>
+      {onTap && (
+        // A wide, unseen band along the line, so a thumb can cut it.
+        <path
+          d={shape.d}
+          fill="none"
+          stroke="transparent"
+          strokeWidth={14}
+          pointerEvents="stroke"
+          className="cursor-pointer"
+          role="button"
+          tabIndex={0}
+          aria-label={name ? `Cut ${name}` : undefined}
+          aria-pressed={style === 'broken'}
+          onClick={onTap}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onTap();
+            }
+          }}
+        />
+      )}
       <path
         d={shape.d}
         fill="none"

@@ -13,7 +13,8 @@ import { lower } from './amounts';
  * three things: send it, cut it, and say before sending what still gets through.
  *
  * Only `leads` links carry the signal; a `blocks` link stops its target and
- * carries nothing forward.
+ * carries nothing forward. A cut holds part ids and link ids: a link cut is a
+ * tract or nerve drawn as an arrow (the arcuate fasciculus, 12-20).
  */
 
 const carries = (d: FlowDiagram) => d.links.filter((l) => l.kind === 'leads');
@@ -77,7 +78,9 @@ function spread(d: FlowDiagram, ls: FlowDiagram['links'], from: string[], cut: R
     for (const id of front)
       for (const l of ls) {
         if (l.from !== id || reached.has(l.to) || next.includes(l.to)) continue;
-        if (cut.has(l.to)) stoppedAt.add(l.to);
+        // A cut link (a tract or nerve drawn as an arrow) stops the signal there.
+        if (cut.has(l.id)) stoppedAt.add(l.id);
+        else if (cut.has(l.to)) stoppedAt.add(l.to);
         else next.push(l.to);
       }
     next.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
@@ -112,7 +115,7 @@ export function routeOf(d: FlowDiagram, from: string, to: string, cut: ReadonlyS
       return path;
     }
     for (const l of ls)
-      if (l.from === id && !seen.has(l.to) && !cut.has(l.to)) {
+      if (l.from === id && !seen.has(l.to) && !cut.has(l.to) && !cut.has(l.id)) {
         seen.add(l.to);
         prev.set(l.to, id);
         queue.push(l.to);

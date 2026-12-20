@@ -363,6 +363,8 @@ sides, 2026-12-20, from his favourite proof of concept, the spinal lesion):
 each start follows its own side until it crosses, so a cut on one side
 loses what has not yet crossed from this side and what has already crossed
 from the other, and Brown-Séquard comes out with nobody writing it down.
+An arrow can be cut as well as a part (a tract or nerve drawn as a link,
+the arcuate fasciculus), named by its label in the result.
 Steps in order (a cycle or a straight chain of four or more, one way
 through, nothing signed) are asked as a block (Where does it get stuck?,
 lib/figures/stall): the app picks the one cause near the middle whose label

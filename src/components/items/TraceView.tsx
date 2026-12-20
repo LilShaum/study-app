@@ -97,6 +97,7 @@ export function TraceView({
     // Before sending, only the way into a cut is drawn broken: marking the
     // links out of it too drew every part it feeds in red, which is the
     // answer to "which are still reached?" (Respiration, 2026-12-17).
+    if (cuts.has(l.id)) return 'broken';
     if (shown == null) return cuts.has(l.to) ? 'broken' : 'rest';
     if (routes?.lost.has(l.from) && !routes.kept.has(l.from) && (routes.lost.has(l.to) || cuts.has(l.to)) && !routes.kept.has(l.to)) return 'lost';
     if (lit.has(l.from) && lit.has(l.to)) return 'on';
@@ -135,11 +136,23 @@ export function TraceView({
     );
   };
 
-  const name = (id: string) => byId.get(id)?.label ?? id;
+  const linkById = new Map(diagram.links.map((l) => [l.id, l]));
+  // A cut link is named by its label (the arcuate fasciculus), else by the parts it joins.
+  const name = (id: string) => {
+    const p = byId.get(id);
+    if (p) return p.label;
+    const l = linkById.get(id);
+    if (!l) return id;
+    return l.label ?? `Arrow from the ${lower(byId.get(l.from)?.label ?? l.from)} to the ${lower(byId.get(l.to)?.label ?? l.to)}`;
+  };
+  // Where a cut sits on a route: a part is itself, a link is reached at its start and left at its end.
+  const fromOf = (c: string) => linkById.get(c)?.from ?? c;
+  const toOf = (c: string) => linkById.get(c)?.to ?? c;
   // Why a signal from one side stops at a cut on the other: it crossed the midline first (lib/figures/sides).
   const crossedOn = (s: string, stop: string) => {
-    const route = routeOf(diagram, s, stop);
-    const side = byId.get(stop)?.side;
+    const route = routeOf(diagram, s, fromOf(stop));
+    // A cut link stops the signal before it reaches the link's far end: it is still where the link starts.
+    const side = byId.get(linkById.has(stop) ? fromOf(stop) : stop)?.side;
     if (!route || !side || byId.get(s)?.side === side) return '';
     return `, having crossed to the ${side} side`;
   };
@@ -149,9 +162,9 @@ export function TraceView({
   return (
     <div data-diagram className="w-full" role="group" aria-label={title}>
       {!asking && (
-        <p className="mb-3 text-small text-text-2">{cuts.size ? `Cut: ${cutNames.join(', ')}.${done ? '' : ' Send it to see what still gets through.'}` : 'Tap a part to cut it, then send.'}</p>
+        <p className="mb-3 text-small text-text-2">{cuts.size ? `Cut: ${cutNames.join(', ')}.${done ? '' : ' Send it to see what still gets through.'}` : 'Tap a part or an arrow to cut it, then send.'}</p>
       )}
-      <Measured parts={diagram.parts} links={diagram.links} ring={drawsAsRing(diagram)} diagram={diagram} renderPart={renderPart} linkState={linkLook} version={`${[...cuts].join()}|${shown}`} />
+      <Measured parts={diagram.parts} links={diagram.links} ring={drawsAsRing(diagram)} diagram={diagram} renderPart={renderPart} linkState={linkLook} onLinkTap={asking ? undefined : (l) => tap(l.id)} linkName={(l) => name(l.id)} version={`${[...cuts].join()}|${shown}`} />
 
       {asking && shown == null && (
         <fieldset className="mt-5">
@@ -212,7 +225,7 @@ export function TraceView({
             {ts.map((s) => {
               const ok = through.has(s);
               // Where it stopped: for a start, the cut its signal ran into; for an end, the cut on its way in.
-              const stop = aim.by === 'start' ? [...cuts].find((c) => send(diagram, s, cuts).stoppedAt.has(c)) : [...cuts].find((c) => ss.some((f) => routeOf(diagram, f, c)) && routeOf(diagram, c, s));
+              const stop = aim.by === 'start' ? [...cuts].find((c) => send(diagram, s, cuts).stoppedAt.has(c)) : [...cuts].find((c) => ss.some((f) => routeOf(diagram, f, fromOf(c))) && routeOf(diagram, toOf(c), s));
               const wrong = asking && picked.has(s) !== ok;
               return (
                 <li key={s} className="text-small">
