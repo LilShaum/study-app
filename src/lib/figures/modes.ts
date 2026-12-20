@@ -353,7 +353,7 @@ const norm = (v: string) => v.trim().toLowerCase();
  * never emptied. A row of amounts among three things or more is left to the
  * order question, which asks what those numbers mean.
  */
-export function fillableRows(d: CompareDiagram): number[] {
+function fillableRows(d: CompareDiagram): number[] {
   const amounts = d.columns.length >= 3 ? new Set(amountRows(d).map((a) => a.row)) : new Set<number>();
   return d.rows.flatMap((r, i) =>
     r.why && r.values.every((v) => v.trim()) && new Set(r.values.map(norm)).size > 1 && !amounts.has(i) ? [i] : [],
