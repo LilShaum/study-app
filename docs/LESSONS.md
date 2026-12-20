@@ -19,6 +19,19 @@ enforced.
 
 ---
 
+### 2026-12-20 · Rule: the documents a run rests on are dated before it starts
+- **What happened:** the Fable grading run was set going on a brief and
+  documents nobody had checked against the app; the simulator's baseline was
+  four weeks old (32 changes to what it measures since), the old grading
+  brief had 62. He: "it's ridiculous that that wasn't even checked for."
+- **Why:** documents were updated when someone remembered, and no step
+  before a costly run asked whether they were current.
+- **Rule:** every PR updates the documents of the area it changes; a regular
+  sweep dates each living document against the changes since; no expensive
+  run starts until its brief, rubric and documents read current.
+- **Enforced:** `scripts/freshness.mjs`; CLAUDE.md "The keeper"; the
+  `docs/RIPPLES.md` row "Any living document"; the gatekeeper checks it.
+
 ### 2026-12-20 · Rule: every change passes the gate before it merges or reaches him
 - **What happened:** six PRs merged in 25 minutes. Two each added a
   What's new line to the same day; each passed its checks alone, and

@@ -1,5 +1,11 @@
 # Grade Arborous against its goals
 
+> **Superseded (2026-12-20).** This brief is from 2026-11-28 and predates
+> about 60 merged changes. A new grading run writes a fresh brief and passes
+> the spend check first: `node scripts/freshness.mjs` reads "current" for
+> what the run rests on, or each listed change is looked at (CLAUDE.md, the
+> keeper). Only its run rules below still stand.
+
 **When**: now. The changes the owner wanted built first are live: the
 design audit's five directions (2026-11-06) and the tree's look C
 (2026-11-10). The owner, 2026-11-03: grade "after you have finished doing a

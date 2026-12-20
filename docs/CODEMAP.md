@@ -393,6 +393,7 @@ Command-line tools: screenshots, icons, course audit, this map.
 - `code-map.mjs`: Writes docs/CODEMAP.md: every source file with the first sentence of its header comment, and every plan by title.
 - `compare-shots.mjs`: How much did a change visibly change?
 - `contrast-report.mjs`: Prints the contrast ratio of every token pair that matters, for every tree/mode combination, so a palette can be tuned against numbers instead of guessed at and eyeballed.
+- `freshness.mjs`: How current each living document is: when it last changed, and what has changed since in the part of the app it describes.
 - `gate-history.mjs`: What a change undoes, and why it was there (docs/REVIEW.md, part 3, check d).
 - `make-icons-set.mjs`: Draws the icon set and writes src/components/iconPaths.ts.
 - `make-icons.mjs`: Draws the app icon and writes public/icons/* and the header mark's path data (src/lib/tree/sprigMark.ts).
