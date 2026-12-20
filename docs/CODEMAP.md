@@ -101,7 +101,8 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FigureQuestion.tsx`: The figure a question is asked on (lib/figures/questions), above its options.
-- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, say what gets through a cut, say which way a push goes, say where a blocked sequence gets stuck.
+- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, fill in a table's stressed rows, sketch a graph over time first, say what gets through a cut, say which way a push goes, say where a blocked sequence gets stuck.
+- `FillTableView.tsx`: Fill in a comparison (lib/figures/modes, docs/proposals/fill-tables.md): the rows the slides stress are emptied.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
@@ -259,6 +260,7 @@ Everything handed to the AI and read back: the generator spec, the prompt builde
 - `evenOptions.ts`: Builds the small repair prompt that rewrites wrong options so the right answer is no longer the longest.
 - `generatorSpec.ts`: The canonical generator spec, imported straight from prompts/generator.md.
 - `handBack.ts`: How the prompts ask the AI to return JSON: as a file the student uploads to the app, not text to paste (the paste boxes are gone).
+- `ideaList.ts`: The lecture's plan, for a prompt that writes more items into it (Fix, More practice, Add material, Explain more): each section's ideas, so a new card names the idea it serves and lands where that idea is taught (prompts/generator.md, Pass 3).
 - `idPrefix.ts`: A prefix no item id in the course starts with ("add1_", "add2_", …), for a prompt to give the model: one rule it can follow, where a list of taken ids would be too long to show whole.
 - `makeKinds.ts`: The kinds of item a student can ask a lecture to have, chosen when it is generated (the owner, 2026-10-29: "check boxes for the user to check off whether they want certain types of items made or not, that way if they just want flash cards for example they will just get flash cards").
 - `mergeFragment.ts`: Plans and applies the merge of an AI-written fragment into an existing lecture.
@@ -274,10 +276,13 @@ The lecture check: what is wrong or weak in a lecture, the rubric, slide coverag
 - `askedBeforeTaught.ts`: Questions that name a term the lecture only defines in a later section.
 - `contentChecks.ts`: Two questions about the cards themselves, shared by the session order (lib/sessions/learnSteps), the course check (lib/checks/courseHealth) and the session audit (lib/sessions/sessionAudit), so the three never disagree.
 - `courseHealth.ts`: Runs the checks on a lecture that need no source material and returns findings by severity.
+- `courseWords.ts`: Whether the cards say things the way the slides do, from two of the owner's standing corrections (CLAUDE.md, "What he has had to correct again and again"):
+- `ideaPlan.ts`: Checks a lecture against its own plan: each section's `ideas` and every card's `idea` (prompts/generator.md, Pass 3; docs/proposals/prompt-ideas.md).
 - `questionQuality.ts`: Checks on what the questions ASK, as opposed to whether the file is well formed.
 - `rubric.ts`: The measured half of the course-generation rubric (docs/rubric.md): what a script can count on a generated lecture, the same way every time, so runs on different classes and prompt versions can be compared.
 - `sceneCheck.ts`: _no header yet_
 - `sectionDensity.ts`: How many items each section has for the slides it comes from.
+- `slideWording.ts`: Wording that points the student at the wrong place, from the owner's standing corrections (CLAUDE.md, "What he has had to correct again and again"; first run only in scripts/audit-course.mjs, so only his files were checked).
 - `sourceCoverage.ts`: Every slide of the student's material accounted for (docs/proposals/trust.md).
 
 ## src/lib/lecture/
@@ -293,6 +298,7 @@ Reading a lecture file: glossary, studies, figures, ids, sections, export, diagr
 - `figurePurpose.ts`: What a figure is for, said plainly.
 - `generateId.ts`: Short, reasonably-unique id for a client-created item (prefix_ab12cd34).
 - `glossary.ts`: Builds a lecture's glossary from its definitions, indexed by letter, and filters it by search.
+- `keyIdeas.ts`: The Key ideas deck: one card for each idea the lecture is about, the owner's "key items" deck (2026-12-07: "front = item, back = all its key traits together", made "regardless of ticks").
 - `kinds.ts`: Which item types are one kind of thing: the lists that were written out by hand in several files.
 - `notesFromAI.ts`: The AI's notes to the student (metadata.notes_for_student), blanks dropped.
 - `prepareSvg.ts`: Prepares a course's inline `svg` for rendering: makes it theme-legible and strips anything executable.
@@ -364,6 +370,7 @@ The study simulator (see .claude/skills/simulate and sim/FINDINGS.md).
 - `class-practice.sim.ts`: Simulation of a class's Practice before a test: five synthetic lectures studied one after another.
 - `course.ts`: Synthetic courses for the simulator.
 - `engine.ts`: The study simulator: runs a month of simulated study through the app and scores it against a model of forgetting.
+- `lecture-tool.sim.ts`: The lecture tools a thread needs to make and fix a lecture the way a student does, through the app's own code (`.claude/skills/generate-lecture`).
 - `lecture.sim.ts`: Simulation of days of study on a real lecture through the app's own Learn, Review and Today code.
 - `order-audit.sim.ts`: Order audit: in Learn's real order for a whole lecture, how often is a card asked before the definition of a term it uses has been read?
 - `random.ts`: A small seeded generator, so every run with the same seed is the same run.
@@ -401,6 +408,7 @@ Server code for push reminders (Deno, deployed to Supabase).
 Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 
 - `account.md`: A page of your own ("My account")
+- `chunks.md`: What the AI writes, and what the app makes from it
 - `classes.md`: Classes: a sketch
 - `cleanup.md`: Organising the code and removing leftovers
 - `content-quality.md`: Content quality: what gets asked, in what order, and how well
@@ -415,6 +423,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
 - `figure-scenes.md`: Figures that teach a hard idea, then test it
+- `fill-tables.md`: Fill-in tables
 - `first-run-flow.md`: The first run: one lesson per page
 - `first-run-general.md`: The first run without a made-up lecture
 - `grade-2026-11-16.md`: Arborous graded against its goals
@@ -433,6 +442,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `part4-brief.md`: Brief: part 4, the design update with the first run
 - `phone-round.md`: Phone round: Today, Learn, the lecture page, Practice, Progress
 - `practice.md`: Practice, the practice test and flashcards: one job each
+- `prompt-ideas.md`: The prompt rework: the plan goes into the file
 - `prompt-rewrite.md`: The generator prompt, round of 2026-11-22: what the PSYC run taught
 - `settings.md`: A Settings place
 - `swipes.md`: Swipes in a sitting on a phone

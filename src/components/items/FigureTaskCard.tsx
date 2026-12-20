@@ -5,6 +5,7 @@ import { sketchProcess } from '@/lib/figures/modes';
 import { DifficultyBadge } from './DifficultyBadge';
 import { FRAME, type ItemFrame } from './frame';
 import { RebuildView } from './RebuildView';
+import { FillTableView } from './FillTableView';
 import { SketchView } from './SketchView';
 import { TraceView } from './TraceView';
 import { PushView } from './PushView';
@@ -13,7 +14,7 @@ import { SceneView } from './SceneView';
 
 /**
  * A figure's own modes that are done on the figure, not picked from options
- * (lib/figures/modes): rebuild a pathway, sketch a graph over time first,
+ * (lib/figures/modes): rebuild a pathway, fill in a table's stressed rows, sketch a graph over time first,
  * say what gets through a cut,
  * say which way a push goes, say where a blocked sequence gets stuck. Like the arrows (ArrowsCard), it counts as right only when all of
  * it was, so Review brings back a figure that was half known.
@@ -25,6 +26,7 @@ export function FigureTaskCard({
   onAnswered,
   onNext,
   frame = 'card',
+  learning = false,
 }: {
   figure: FigureMcq['figure'];
   question: string;
@@ -32,6 +34,8 @@ export function FigureTaskCard({
   onAnswered?: (correct: boolean, picked?: number, sure?: boolean) => void;
   onNext?: () => void;
   frame?: ItemFrame;
+  /** Learn: a table is filled by placing its values; back in Review and Practice, short ones are typed. */
+  learning?: boolean;
 }) {
   const [result, setResult] = useState<boolean | null>(null);
   const { diagram, ask, title } = figure;
@@ -42,6 +46,8 @@ export function FigureTaskCard({
   let body: React.ReactNode = null;
   if (ask.kind === 'rebuild' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {
     body = <RebuildView diagram={diagram} title={title} blanks={ask.blanks} onDone={done} />;
+  } else if (ask.kind === 'fill' && diagram.kind === 'compare') {
+    body = <FillTableView diagram={diagram} title={title} rows={ask.rows} typed={!learning} onDone={done} />;
   } else if (ask.kind === 'trace' && diagram.kind === 'flow') {
     body = <TraceView diagram={diagram} title={title} cut={ask.cut} onDone={done} />;
   } else if (ask.kind === 'push' && (diagram.kind === 'flow' || diagram.kind === 'cycle')) {

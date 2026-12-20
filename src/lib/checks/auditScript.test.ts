@@ -91,6 +91,26 @@ describe('audit-course.mjs — real defects are caught', () => {
     expect(r.code).toBe(1);
   });
 
+  it('accepts a five-option question, which the prompt allows, and still catches three', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mcqOf = (c: any) => c.sections.flatMap((s: any) => s.items).find((i: any) => i.type === 'mcq');
+    const five = mutated('five', (c) => {
+      const m = mcqOf(c);
+      m.options = [...m.options, 'None of the other options'];
+      m.distractor_rationale = [...m.distractor_rationale, 'One listed option is fully right.'];
+    });
+    expect(audit(five, SOURCE).out).toMatch(/✓ every MCQ has 4 or 5 options/);
+    const three = mutated('three', (c) => {
+      const m = mcqOf(c);
+      m.options = m.options.slice(0, 3);
+      m.distractor_rationale = m.distractor_rationale.slice(0, 3);
+      m.correct_index = Math.min(m.correct_index, 2);
+    });
+    const r = audit(three, SOURCE);
+    expect(r.out).toMatch(/✗ every MCQ has 4 or 5 options/);
+    expect(r.code).toBe(1);
+  });
+
   it('catches a duplicated item id', () => {
     const file = mutated('dupid', (c) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

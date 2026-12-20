@@ -10,6 +10,22 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-20 — a reason on the table rows that matter
+
+- What changed: Compare tables take an optional `why` on a row, written
+  only for the rows the slides or teacher stress: one sentence on why the
+  things differ there. The app has the student fill those rows back in
+  and shows the `why` after.
+- Goal: fill-in tables (the owner, 2026-12-07 and 2026-12-11) without
+  bringing back grid memorising (2026-12-12): only the rows that carry a
+  contrast are asked, each with the link that makes it make sense.
+- Why: every real comparison table was already marked `know`, so the
+  table's mark could not pick what to ask (`docs/proposals/fill-tables.md`).
+- What it replaced: nothing; one sentence added to the Compare paragraph
+  and `"why"?` on the row in the schema line.
+
+---
+
 ## 2026-12-20 — a table in order may hold up to eight things
 
 - What changed: the compare schema line says "2 to 4 things on the same
@@ -39,6 +55,31 @@ owner's words), and **what it replaced**.
   (docs/proposals/figure-gaps.md §1). One optional word, only where the
   slide says it.
 - What it replaced: nothing.
+
+## 2026-12-20 — what the check of his rants found missing
+
+- Goal: the rants check (https://claude.ai/artifact/Wu5TWzmm8CDQW2hWP78vdn)
+  found points of the owner's Dec 13 to 15 messages missed or watered down
+  in the Dec 17 rework: the key-items deck (Dec 7), stand-ins for the
+  course's terms, two-in-one flashcards, wrong options that a remembered
+  sentence rules out, too many ideas marked key, and fewer explanations.
+- What: (1) key is about one idea a section, two where a section joins
+  two; (2) each key idea gets a `recap` (`name`, 2 to 4 `points`) in the
+  plan, which the app turns into the Key ideas deck whatever is ticked;
+  (3) every key idea gets an `explain` (it was only those whose questions
+  needed more than a definition); (4) a flashcard front asks one thing,
+  with two failing examples; (5) "Nor the wording": the right option is not
+  the slide's sentence while the wrong ones are new words; (6) Before you
+  output gains a fifth check, read every question cold and search the
+  draft for everyday stand-ins; (7) the definition rule says other course
+  terms stay as written (a run read it as banning them); (8) "plain words"
+  for explanations and flashcards now says around the course's terms.
+- Why: rules in the prompt alone did not hold ("one way" for
+  "unidirectional" about 30 times in each of three runs), so each is
+  paired with a lecture check (`lib/checks/courseWords`, `ideaPlan` unread,
+  flashcards in two-questions) that Fix acts on.
+- Measured: Respiration rerun 2026-12-20 on this prompt and on main's, same
+  notes, Opus 5.5 high effort. See PR 62 for the numbers.
 
 ## 2026-12-20 — no promise that the app looks quotes up
 
@@ -103,6 +144,45 @@ owner's words), and **what it replaced**.
   move here (docs/proposals/figure-scenes.md §4) and it only notes where
   figures are.
 - Replaced: nothing.
+## 2026-12-17 — the plan goes into the file; hard is built, not labelled
+
+- Goal: the owner's Dec 14 and Dec 17 asks for big changes to how the
+  prompt works, not more patches: the note-reading step deciding from the
+  teacher's goals what gets cards and how many, hard questions hard because
+  of the thinking ("questions are made and then they are tagged with
+  difficulty"), and order that builds a picture. The plan, the options
+  argued and the critic's review are in `docs/proposals/prompt-ideas.md`.
+- What: (1) Pass 3 now starts by writing the plan into the file: each
+  section's `ideas` (id, title in the slides' terms, weight
+  key/supporting/background/scene, slides, builds_on earlier ideas only).
+  Every item carries `idea`, the latest idea it relies on, its wrong options
+  included, and is filed in that idea's section. (2) The weight table is
+  now the `weight` each idea is written with. (3) A hard question is built
+  from two passages on two slides, both quoted and both named, or it is
+  medium; wording never makes a question hard. (4) Pass 4 and the last
+  check walk the plan (cards per weight, every `idea` listed in its own
+  section, hard questions quoting two passages). (5) The false line that
+  the app looks each quote up on its slide is gone (that check is planned,
+  `trust.md` step B, not built). (6) The figure, select-all and problem
+  rules sit in their own blocks, sent only when that kind is ticked (about
+  15 KB less without Diagrams).
+- Why: the planning step already existed (Pass 1 map, the weight table) but
+  none of it reached the file, so nothing could hold the cards to it; the
+  Nov 22 round found that what the model writes per item sticks and what it
+  must remember does not; every finals lecture needed 10 to 15 hard
+  questions added by hand; and the order thread measured 25 of 25
+  cross-section cards reaching ahead of a later definition.
+- Replaced: "Turn the inventory into items" opening, the Pass 4 calibration
+  paragraph ("add up what each idea's weight calls for"), "For every entry
+  in your inventory, decide its weight first", "the app looks the quote up
+  there, so a quote that is not on its slide marks the card as
+  untrustworthy", and "using, comparing or calculating is medium or hard".
+- Checked by: the lecture check (`src/lib/checks/ideaPlan.ts`: key ideas
+  asked too little, hard questions from one slide, cards filed ahead of
+  their idea or naming a term a later section defines, plan order,
+  scene-setting ideas with questions, too many key ideas; and
+  `slideWording.ts`: page numbers, left/right, a figure "above"), which the
+  Fix prompt now repairs.
 
 ---
 

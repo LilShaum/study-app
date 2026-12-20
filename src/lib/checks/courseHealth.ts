@@ -19,6 +19,9 @@ import { runsOf, sourceCoverage } from './sourceCoverage';
 import { kindsOf } from '../prompts/makeKinds';
 import { answerReached } from '../grading/problemAnswer';
 import { multiKey, multiReasons } from '../grading/multiKey';
+import { ideaPlan } from './ideaPlan';
+import { slideWording } from './slideWording';
+import { echoesSlide, standInTerms } from './courseWords';
 import { sceneFaults } from './sceneCheck';
 import { askedBeforeTaught } from './askedBeforeTaught';
 
@@ -184,12 +187,20 @@ export function analyseCourseHealth(course: Course): CourseHealth {
   // the right answer is two facts glued together and a wrong option can fail
   // on either half. The owner read one as an answer "completely unrelated to
   // the question" (2026-10-26).
-  const twoAsked = mcqs.filter((m) => asksTwoThings(m.question ?? '', m.options?.[m.correct_index] ?? ''));
+  // A flashcard too: its front asks one thing (prompts/generator.md,
+  // `flashcard`); the owner's two-in-one card (2026-12-07) and eleven on the
+  // first planned Respiration run (2026-12-17) asked two.
+  const twoAsked = [
+    ...mcqs.filter((m) => asksTwoThings(m.question ?? '', m.options?.[m.correct_index] ?? '')),
+    // A card is held to one fact even when its two halves are linked: it is
+    // recalled whole, and the eleven were linked ("…, so babies born early…").
+    ...items.filter((i) => i.type === 'flashcard' && asksTwoThings(i.front ?? '', i.back ?? '', true)),
+  ];
   if (twoAsked.length) {
     findings.push({
       id: 'two-questions',
       severity: 'warning',
-      message: `${twoAsked.length} question${twoAsked.length === 1 ? ' asks' : 's ask'} two things at once, so the right answer is two facts joined together and knowing one half counts for nothing.`,
+      message: `${twoAsked.length} card${twoAsked.length === 1 ? ' asks' : 's ask'} two things at once, so the answer is two facts joined together and knowing one half counts for nothing.`,
       items: twoAsked.map((m) => m.id),
     });
   }
@@ -552,6 +563,135 @@ export function analyseCourseHealth(course: Course): CourseHealth {
     });
   }
 
+  /* ---- the lecture's own plan (lib/checks/ideaPlan, prompts/generator.md Pass 3) ---- */
+  const asking = (['mcq', 'multi', 'flashcard', 'terms', 'problem', 'written'] as const).filter((k) => make.includes(k)).length;
+  const plan = ideaPlan(course, asking > 1);
+  const few = (ids: string[]) => ids.slice(0, 12);
+  if (plan.thinKey.length && questions) {
+    const n = plan.thinKey.length;
+    findings.push({
+      id: 'thin-key-ideas',
+      severity: 'warning',
+      message: `${n === 1 ? 'One idea this lecture is about is' : `${n} ideas this lecture is about are`} asked by fewer than three cards or from one side only: ${plan.thinKey
+        .slice(0, 3)
+        .map((k) => k.title)
+        .join('; ')}${n > 3 ? `; +${n - 3} more` : ''}. Add questions asks ${n === 1 ? 'it' : 'them'} from other sides.`,
+    });
+  }
+  if (plan.hardOnePlace.length && make.includes('mcq')) {
+    const n = plan.hardOnePlace.length;
+    findings.push({
+      id: 'hard-one-place',
+      severity: 'warning',
+      message: `${n} question${n === 1 ? ' is' : 's are'} marked hard but come${n === 1 ? 's' : ''} from one passage on one slide. A hard question joins two things taught apart, so ${n === 1 ? 'this one is' : 'these are'} likely medium, labelled hard.`,
+      items: few(plan.hardOnePlace),
+    });
+  }
+  if (plan.misfiled.length || plan.termAhead.length) {
+    const ids = [...new Set([...plan.misfiled.map((m) => m.item), ...plan.termAhead.map((t) => t.item)])];
+    const terms = [...new Set(plan.termAhead.map((t) => t.term))];
+    findings.push({
+      id: 'asks-ahead',
+      severity: 'warning',
+      message: `${ids.length} card${ids.length === 1 ? ' asks' : 's ask'} about something this lecture only teaches in a later section${terms.length ? ` (${terms.slice(0, 4).join(', ')}${terms.length > 4 ? ', …' : ''})` : ''}, so in Learn ${ids.length === 1 ? 'it comes' : 'they come'} before ${ids.length === 1 ? 'its' : 'their'} answer is taught.`,
+      items: few(ids),
+    });
+  }
+  if (plan.leansAhead.length) {
+    findings.push({
+      id: 'plan-order',
+      severity: 'warning',
+      message: `The lecture's plan has ${plan.leansAhead.length} idea${plan.leansAhead.length === 1 ? '' : 's'} built on one that comes later or isn't listed (${plan.leansAhead
+        .slice(0, 3)
+        .map((l) => `${l.idea} on ${l.on}`)
+        .join('; ')}).`,
+    });
+  }
+  if (plan.unplanned.length) {
+    findings.push({
+      id: 'unplanned-cards',
+      severity: 'warning',
+      message: `${plan.unplanned.length} card${plan.unplanned.length === 1 ? " doesn't" : "s don't"} say which idea of the lecture's plan ${plan.unplanned.length === 1 ? 'it is' : 'they are'} for, so the app orders ${plan.unplanned.length === 1 ? 'it' : 'them'} by guesswork.`,
+      items: few(plan.unplanned),
+    });
+  }
+  if (plan.sceneAsked.length && questions) {
+    findings.push({
+      id: 'scene-asked',
+      severity: 'warning',
+      message: `${plan.sceneAsked.length} idea${plan.sceneAsked.length === 1 ? ' is' : 's are'} marked as only setting the scene, but still ${plan.sceneAsked.length === 1 ? 'has' : 'have'} questions: ${plan.sceneAsked.slice(0, 3).join(', ')}. If your exam doesn't ask about ${plan.sceneAsked.length === 1 ? 'it' : 'them'}, Not needed keeps those cards out of your sittings.`,
+    });
+  }
+  // The prompt asks for one key idea a section, two where a section joins
+  // two (Pass 3); half as many again is the most a reading of it allows.
+  if (plan.key > Math.max(4, Math.ceil(plan.plannedSections * 1.5))) {
+    findings.push({
+      id: 'too-many-key',
+      severity: 'warning',
+      message: `${plan.key} of this lecture's ideas are marked key, across ${plan.plannedSections} sections. When nearly everything is key, nothing is: the weights may not say what your teacher stressed, and the Key ideas deck is too long to help.`,
+    });
+  }
+  if (plan.unread.length && make.includes('explain')) {
+    const n = plan.unread.length;
+    findings.push({
+      id: 'key-unread',
+      severity: 'warning',
+      message: `${n === 1 ? 'One idea this lecture is about has' : `${n} ideas this lecture is about have`} nothing to read before the questions: ${plan.unread
+        .slice(0, 3)
+        .map((k) => k.title)
+        .join('; ')}${n > 3 ? `; +${n - 3} more` : ''}. The slides give the pieces; the explanation is the part the teacher said out loud.`,
+    });
+  }
+
+  const standIns = standInTerms(course);
+  if (standIns.length) {
+    const ids = [...new Set(standIns.flatMap((s) => s.items))];
+    findings.push({
+      id: 'stand-in-terms',
+      severity: 'warning',
+      message: `${ids.length} card${ids.length === 1 ? ' says' : 's say'} ${standIns
+        .slice(0, 3)
+        .map((s) => `"${s.standIn}" where the slides say "${s.term}"`)
+        .join('; ')}${standIns.length > 3 ? `; +${standIns.length - 3} more` : ''}. Your exam asks in the course's words, so a card should use them too, with a plain gloss beside the term if it helps.`,
+      items: few(ids),
+    });
+  }
+  const echoes = make.includes('mcq') ? echoesSlide(course) : [];
+  if (echoes.length >= 3) {
+    findings.push({
+      id: 'echoes-slide',
+      severity: 'warning',
+      message: `${echoes.length} question${echoes.length === 1 ? "'s right answer repeats" : "s' right answers repeat"} the slide's wording and the wrong options don't, so remembering the sentence picks it without understanding it.`,
+      items: few(echoes),
+    });
+  }
+
+  const wording = slideWording(course);
+  if (wording.pageNumbers.length) {
+    findings.push({
+      id: 'page-numbers',
+      severity: 'warning',
+      message: `${wording.pageNumbers.length} card${wording.pageNumbers.length === 1 ? ' points' : 's point'} to a "page" of a lecture made from slides. A page of a handout holds several slides, so look for it by slide.`,
+      items: few(wording.pageNumbers),
+    });
+  }
+  if (wording.leftRight.length) {
+    findings.push({
+      id: 'left-right',
+      severity: 'warning',
+      message: `${wording.leftRight.length} card${wording.leftRight.length === 1 ? ' says' : 's say'} "the left" or "the right" graph or slide. Slides printed together sit one above the other, so it may mean the upper or lower one.`,
+      items: few(wording.leftRight),
+    });
+  }
+  if (wording.figureAbove.length) {
+    findings.push({
+      id: 'figure-above',
+      severity: 'warning',
+      message: `${wording.figureAbove.length} card${wording.figureAbove.length === 1 ? ' points' : 's point'} to a figure "above" or "shown", but ${wording.figureAbove.length === 1 ? 'it shows' : 'they show'} none. Open the figure on its slide to answer.`,
+      items: few(wording.figureAbove),
+    });
+  }
+
   /* ---- what the questions actually ask ---- */
   const quality = analyseQuestionQuality(course);
 
@@ -765,6 +905,13 @@ const GROUPS: Record<string, FindingGroup> = {
   'sparse-sections': 'slides',
   'dense-sections': 'slides',
   'declared-terms-missing': 'slides',
+  'thin-key-ideas': 'fix',
+  'hard-one-place': 'fix',
+  'figure-above': 'fix',
+  'left-right': 'fix',
+  'page-numbers': 'fix',
+  'stand-in-terms': 'fix',
+  'echoes-slide': 'fix',
 };
 
 export function findingGroup(f: Pick<HealthFinding, 'id' | 'severity'>): FindingGroup {
@@ -790,11 +937,12 @@ export function findingGroup(f: Pick<HealthFinding, 'id' | 'severity'>): Finding
  */
 const LINKED = /\b(so|because|therefore|thus|hence|which|meaning|unless|as a result|so that|since)\b/i;
 
-function asksTwoThings(question: string, rightAnswer: string): boolean {
+function asksTwoThings(question: string, rightAnswer: string, oneFact = false): boolean {
   const joined = question.match(/,\s*and\s+(what|how|which|when|where|who)\b([^?]*)\?\s*$/i);
   const twoMarks = (question.match(/\?/g)?.length ?? 0) >= 2;
   if (!joined && !twoMarks) return false;
   if (joined && joined[2].trim().split(/\s+/).filter(Boolean).length <= 4) return false;
+  if (oneFact) return true;
   // A colon is a link too: the second half spells out the first ("Tonic:
   // sustained, fatigue-resistant contractions").
   return !LINKED.test(rightAnswer) && !rightAnswer.includes(':');

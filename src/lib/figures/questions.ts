@@ -4,7 +4,7 @@ import type { GraphicItem, McqItem } from '@/schema/course';
 import { stallLink, stallQuestion } from './stall';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
 import { supportedAccount } from './results';
-import { canRebuild, rebuildBlanks, sketchProcess } from './modes';
+import { canFill, canRebuild, fillRows, rebuildBlanks, sketchProcess } from './modes';
 import { statedPeriod, wordsAbout } from './reading';
 import { canTrace, traceCut, traceQuestion } from './trace';
 import { pushQuestion } from './signs';
@@ -42,6 +42,8 @@ export type FigureAsk =
   | { kind: 'account' }
   /** A pathway with its parts' names lifted off, to put back (lib/figures/modes). */
   | { kind: 'rebuild'; blanks: string[] }
+  /** A comparison with the rows the slides stress emptied, to fill back in (lib/figures/modes). */
+  | { kind: 'fill'; rows: number[] }
   /** A graph over time, hidden, to sketch before the real one is drawn (lib/figures/modes). */
   | { kind: 'sketch'; at: number }
   /** A pathway with one part cut: which starts still get through, said, then sent (lib/figures/trace). */
@@ -63,7 +65,7 @@ export type FigureMcq = McqItem & {
 export const isFigureMcq = (item: unknown): item is FigureMcq => !!item && typeof item === 'object' && 'figure' in item && (item as { type?: unknown }).type === 'mcq';
 
 /** What is done on the figure itself rather than picked from options: drawn, placed, filled, ordered, traced, pushed. */
-const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'sketch', 'trace', 'push', 'stall', 'scene'];
+const FIGURE_TASKS: readonly string[] = ['arrows', 'rebuild', 'fill', 'sketch', 'trace', 'push', 'stall', 'scene'];
 
 /**
  * A task done on a figure, not a multiple-choice question: its own kind
@@ -178,6 +180,11 @@ function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
   if ((diagram.kind === 'flow' || diagram.kind === 'cycle') && !asDecisionTree(diagram) && canRebuild(diagram)) {
     // Done on the figure, not chosen: the options only let every mode treat it as a question.
     out.push({ ...base(g, diagram, { kind: 'rebuild', blanks: rebuildBlanks(diagram) }, 'rebuild'), question: 'Put the names back in place.', options: ['Right', 'Not right'], correct_index: 0 });
+  }
+
+  if (diagram.kind === 'compare' && canFill(diagram)) {
+    // Only the rows the slides stress (each with a `why`): a table read once is not a grid to learn back (owner, 2026-12-12).
+    out.push({ ...base(g, diagram, { kind: 'fill', rows: fillRows(diagram) }, 'fill'), question: 'Fill in the table.', options: ['Right', 'Not right'], correct_index: 0 });
   }
 
   if (diagram.kind === 'flow' || diagram.kind === 'cycle') {

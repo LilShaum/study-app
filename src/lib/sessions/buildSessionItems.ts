@@ -1,6 +1,7 @@
 /**
  * Builds the list of cards for a sitting in each study mode: Learn, Practice, Review, Today and the rest.
  */
+import { isKeyIdeaCard, keyIdeaCards } from '../lecture/keyIdeas';
 import type { Course, StudyItem } from '@/schema/course';
 import { isWrittenExample, writtenFromExample } from '../grading/answerPoints';
 import type { ItemResult } from '@/store/progress';
@@ -512,7 +513,8 @@ export function buildSessionItems(
   let items: SessionItem[] = sections.flatMap((section) =>
     // Set aside by the student (schema: set_aside): out of every session.
     // Browse renders from the file and shows them with Put back.
-    [...section.items, ...(chains.get(section.id) ?? [])]
+    // A key idea's card for the Key ideas deck (lib/lecture/keyIdeas) comes after the section's own.
+    [...section.items, ...(chains.get(section.id) ?? []), ...(mode === 'browse' ? [] : keyIdeaCards(section))]
       // A figure to know brings the questions asked on it (lib/figures/questions), right behind it.
       .flatMap((item): StudyItem[] => (mode !== 'browse' && item.type === 'graphic' ? [item, ...figureQuestions(item)] : [mode === 'browse' ? item : (withItsFigure(item, graphics) as StudyItem)]))
       .filter((item) => (mode === 'browse' || !item.set_aside) && !askedAside.has(item.id) && (!onlyIds || onlyIds.has(item.id))).map((item) => ({
@@ -830,7 +832,8 @@ export function buildSessionItems(
       break;
     case 'learn': {
       // Read the definition, then recall it a few cards later in its step.
-      const all = learnOrder(withRecall(items), progress, openings, questionsFirst, ideas);
+      // Never a key idea's card (lib/lecture/keyIdeas): Learn teaches its pieces.
+      const all = learnOrder(withRecall(items.filter((i) => !isKeyIdeaCard(i))), progress, openings, questionsFirst, ideas);
       // Pick up where you stopped, as Today does: a step whose every question
       // has been answered is done, and Review brings it back when it fades.
       // Once every step is done, Learn is the whole thing again.
@@ -907,7 +910,7 @@ export function buildSessionItems(
       let full = false;
       for (const { section } of sectionsToLearn(course, progress ?? {}, now)) {
         if (full) break;
-        const steps = learnOrder(withRecall(items.filter((i) => i._sectionId === section.id)), progress, openings, questionsFirst, ideas);
+        const steps = learnOrder(withRecall(items.filter((i) => i._sectionId === section.id && !isKeyIdeaCard(i))), progress, openings, questionsFirst, ideas);
         for (let s = 0; s < (steps[0]?._steps ?? 0); s++) {
           const step = steps.filter((i) => i._step === s);
           // Carry on where Learn left off: a step whose every question has

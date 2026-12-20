@@ -118,6 +118,18 @@ Add questions prompts; Fix carries the quality bar only, even-out has its
 own short rules, and Add explanations carries the explain and narration
 rules.
 
+**The plan is in the file** (2026-12-17, docs/proposals/prompt-ideas.md):
+the AI writes each section's ideas first (`ideas`: a short id, a title in
+the slides' terms, a weight of key, supporting, background or scene, the
+slides, and the earlier ideas it builds on), then every card from it, each
+naming its `idea` (the latest idea it relies on) and filed in that idea's
+section. A hard question is built from two passages on two slides, both
+quoted and named. The lecture check holds the cards to the plan (below),
+and the Fix, Add questions, Add material and Add explanations prompts
+list the plan so new cards join it. A file without a plan works as before.
+The prompt carries the figure, select-all and problem rules only when that
+kind is ticked.
+
 **Which class** (2026-11-25): from the library, step 1 first asks which
 class it is for (the classes in the library, Another to type a code, or
 nothing picked); the pick is stamped on the lecture whatever the AI wrote,
@@ -326,6 +338,21 @@ Respiration example; minor, since only whoever made the file can move them; the 
 rule in `scripts/audit-course.mjs`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
 
+Against the lecture's own plan (`lib/checks/ideaPlan.ts`, a file with
+`ideas` only): a key idea asked by fewer than three cards or one kind
+(`thin-key-ideas`, Fix writes the missing sides), a hard question that cites
+one slide (`hard-one-place`, Fix rebuilds the join or marks it medium), a
+card filed before its idea is taught (`asks-ahead`), an idea built on a
+later one (`plan-order`), cards naming no idea (`unplanned-cards`), a
+scene-setting idea with questions (`scene-asked`), and more key ideas than
+about one for every two slides (`too-many-key`). On any file: a card that
+names a term only a later section defines (`asks-ahead`, a term named by
+over 15% of cards being the lecture's subject). From the owner's standing
+corrections (`lib/checks/slideWording.ts`, first only in
+`scripts/audit-course.mjs`): "page N" in a lecture made from slides,
+"the left/right graph", and a written card pointing at a figure "above";
+Fix repairs each.
+
 Every slide accounted for (`lib/checks/sourceCoverage.ts`, docs/proposals/trust.md):
 the file says how many slides there are (`metadata.source_pages`) and which
 teach nothing, with why; the sections' ranges, each item's `source_page`
@@ -343,7 +370,9 @@ about is reported with the slides' findings (`untested-figures`), unless
 the app asks on it itself or a question is set on it (`on_figure`). The app
 asks a few questions on a figure itself (lib/figures/questions: a
 what-if's consequence, a model's prediction, which phase a moment is in; never a
-comparison table's cell, which is memorising a grid, owner 2026-12-12), shown on the figure in Learn's
+comparison table's cell, which is memorising a grid, owner 2026-12-12; a table is filled in only on
+the rows the generator gave a `why`, the ones the slides stress: placed in Learn, short ones written
+elsewhere, each row's `why` shown after, docs/proposals/fill-tables.md), shown on the figure in Learn's
 Apply, Review, Practice and the test like any multiple choice, the figure
 still before the answer and alive in the asked case after; those do not
 stand in for the lecture's own questions on it. A mechanism is drawn
@@ -750,8 +779,17 @@ sentence; the owner, 2026-11-03: "having it hidden is bad").
 - **Ready-made** sittings on top, one tap each, with their counts: To
   review (weakest first), Mistakes, Flashcards (Anki's way: every flashcard
   already met that is due or a mistake, weakest first, then up to ten new
-  in the lecture's order; `PracticeChoice.newCap`), and Problems when
-  there are any.
+  in the lecture's order; `PracticeChoice.newCap`), Problems when
+  there are any, and Key ideas when the lecture's plan has them.
+- **Key ideas** (the owner, 2026-12-07: a deck of the key items, "front =
+  item, back = all its key traits together", made "regardless of ticks"):
+  one card for each idea the lecture is about, from the `recap` the
+  generator writes for each key idea in the plan (`lib/lecture/keyIdeas`).
+  The front is what the course calls it; the student recalls what makes it
+  up, writing or in their head, then ticks each point they had, as a written
+  answer is marked. Its own kind under Choose it yourself, in Flashcards
+  mode and in Review once met; never in Learn, which teaches the pieces
+  first, and none in a lecture made before the plan.
 - **Choose it yourself**: ticks for the kinds (multiple choice, flashcards,
   written answers, terms, problems; written answers apart from flashcards
   and unticked by default), ticks for which cards (to review, mistakes,
