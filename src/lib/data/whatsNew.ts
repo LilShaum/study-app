@@ -19,7 +19,6 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
-    // Dated the day it merges (it waits on the owner's pick of the home page).
     date: '2026-12-21',
     items: [
       'The home page opens on one Start for the day, and each exam says what your daily time reaches; tap an exam to see its plan and change your time.',
