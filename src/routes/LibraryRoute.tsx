@@ -38,6 +38,8 @@ import { HoldHint } from '@/components/HoldHint';
 import { useHeldBefore } from '@/lib/ui/useHeldBefore';
 import { ArrangeSheet, type ArrangeTarget } from '@/components/ArrangeSheet';
 import { classOf, lectureName } from '@/lib/progress/classExams';
+import { useExamOutlooks } from '@/lib/ui/useExamOutlooks';
+import { outlookLine } from '@/lib/scheduling/examOutlook';
 
 /** The classes open on the library, on this device. */
 const OPEN_KEY = 'arborous:library-open';
@@ -314,53 +316,88 @@ export function LibraryRoute() {
             </button>
           )}
         </div>
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".json,.study.json"
-          multiple
-          className="hidden"
-          onChange={handleUpload}
-        />
       </div>
   );
 
-  const todayBlock = (
+  // The home page as one door (option D, 2026-12-17): the day's time, one
+  // Start, and each exam saying what that time reaches. The other
+  // suggestions follow as quiet words; the exams open their own plan.
+  const outlooks = useExamOutlooks(now);
+  const dayMinutes = total ?? Math.round(ids.reduce((n, id) => n + plannedMinutes(id, now), 0));
+  const first = suggestions[0];
+  const todayBlock = first && !arranging && (
     <>
-          {suggestions.length > 0 && !arranging && (
-            <div className={spread ? '' : 'mb-7'}>
-              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 className="mark text-text-3">Today</h2>
-                <DailyTime />
-              </div>
-              {/* What to study today, a few lines, each one tap into a way to
-                  study (the owner, 2026-11-22). It replaced one Start over every
-                  lecture and a row per lecture with a share of the day's time,
-                  which shrank as the library grew. On the left page there is no
-                  width for the button beside its words, so it sits under them. */}
-              <ul className="border-y border-border">
-                {suggestions.map((sg, i) => (
-                  <li
-                    key={sg.key}
-                    className={`border-b border-border py-3 last:border-b-0 ${spread ? '' : 'flex items-center gap-4'}`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <span className="block font-display text-body font-semibold leading-snug text-text">{sg.who}</span>
-                      <span className="block text-small text-text-2">{sg.what}</span>
-                    </div>
-                    <Link
-                      ref={i === 0 ? firstRef : undefined}
-                      to={sg.to}
-                      className={`press tap-safe ${spread ? 'mt-2' : 'shrink-0'} ${i === 0 ? 'press-ink' : ''}`}
-                    >
-                      {sg.action}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+      <section aria-label="Today" className={spread ? '' : 'text-center'}>
+        <p className="mark text-text-3">{new Date(now).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+        <p className="mt-3 font-display text-[2.75rem] font-semibold leading-none tabular-nums text-text">{minutesWord(dayMinutes)}</p>
+        <div className="mt-1">
+          <DailyTime trigger="change" />
+        </div>
+        <p className={`mt-4 text-small text-text-2 ${spread ? '' : 'mx-auto max-w-sm'}`}>
+          <span className="font-semibold text-text">{first.who}</span>: {first.what}
+        </p>
+        <Link ref={firstRef} to={first.to} className="press press-ink tap-safe mt-5 inline-flex min-w-[11rem] justify-center">
+          Start
+        </Link>
+        {suggestions.length > 1 && (
+          <p className="mt-4 text-small text-text-3">
+            Then{' '}
+            {suggestions.slice(1).map((sg, i) => (
+              <span key={sg.key}>
+                {i > 0 && ' · '}
+                <Link to={sg.to} className="tap-safe whitespace-nowrap text-text-2 underline decoration-border-strong underline-offset-4 hover:text-text">
+                  {sg.action.toLowerCase()} {sg.who}
+                </Link>
+              </span>
+            ))}
+          </p>
+        )}
+        <p className="mt-3 text-small text-text-3">Stop whenever. What's left waits for tomorrow.</p>
+      </section>
+      {outlooks.length > 0 && (
+        <section className="mt-10" aria-label="Exams">
+          <h2 className="mark mb-2 text-text-3">Exams</h2>
+          <ul className="border-t-2 border-border-strong">
+            {outlooks.map((o) => (
+              <li key={`${o.code}:${o.exam.id}`} className="border-b border-border">
+                <Link to={`/class/${encodeURIComponent(o.code)}/exam/${encodeURIComponent(o.exam.id)}`} className="tap-safe group flex items-center gap-3 py-4">
+                  <span className="min-w-0 flex-1">
+                    <span className="font-display text-heading font-semibold text-text group-hover:text-accent">
+                      {o.code} {o.exam.name}
+                    </span>
+                    <span className="text-text-3"> · {o.days === 0 ? 'today' : o.days === 1 ? 'tomorrow' : `in ${o.days} days`}</span>
+                    <span className="mt-1 block text-small text-text-2">{outlookLine(o)}</span>
+                  </span>
+                  <span className="shrink-0 pl-1 text-heading text-text-3" aria-hidden="true">›</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
+  );
+  // On a phone with a day to start, the page opens on it; adding and finding
+  // lectures move to the foot, and the search shows when asked for.
+  const compact = !spread && hasToday;
+  const [findOpen, setFindOpen] = useState(false);
+  const showFind = !compact || findOpen || isFiltering;
+  const foot = (
+    <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-5">
+      <button type="button" className="press tap-safe" onClick={() => inputRef.current?.click()}>
+        <Icon name="upload" size={13} />
+        Upload
+      </button>
+      <button type="button" className="press tap-safe" onClick={() => setCreating(true)}>
+        <Icon name="plus" size={13} />
+        New lecture
+      </button>
+      {!showFind && (
+        <button type="button" className="press tap-safe" onClick={() => setFindOpen(true)}>
+          Find
+        </button>
+      )}
+    </div>
   );
   const listPage = arranging ? (
     <ArrangeLibrary
@@ -377,14 +414,15 @@ export function LibraryRoute() {
     />
   ) : (
     <>
-          <KeepSafe />
+          {!compact && <KeepSafe />}
+          {compact && <h2 className="mark mb-3 mt-10 text-text-3">Your lectures</h2>}
           {/* The apparatus of a contents page: a ruled line to write the
               search on, and the classes and tags set as index lines. Both used to
               be web furniture — a grey rounded search box and a row of
               filled pill chips — which is the look the page was trying to
               get away from. A selected entry is underscored, the way you
               would mark an index entry, not filled in. */}
-          <div className="mb-7 space-y-4">
+          {showFind && <div className="mb-7 space-y-4">
             <label className="flex items-baseline gap-3">
               <span className="mark shrink-0 text-text-3">Find</span>
               <input
@@ -429,7 +467,7 @@ export function LibraryRoute() {
                   Tags ({allTags.length}) ▸
                 </button>
               ))}
-          </div>
+          </div>}
 
           {filteredIds.length === 0 ? (
             <div className="border-y border-border py-12 text-center text-text-2">
@@ -453,9 +491,9 @@ export function LibraryRoute() {
                 const inClass = code ? ids.filter((i) => classOf(courses[i]) === code) : [];
                 // A search or a filter shows what it found, folded or not.
                 const open = !code || isFiltering || openClasses.has(code);
-                const classDue = opensClass
-                  ? inClass.reduce((n, i) => n + courseTotals(courses[i], allProgress[i] ?? EMPTY_PROGRESS, now).due, 0)
-                  : 0;
+                // What Today's sitting would review, the number the class page
+                // shows; the raw count said 149 here and 120 there (audit, 2026-12-17).
+                const classDue = opensClass ? inClass.reduce((n, i) => n + (reviewIn.get(i) ?? 0), 0) : 0;
                 return [
                   opensClass && (
                     <li key={`class:${code}`} className="flex items-baseline gap-3 border-b border-border">
@@ -470,7 +508,7 @@ export function LibraryRoute() {
                         <span className="mark w-3 text-text-3" aria-hidden="true">
                           {open ? '▾' : '▸'}
                         </span>
-                        <span className="mark text-text group-hover:text-accent">{code}</span>
+                        <span className="mark whitespace-nowrap text-text group-hover:text-accent">{code}</span>
                         <span className="text-small text-text-3">
                           {inClass.length} lecture{inClass.length === 1 ? '' : 's'}
                           {classDue > 0 && <span className="text-text"> · {classDue} to review</span>}
@@ -518,7 +556,7 @@ export function LibraryRoute() {
                         {/* The library's one line about today: which course has
                             something slipping. Opening the app should show
                             where to go before you have picked a course. */}
-                        {stats.due > 0 && <span className="mark block text-text">{stats.due} to review</span>}
+                        {(reviewIn.get(id) ?? 0) > 0 && <span className="mark block text-text">{reviewIn.get(id)} to review</span>}
                       </span>
                     </Link>
                     {/* A computer's quick remove, shown on hover (Undo in its
@@ -548,7 +586,8 @@ export function LibraryRoute() {
 
   return (
     <div className={wide && !spread ? 'mx-auto max-w-[44rem]' : !wide && hasToday ? 'pb-24' : ''}>
-      {!spread && header}
+      <input ref={inputRef} type="file" accept=".json,.study.json" multiple className="hidden" onChange={handleUpload} />
+      {!spread && !compact && header}
 
       {ordered.length === 0 ? (
         <div className="border-y border-border py-14 text-center text-text-2">
@@ -590,6 +629,8 @@ export function LibraryRoute() {
         <>
           {todayBlock}
           {listPage}
+          {compact && !arranging && foot}
+          {compact && !arranging && <div className="mt-8"><KeepSafe /></div>}
         </>
       )}
 
@@ -600,7 +641,7 @@ export function LibraryRoute() {
               <span className="font-display font-semibold text-text">{suggestions[0].who}</span>
             </span>
             <Link to={suggestions[0].to} className="press press-ink shrink-0">
-              {suggestions[0].action}
+              Start
             </Link>
           </div>
         </ThumbBar>
@@ -657,19 +698,26 @@ function IndexLine({
  * One daily time for every course together, split by how soon each exam is
  * (lib/scheduling/dailyShare.ts). Off until chosen: until then each course keeps its own.
  */
-function DailyTime() {
+/** "60 min", "1½ hours": the day's time, set large. */
+function minutesWord(m: number): string {
+  if (m < 90) return `${m} min`;
+  const h = Math.round(m / 30) / 2;
+  return `${String(h).replace('.5', '½')} hours`;
+}
+
+function DailyTime({ trigger }: { trigger?: string }) {
   const total = usePlanStore((s) => s.total);
   const setTotal = usePlanStore((s) => s.setTotal);
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="tap-safe text-small text-text-3 hover:text-text">
-        {total != null ? `${total} min a day, all lectures ▸` : 'Set one daily time for all lectures ▸'}
+      <button type="button" onClick={() => setOpen(true)} className={`tap-safe text-small ${trigger ? 'press' : 'text-text-3 hover:text-text'}`}>
+        {trigger ?? (total != null ? `${total} min a day, all lectures ▸` : 'Set one daily time for all lectures ▸')}
       </button>
     );
   }
   return (
-    <div className="w-full">
+    <div className="mx-auto w-full max-w-sm">
       <p className="mb-1 text-xs text-text-3">
         Shared by how soon each exam is.
       </p>

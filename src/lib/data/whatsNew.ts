@@ -19,6 +19,12 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-20',
+    items: [
+      'The home page opens on one Start for the day, and each exam says what your daily time reaches; tap an exam to see its plan and change your time.',
+    ],
+  },
+  {
     date: '2026-12-18',
     items: [
       'Practice in order and the adaptive quiz follow the order Learn teaches in; the quiz adds fewer new cards where you are strong, more where you miss.',

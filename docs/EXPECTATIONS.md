@@ -452,6 +452,16 @@ in all, the first struck hardest. A class whose exams are all behind it
 suggests nothing; on an exam's own day it still counts.
 It replaced one Start over every lecture and a row per lecture with a
 share of the daily time, which shrank as the library grew.
+Since option D (2026-12-17, grading report reworks 1 and 3): on a phone
+the home page opens on the day's time, set large with "change" under it,
+one Start into the first suggestion, the others as quiet links after
+"Then", and "Stop whenever. What's left waits for tomorrow." Under it, one
+row per exam coming, saying in plain words what the daily time reaches
+("At 60 min a day you get through 7 of Midterm 1 Review's 10 parts. The
+other 4 lectures won't fit."). Upload, New lecture and Find move to the
+foot; the search shows when Find is tapped. On a computer the same day and
+exams sit on the left page. The "to review" counts on the library are the
+sitting's, the number the class page shows.
 
 In a Today or Learn sitting the header counts within the part you are
 in, "Review · 2 of 5" then "Section 1 · 3 of 9" (`lib/sessions/partCount`), which
@@ -950,6 +960,24 @@ have several exams, each covering some lectures and sections; they are
 stored on the lectures, so they sync, back up and share with them. Each
 lecture follows the nearest upcoming exam that covers it, and the next one
 after that has passed.
+
+**An exam's page** (`/class/:code/exam/:id`, `lib/scheduling/examPlan`,
+2026-12-17): one sentence first that answers "is my time enough" (what
+share of the exam the daily time covers, and what all of it takes a day:
+every section met once, plus the reviews the app's own memory rules will
+ask for before the day, rounded and said as "about"), a Start into today's
+sitting for the class (the class page's own), the daily time to change, each lecture
+with how much is studied and whether the time reaches it, a dashed line
+where it runs out, and the practice test for that exam. What the time
+reaches is what is studied first (kept up), then the rest in class order:
+a part learned and reviewed beat the whole seen once in the simulator.
+With one daily time shared between exams, each day to the exam is shared
+afresh, so a final behind a midterm gets more once the midterm is sat.
+
+**Working means.** The figure lands within about a fifth of what the
+simulated student needed (checked on one real lecture, 2026-12-17; more
+to do); a student can tell in one look what won't fit and change their
+time from the same page.
 
 ### Arranging the library
 
