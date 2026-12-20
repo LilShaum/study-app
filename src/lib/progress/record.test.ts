@@ -41,9 +41,14 @@ describe("the student's record", () => {
     ]);
   });
 
+  it('leaves out the first hour when it was crossed on the first day', () => {
+    const days = { '2026-10-01': { seconds: 4000, lectures: 1 }, '2026-10-02': { seconds: 600, lectures: 1 } };
+    expect(milestones(days, [], {})).toEqual([{ date: '2026-10-01', text: 'Your first day of study' }]);
+  });
+
   it('names a lecture once every card of it has been met, and not before', () => {
     const a = lecture('Respiration', 4);
     expect(milestones({}, [['a', a]], { a: studied(a, 3) })).toEqual([]);
-    expect(milestones({}, [['a', a]], { a: studied(a, 4) })).toEqual([{ date: null, text: 'Every card of Respiration met', lecture: 'Respiration' }]);
+    expect(milestones({}, [['a', a]], { a: studied(a, 4) })).toEqual([{ date: null, text: 'Every card of Respiration met', lecture: { id: 'a', title: 'Respiration', code: 'BIOL 365' } }]);
   });
 });

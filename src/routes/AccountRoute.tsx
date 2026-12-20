@@ -13,8 +13,8 @@ import { dayLine, heatmapWeeks, studyStats, summaryLine, sumDays, timeByClass, t
 import { StudyHeatmap } from '@/components/StudyHeatmap';
 import { LazyTree } from '@/components/LazyTree';
 import { useProgressStore, EMPTY_PROGRESS } from '@/store/progress';
-import { classExams, classOf, lectureName, lecturesOf } from '@/lib/progress/classExams';
-import { daysToExam } from '@/lib/scheduling/libraryToday';
+import { classOf, lectureName, lecturesOf } from '@/lib/progress/classExams';
+import { useExamOutlooks } from '@/lib/ui/useExamOutlooks';
 import { heldNow, milestones } from '@/lib/progress/record';
 import type { Course } from '@/schema/course';
 
@@ -55,18 +55,22 @@ export function AccountRoute() {
   const classes = useMemo(() => timeByClass(byCourse, courses), [byCourse, courses]);
   const progress = useProgressStore((s) => s.byCourse);
   const lectures = useMemo(() => Object.entries(courses) as [string, Course][], [courses]);
-  // Each class: how much of it is held now, as its trees show it, and its next exam.
+  // Each class: how much of it is learned and still fresh, as its trees show
+  // it, and its next exam. Only an exam the exam page has a plan for (coming,
+  // with lectures not put away) is offered, so the link never opens a dead page.
+  const outlooks = useExamOutlooks(now.getTime());
   const holds = useMemo(() => {
     const codes = [...new Set(lectures.map(([, c]) => classOf(c)).filter((c): c is string => !!c))];
-    return codes
-      .map((code) => {
-        const of = lecturesOf(courses, code);
-        const exam = classExams(of, now.getTime())[0];
-        const inDays = exam ? daysToExam(exam.date, now.getTime()) : null;
-        return { code, held: heldNow(of, progress, now.getTime()), exam: inDays != null ? exam! : null, inDays };
-      })
-      .sort((a, b) => (a.inDays ?? 1e9) - (b.inDays ?? 1e9) || a.code.localeCompare(b.code));
-  }, [lectures, courses, progress, now]);
+    return codes.map((code) => {
+      const next = outlooks.filter((o) => o.code === code).sort((a, b) => a.at - b.at)[0];
+      return { code, held: heldNow(lecturesOf(courses, code), progress, now.getTime()), next };
+    });
+  }, [lectures, courses, progress, now, outlooks]);
+  // Each lecture's own figure, under its tree.
+  const treeHeld = useMemo(
+    () => new Map(lectures.map(([id, course]) => [id, heldNow([[id, course]], progress, now.getTime())])),
+    [lectures, progress, now],
+  );
   const passed = useMemo(() => milestones(totals, lectures, progress), [totals, lectures, progress]);
 
   const pickedCell = picked ? weeks.flat().find((c) => c.date === picked) : undefined;
@@ -135,16 +139,16 @@ export function AccountRoute() {
                           <span className="text-small tabular-nums text-text-2">{timeStudied(row.seconds)}</span>
                         </div>
                         {hold && (
-                          // Only the exam is the link: its page opens on a different figure
-                          // (what the daily time covers), so the two never read as one.
+                          // The trees' own reading, said for what it is (learned, and not yet
+                          // due again), not as a chance of recall. Only the exam is the link:
+                          // its page opens on a different figure (what the daily time covers).
                           <p className="mt-0.5 text-small text-text-3">
-                            You would recall about {Math.round(hold.held * 100)}% of it today
-                            {hold.exam ? '; ' : ' '}
+                            About {Math.round(hold.held * 100)}% of it learned and still fresh.{' '}
                             <Link
-                              to={hold.exam ? `/class/${encodeURIComponent(hold.code)}/exam/${encodeURIComponent(hold.exam.id)}` : `/class/${encodeURIComponent(hold.code)}`}
+                              to={hold.next ? `/class/${encodeURIComponent(hold.code)}/exam/${encodeURIComponent(hold.next.exam.id)}` : `/class/${encodeURIComponent(hold.code)}`}
                               className="tap-safe whitespace-nowrap underline decoration-border underline-offset-2 hover:text-text"
                             >
-                              {hold.exam ? `${hold.exam.name} ${hold.inDays === 0 ? 'today' : hold.inDays === 1 ? 'tomorrow' : `in ${hold.inDays} days`}` : 'The class'} ›
+                              {hold.next ? `${hold.next.exam.name} ${hold.next.days === 0 ? 'today' : hold.next.days === 1 ? 'tomorrow' : `in ${hold.next.days} days`}` : 'The class'} ›
                             </Link>
                           </p>
                         )}
@@ -174,7 +178,7 @@ export function AccountRoute() {
                   {classOf(course) && <span className="mark block text-text-3">{classOf(course)}</span>}
                   {/* The same reading as the leaves, in a number, so trees can be ranked at a glance. */}
                   <span className="block text-micro tabular-nums text-text-3">
-                    Recall about {Math.round(heldNow([[id, course]], progress, now.getTime()) * 100)}%
+                    {Math.round((treeHeld.get(id) ?? 0) * 100)}% learned and fresh
                   </span>
                 </Link>
               </li>
@@ -207,8 +211,9 @@ export function AccountRoute() {
                 {passed
                   .filter((m) => !m.date)
                   .map((m) => (
-                    <li key={m.text} className="border-b border-border py-2 text-small text-text">
-                      {m.lecture}
+                    <li key={m.lecture!.id} className="flex items-baseline gap-3 border-b border-border py-2">
+                      <span className="text-small text-text">{lectureName(m.lecture!.title, m.lecture!.code)}</span>
+                      {m.lecture!.code && <span className="mark ml-auto shrink-0 text-text-3">{m.lecture!.code}</span>}
                     </li>
                   ))}
               </ul>

@@ -9,9 +9,11 @@ import type { ItemResult } from '@/store/progress';
 import type { DayTotal } from './heatmap';
 import { sectionMemory } from './sectionMemory';
 import { sectionStats } from './sectionStats';
+import { classOf } from './classExams';
 
 /**
- * How much of these lectures is held now, 0..1: each section's leaf (learned
+ * How much of these lectures is learned and still fresh (not a chance of
+ * recall), 0..1: each section's leaf (learned
  * times still held, the tree's own reading, lib/progress/sectionMemory)
  * weighted by its cards. Cards never studied count as not held, so this is
  * how ready the student is for all of it, not only for what they have met.
@@ -35,8 +37,8 @@ interface Milestone {
   /** Local date (YYYY-MM-DD) it was passed, or null when the record does not say. */
   date: string | null;
   text: string;
-  /** For a lecture with every card met: its title, to list under its own heading. */
-  lecture?: string;
+  /** For a lecture with every card met, to list under its own heading. */
+  lecture?: { id: string; title: string; code: string | null };
 }
 
 /** Hours of study worth a line: the first, then each a good stretch past the last. */
@@ -81,7 +83,7 @@ export function milestones(
       gradable += s.gradable;
       studied += s.studied;
     }
-    if (gradable > 0 && studied >= gradable) met.push({ date: null, text: `Every card of ${course.metadata.title} met`, lecture: course.metadata.title });
+    if (gradable > 0 && studied >= gradable) met.push({ date: null, text: `Every card of ${course.metadata.title} met`, lecture: { id, title: course.metadata.title, code: classOf(course) } });
   }
   return [...dated, ...met];
 }
