@@ -32,7 +32,7 @@ const DOCS = [
   { key: 'rubric', doc: ['docs/rubric.md', 'src/lib/checks/rubric.ts'], watch: ['prompts/generator.md', 'src/lib/checks', 'src/schema/course.ts'] },
   { key: 'sim', doc: ['sim/baseline.json'], watch: ['src/lib/scheduling', 'src/lib/sessions', 'src/lib/progress', 'src/store/session.ts', 'sim/engine.ts', 'sim/scenarios.ts', 'sim/course.ts', 'sim/student.ts'] },
   { key: 'sim-skill', doc: ['.claude/skills/simulate/SKILL.md'], watch: ['sim'] },
-  { key: 'grading-brief', doc: ['docs/archive/prompts/grade-the-app.md'], watch: ['CLAUDE.md', 'docs/EXPECTATIONS.md', 'docs/rubric.md', 'docs/REVIEW.md'] },
+  { key: 'grading-brief', doc: ['docs/archive/prompts/grade-the-app.md'], watch: [] }, // superseded 2026-12-20; a run's own brief is checked before it starts,
   { key: 'vision', doc: ['CLAUDE.md'], watch: ['docs/LESSONS.md', 'docs/REVIEW.md', 'docs/WORKFLOW.md'] },
   { key: 'handoff', doc: ['docs/HANDOFF.md'], watch: ['CLAUDE.md', 'docs/WORKFLOW.md'] },
   { key: 'readme', doc: ['README.md'], watch: ['package.json', 'scripts'] },
