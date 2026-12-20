@@ -12,6 +12,34 @@ const MIN_LINE = 13;
  * the size its words read and scrolls sideways instead, which the line under
  * it says.
  */
+/**
+ * Words a drawing places past its own frame (a label at x 300 in a frame 330
+ * wide) are cut off at the edge of the screen once the drawing fills it
+ * (STAT Set 14's normal curves, 2026-12-20). The frame is widened to hold
+ * everything drawn, once, keeping a little margin.
+ */
+function widenToContent(el: SVGSVGElement) {
+  if (typeof el.getBBox !== 'function' || el.dataset.widened) return;
+  const vb = el.viewBox?.baseVal;
+  if (!vb || !vb.width || !vb.height) return;
+  let b: DOMRect;
+  try {
+    b = el.getBBox();
+  } catch {
+    return;
+  }
+  if (!b.width && !b.height) return;
+  const pad = 3;
+  const x0 = Math.min(vb.x, b.x - pad);
+  const y0 = Math.min(vb.y, b.y - pad);
+  const x1 = Math.max(vb.x + vb.width, b.x + b.width + pad);
+  const y1 = Math.max(vb.y + vb.height, b.y + b.height + pad);
+  el.dataset.widened = '1';
+  if (x0 < vb.x || y0 < vb.y || x1 > vb.x + vb.width || y1 > vb.y + vb.height) {
+    el.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+  }
+}
+
 export function HandDrawnFigure({ svg, label, className }: { svg: string; label: string; className: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
@@ -24,6 +52,7 @@ export function HandDrawnFigure({ svg, label, className }: { svg: string; label:
     el.style.maxWidth = '';
     el.style.maxHeight = '';
     el.style.height = '';
+    widenToContent(el);
     const lines = [...el.querySelectorAll('text')].map((t) => t.getBoundingClientRect().height).filter((h) => h > 0.5);
     const drawn = el.getBoundingClientRect().width;
     const smallest = lines.length ? Math.min(...lines) : Infinity;
