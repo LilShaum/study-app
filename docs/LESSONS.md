@@ -32,6 +32,22 @@ enforced.
 - **Enforced:** `scripts/freshness.mjs`; CLAUDE.md "The keeper"; the
   `docs/RIPPLES.md` row "Any living document"; the gatekeeper checks it.
 
+### 2026-12-20 · Rule: every ask has one path, one owner and one finish
+- **What happened:** on one call the owner met most of the ways work goes
+  wrong between him and the threads: relays that dropped his words, two ask
+  lists with no single owner (ASKS.md stale from Dec 17 to Dec 20), a
+  figures button built from his spitball instead of a design, a Fable
+  grading run started without checking its rubric against the latest app,
+  a long study walk run on the most expensive model, and decision cards he
+  could not find.
+- **Why:** each piece (asks list, review list, plans, cards) existed, but
+  nobody owned the path between them, so each hand-off lost something.
+- **Where it is enforced:** CLAUDE.md "How an ask travels" and the spend
+  check under "Models"; `docs/WORKFLOW.md` "Between Duet and this project"
+  (lanes, one check per hand-off, plan first or just build, his standing
+  yes); `docs/REVIEW.md` (feature page updated, bugs that shipped twice,
+  three fix rounds at most); EXPECTATIONS entries are the feature pages.
+
 ### 2026-12-20 · Rule: check a reason against how he uses the app now
 - **What happened:** the figures thread reversed his own pick (the main
   prompt stops drawing figures) on the grounds that "statistics and
