@@ -720,8 +720,17 @@ sentence; the owner, 2026-11-03: "having it hidden is bad").
 - **Ready-made** sittings on top, one tap each, with their counts: To
   review (weakest first), Mistakes, Flashcards (Anki's way: every flashcard
   already met that is due or a mistake, weakest first, then up to ten new
-  in the lecture's order; `PracticeChoice.newCap`), and Problems when
-  there are any.
+  in the lecture's order; `PracticeChoice.newCap`), Problems when
+  there are any, and Key ideas when the lecture's plan has them.
+- **Key ideas** (the owner, 2026-12-07: a deck of the key items, "front =
+  item, back = all its key traits together", made "regardless of ticks"):
+  one card for each idea the lecture is about, from the `recap` the
+  generator writes for each key idea in the plan (`lib/lecture/keyIdeas`).
+  The front is what the course calls it; the student recalls what makes it
+  up, writing or in their head, then ticks each point they had, as a written
+  answer is marked. Its own kind under Choose it yourself, in Flashcards
+  mode and in Review once met; never in Learn, which teaches the pieces
+  first, and none in a lecture made before the plan.
 - **Choose it yourself**: ticks for the kinds (multiple choice, flashcards,
   written answers, terms, problems; written answers apart from flashcards
   and unticked by default), ticks for which cards (to review, mistakes,

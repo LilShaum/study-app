@@ -268,6 +268,7 @@ The lecture check: what is wrong or weak in a lecture, the rubric, slide coverag
 
 - `contentChecks.ts`: Two questions about the cards themselves, shared by the session order (lib/sessions/learnSteps), the course check (lib/checks/courseHealth) and the session audit (lib/sessions/sessionAudit), so the three never disagree.
 - `courseHealth.ts`: Runs the checks on a lecture that need no source material and returns findings by severity.
+- `courseWords.ts`: Whether the cards say things the way the slides do, from two of the owner's standing corrections (CLAUDE.md, "What he has had to correct again and again"):
 - `ideaPlan.ts`: Checks a lecture against its own plan: each section's `ideas` and every card's `idea` (prompts/generator.md, Pass 3; docs/proposals/prompt-ideas.md).
 - `questionQuality.ts`: Checks on what the questions ASK, as opposed to whether the file is well formed.
 - `rubric.ts`: The measured half of the course-generation rubric (docs/rubric.md): what a script can count on a generated lecture, the same way every time, so runs on different classes and prompt versions can be compared.
@@ -289,6 +290,7 @@ Reading a lecture file: glossary, studies, figures, ids, sections, export, diagr
 - `figurePurpose.ts`: What a figure is for, said plainly.
 - `generateId.ts`: Short, reasonably-unique id for a client-created item (prefix_ab12cd34).
 - `glossary.ts`: Builds a lecture's glossary from its definitions, indexed by letter, and filters it by search.
+- `keyIdeas.ts`: The Key ideas deck: one card for each idea the lecture is about, the owner's "key items" deck (2026-12-07: "front = item, back = all its key traits together", made "regardless of ticks").
 - `kinds.ts`: Which item types are one kind of thing: the lists that were written out by hand in several files.
 - `notesFromAI.ts`: The AI's notes to the student (metadata.notes_for_student), blanks dropped.
 - `prepareSvg.ts`: Prepares a course's inline `svg` for rendering: makes it theme-legible and strips anything executable.
@@ -383,6 +385,7 @@ Command-line tools: screenshots, icons, course audit, this map.
 - `make-icons.mjs`: Draws the app icon and writes public/icons/* and the header mark's path data (src/lib/tree/sprigMark.ts).
 - `preview.mjs`: Builds a preview of the current branch that the owner can try on their own phone before anything is merged, as a private claude.ai artifact.
 - `screenshots.mjs`: Screenshots every route, in the states a real person meets.
+- `tmp-keycheck.mjs`: Proves a change or a course file in the real app, the way the owner meets it: a phone (390 px, touch), light and dark, every way to study, several taps in a row in each, and a check of every screen for what a screenshot can hide.
 - `ui-dashes.mjs`: Lists em dashes in text a student sees: string literals and JSX text under src/, not comments.
 
 ## supabase/functions/

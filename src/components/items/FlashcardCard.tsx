@@ -7,6 +7,7 @@ import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Grade } from '@/lib/scheduling/memory';
 import { DifficultyBadge } from './DifficultyBadge';
 import { SourceNote } from './SourceNote';
+import { isKeyIdeaCard } from '@/lib/lecture/keyIdeas';
 import { RichText } from './RichText';
 
 /** When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords. */
@@ -295,7 +296,7 @@ function WrittenCard({
   return (
     <div className="paper-grain cue-card p-5 sm:p-6">
       <div className="mark mb-4 flex items-center gap-2 border-b border-border-light pb-2 text-text-3">
-        Write the answer
+        {isKeyIdeaCard(item) ? 'Key idea: what makes it up?' : 'Write the answer'}
         <DifficultyBadge difficulty={item.difficulty} />
       </div>
 

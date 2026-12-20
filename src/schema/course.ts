@@ -264,6 +264,16 @@ const IdeaSchema = z.looseObject({
   weight: z.enum(['key', 'supporting', 'background', 'scene']).optional().catch(undefined),
   slides: z.string().max(60).optional().catch(undefined),
   builds_on: z.array(z.string().trim().min(1).max(80)).optional().catch(undefined),
+  // A key idea's card for the Key ideas deck: what the course calls it, and
+  // the 2 to 4 points that make it up (the owner, 2026-12-07: "front = item,
+  // back = all its key traits together", made whatever kinds are ticked).
+  recap: z
+    .object({
+      name: z.string().trim().min(1).max(120),
+      points: z.array(z.string().trim().min(1).max(400)).min(1).max(8),
+    })
+    .optional()
+    .catch(undefined),
 });
 export type Idea = z.infer<typeof IdeaSchema>;
 

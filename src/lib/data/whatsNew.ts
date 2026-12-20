@@ -23,6 +23,8 @@ export const WHATS_NEW: Change[] = [
     items: [
       'Lectures made from now on are planned first: each card is written for one of the lecture\'s ideas, and hard questions join two slides.',
       'The lecture check now says when a key idea is asked too little, or a card asks about something taught later.',
+      'Practice has a Key ideas deck: one card for each idea a lecture is about, to say what makes it up (new lectures).',
+      'The lecture check finds everyday words used where your slides have the term ("one way" for "unidirectional").',
     ],
   },
   {

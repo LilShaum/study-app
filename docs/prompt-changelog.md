@@ -10,6 +10,31 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-20 — what the check of his rants found missing
+
+- Goal: the rants check (https://claude.ai/artifact/Wu5TWzmm8CDQW2hWP78vdn)
+  found points of the owner's Dec 13 to 15 messages missed or watered down
+  in the Dec 17 rework: the key-items deck (Dec 7), stand-ins for the
+  course's terms, two-in-one flashcards, wrong options that a remembered
+  sentence rules out, too many ideas marked key, and fewer explanations.
+- What: (1) key is about one idea a section, two where a section joins
+  two; (2) each key idea gets a `recap` (`name`, 2 to 4 `points`) in the
+  plan, which the app turns into the Key ideas deck whatever is ticked;
+  (3) every key idea gets an `explain` (it was only those whose questions
+  needed more than a definition); (4) a flashcard front asks one thing,
+  with two failing examples; (5) "Nor the wording": the right option is not
+  the slide's sentence while the wrong ones are new words; (6) Before you
+  output gains a fifth check, read every question cold and search the
+  draft for everyday stand-ins; (7) the definition rule says other course
+  terms stay as written (a run read it as banning them); (8) "plain words"
+  for explanations and flashcards now says around the course's terms.
+- Why: rules in the prompt alone did not hold ("one way" for
+  "unidirectional" about 30 times in each of three runs), so each is
+  paired with a lecture check (`lib/checks/courseWords`, `ideaPlan` unread,
+  flashcards in two-questions) that Fix acts on.
+- Measured: Respiration rerun 2026-12-20 on this prompt and on main's, same
+  notes, Opus 5.5 high effort. See PR 62 for the numbers.
+
 ## 2026-12-18 — what the figure step's first real run showed
 
 - What changed: the figure prompt now says the fields every figure carries

@@ -62,7 +62,7 @@ export function plainWords(s: string): string {
 
 const has = (text: string, phrase: string) => ` ${text} `.includes(` ${phrase} `);
 
-export interface StandIn {
+interface StandIn {
   /** The course's term, as the slides write it. */
   term: string;
   /** What the cards say instead. */

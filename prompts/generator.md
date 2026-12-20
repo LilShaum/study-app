@@ -316,12 +316,19 @@ and still gets its own definition (the table below). Give each idea:
 - `title`: one line, in the slides' own terms, saying what is understood,
   not only the topic;
 - `weight`: `key`, `supporting`, `background` or `scene` (Quality bar,
-  part 2). Key is for what the lecture is about, rarely more than one idea
-  for every two slides: if most ideas are key, the map has not chosen;
+  part 2). Key is for what the lecture is about: about one idea a section,
+  two where a section joins two. If most ideas are key, the map has not
+  chosen;
 - `slides`: where it is taught, in the same numbers as `source_page`;
 - `builds_on`: the ids of the ideas taught before it, in this section or an
   earlier one, that it cannot be understood without. Never a later one: an
-  idea that needs a later one is in the wrong place, or the link is wrong.
+  idea that needs a later one is in the wrong place, or the link is wrong;
+- `recap`, key ideas only: the card the app's Key ideas deck shows for it,
+  made whatever kinds the student ticked. `name` is what the course calls
+  it (a term, structure, process or model: "Unidirectional ventilation"),
+  and `points` 2 to 4 short lines in the slides' own terms, each a trait,
+  step or reason the exam could ask, that together are the whole idea. The
+  student recalls them from the name, so the name never states them.
 
 An idea lives in one section, where its slides are. A scene-setting idea is
 listed with no cards of its own (unless the weight table's exceptions
@@ -581,7 +588,8 @@ out item counts and totals as well; the app counts.
       "builds_to": string?,          // what this run of slides builds to (Pass 3, "Writing the narration")
       "ideas": [                     // the plan (Pass 3): this section's ideas, in the order taught
         { "id": string, "title": string, "weight": "key" | "supporting" | "background" | "scene",
-          "slides": string?, "builds_on": string[]? }   // builds_on: ids of earlier ideas only
+          "slides": string?, "builds_on": string[]?,     // builds_on: ids of earlier ideas only
+          "recap": { "name": string, "points": string[] }? }   // key ideas only
       ],
       "items": [ /* see item types below */ ]
     }
@@ -759,9 +767,10 @@ The point its passage makes decides the card. A naming point ("at this stage
 it is called X, not Y") is a `definition`, never a "why is it called…"
 card. A fact is asked as that fact. Ask "why" only where the passage gives a
 reason that is more than the fact said again: if the back would restate the
-front, ask what or how instead. The front asks one thing, in the plain words
-of an exam (never two joined, "… and why does it matter?"); the back answers
-exactly that, and its quote says so.
+front, ask what or how instead. The front asks one thing, worded as an exam
+would, in the course's terms (never two joined, "… and why does it
+matter?", "Where is X, and how many…?": a second thing is a second card);
+the back answers exactly that, and its quote says so.
 **A written flashcard** has its `back` as numbered points, "(1) … (2) …",
 and is tagged `short-answer` (or `long-answer`). The app asks it as "Write
 the answer" and the student ticks each point they made: the hardest and
@@ -783,10 +792,11 @@ to read before the questions on it. Not scored.
 ```
 The student may never have been to the lecture: the slides' bullets are
 often all they have, and the connections the teacher made out loud are what
-they lack. Write one for each key idea (part 2's table) whose questions
-need more than its definitions: a mechanism, a cause and effect, a
-comparison, a principle with its reason, a list whose items each mean
-something. `text` is 2 to 4 plain sentences: what it is, why it works or
+they lack. Write one for each key idea (part 2's table), and for any other
+idea whose questions need more than its definitions: a mechanism, a cause
+and effect, a comparison, a principle with its reason, a list whose items
+each mean something. Give it the idea's id in `idea`. `text` is 2 to 4
+sentences in plain words around the course's terms: what it is, why it works or
 matters, and how it links to the idea just before it ("This is why…",
 "Unlike…"). Give each item of a list its meaning in a few words, so the
 list makes sense rather than being memorised. Teach only what the slides
@@ -813,7 +823,9 @@ gives away *root pressure*; "the push from below that drives sap up the
 stem" does not). One shared everyday word is fine ("a channel that opens in
 the cold" for *TRPM8 channel*): keep the source's wording rather than bend
 it round a common word. The app checks this, and a definition that spells
-out its own term is shown to read but never asked. Fill `also_known_as` with every other name
+out its own term is shown to read but never asked. Only all of this term's
+words together are left out: every other term of the course stays as the
+slides write it (*buccal cavity* in a definition of *buccal force pump*). Fill `also_known_as` with every other name
 **the source itself uses** for the thing (an abbreviation, a synonym, the
 full form of an acronym). That list is what a typed answer is accepted
 against, so a name missing from it marks a right answer wrong; a name the
@@ -1162,7 +1174,7 @@ the weight sets its cards. Never write "one of every type because it can".
 
 | Weight | How to recognise it | Cards to write |
 |---|---|---|
-| **Key** (`key`) | A stated objective; flagged, repeated or emphasised; what later slides build on or come back to; a formula, mechanism or comparison; what the student says their teacher stressed | 3 to 5, **each from a different side** (list below) |
+| **Key** (`key`) | A stated objective; flagged, repeated or emphasised; what later slides build on or come back to; a formula, mechanism or comparison; what the student says their teacher stressed | 3 to 5, **each from a different side** (list below), besides its `explain` and `recap` |
 | **Supporting** (`supporting`) | Explained once and used once | 1 or 2 |
 | **Background** (`background`) | Taught in passing, or common ground the course repeats in every lecture (what a cell membrane is, what diffusion is) | The definition only, or one card |
 | **Scene-setting** (`scene`) | Said to set the scene, not to be learned: the history of an idea and who held which view, a number given for perspective, how a study or mission was run, why something is hard to study, an aside to the class | No cards of its own: use it where it frames what is learned (an `explain`, a `builds_to`, a figure's `why`). Cards only where later slides come back to it, the teacher notes stress it, or the example questions ask that kind of thing |
@@ -1431,6 +1443,11 @@ one real course, against 25% by chance). The app checks this and reports it.
 - No option carries a parenthetical gloss the others lack — "Guard cells
   (the paired cells around each pore)" hands over the answer.
 - Never let one option run past twice the length of the others.
+- **Nor the wording.** When the right option is the slide's sentence and
+  the wrong ones are yours, remembering the sentence picks it without
+  understanding. Say the right answer in your own words, or build each
+  wrong one from the slides' language too (a neighbouring line, the step
+  before or after), so recognising the slide never decides it.
 - **Where the options explain why** ("It stops, because …"), every option
   carries a reason of the same weight, and each wrong one is a reason a
   student could believe: a misconception, not a stub. This is where the
@@ -1499,8 +1516,8 @@ takes its slide's title (`study:Sleep and word recall`). The app gathers these s
 ## Before you output
 
 Every rule above is met as you write; do not re-read the draft against them.
-Four things cannot be seen while writing, and each one wrong marks a right
-student wrong, so check these, and only these:
+Five things cannot be seen while writing, and each one wrong marks a right
+student wrong or teaches a word the exam won't use, so check these, and only these:
 
 1. **Work every problem** from its question alone, as a student would. Do
    your answer, its unit and the last step agree? Does every value it
@@ -1511,10 +1528,18 @@ student wrong, so check these, and only these:
    `option_rationale` have one entry per option, in the same order?
 3. **Coverage and the plan** (Pass 4): every term in `terms` defined,
    every slide either the source of something or in `not_taught`, every
-   idea given the cards its weight calls for, every item's `idea` listed in
+   idea given the cards its weight calls for, every key idea its `recap`
+   and its `explain` (where explanations are made), every item's `idea` listed in
    its own section, every hard multiple-choice question quoting its two
    passages.
-4. **Valid JSON**: no trailing commas, no comments, matching quotes, each
+4. **Read every question cold**, as a student who studied but never saw
+   your plan: does it ask one thing, answerable from the stem alone (the
+   figure named, no "it" pointing nowhere)? Could they tell what is being
+   asked on a first read? And search your draft for each everyday phrase
+   you used for a term (a short form of it, a description of it, "one
+   way" for "unidirectional"): wherever the slides have the term, the card
+   says the term. The app checks this one and sends it back.
+5. **Valid JSON**: no trailing commas, no comments, matching quotes, each
    item on one line and no indentation.
 
 If the student's source material is missing, empty, or too vague to ground
