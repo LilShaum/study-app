@@ -343,7 +343,9 @@ about is reported with the slides' findings (`untested-figures`), unless
 the app asks on it itself or a question is set on it (`on_figure`). The app
 asks a few questions on a figure itself (lib/figures/questions: a
 what-if's consequence, a model's prediction, which phase a moment is in; never a
-comparison table's cell, which is memorising a grid, owner 2026-12-12), shown on the figure in Learn's
+comparison table's cell, which is memorising a grid, owner 2026-12-12; a table is filled in only on
+the rows the generator gave a `why`, the ones the slides stress: placed in Learn, short ones written
+elsewhere, each row's `why` shown after, docs/proposals/fill-tables.md), shown on the figure in Learn's
 Apply, Review, Practice and the test like any multiple choice, the figure
 still before the answer and alive in the asked case after; those do not
 stand in for the lecture's own questions on it. A mechanism is drawn

@@ -100,7 +100,8 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FigureQuestion.tsx`: The figure a question is asked on (lib/figures/questions), above its options.
-- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, say what gets through a cut, say which way a push goes, say where a blocked sequence gets stuck.
+- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, fill in a table's stressed rows, sketch a graph over time first, say what gets through a cut, say which way a push goes, say where a blocked sequence gets stuck.
+- `FillTableView.tsx`: Fill in a comparison (lib/figures/modes, docs/proposals/fill-tables.md): the rows the slides stress are emptied.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
@@ -411,6 +412,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
 - `figure-scenes.md`: Figures that teach a hard idea, then test it
+- `fill-tables.md`: Fill-in tables
 - `first-run-flow.md`: The first run: one lesson per page
 - `first-run-general.md`: The first run without a made-up lecture
 - `grade-2026-11-16.md`: Arborous graded against its goals

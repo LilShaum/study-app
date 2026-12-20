@@ -805,6 +805,8 @@ function CompareView({ diagram, title, still, mark, only }: { diagram: CompareDi
                 ))}
               </dd>
             )}
+            {/* A stressed row's reason, read with the table (docs/proposals/fill-tables.md); kept off a question's still figure, where it could answer it. */}
+            {!still && row.why && <p className="mt-1.5 border-l-2 border-border pl-3 text-small leading-snug text-text-2">{row.why}</p>}
           </div>
         ))}
       </dl>
