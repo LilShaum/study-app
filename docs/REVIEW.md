@@ -22,7 +22,7 @@ chat, does part 2 and writes what it found in the PR.
 - **What's new** has a line if a student would notice.
 - **The feature's page.** If the change alters how a feature behaves, its
   entry in `docs/EXPECTATIONS.md` says so (how it works now, and any
-  decision with the options turned down). The ask's ASKS.md entry is named.
+  decision with the options turned down). The ask's ASKS.md id (A12) is named.
 - **A bug that shipped before.** If this fixes something that broke once
   already, a line below or a test now catches it.
 

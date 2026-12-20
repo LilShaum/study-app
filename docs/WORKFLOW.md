@@ -80,7 +80,7 @@ clear finish line is what helps.
 
 | Hand-off | The check |
 |---|---|
-| Duet to this project | The relay carries his own message, the finish line and what needs his yes. The ask goes on ASKS.md the same day; the reply names its entry. |
+| Duet to this project | The relay carries his own message, the finish line and what needs his yes. The ask goes on ASKS.md the same day with its id (A1, A2 …); the reply names the id. |
 | Coordinator to a thread | Plan first or just build is decided (below); plan-first work has its plan and reasons before any code. |
 | Thread back | The real-app check with screenshots, each ask checked against his words, `docs/REVIEW.md` with its fresh reviewer, at most three fix rounds (then say what still fails). |
 | Project back to Duet | One "For Duet:" line: the result first, the proof (live link, PR, pictures), what was not checked. |

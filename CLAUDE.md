@@ -232,7 +232,8 @@ this is the intent it serves.
   everything and brings him decisions; this project owns Arborous; the
   workshop owns his other apps and the rules shared across repos. An ask
   relayed with his own message goes on `docs/ASKS.md` and its live page
-  (https://claude.ai/artifact/J7QQfhMijmkUQ9d9s1AKGA) the same day, and the reply names its entry so Duet can index it. Ideas,
+  (https://claude.ai/artifact/J7QQfhMijmkUQ9d9s1AKGA) the same day with the next id (A1, A2 … kept as NEXT_ID in
+  the page's data.js), and the reply names that id so Duet can index it. Ideas,
   spitballs, new features and UI changes are planned first: his goal in his
   words, two or three designs with at least one past his example, a fresh
   critic arguing against them, one recommendation to him, written in
