@@ -1336,9 +1336,18 @@ from CLAUDE.md and the owner's words in docs/ASKS.md. These parts have no
 it; then it moves into its entry. A grade is only as good as the goal it is
 measured against.
 
-- **The library**: open the app and start today's studying in one tap,
-  every lecture and class in view as a contents page; no choosing what to
-  study unless the student wants to.
+Checked 2026-12-20 against everything the owner has said on record: 13
+match his words, 3 contradicted them and are reworded below to match
+(the library, the first run, Diagrams), and 7 he has never spoken to
+(Progress, Browse, Sync, Backup, Share links, Jump to a section, Dark mode),
+which stand as drafts. The check, goal by goal with his quotes, is in the
+project files (work-with-you-2026-12-20/goals-check.md).
+
+- **The library**: every class at a glance, and a few suggestions for
+  what to study today, each one tap into studying (reworded 2026-12-20 to
+  match the owner: classes folded, 11-16 and 11-22; a suggestion rather
+  than an all-lectures Today, 11-22; which next step the library, class
+  page and Today agree on is still his open decision, ASKS).
   Each class is folded under its name, with its count of lectures and what
   is due; a tap opens it, and which are open is remembered on the device.
   A search or filter shows what it found, folded or not. Lectures are
@@ -1363,9 +1372,11 @@ measured against.
   glossary has been gone forever"; lib/lecture/glossary). Where most come
   from one other lecture, the count names it once; any other says its
   own. Check: a must-do with no definitions in a class shows Glossary (N).
-- **Diagrams**: the lecture's figures to look at in one place, each with
-  what it shows, what to look at in it, and whether it is to know or just
-  to picture it. A figure the app has no drawing of is still a plate: it
+- **Diagrams**: the lecture's key figures in one place, to learn from and
+  be tested on, not only to look at (reworded 2026-12-20 to match the
+  owner: "interactable to a major extent", 11-29; "high yield interactive
+  diagrams", 12-07), each with what it shows, what to look at in it, and
+  whether it is to know or just to picture it. A figure the app has no drawing of is still a plate: it
   says where the real one is in the student's own notes. A figure the
   generator described as a `diagram` (flow, cycle, compare, curve, model,
   process, mechanism or results; schema/diagram.ts and figureKinds.ts, docs/proposals/diagrams.md and
@@ -1460,7 +1471,12 @@ measured against.
 - **Help**: the answer to what a student wonders while studying, short,
   found without reading the rest.
 - **The first run**: from opening the app for the first time to studying a
-  first lecture, with no confusion and nothing to learn about the app.
+  first lecture with no confusion, learning by doing, not reading, the few
+  things the app rests on (what the tree shows, what fading means, that
+  Review brings it back) and where a new student finds what they will need,
+  such as fixing a lecture already added (reworded 2026-12-20 to match the
+  owner, 11-11 and 11-24: "a new user should know of some of our important
+  QOL features and where they can find things").
   Built 2026-11-25 as something to do, not to read (docs/proposals/
   onboarding.md): the tree draws itself on with the name; on a phone,
   install first; the tree stands for any lecture, its branches numbered

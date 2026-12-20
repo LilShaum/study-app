@@ -52,8 +52,12 @@ effect or comparison is wanted), and the right answer being the longest option.
 Then import the file through the app's own parser (`src/schema/parseCourse.ts`)
 and get item counts, figure counts and minutes from the result, not from a list.
 
-Also remember what the app adds by itself: a figure with `purpose: "know"` gets
-extra sketch and phase tasks in Learn, so count them in the time.
+Also remember what the app adds by itself: every figure drawn from a
+`diagram` and not marked `purpose: "picture"` (no `purpose` counts too) gets
+up to three questions or tasks of its own (`src/lib/figures/questions.ts`), so
+count them in the time. Only a multiple-choice question with `on_figure` shows
+its figure above it; on a flashcard, written answer or problem the figure is
+not shown, so a stem that leans on it fails.
 
 ## 5. Look at it in the app
 

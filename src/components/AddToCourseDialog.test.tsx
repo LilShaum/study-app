@@ -20,7 +20,7 @@ describe('AddToCourseDialog, explanations', () => {
   beforeEach(() => useCoursesStore.setState({ courses: { bio: course } }));
   afterEach(cleanup);
 
-  it('adds only the explanations in a reply, and says what it left out', async () => {
+  it('adds only the explanations and figure notes in a reply, and says what it left out', async () => {
     render(<AddToCourseDialog courseId="bio" course={course} initialMode="explain" onClose={() => {}} />);
     const reply = {
       sections: [
@@ -29,16 +29,17 @@ describe('AddToCourseDialog, explanations', () => {
           items: [
             { id: 'exp1_a', type: 'explain', title: 'Why the signal lasts', text: 'It is not broken down.' },
             { id: 'exp1_b', type: 'mcq', question: 'Check: why?', options: ['a', 'b', 'c', 'd'], correct_index: 0, explanation: 'x' },
+            { id: 'g_new', type: 'graphic', title: 'The cascade', why: 'Each step amplifies the last.', purpose: 'know', where: 'Slide 4' },
           ],
         },
       ],
     };
     upload(JSON.stringify(reply));
-    expect(await screen.findByText('Left out 1 item that is not an explanation.')).toBeTruthy();
-    // One item, the explanation: the question in the reply is not added.
-    fireEvent.click(screen.getByRole('button', { name: 'Add 1 item' }));
+    expect(await screen.findByText('Left out 1 item that is not an explanation or a figure.')).toBeTruthy();
+    // The explanation and the figure note: the question in the reply is not added.
+    fireEvent.click(screen.getByRole('button', { name: 'Add 2 items' }));
     const items = useCoursesStore.getState().courses.bio.sections[0].items;
-    expect(items.map((i) => i.id)).toEqual(['q1', 'exp1_a']);
+    expect(items.map((i) => i.id)).toEqual(['q1', 'exp1_a', 'g_new']);
   });
 
   it('says so when a reply has no explanations at all', async () => {

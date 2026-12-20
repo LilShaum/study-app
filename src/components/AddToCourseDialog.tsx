@@ -132,17 +132,20 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
     if (!parsed.ok) return { error: parsed.error };
     const cut = read.cut ? cutMessage(read.cut) : null;
 
-    // Explanations only: a model that adds a few questions "to check
-    // understanding" would otherwise slip new scored cards in unasked.
+    // Explanations and the figure notes the prompt asks for beside them
+    // (buildExplainPrompt: a figure is narration too), nothing else: a model
+    // that adds a few questions "to check understanding" would otherwise slip
+    // new scored cards in unasked.
     if (mode === 'explain') {
-      const sections = (parsed.fragment.sections ?? []).map((sec) => ({ ...sec, items: sec.items.filter((i) => i.type === 'explain') }));
+      const sections = (parsed.fragment.sections ?? []).map((sec) => ({ ...sec, items: sec.items.filter((i) => i.type === 'explain' || i.type === 'graphic') }));
       const kept = sections.reduce((n, sec) => n + sec.items.length, 0);
+      const explained = sections.reduce((n, sec) => n + sec.items.filter((i) => i.type === 'explain').length, 0);
       const all = (parsed.fragment.sections ?? []).reduce((n, sec) => n + sec.items.length, 0) + (parsed.fragment.corrections?.length ?? 0);
-      if (!kept) return { error: 'The reply has no explanations in it (items of type "explain"). Copy the prompt again into the chat that wrote this lecture.' };
+      if (!explained) return { error: 'The reply has no explanations in it (items of type "explain"). Copy the prompt again into the chat that wrote this lecture.' };
       return {
         plan: planMerge(course, { sections: sections.filter((sec) => sec.items.length) }, { skipDuplicates }),
         cut,
-        note: all > kept ? `Left out ${plural(all - kept, 'item')} that ${all - kept === 1 ? 'is not an explanation' : 'are not explanations'}.` : undefined,
+        note: all > kept ? `Left out ${plural(all - kept, 'item')} that ${all - kept === 1 ? 'is not an explanation or a figure' : 'are not explanations or figures'}.` : undefined,
       };
     }
 
