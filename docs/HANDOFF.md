@@ -9,6 +9,7 @@ Where everything else is:
 - `docs/README.md`: every doc, what it is for, current or historical.
 - `docs/CODEMAP.md`: every source file in one line (generated).
 - `docs/ASKS.md`: what the owner has asked for; its Open list is the work.
+- `docs/REVIEW.md`: what every change is checked against before it merges.
 - `docs/WORKFLOW.md`: how an ask travels from him (or Duet) to a thread, a
   PR and live, and who checks each step.
 - `docs/EXPECTATIONS.md`: what every feature does now, in detail.
