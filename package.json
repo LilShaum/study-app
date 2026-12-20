@@ -19,6 +19,7 @@
     "sim:baseline": "SIM_BASELINE=1 vitest run --config vitest.sim.config.ts sim/run.sim.ts",
     "sim:shape": "vitest run --config vitest.sim.config.ts sim/shape.sim.ts",
     "sim:lecture": "vitest run --config vitest.sim.config.ts sim/lecture.sim.ts",
+    "lecture-tool": "vitest run --config vitest.sim.config.ts --reporter=verbose sim/lecture-tool.sim.ts",
     "knip": "knip",
     "codemap": "node scripts/code-map.mjs"
   },

@@ -363,6 +363,7 @@ The study simulator (see .claude/skills/simulate and sim/FINDINGS.md).
 - `class-practice.sim.ts`: Simulation of a class's Practice before a test: five synthetic lectures studied one after another.
 - `course.ts`: Synthetic courses for the simulator.
 - `engine.ts`: The study simulator: runs a month of simulated study through the app and scores it against a model of forgetting.
+- `lecture-tool.sim.ts`: The lecture tools a thread needs to make and fix a lecture the way a student does, through the app's own code (`.claude/skills/generate-lecture`).
 - `lecture.sim.ts`: Simulation of days of study on a real lecture through the app's own Learn, Review and Today code.
 - `order-audit.sim.ts`: Order audit: in Learn's real order for a whole lecture, how often is a card asked before the definition of a term it uses has been read?
 - `random.ts`: A small seeded generator, so every run with the same seed is the same run.
