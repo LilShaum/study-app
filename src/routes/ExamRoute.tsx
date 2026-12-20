@@ -72,8 +72,9 @@ export function ExamRoute() {
   const when = outlook.days === 0 ? 'today' : outlook.days === 1 ? 'tomorrow' : `in ${outlook.days} days`;
   // The cut goes under the last lecture the time reaches any of.
   const lastReached = lectures.reduce((n, l, i) => (l.reached > 0 ? i : n), -1);
-  const shared = total != null && minutes !== total;
-  const daily = total ?? minutes;
+  // The day's time: the one chosen, or what Today plans when none is.
+  const daily = outlook.total ?? minutes;
+  const shared = minutes !== daily;
   const parts = lectures.reduce((n, l) => n + l.parts, 0);
   const reachedParts = lectures.reduce((n, l) => n + l.reached, 0);
   const first = today[0];

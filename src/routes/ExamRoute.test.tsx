@@ -22,7 +22,7 @@ const lecture = (title: string, n: number) =>
     })),
   }) as unknown as Course;
 
-const open = (minutes: number) => {
+const open = (minutes: number | null) => {
   useCoursesStore.setState({ courses: { a: lecture('Alpha', 3), b: lecture('Beta', 3) } });
   usePlanStore.setState({ total: minutes });
   return render(
@@ -71,6 +71,13 @@ describe('the exam page', () => {
     expect(screen.getByText(/cover about \d+% of it\. All of it takes about/)).toBeTruthy();
     expect(screen.getByRole('radio', { name: /60 min/ }).getAttribute('aria-checked')).toBe('false');
     expect(screen.getByRole('link', { name: /Practice test for this exam/ }).getAttribute('href')).toBe('/class/BIOL%20365/test?exam=fin');
+  });
+
+  it('with no daily time chosen, speaks of the time Today plans, the sum of each lecture\'s own', () => {
+    open(null);
+    const day = usePlanStore.getState().minutesFor('a') + usePlanStore.getState().minutesFor('b');
+    expect(screen.getByText(new RegExp(`^Your ${day} min a day cover`))).toBeTruthy();
+    expect(screen.queryByRole('radio', { checked: true })).toBeNull();
   });
 
   it('says so when the exam is not there', () => {
