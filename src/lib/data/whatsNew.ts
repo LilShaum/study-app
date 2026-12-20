@@ -23,7 +23,7 @@ export const WHATS_NEW: Change[] = [
     items: [
       'The adaptive quiz carries on after a reload or a look away, misses and tally kept, until you press Stop here.',
       'Practice and the quiz setup have "only" beside each kind, to quiz on just that kind in one tap.',
-      'Figures keep their words readable on a phone; in new lectures, a pathway that crosses the midline is drawn on both sides, to cut one side.',
+      'Figures keep words readable on a phone; new lectures draw a midline-crossing pathway on both sides; a pushed loop plays out over time.',
       'A right answer grows a few leaves on its branch, rather than a clump every few answers.',
       'Sync and backups now carry every answer you have given, not only a summary of each card.',
     ],
