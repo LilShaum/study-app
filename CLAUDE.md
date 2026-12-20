@@ -230,8 +230,9 @@ this is the intent it serves.
   Claude once its checks pass and the diff is checked ("dont wait for me
   to merge shit"); a new direction or design pick still waits for them.
   "Checked" means `docs/REVIEW.md` (2026-12-20): every decision made
-  without him listed in the PR and the reply, and a fresh reviewer that
-  never saw the plan reads the diff before the merge.
+  without him listed in the PR and the reply, a fresh reviewer that
+  never saw the plan reads the diff, and the gate passes it ("Everything
+  passes the gate") before the merge.
 - **How an ask travels** (2026-12-20, his ask, through Duet, for a clear
   workflow between his messages, Duet and this project; the design is Duet's doc
   "How your requests get worked through"). Duet's main chat takes in
@@ -258,6 +259,26 @@ this is the intent it serves.
   choose is one line under "Decisions I made on my own", at the bottom of
   the PR and of the reply, so nothing he would have chosen differently
   slips past him.
+- **Everything passes the gate** (2026-12-20, his words on a call:
+  "everything needs to be overseen by some main manager or someone that
+  their job is just to make sure that everything is in line with visions of
+  the apps and my ask. And like dissecting my asks and seeing like what they
+  actually mean, and if what's being done is actually addressing it fully
+  … that like other systems aren't fucked up, and other changes that have
+  been done in the past for specific reasons aren't fucked up"; "everything
+  within reason too … if my opinion since then has changed, then sure it
+  can be overrun"). Before any PR merges, and before any design, plan,
+  verdict or decision goes to him, it passes `docs/REVIEW.md` part 3: his
+  asks met in full as he meant them, the visions above intact, no other
+  system broken, and nothing done before for a reason undone unless the
+  new change still meets what the old one was for, tested on real output
+  (2026-12-20: "does the new change somehow still answer those old concerns
+  or asks … has my opinion changed since then").
+  The gatekeeper is the project thread "Check every change against your
+  asks" (the maker sends it the PR or page and merges or sends only on its
+  pass); a session outside the project runs part 3 with a fresh Opus 5.5
+  agent. His newer word beats an older one, and the PR says which it
+  overrides; where it is unclear which he holds now, he is asked.
 - **The adaptive quiz is held to covering the lecture** (2026-12-20):
   `src/lib/sessions/adaptiveCoverage.test.ts` runs a whole lecture through
   the engine and fails if new cards are starved (his 12-17 report: coverage
