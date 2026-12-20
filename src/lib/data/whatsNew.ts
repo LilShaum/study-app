@@ -19,9 +19,15 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
-    date: '2026-12-20',
+    // Dated the day it merges (it waits on the owner's pick of the home page).
+    date: '2026-12-21',
     items: [
       'The home page opens on one Start for the day, and each exam says what your daily time reaches; tap an exam to see its plan and change your time.',
+    ],
+  },
+  {
+    date: '2026-12-20',
+    items: [
       'The adaptive quiz carries on after a reload or a look away, misses and tally kept, until you press Stop here.',
       'Practice and the quiz setup have "only" beside each kind, to quiz on just that kind in one tap.',
       'Figures drawn by the lecture keep their words readable on a phone: a wide one scrolls sideways instead of shrinking to tiny text.',

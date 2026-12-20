@@ -55,7 +55,9 @@ jobs:
   # 7: fixes that broke a screen no unit test opens). About 5 minutes; it
   # runs beside the checks above, not after them.
   app-walk:
-    runs-on: ubuntu-latest
+    # Playwright 1.56 (the version the sessions' own browser matches) has no
+    # browser build for ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
