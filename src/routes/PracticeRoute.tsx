@@ -282,7 +282,7 @@ function PracticePage() {
     ...(present.includes('flashcards') ? [ready('Flashcards', `The ones fading, then up to ${FLASHCARDS_NEW} new.`, { kinds: ['flashcards'], which: ['due', 'missed', 'new'], order: 'weakest', newCap: FLASHCARDS_NEW })] : []),
     ...(present.includes('problems') ? [ready('Problems', 'Every problem, mixed.', { kinds: ['problems'], which: ALL_WHICH, order: 'mixed' })] : []),
     // The owner's key items deck (2026-12-07; lib/lecture/keyIdeas): each idea the lecture is about, whole.
-    ...(present.includes('key-ideas') ? [ready('Key ideas', 'Each idea the lecture is about: say what makes it up, then tick what you had.', { kinds: ['key-ideas'], which: ALL_WHICH, order: 'inorder' })] : []),
+    ...(present.includes('key-ideas') ? [ready('Key ideas', 'Each big idea whole, like a short answer: recall all its points, then tick the ones you had.', { kinds: ['key-ideas'], which: ALL_WHICH, order: 'inorder' })] : []),
   ].filter((p) => p.total > 0);
 
   const toggle = <T,>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);

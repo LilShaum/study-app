@@ -296,7 +296,7 @@ function WrittenCard({
   return (
     <div className="paper-grain cue-card p-5 sm:p-6">
       <div className="mark mb-4 flex items-center gap-2 border-b border-border-light pb-2 text-text-3">
-        {isKeyIdeaCard(item) ? 'Key idea: what makes it up?' : 'Write the answer'}
+        {isKeyIdeaCard(item) ? `Key idea: ${answer.points.length} points to recall` : 'Write the answer'}
         <DifficultyBadge difficulty={item.difficulty} />
       </div>
 
@@ -353,7 +353,8 @@ function WrittenCard({
         </div>
       ) : (
         <div>
-          <p className="text-small text-text-3"><RichText text={item.front} /></p>
+          {/* A key idea's name stays big: it is what the points are ticked against. */}
+          <p className={isKeyIdeaCard(item) ? 'font-display text-heading text-text' : 'text-small text-text-3'}><RichText text={item.front} /></p>
           {written.trim() && (
             <div className="mt-3 border-l-2 border-border-strong pl-3">
               <p className="mark text-text-3">You wrote</p>
