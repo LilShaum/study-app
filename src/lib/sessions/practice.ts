@@ -174,12 +174,20 @@ export function choiceCount(
  * The link that starts a built Practice choice in one lecture. `classCode`:
  * from a class's Practice, so its ways out lead back there and its end
  * offers the class's next lecture; `mixed`: the class's lectures in one
- * sitting (lib/sessions/mixLectures), opened in this one.
+ * sitting (lib/sessions/mixLectures), opened in this one. `adaptive`: the
+ * adaptive quiz on these ticks.
+ *
+ * A choice of flashcards alone opens the deck (Flashcards mode: Got it takes
+ * a card out, Hard and Missed it send it to the back; the owner, 2026-12-06).
+ * Every Flashcards button in the app is a Practice choice, so for two weeks
+ * the deck could be reached only by typing its address (grading walk,
+ * 2026-12-20).
  */
-export function choiceLink(courseId: string, choice: PracticeChoice, classCode?: string, mixed = false): string {
+export function choiceLink(courseId: string, choice: PracticeChoice, classCode?: string, mixed = false, adaptive = false): string {
   const query = new URLSearchParams();
   query.set('p', encodeChoice(choice));
   if (classCode) query.set('class', classCode);
   if (classCode && mixed) query.set('mix', '1');
-  return `/session/${courseId}/practice?${query}`;
+  const mode = adaptive ? 'adaptive' : choice.kinds.length === 1 && choice.kinds[0] === 'flashcards' ? 'flashcards' : 'practice';
+  return `/session/${courseId}/${mode}?${query}`;
 }

@@ -19,6 +19,18 @@ enforced.
 
 ---
 
+### 2026-12-20 · Rule: a check opens a screen the way a student does, by tapping
+- **What happened:** the Flashcards deck he approved on Dec 6 could only be
+  reached by typing its address: every Flashcards button opened a plain
+  Practice sitting. `app-check` passed for two weeks because it opened each
+  way to study by its address, never by the button a student taps. The
+  grading walk found it by tapping.
+- **Why:** a check that skips the path a student takes proves the screen,
+  not that anyone can get there.
+- **Enforced by:** `scripts/app-check.mjs` opens every way to study by
+  tapping from the lecture or Practice page and fails when a button lands
+  anywhere else (both Flashcards buttons must reach the deck).
+
 ### 2026-12-20 · Rule: the documents a run rests on are dated before it starts
 - **What happened:** the Fable grading run was set going on a brief and
   documents nobody had checked against the app; the simulator's baseline was

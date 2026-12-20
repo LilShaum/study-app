@@ -92,7 +92,7 @@ interface CardSessionProps {
 /** Every mode except Browse — one item at a time. */
 /** A built Practice sitting's choice, as its bookmark keeps it. */
 function practiceKeyOf(mode: StudyMode): string | null {
-  const p = mode === 'practice' ? useSessionStore.getState().pendingPractice : null;
+  const p = mode === 'practice' || mode === 'flashcards' ? useSessionStore.getState().pendingPractice : null;
   return p ? encodeChoice(p) : null;
 }
 
@@ -391,7 +391,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     // A mixed sitting already had every lecture in it.
     if (!practiceClass || single || mixedClass) return null;
     const built = useSessionStore.getState().pendingPractice;
-    if (mode === 'practice') {
+    if (mode === 'practice' || (mode === 'flashcards' && built)) {
       if (!built) return null;
       const lectures = lecturesOf(useCoursesStore.getState().courses, practiceClass);
       const now = Date.now();

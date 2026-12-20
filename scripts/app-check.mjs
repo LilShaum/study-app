@@ -29,7 +29,9 @@
  * - errors the page throws or logs;
  * - a page wider than the phone (sideways scrolling);
  * - figure labels drawn on top of each other (SVG text boxes that overlap);
- * - a study mode that would not move when tapped (stuck).
+ * - a study mode that would not move when tapped (stuck);
+ * - a way to study its button does not open: each is opened by tapping
+ *   from the page a student is on, never by its address.
  * It does not judge taste, teaching or accuracy: a person or a fresh-eyes
  * critic still looks at the sheets (the app-check skill says how).
  */
@@ -65,16 +67,43 @@ const STILLS = (id) => [
   ['account', '#/account'],
 ];
 
-/** Ways to study, each walked tap by tap. */
+/** Ways to study, each walked tap by tap, and each opened the way a student
+    opens it: from the page they are on, by tapping its button, never by its
+    address. Opened by address, a button that led somewhere else went unseen:
+    on 2026-12-20 every Flashcards button opened a plain Practice sitting
+    while the deck itself, typed in, passed. `taps` is what is tapped in turn
+    from `from`; `lands` is the address it must reach, and `shows` a mark the
+    screen must carry once there. */
 const WALKS = (id) => [
-  ['learn', `#/session/${id}/learn`],
-  ['today', `#/session/${id}/today`],
-  ['quiz', `#/session/${id}/quiz`],
-  ['flashcards', `#/session/${id}/flashcards`],
-  ['adaptive', `#/session/${id}/adaptive`],
-  ['practice', `#/study/${id}/practice`],
-  ['test', `#/study/${id}/test`],
+  { name: 'learn', from: `#/study/${id}`, taps: [/^Learn\b/], lands: `#/session/${id}/learn` },
+  { name: 'today', from: `#/study/${id}`, taps: [/^start\b/i], lands: `#/session/${id}/today` },
+  // A quiz of only the questions: the lecture page's Multiple choice row.
+  { name: 'quiz', from: `#/study/${id}`, taps: [/^Multiple choice\b/], lands: `#/session/${id}/practice?` },
+  // The deck (the owner, 2026-12-06), from both its buttons: Got it takes a card out, Missed it puts it at the back.
+  { name: 'flashcards', from: `#/study/${id}`, taps: [/^Flashcards\b/], lands: `#/session/${id}/flashcards`, shows: '[data-deck-top]' },
+  { name: 'deck', from: `#/study/${id}/practice`, taps: [/^Flashcards\b/], lands: `#/session/${id}/flashcards`, shows: '[data-deck-top]' },
+  { name: 'adaptive', from: `#/study/${id}`, taps: [/^Adaptive quiz\b/, /^start$/i], lands: `#/session/${id}/adaptive` },
+  { name: 'practice', from: `#/study/${id}`, taps: [/^Practice(?! test)\b/], lands: `#/study/${id}/practice` },
+  { name: 'test', from: `#/study/${id}`, taps: [/^Practice test$/], lands: `#/study/${id}/test` },
 ];
+
+/** Opens a walk by tapping, as a student would. Returns what went wrong, or
+    null; `missing` when the page offers no such button (a lecture with no
+    flashcards has no Flashcards row, and that is right). */
+async function openWalk(p, url, walk) {
+  await p.goto(url + walk.from);
+  await p.waitForTimeout(600);
+  for (const name of walk.taps) {
+    const el = p.locator('main').getByRole('link', { name }).or(p.locator('main').getByRole('button', { name })).filter({ visible: true }).first();
+    if (!(await el.count())) return { missing: `no "${name.source.replace(/[\\^$]|\(\?!.*?\)/g, '')}" to tap on ${walk.from || 'the library'}` };
+    await el.click();
+    await p.waitForTimeout(600);
+  }
+  const at = '#' + (p.url().split('#')[1] ?? '');
+  if (!at.startsWith(walk.lands)) return { wrong: `tapping it opened ${at.split('?')[0]}, not ${walk.lands.replace(/\?$/, '')}` };
+  if (walk.shows && !(await p.locator(walk.shows).count())) return { wrong: `it opened ${walk.lands} without ${walk.shows} on screen` };
+  return null;
+}
 
 /** What a student would tap next, most specific first. An answer option is
     picked (the second, so some answers are wrong and their feedback shows),
@@ -240,10 +269,13 @@ for (const size of SIZES) {
         await next.click();
       }
     }
-    for (const [name, hash] of WALKS(id)) {
+    for (const walk of WALKS(id)) {
+      const { name } = walk;
       if (!want(name)) continue;
-      await p.goto(url + hash);
-      await shoot(`${name}-0`, 'opened');
+      const fault = await openWalk(p, url, walk);
+      if (fault?.missing) { rows.push({ size, theme, name, file: '', note: `not walked: ${fault.missing}`, problems: [], skipped: true }); continue; }
+      if (fault) errors.push(fault.wrong);
+      await shoot(`${name}-0`, `opened by tapping from ${{ [`#/study/${id}`]: 'the lecture page', [`#/study/${id}/practice`]: 'the Practice page' }[walk.from] ?? (walk.from || 'the library')}`);
       let stuck = 0;
       for (let step = 1; step <= TAPS; step++) {
         const before = await p.evaluate(() => document.querySelector('main')?.innerText ?? '');
@@ -257,10 +289,11 @@ for (const size of SIZES) {
     }
     // A quiz and a test taken to the end, once (light theme): the screens a
     // few taps never reach, the result pages, broke unseen before.
-    for (const [name, hash] of FINISH && theme === 'light' ? WALKS(id).filter(([n]) => ENDS[n]) : []) {
+    for (const walk of FINISH && theme === 'light' ? WALKS(id).filter((w) => ENDS[w.name]) : []) {
+      const { name } = walk;
       if (!want(name)) continue;
-      await p.goto(url + hash);
-      await p.waitForTimeout(400);
+      const fault = await openWalk(p, url, walk);
+      if (fault) { errors.push(fault.missing ?? fault.wrong); await shoot(`${name}-end`, 'could not be opened by tapping'); continue; }
       let taps = 0;
       let last = '';
       while (taps < MAX_TO_END && !(await ENDS[name](p))) {
@@ -282,7 +315,7 @@ for (const size of SIZES) {
 // One sheet per theme: every screen's first screenful, labelled, so the whole
 // walk can be looked at in one picture before opening single shots.
 for (const theme of ['light', 'dark']) {
-  const mine = rows.filter((r) => r.theme === theme && r.size === 'phone' && !r.figure);
+  const mine = rows.filter((r) => r.theme === theme && r.size === 'phone' && !r.figure && !r.skipped);
   if (!mine.length) continue;
   const cells = mine.map((r) =>
     `<figure><img src="${r.file}"><figcaption>${r.problems.length ? '⚠ ' : ''}${r.name}<br><small>${r.note}</small></figcaption></figure>`).join('');
@@ -336,9 +369,13 @@ const report = [
   `## Problems found: ${bad.length ? bad.reduce((n, r) => n + r.problems.length, 0) : 'none'}`,
   ...bad.flatMap((r) => [``, `**${r.file}** (${r.note})`, ...[...new Set(r.problems)].map((x) => `- ${x}`)]),
   ``,
+  `## Not walked (the page offers no button for it)`,
+  ``,
+  ...(rows.some((r) => r.skipped) ? rows.filter((r) => r.skipped).map((r) => `- ${r.size}, ${r.theme}, ${r.name}: ${r.note}`) : ['- none']),
+  ``,
   `## Every screen`,
   ``,
-  ...rows.map((r) => `- ${r.file}: ${r.note}${r.problems.length ? ` (⚠ ${r.problems.length})` : ''}`),
+  ...rows.filter((r) => !r.skipped).map((r) => `- ${r.file}: ${r.note}${r.problems.length ? ` (⚠ ${r.problems.length})` : ''}`),
   ``,
 ].join('\n');
 fs.writeFileSync(path.join(OUT, 'report.md'), report);

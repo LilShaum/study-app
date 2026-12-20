@@ -854,4 +854,21 @@ describe('buildSessionItems — a Practice sitting built by ticks', () => {
     expect(build({ order: 'weakest', newCap: 0 })).toEqual(['q1', 'f1', 'q2']);
     expect(build({ order: 'weakest' }).indexOf('w1')).toBeLessThan(build({ order: 'weakest' }).indexOf('q2'));
   });
+
+  it('opens the deck with a choice of flashcards: only the flashcards it picked, in its order', () => {
+    const deck = (practice: Partial<NonNullable<Parameters<typeof buildSessionItems>[2]>['practice']>) =>
+      buildSessionItems(c, 'flashcards', {
+        progress,
+        now,
+        missedIds: new Set(['f1']),
+        practice: { kinds: new Set(['flashcards'] as const), which: new Set(['due', 'missed', 'new'] as const), order: 'weakest', ...practice },
+      }).map((i) => i.id);
+    // Only flashcards (a card to write out counts as a written answer, as on Practice), by how they are known.
+    expect(deck({})).toEqual(['f1']);
+    expect(deck({ which: new Set(['new']) })).toEqual([]);
+    expect(deck({ which: new Set(['missed']) })).toEqual(['f1']);
+    expect(deck({ newCap: 0 })).toEqual(['f1']);
+    // Without a choice it is still every flashcard of the lecture.
+    expect(buildSessionItems(c, 'flashcards', { progress, now }).map((i) => i.id).sort()).toEqual(['f1', 'w1']);
+  });
 });

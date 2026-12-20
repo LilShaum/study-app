@@ -44,11 +44,18 @@ and `figures-dark.png` (every figure, turned one by one); `report.md` (every
 problem it found). It exits 1 when it found any.
 
 What it walks: Library, the lecture, figures, glossary, progress, Browse;
-then Learn, Today, Quiz, Flashcards, the adaptive quiz, Practice and the
-practice test, each opened and tapped through (an answer picked, some wrong
-so the feedback and explanation show, then Next). What it flags on every
-screen: errors, a page wider than the phone, figure labels that touch or
-overlap, a figure's words cut off at its edge or drawn under 10px, a mode with no way forward or that does not move when tapped.
+then Learn, Today, Multiple choice (`quiz`), the Flashcards deck from the
+lecture page (`flashcards`) and from the Practice page (`deck`), the
+adaptive quiz, Practice and the practice test, each opened by tapping its
+button from the page a student is on (never by its address: on 2026-12-20
+both Flashcards buttons opened the wrong sitting and an address-only check
+passed), then tapped through (an answer picked, some wrong so the feedback
+and explanation show, then Next). What it flags on every screen: errors, a
+page wider than the phone, figure labels that touch or overlap, a figure's
+words cut off at its edge or drawn under 10px, a button that opens the wrong
+way to study, a mode with no way forward or that does not move when tapped.
+A way the lecture offers no button for (no flashcards, no flashcards row)
+is listed under "Not walked", not as a problem.
 
 ## 2. Look at the pictures (the script does not judge)
 

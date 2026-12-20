@@ -136,6 +136,9 @@ detail, is in `docs/EXPECTATIONS.md`. On a lecture's page:
 - **Practice** and the **practice test**: ticks for kinds, cards and sections;
   Practice marks as you go, the test marks at the end. A lecture made with
   the planning prompt also has a Key ideas deck.
+- **Flashcards**: a deck. Got it takes the card out, Hard and Missed it send
+  it to the back. Every Flashcards button opens it (`choiceLink` sends a
+  choice of only flashcards there).
 
 The home page opens on one Start for the day, and each exam says what the
 daily time reaches (`docs/EXPECTATIONS.md`, Today).
