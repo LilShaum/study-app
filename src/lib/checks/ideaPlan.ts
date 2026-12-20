@@ -12,8 +12,8 @@
  * defines in a later section.
  */
 import type { Course, Idea, StudyItem } from '@/schema/course';
-import { coversTokens, normaliseTerm, termTokens } from '../grading/termMatch';
 import { pagesIn } from './sourceCoverage';
+import { askedBeforeTaught } from './askedBeforeTaught';
 
 const ASKED = new Set(['mcq', 'multi', 'flashcard', 'problem']);
 
@@ -40,61 +40,22 @@ interface IdeaPlanReport {
   /** Hard questions that cite one place: a join needs two (Quality bar, part 3). */
   hardOnePlace: string[];
   /** Questions that name a term the lecture only defines in a later section (any file). */
-  termAhead: { item: string; term: string }[];
-}
-
-/** What the student sees before answering. */
-function askedText(i: StudyItem): string {
-  switch (i.type) {
-    case 'mcq':
-    case 'multi':
-      return [i.question, ...i.options].join(' ');
-    case 'flashcard':
-      return i.front;
-    case 'problem':
-      return i.question;
-    default:
-      return '';
-  }
-}
-
-/** The names a definition can be met by: the term, its bracketed and unbracketed forms, its other names. */
-function namesOf(term: string, aka: string[] = []): Set<string>[] {
-  // A short abbreviation in brackets or as another name ("MAP") would match
-  // the everyday word ("cortex maps it"), so only longer ones count.
-  const inner = [...term.matchAll(/\(([^)]+)\)/g)].map((m) => m[1]);
-  const outer = term.replace(/\([^)]*\)/g, ' ');
-  return [term, outer, ...[...inner, ...aka].filter((n) => n.trim().length >= 5)]
-    .filter((n) => normaliseTerm(n).replace(/ /g, '').length >= 3)
-    .map(termTokens)
-    .filter((t) => t.size > 0);
+  /** `asked`: the question cut short; `section` and `taught`: 1-based sections it sits in and its term is defined in. */
+  termAhead: { item: string; term: string; asked: string; section: number; taught: number }[];
 }
 
 /**
  * Cards that name a term defined only in a later section: the card reaches
  * ahead, and in Learn it asks a word the student has not met (the order
  * thread measured about 55 on nine real lectures; sim/order-audit.sim.ts).
- * A term named by more than 15% of the cards is the lecture's subject, not
- * something to learn first, and is skipped.
+ * The rules (subject terms skipped, short abbreviations only in capitals) are
+ * in lib/checks/askedBeforeTaught.
  */
 function termsAhead(course: Course): IdeaPlanReport['termAhead'] {
-  const defs = course.sections.flatMap((s, k) =>
-    s.items.flatMap((i) => (i.type === 'definition' && !i.set_aside ? [{ term: i.term, k, names: namesOf(i.term, i.also_known_as) }] : [])),
-  );
-  if (!defs.length) return [];
-  const asks = course.sections.flatMap((s, k) => s.items.filter((i) => ASKED.has(i.type) && !i.set_aside).map((i) => ({ i, k, tokens: termTokens(askedText(i)) })));
-  const uses = (tokens: Set<string>) => defs.filter((d) => d.names.some((n) => coversTokens(tokens, n)));
-  const share = new Map<string, number>();
-  for (const a of asks) for (const d of uses(a.tokens)) share.set(d.term, (share.get(d.term) ?? 0) + 1);
-  const subject = new Set([...share].filter(([, n]) => n > asks.length * 0.15).map(([t]) => t));
-  const out: IdeaPlanReport['termAhead'] = [];
-  for (const a of asks) {
-    // Defined here or earlier too: the student has met it.
-    const met = new Set(defs.filter((d) => d.k <= a.k).map((d) => normaliseTerm(d.term)));
-    const ahead = uses(a.tokens).find((d) => d.k > a.k && !subject.has(d.term) && !met.has(normaliseTerm(d.term)));
-    if (ahead) out.push({ item: a.i.id, term: ahead.term });
-  }
-  return out;
+  // One matcher for this and the file check (scripts/audit-course.mjs): words
+  // in order, not a bag of words, which on 23 real lectures flagged 95 cards,
+  // mostly wrongly ("chloride cell" in "chloride channels … the cell").
+  return askedBeforeTaught(course).map((e) => ({ item: e.id, term: e.terms[0].term, asked: e.asked, section: e.section, taught: e.terms[0].section }));
 }
 
 /**
