@@ -1480,8 +1480,11 @@ project files (work-with-you-2026-12-20/goals-check.md).
 - **The library**: every class at a glance, and a few suggestions for
   what to study today, each one tap into studying (reworded 2026-12-20 to
   match the owner: classes folded, 11-16 and 11-22; a suggestion rather
-  than an all-lectures Today, 11-22; which next step the library, class
-  page and Today agree on is still his open decision, ASKS).
+  than an all-lectures Today, 11-22; the next step the library, class
+  page and Today agree on is his pick D of 2026-12-20, one Start for the
+  day, live in PR 81. On 2026-12-20 he also asked for the classes page and
+  class page to be redesigned together, with no drop-down of lectures on
+  the classes page; that redesign replaces the folding described here).
   Each class is folded under its name, with its count of lectures and what
   is due; a tap opens it, and which are open is remembered on the device.
   A search or filter shows what it found, folded or not. Lectures are
