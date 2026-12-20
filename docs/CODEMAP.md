@@ -67,7 +67,7 @@ Dialogs, panels and pieces shared by several screens.
 - `MakeKindsField.tsx`: Which kinds of item to make (lib/prompts/makeKinds), as boxes always in view.
 - `NewCourseDialog.tsx`: The sheet that hands a student the generator prompt and opens the lecture file it produces.
 - `NumberOrder.tsx`: "Put in order: 10, 13, 15, 17, 19" when a class's names number its lectures and the list disagrees.
-- `Onboarding.tsx`: Times offered for the daily reminder; any other is set on the student's page.
+- `Onboarding.tsx`: The first run: a sample tree the student grows, lets fade and wins back, then the daily time, their name, an account and the first lecture.
 - `PracticeKinds.tsx`: One kind of card at a time, one tap from the lecture or section page: every multiple-choice question, every flashcard, every written answer, every term, every problem, or a practice test.
 - `PromptStep.tsx`: One step of a prompt screen (New lecture, Add to a lecture): its number and the task in the heading, then the controls.
 - `RemindersField.tsx`: The settings control for turning study reminders on and choosing which kinds to get.

@@ -11,12 +11,9 @@ import { toast } from '@/store/toast';
 import { Icon } from '@/components/Icon';
 import { Sprig } from '@/components/Sprig';
 import { LazyTree } from '@/components/LazyTree';
-import { scoredEntries } from '@/lib/progress/scored';
 import { studiedLabel } from '@/lib/progress/studied';
-import { isDueFor } from '@/lib/scheduling/memory';
 import { sectionStats } from '@/lib/progress/sectionStats';
 import { NewCourseDialog } from '@/components/NewCourseDialog';
-import { examRule } from '@/lib/scheduling/exam';
 import { KeepSafe } from '@/components/KeepSafe';
 import { RestoreButton } from '@/components/Backup';
 import { measuredPace, useStudyLogStore } from '@/store/studyLog';
@@ -48,21 +45,10 @@ const OPEN_KEY = 'arborous:library-open';
 const STORAGE_FULL =
   "Browser storage is full, so this wasn't saved. It will disappear when you reload. Export a lecture you've finished and remove it, then try again.";
 
-/** A course's totals, aggregated from the same per-section figures the course page uses. */
-function courseTotals(course: Course, progress: Record<string, ItemResult>, now: number) {
-  const exam = examRule(course, progress, now);
-  let due = 0;
-  let total = 0;
-  let got = 0;
-  let attempts = 0;
-  for (const section of course.sections) {
-    const stats = sectionStats(section, progress);
-    total += stats.total;
-    got += stats.got;
-    attempts += stats.got + stats.missed;
-    for (const { id } of scoredEntries(section.items)) if (isDueFor(progress[id], now, exam.forItem(id))) due++;
-  }
-  return { total, due, accuracy: attempts > 0 ? Math.round((got / attempts) * 100) : null };
+/** A lecture's item count, from the same per-section figures the course page uses. (Its
+    "to review" is the sitting's, reviewIn below, as Today and the class page say it.) */
+function itemCount(course: Course, progress: Record<string, ItemResult>): number {
+  return course.sections.reduce((n, section) => n + sectionStats(section, progress).total, 0);
 }
 
 /** "/" — the course library: upload, search/tag filter, open, and quietly-hidden delete-with-undo. */
@@ -484,7 +470,7 @@ export function LibraryRoute() {
             <ul className="border-t border-border">
               {filteredIds.map((id, index) => {
                 const course = courses[id];
-                const stats = courseTotals(course, allProgress[id] ?? EMPTY_PROGRESS, now);
+                const items = itemCount(course, allProgress[id] ?? EMPTY_PROGRESS);
                 const code = classOf(course);
                 // A class opens its own page: lectures, exams, Today for all of
                 // it. Its name heads its lectures like a part title in a book.
@@ -548,7 +534,7 @@ export function LibraryRoute() {
                       </span>
                       <span className="entry-figs tabular-nums">
                         <span className="mark block text-text-2">
-                          {stats.total} item{stats.total !== 1 ? 's' : ''}
+                          {items} item{items !== 1 ? 's' : ''}
                           {studiedLabel(course, allProgress[id] ?? EMPTY_PROGRESS) && <> · {studiedLabel(course, allProgress[id] ?? EMPTY_PROGRESS)}</>}
                         </span>
                         <span className="mark block text-text-3">
