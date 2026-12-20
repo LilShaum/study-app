@@ -1462,7 +1462,12 @@ measured against.
   found it hidden under More). The same diagram is interactive in Learn, the section page
   and here, a grid tile on a computer included: a still tile read as a picture and was never opened (the owner, 2026-11-30: "none of the diagrams … were interactable"). A diagram the app
   cannot draw falls back to the svg or `where`, and the lecture check
-  reports it (`diagram-undrawable`) for Fix. A figure marked to know that
+  reports it (`diagram-undrawable`) for Fix. A drawing the lecture made
+  itself (`svg`) is never shrunk past reading: where fitting it to the
+  screen would make its words smaller than body-text size, it is drawn at
+  that size, opens on its topmost words, and scrolls sideways, with a line
+  that says so (2026-12-20, a check of every lecture's figures found 6px
+  words on a phone). A figure marked to know that
   no question uses (the app asks nothing on a straight chain by itself) is
   reported too (`figure-unasked`), so it is not only ever seen.
 - **Help**: the answer to what a student wonders while studying, short,

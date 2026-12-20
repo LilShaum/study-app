@@ -63,7 +63,13 @@ export function ProcessView({
   const phases = variant?.phases ?? diagram.phases;
   const groups = panels(traces, time.from, time.unit);
   const heights = groups.map((g) => (g.traces.length > 1 ? 168 : groups.length === 1 ? 150 : 76));
-  const tops = heights.map((_, i) => TOP + heights.slice(0, i).reduce((a, b) => a + b + GAP, 0));
+  // The phases' names take the top line, so the first panel's unit sits
+  // under them, never beside: "relative" ran into "CO₂" (every-lecture check, 12-20).
+  const top0 = TOP + (phases.length && !hidePhases ? 14 : 0);
+  // A line running up into the phase row stops short of the first panel's unit where it would cross it.
+  const unitEnd = 4 + (groups[0]?.unitLabel?.length ?? 0) * 5.6 + 3;
+  const lineTop = (x: number) => (x <= unitEnd ? top0 - 6 : top0 - 26);
+  const tops = heights.map((_, i) => top0 + heights.slice(0, i).reduce((a, b) => a + b + GAP, 0));
   const plotBottom = tops[tops.length - 1] + heights[heights.length - 1];
   const H = plotBottom + (time.unit ? 36 : 22);
   const X = (x: number) => L + ((x - time.from) / (time.to - time.from)) * (PR - L);
@@ -138,7 +144,7 @@ export function ProcessView({
           const fits = !hidePhases && (label.length * 6 <= x1 - x0 || on);
           return (
             <g key={i}>
-              {i > 0 && <line x1={x0} x2={x0} y1={TOP - 12} y2={plotBottom} stroke="currentColor" strokeWidth={0.75} strokeDasharray="2 3" className="text-text-3" />}
+              {i > 0 && <line x1={x0} x2={x0} y1={lineTop(x0)} y2={plotBottom} stroke="currentColor" strokeWidth={0.75} strokeDasharray="2 3" className="text-text-3" />}
               {fits && (
                 <text x={Math.min(PR - 2, Math.max(L + 2, (x0 + x1) / 2))} y={12} textAnchor="middle" className={'font-display text-[11px] ' + (on ? 'fill-text font-semibold' : 'fill-text-3')}>
                   {label}
@@ -224,17 +230,17 @@ export function ProcessView({
         })}
         {cycled?.c &&
           [cycled.c.from, cycled.c.to].map((x) => (
-            <line key={x} x1={X(x)} x2={X(x)} y1={TOP - 4} y2={plotBottom} stroke="currentColor" strokeWidth={0.75} strokeDasharray="3 3" className="text-text-3" />
+            <line key={x} x1={X(x)} x2={X(x)} y1={top0 - 4} y2={plotBottom} stroke="currentColor" strokeWidth={0.75} strokeDasharray="3 3" className="text-text-3" />
           ))}
         {cycled?.c && (
           <g className="text-text-3">
-            <line x1={X(cycled.c.from)} x2={X(cycled.c.to)} y1={TOP - 4} y2={TOP - 4} stroke="currentColor" strokeWidth={0.75} />
-            <text x={(X(cycled.c.from) + X(cycled.c.to)) / 2} y={TOP - 8} textAnchor="middle" className="fill-text-2 font-display text-[10px] tabular-nums">
+            <line x1={X(cycled.c.from)} x2={X(cycled.c.to)} y1={top0 - 4} y2={top0 - 4} stroke="currentColor" strokeWidth={0.75} />
+            <text x={(X(cycled.c.from) + X(cycled.c.to)) / 2} y={top0 - 8} textAnchor="middle" className="fill-text-2 font-display text-[10px] tabular-nums">
               one cycle
             </text>
           </g>
         )}
-        {moment && <line x1={X(t)} x2={X(t)} y1={TOP - 12} y2={plotBottom} stroke="currentColor" strokeWidth={1.25} className="text-accent" />}
+        {moment && <line x1={X(t)} x2={X(t)} y1={lineTop(X(t))} y2={plotBottom} stroke="currentColor" strokeWidth={1.25} className="text-accent" />}
         <line x1={L} x2={PR} y1={plotBottom} y2={plotBottom} stroke="currentColor" />
         {time.ticks.filter((g, i, all) => i === 0 || X(g) - X(all[i - 1]) >= 22).map((g) => (
           <text key={g} x={X(g)} y={plotBottom + 14} textAnchor="middle" className="fill-text-3 font-display text-[10px] tabular-nums">
