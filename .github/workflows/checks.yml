@@ -47,3 +47,41 @@ jobs:
             echo "::error::docs/CODEMAP.md is out of date. Run 'npm run codemap' and commit it."
             exit 1
           }
+
+  # The built app in a real browser on a real-sized made-up lecture: every
+  # page opened, every way to study walked at phone size in light and dark,
+  # every figure turned, and a quiz and a practice test taken to the end
+  # (the grading report's guard, docs/proposals/grade-2026-11-16.md rework
+  # 7: fixes that broke a screen no unit test opens). About 5 minutes; it
+  # runs beside the checks above, not after them.
+  app-walk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Not a dependency of the app: installed for this job only (knip.json).
+      - name: Browser
+        run: |
+          npm i --no-save playwright@1.56
+          npx playwright install --with-deps chromium
+
+      - name: Walk the app
+        run: node scripts/app-check.mjs --course scripts/__fixtures__/biochem.study.json --out app-check --finish
+
+      - name: Keep the pictures when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-walk
+          path: app-check/
+          retention-days: 7

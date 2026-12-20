@@ -31,6 +31,10 @@ node scripts/app-check.mjs --course <file.study.json> --out <scratch>/app-check
   project files for an app change (the made-up test course hides what real
   courses do; without `--course` it uses that test course).
 - `--desktop`: also at 1280 px, for a course he will study on his PC.
+- `--finish`: also take a quiz and a practice test to the end (light theme).
+  Every pull request runs this on the made-up biochem lecture in CI
+  (`.github/workflows/checks.yml`, job `app-walk`); that is the floor, and
+  it never replaces a run on the real lecture being changed.
 - `--only learn,quiz,figures`: re-run only the screens that failed.
 - `--taps 8`: walk further into each mode when the change is deeper in.
 
