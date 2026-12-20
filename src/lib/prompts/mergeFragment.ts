@@ -2,7 +2,7 @@
  * Plans and applies the merge of an AI-written fragment into an existing lecture.
  * Planning is separate from applying so the student can preview what will change.
  */
-import { pagesIn } from '../checks/sourceCoverage';
+import { placesIn } from '../checks/sourceCoverage';
 import type { Course, Idea, Section, StudyItem } from '@/schema/course';
 import { allItems, duplicateKey, itemPrompt, type Fragment } from '@/schema/fragment';
 import { generateId } from '../lecture/generateId';
@@ -326,10 +326,11 @@ function joinSourcePages(course: Course, fragment: Fragment): Pick<MergePlan, 's
   const base = was ?? fragment.source_pages;
   if (!base || !more.length) return { totalAccounted: 0 };
   // A slide already listed, however it is worded ("slide 19", "slides 19"),
-  // is not listed again.
-  const known = new Set((was?.not_taught ?? []).flatMap((r) => pagesIn(r.range)));
+  // is not listed again; in material in parts, Part 3's slide 1 is not Part 1's.
+  const slides = (range: string) => placesIn(range).map((p) => `${p.key}#${p.n}`);
+  const known = new Set((was?.not_taught ?? []).flatMap((r) => slides(r.range)));
   const added = more.filter((r) => {
-    const pages = pagesIn(r.range);
+    const pages = slides(r.range);
     if (pages.length && pages.every((n) => known.has(n))) return false;
     pages.forEach((n) => known.add(n));
     return true;

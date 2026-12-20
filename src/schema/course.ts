@@ -365,7 +365,9 @@ export const SourcePagesSchema = z.looseObject({
   /** "slide" or "page": how the material numbers itself. */
   unit: z.string().max(20).optional().catch(undefined),
   not_taught: z
-    .array(z.looseObject({ range: z.string().max(60), why: z.string().max(200) }))
+    // Cut, never refused: one long reason used to drop the whole list, and
+    // every slide it explained then showed as skipped.
+    .array(z.looseObject({ range: z.string().transform((r) => r.slice(0, 200)), why: z.string().transform((w) => w.slice(0, 600)) }))
     .max(500)
     .optional()
     .catch(undefined),

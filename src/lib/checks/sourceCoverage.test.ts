@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { Course, StudyItem } from '@/schema/course';
 import { parseCourse } from '@/schema/parseCourse';
 import { parseFragment } from '@/schema/fragment';
-import { pagesIn, runsOf, sourceCoverage } from './sourceCoverage';
+import { pagesIn, placesIn, runsOf, sourceCoverage } from './sourceCoverage';
 import { analyseCourseHealth } from './courseHealth';
 import { applyMerge, planMerge } from '../prompts/mergeFragment';
 import { buildFixPrompt, planFixes } from '../prompts/buildFixPrompt';
@@ -70,9 +70,58 @@ describe('sourceCoverage', () => {
     expect(planFixes(c).missingSlides).toBe('Part 1, slide 6; Part 2, slides 4–5');
   });
 
-  it('counts the slides at the end of a part that nothing names', () => {
+  it('leaves out slides after the last one a part names: the file gives no count per part', () => {
     const c = course([{ range: 'Part 1, slides 1–3', items: [card('a', 'Part 2, slides 1–4')] }], { count: 9 });
-    expect(sourceCoverage(c)).toMatchObject({ gaps: 2, where: '2 slides at the end of a part (the file counts 9, and names 7)' });
+    expect(sourceCoverage(c)).toMatchObject({ gaps: 0, where: '' });
+  });
+
+  it('reads a reference to another lecture as a reference, not a numbering', () => {
+    // One card points to an earlier lecture; the rest of the file numbers one deck.
+    const c = course(
+      [{ range: 'slides 1–3', items: [card('a', 'slide 4'), card('b', 'slide 5; lecture 4, slide 29')] }],
+      { count: 6 },
+    );
+    expect(sourceCoverage(c)).toMatchObject({ gaps: 1, where: 'slide 6', missing: [6] });
+  });
+
+  it('reads a label after the slide number as part of a title, not a numbering', () => {
+    const fig = { id: 'g', type: 'graphic', title: 'F', where: 'slide 5 (Part 2 of the curve), slide 6', source_excerpt: 'Figure: x' } as StudyItem;
+    const c = course([{ range: 'slides 1–4', items: [fig, card('a', 'slide 7 (Chapter 9 figure); slide 9')] }], { count: 9 });
+    expect(sourceCoverage(c)).toMatchObject({ gaps: 1, where: 'slide 8' });
+  });
+
+  it('keeps two decks with the same part number apart', () => {
+    const c = course(
+      [
+        { range: 'Nervous Part 2, slides 1–3', items: [card('a', 'Nervous Part 2, slide 5')] },
+        { range: 'Muscles Part 2, slides 1–6', items: [card('b', 'Muscles Part 2, slide 4')] },
+      ],
+      { count: 11 },
+    );
+    expect(sourceCoverage(c)).toMatchObject({ gaps: 1, where: 'Nervous Part 2, slide 4' });
+  });
+
+  it('reads the part through the words of a sentence', () => {
+    expect(placesIn('taught again in Part 3, slide 1; also Part 1, slides 2–3').map((p) => `${p.part} ${p.n}`)).toEqual(['Part 3 1', 'Part 1 2', 'Part 1 3']);
+    expect(placesIn('See Muscles Part 2, slide 4').map((p) => p.part)).toEqual(['Muscles Part 2']);
+    expect(placesIn('Muscles Part 2, slide 4').map((p) => p.part)).toEqual(['Muscles Part 2']);
+    expect(placesIn('Nervous Part 2, slide 14; Part 3, slides 6 and 11').map((p) => p.part)).toEqual(['Nervous Part 2', 'Nervous Part 3', 'Nervous Part 3']);
+  });
+
+  it('gives a bare number its section\'s part, and stays out when it cannot', () => {
+    const placed = course(
+      [
+        { range: 'Part 1, slides 1–3', items: [card('a', 'slide 5'), card('b', 'Part 1, slide 6')] },
+        { range: 'Part 2, slides 1–2', items: [card('c', 'Part 2, slide 4')] },
+      ],
+      { count: 10 },
+    );
+    expect(sourceCoverage(placed)).toMatchObject({ where: 'Part 1, slide 4; Part 2, slide 3' });
+    const lost = course(
+      [{ range: 'Part 1, slides 1–3; Part 2, slides 1–3', items: [card('a', 'slide 5'), card('b', 'Part 1, slide 6'), card('c', 'Part 2, slide 4')] }],
+      { count: 10 },
+    );
+    expect(sourceCoverage(lost)).toBeNull();
   });
 
   it('says nothing for material in parts when every slide is accounted for', () => {
@@ -113,6 +162,18 @@ describe('the course file', () => {
     expect(bad.ok).toBe(true);
     if (bad.ok) expect(bad.course.metadata.source_pages).toBeUndefined();
   });
+
+  it('keeps the untaught list when one reason runs long', () => {
+    const r = parseCourse({
+      schema_version: '1.0',
+      metadata: { title: 'T', source_pages: { count: 3, not_taught: [{ range: 'slide 1', why: 'title' }, { range: 'slide 3', why: 'w'.repeat(900) }] } },
+      sections: [{ id: 's', title: 'S', items: [{ id: 'a', type: 'flashcard', front: 'f', back: 'b', source_page: 'slide 2' }] }],
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.course.metadata.source_pages?.not_taught).toHaveLength(2);
+    expect(sourceCoverage(r.course)?.gaps).toBe(0);
+  });
 });
 
 describe('Fix and missing slides', () => {
@@ -133,5 +194,18 @@ describe('Fix and missing slides', () => {
     const merged = applyMerge(c, plan);
     expect(merged.metadata.source_pages?.count).toBe(6);
     expect(sourceCoverage(merged)?.missing).toEqual([]);
+  });
+
+  it('joins an untaught slide of another part, not mistaking it for one already listed', () => {
+    const parts = course(
+      [{ range: 'Part 1, slides 2–4', items: [card('a', 'Part 2, slides 2–3')] }, { range: 'Part 2, slides 4–5', items: [card('b', 'Part 3, slides 2–4')] }],
+      { count: 12, not_taught: [{ range: 'Part 1, slide 1', why: 'title' }] },
+    );
+    expect(sourceCoverage(parts)?.where).toBe('Part 2, slide 1; Part 3, slide 1');
+    const parsed = parseFragment({ source_pages: { count: 12, not_taught: [{ range: 'Part 2, slide 1', why: 'title' }, { range: 'Part 3, slide 1', why: 'title' }] } }, 's0');
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const merged = applyMerge(parts, planMerge(parts, parsed.fragment));
+    expect(sourceCoverage(merged)?.gaps).toBe(0);
   });
 });
