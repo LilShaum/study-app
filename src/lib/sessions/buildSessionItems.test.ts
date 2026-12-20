@@ -377,6 +377,25 @@ describe('buildSessionItems — today', () => {
     }
   });
 
+  it('puts a card on what a missed idea builds on just before it (2026-12-20)', () => {
+    const c = JSON.parse(readFileSync('scripts/__fixtures__/ideas.study.json', 'utf8')) as Course;
+    // q_half_max (Km, which builds on the equation) was got wrong; the equation's cards were studied and are held well.
+    const held = { got: 2, missed: 0, lastSeen: now - DAY_MS, lastGot: true, stability: 60 };
+    const progress = {
+      q_half_max: { got: 0, missed: 1, lastSeen: now - DAY_MS, lastGot: false, stability: 1 },
+      q_curve_shape: held,
+      q_mm_apply_v0: { ...held, lastSeen: now - 5 * DAY_MS },
+    };
+    const today = buildSessionItems(c, 'today', { progress, now, minutes: 30 });
+    const at = today.findIndex((i) => i.id === 'q_half_max');
+    expect(at).toBeGreaterThan(0);
+    expect(today[at - 1].id).toBe('q_mm_apply_v0');
+    expect(today.filter((i) => i._block === 'review').map((i) => i.id)).toEqual(['q_mm_apply_v0', 'q_half_max']);
+    // Got right last time: nothing brought in.
+    const fine = buildSessionItems(c, 'today', { progress: { ...progress, q_half_max: { ...progress.q_half_max, got: 1, lastGot: true, lastSeen: now - 40 * DAY_MS } }, now, minutes: 30 });
+    expect(fine.filter((i) => i._block === 'review').map((i) => i.id)).toEqual(['q_half_max']);
+  });
+
   it('opens with what is due, then teaches, in whole steps', () => {
     const progress = { aq0: old, aq1: old };
     const items = buildSessionItems(course, 'today', { now, progress, minutes: 30 });

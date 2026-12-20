@@ -441,7 +441,9 @@ student has.
 
 **How it works.** Reviews what is starting to fade (most urgent first;
 in a lecture with a plan of ideas, due cards on one idea kept 3 apart so one
-does not hand the next its answer), then carries on with new material in
+does not hand the next its answer, and a due card got wrong last time has
+one studied card on each idea it builds on just before it, at most 4 a
+sitting, 2026-12-20), then carries on with new material in
 the order Learn teaches it (a lecture's plan of ideas where it has one; a
 held-back card on an idea got right every time, twice or more, waits for
 Learn or the quiz unless it is a written answer or a problem: the owner,
@@ -665,7 +667,10 @@ owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere
 in scope in the order Learn teaches (`withTeachingOrder`), an idea's
 apply-it questions held until something on that idea was asked, and a card
-held until the ideas it builds on were met where the lecture has a plan; an
+held until the ideas it builds on were met where the lecture has a plan
+(and after a miss on such an idea, one question on each of up to two ideas
+it builds on comes in the gap before the miss is re-asked, unless that idea
+was got right, sure, in the 10 answers before; 2026-12-20); an
 idea got right every time (twice or more) draws new cards less (x0.4), one
 with a miss more (x1.5) (the owner, 2026-12-14: strong on a topic, its
 unseen cards need not rush in); an idea is the lecture's own, or Learn's

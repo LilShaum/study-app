@@ -25,6 +25,18 @@ owner's words), and **what it replaced**.
   slide says it.
 - What it replaced: nothing.
 
+## 2026-12-20 — no promise that the app looks quotes up
+
+- What changed: the line on `source_excerpt` said "the app looks the quote
+  up there, so a quote that is not on its slide marks the card as
+  untrustworthy". It now says "The student checks the card against that
+  slide, so a quote that is not on its slide is a card they cannot trust."
+- Goal: the prompt says only what the app does.
+- Why: the app has no slide text to look a quote up in; nothing in it
+  checks an excerpt against a slide (found by the figures audit,
+  2026-12-20). Same wording as PR 62, so the two do not conflict.
+- What it replaced: the sentence quoted above.
+
 ## 2026-12-20 — figures are scored through their questions
 
 - What changed: "What is graded" said diagrams are read, not scored. It now
