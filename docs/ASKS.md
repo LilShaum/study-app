@@ -37,7 +37,6 @@ behind an ask before working on it.
 - **Figure labels on top of each other** (Dec 6, again Dec 14 ("never double checked").) PR 70 rebuilt how labels are placed (Dec 17); PRs 80 and 84 fixed the overlaps found by running the check on all 44 lecture files (Dec 20), and hand-drawn figures can no longer shrink to unreadable text. The check now runs on every lecture whenever figure layout changes. Owner: "Make figures teach hard concepts well".
 - **Keep the figure notes "Add explanations" asks for** (Roadmap question 3.) Found the app was dropping them. Fixed in PR 79 (open, being reviewed before merge). Owner: "Improve how we work with you".
 - **docs/ASKS.md kept up to date with everything you say** (Dec 20: one standing page that keeps running with everything you say.) Brought up to date on Dec 20 from every message since Dec 17. From now on each new ask goes on this page and in docs/ASKS.md the day you make it. Owner: "Track every Arborous ask to an owner".
-- **A lecture check for questions asked before their term is taught** (Dec 14: your Respiration example, a tidal-ventilation question one section before its definition.) Learn now teaches in idea order (PR 69), but nothing told whoever made the file that a question sits a section ahead of its term. Being added to the lecture check on Dec 20. Owner: "Track every Arborous ask to an owner".
 
 ### No owner yet
 
@@ -94,6 +93,7 @@ behind an ask before working on it.
   - **Asks you send through Duet reach the threads** (Dec 17.) Your Allow card now carries your own words to the project.
   - **The code tidy** (Grading rework 7.) PR 68.
   - **The prompt no longer promises a quote check** (Found Dec 20.) PR 85.
+  - **A lecture check for questions asked before their term is taught** (Dec 14: the owner's Respiration example.) PR 91: the lecture check and `scripts/audit-course.mjs` flag a question that names a term defined only in a later section; 25 of 7,662 items on 64 real files. Checked live on a phone.
 - **Checked live on 2026-12-20** (PR merged the same day):
   - **A full answer log (every answer kept, not just a summary)** (Grading report rework 5, Nov 17.) Dec 17 (PR 67): every answer is logged on the device. Dec 20: sync carries it (a row of answers per lecture) and so does a backup file; a restore adds its answers, never removes any. Checked in the app: three answers backed up on one device were all in the log of a second after restoring, and restoring again doubled none.
   - **Figure-question message that still says "never scored"** (roadmap small fixes, Dec 15.) Dec 20: the lecture check now says a figure nothing asks about yet "is only read" until something does; the same stale line in the generator prompt and code notes fixed (docs/prompt-changelog.md).
