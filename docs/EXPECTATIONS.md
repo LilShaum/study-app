@@ -433,8 +433,14 @@ slides, decides.
 **Goal.** The one thing to press each day: the best use of the time the
 student has.
 
-**How it works.** Reviews what is starting to fade (most urgent first),
-then carries on with new material, within the day's minutes (default 30,
+**How it works.** Reviews what is starting to fade (most urgent first;
+in a lecture with a plan of ideas, due cards on one idea kept 3 apart so one
+does not hand the next its answer), then carries on with new material in
+the order Learn teaches it (a lecture's plan of ideas where it has one; a
+held-back card on an idea got right every time, twice or more, waits for
+Learn or the quiz unless it is a written answer or a problem: the owner,
+2026-12-14, strong on a topic, its unseen cards that add nothing new need
+not rush in; docs/proposals/item-order.md), within the day's minutes (default 30,
 re-asks of misses and measured card times included). In the last 4 days
 before an exam with unseen material, review takes at most 40% of the time.
 In the last 3 days, a day of 30 minutes or more is split into 3 sittings
@@ -674,11 +680,13 @@ file) is one card, and an answer counts for both
 asked again straight away; an unsure card comes back once, not each time it
 is answered unsure; a parked card is not drawn again when new cards run out.
 No "Try the missed again" at the end (the quiz brings misses back itself),
-and the quiz never saves a bookmark over the lecture's Learn one. A reload
-starts a new sitting: every answer is already saved, only the sitting's
-plan is lost.
-
-**Not yet.** A term linked across lectures can be asked once in each.
+and the quiz never saves a bookmark over the lecture's Learn one. A term
+defined the same way in two chosen lectures is one card too. A reload, or
+opening the same quiz again within 2 hours before Stop here, carries the
+sitting on: what was asked, the tally, the misses still to come back and
+the start the end compares with (`store/adaptiveSitting`; the owner's
+leftover of 2026-12-15). On the setup, and on Practice's, each kind has an
+"only" beside it that ticks it alone in one tap.
 
 ### Practice
 

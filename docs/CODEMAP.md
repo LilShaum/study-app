@@ -151,6 +151,7 @@ The study screen: the card session, browsing, the rail and glossary.
 
 Zustand stores: lectures, progress, the study log, settings. Everything saved on the device.
 
+- `adaptiveSitting.ts`: An adaptive quiz's sitting, kept so a reload carries it on (the owner's leftover from 2026-12-15: "a reload loses the sitting's plan").
 - `courses.ts`: Holds every imported lecture, persisted, with actions to import, merge, edit and remove them.
 - `fallen.ts`: Which of a section's lost leaves have already been seen to fall.
 - `learn.ts`: Which sections were started questions first, so a sitting left partway and opened again carries on the way the section began.
