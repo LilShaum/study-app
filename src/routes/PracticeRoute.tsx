@@ -255,7 +255,7 @@ function PracticePage() {
     ? ''
     : adaptive
       ? // The quiz draws on every lecture ticked at once.
-        choiceLink(first.lid, choice, id ? undefined : code, !id && reached.length > 1).replace('/practice?', '/adaptive?') + (id ? '' : '&from=class')
+        choiceLink(first.lid, choice, id ? undefined : code, !id && reached.length > 1, true) + (id ? '' : '&from=class')
       : choiceLink(first.lid, choice, id ? undefined : code, mixing);
   const firstTitle = first ? lectureName(courses[first.lid]?.metadata.title ?? '', code) : '';
 

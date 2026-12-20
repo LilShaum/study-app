@@ -33,8 +33,8 @@ export const WHATS_NEW: Change[] = [
     items: [
       'The adaptive quiz carries on after a reload, misses kept, until Stop here; Practice and quiz setup have "only" beside each kind.',
       'Figures: words stay readable; a pathway crossing the midline is on both sides; a pushed loop plays out over time; ordered tables show all together.',
-      'A right answer grows a few leaves on its branch, rather than a clump every few answers.',
-      'Sync and backups now carry every answer you have given, not only a summary of each card.',
+      'Flashcards on the lecture and Practice pages open the deck again: Got it takes a card out, Missed it sends it to the back.',
+      'A right answer grows a few leaves on its branch, and sync and backups now carry every answer you have given.',
       'Tables come back to fill in: the rows your slides stress, dragged in Learn and written later, with why each differs. For lectures made from now.',
     ],
   },

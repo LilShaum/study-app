@@ -354,7 +354,9 @@ function listFor(
   { sectionId, resuming, kind, study, practice, exclude }: { sectionId?: string; resuming: boolean; kind: CardKind | null; study: string | null; practice?: PracticeChoice | null; exclude?: ReadonlySet<string> },
 ): { items: SessionItem[]; progress: Record<string, ItemResult> } {
   const progressStore = useProgressStore.getState();
-  const missedIds = mode === 'missed' || mode === 'practice' || mode === 'adaptive' ? progressStore.missedIds(courseId) : undefined;
+  // Flashcards too: Practice's Flashcards row opens the deck with its choice.
+  const built = mode === 'practice' || mode === 'adaptive' || mode === 'flashcards';
+  const missedIds = mode === 'missed' || built ? progressStore.missedIds(courseId) : undefined;
   // Weakest-first ranks by the student's own history, so it is the one mode
   // that needs the full per-item record rather than a set of ids.
   // Weakest and Review rank by history, Terms pairs mixed-up terms from it,
@@ -376,8 +378,8 @@ function listFor(
         : usePlanStore.getState().minutesFor(courseId),
     pace: measuredPace(useStudyLogStore.getState().byCourse),
     kind: kind ?? undefined,
-    onlyIds: onlyStudies(course, mode === 'practice' ? (practice?.study ?? null) : study),
-    ...((mode === 'practice' || mode === 'adaptive') && practice
+    onlyIds: onlyStudies(course, (mode === 'practice' || mode === 'flashcards') && practice ? (practice.study ?? null) : study),
+    ...(built && practice
       ? {
           practice: {
             kinds: new Set(practice.kinds),

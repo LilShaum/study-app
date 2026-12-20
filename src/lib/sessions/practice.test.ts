@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Course } from '@/schema/course';
-import { KINDS, choiceOf, countBasis, examSoon, lecturesFor, practiceCount, practiceLink, sessionFor } from './practice';
+import { KINDS, choiceLink, choiceOf, countBasis, examSoon, lecturesFor, practiceCount, practiceLink, sessionFor } from './practice';
 
 // Made-up content: no course material in the repo.
 const course = {
@@ -42,6 +42,15 @@ describe('practice choices', () => {
     );
     expect(practiceLink('c1', 'everything', 'all', {})).toBe('/session/c1/mixed');
     expect(practiceLink('c1', 'everything', 'all', {}, 'BIOL 1', true)).toBe('/session/c1/mixed?class=BIOL+1&single=1');
+  });
+
+  it('opens a choice of only flashcards as the deck, any other choice as Practice, and the quiz when asked', () => {
+    // The grading walk of 2026-12-20: every Flashcards button opened a plain Practice sitting.
+    const cards = { kinds: ['flashcards' as const], which: ['due' as const, 'new' as const], order: 'weakest' as const };
+    expect(choiceLink('c1', cards)).toMatch(/^\/session\/c1\/flashcards\?p=/);
+    expect(choiceLink('c1', { ...cards, kinds: ['flashcards', 'questions'] })).toMatch(/^\/session\/c1\/practice\?p=/);
+    expect(choiceLink('c1', { ...cards, kinds: ['questions'] })).toMatch(/^\/session\/c1\/practice\?p=/);
+    expect(choiceLink('c1', cards, 'BIOL 1', true, true)).toMatch(/^\/session\/c1\/adaptive\?p=.*&class=BIOL\+1&mix=1$/);
   });
 
   it("marks a class's lectures mixed in one sitting, only from a class and only over several lectures", () => {

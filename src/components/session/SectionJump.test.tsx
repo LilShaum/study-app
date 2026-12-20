@@ -66,6 +66,18 @@ describe('SectionJump', () => {
     expect(screen.getByRole('option', { name: 'Inhibition (1)' })).toBeTruthy();
   });
 
+  it('hides in a deck that is not in sections, and shows in one that is', () => {
+    renderJump({ mode: 'flashcards', items: [grouped[0], grouped[2], grouped[1]] });
+    expect(screen.queryByRole('combobox')).toBeNull();
+    cleanup();
+    renderJump({ mode: 'flashcards' });
+    expect(screen.getByRole('combobox')).toBeTruthy();
+    cleanup();
+    // A card missed goes to the back as a copy: the deck is still in sections.
+    renderJump({ mode: 'flashcards', items: [...grouped, grouped[0]] });
+    expect(screen.getByRole('combobox')).toBeTruthy();
+  });
+
   it('jumps on selection', () => {
     const onJump = vi.fn();
     renderJump({ onJump });

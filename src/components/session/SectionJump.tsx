@@ -12,6 +12,13 @@ import { sessionSections } from '@/lib/sessions/sessionSections';
  */
 const GROUPED_MODES: StudyMode[] = ['learn', 'quiz', 'flashcards', 'definitions', 'problems', 'browse'];
 
+/** Whether each section's cards sit together, each card counted where it first comes. */
+function inSections(items: SessionItem[]): boolean {
+  const seen = new Set<string>();
+  const runs = sessionSections(items.filter((i) => !seen.has(i.id) && seen.add(i.id)));
+  return new Set(runs.map((r) => r.id)).size === runs.length;
+}
+
 interface SectionJumpProps {
   items: SessionItem[];
   mode: StudyMode;
@@ -35,6 +42,9 @@ export function SectionJump({ items, mode, activeSectionId, onJump }: SectionJum
   const sections = useMemo(() => sessionSections(items), [items]);
 
   if (!GROUPED_MODES.includes(mode) || sections.length < 2) return null;
+  // The deck a Practice choice built weakest first or mixed meets a section more than once.
+  // A card sent to the back is a copy at the end, so only each card's first place counts.
+  if (mode === 'flashcards' && !inSections(items)) return null;
 
   return (
     // No "Section 3 of 11" beside it: the select names the section, the

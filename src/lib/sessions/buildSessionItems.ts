@@ -239,7 +239,8 @@ export interface SessionOptions {
   questionsFirst?: boolean;
   /**
    * Practice as the student builds it (lib/sessions/practiceChoice): the kinds, which
-   * cards, the order and the sections. 'practice' only.
+   * cards, the order and the sections. 'practice', and 'flashcards' when a
+   * Practice choice is only flashcards (lib/sessions/practice choiceLink).
    */
   practice?: {
     kinds: ReadonlySet<PracticeKind>;
@@ -782,6 +783,39 @@ export function buildSessionItems(
         return !practice.sectionIds || practice.sectionIds.has(i._sectionId);
       });
 
+  /**
+   * What the student ticked in Practice (lib/sessions/practiceChoice), in the
+   * order chosen: Practice's own sitting, and a deck of flashcards built there.
+   */
+  const ticked = (list: SessionItem[], practice: NonNullable<SessionOptions['practice']>): SessionItem[] => {
+    const due = (id: string) => isDueFor(progress?.[id], now, exam?.forItem(id) ?? null);
+    const kept = asRecall(list).filter((i) => {
+      const k = kindOfItem(i);
+      if (!k || !practice.kinds.has(k) || !isGradable(i)) return false;
+      if (practice.sectionIds && !practice.sectionIds.has(i._sectionId)) return false;
+      for (const w of whichOf(i, progress, missedIds, due)) if (practice.which.has(w)) return true;
+      return false;
+    });
+    // In order is the lecture's teaching order, as Learn walks it
+    // (withTeachingOrder), not the order the file lists the cards in.
+    const byRank = (list: SessionItem[]) =>
+      inTeachingOrder(list)
+        .map((item, i) => ({ item, i }))
+        .sort((a, b) => (a.item._rank ?? Infinity) - (b.item._rank ?? Infinity) || a.i - b.i)
+        .map(({ item }) => item);
+    const ordered = (list: SessionItem[]) =>
+      practice.order === 'weakest' ? weakestFirst(list, now, progress) : practice.order === 'mixed' ? spaced(shuffle(list)) : byRank(list);
+    if (practice.newCap == null) return ordered(kept);
+    // Every card already met first, in the order chosen; then new ones in
+    // the lecture's order, as many as the cap. Weakest first alone would
+    // put a fresh lecture's new cards ahead of the ones fading.
+    const isNew = (i: SessionItem) => {
+      const r = progress?.[i.id];
+      return !r || r.got + r.missed === 0;
+    };
+    return [...ordered(kept.filter((i) => !isNew(i))), ...kept.filter(isNew).slice(0, practice.newCap)];
+  };
+
   switch (mode) {
     case 'quiz':
       // Multiple choice, chosen as such: asked with its options, even once
@@ -791,50 +825,20 @@ export function buildSessionItems(
       items = items.filter((i) => (i.type === 'mcq' || i.type === 'multi') && !isFigureTask(i));
       break;
     case 'flashcards':
-      items = items.filter((i) => i.type === 'flashcard');
+      // The deck (the owner, 2026-12-06), of every flashcard or of those a
+      // Practice choice picked: Practice's Flashcards row opens it too.
+      items = (practice ? ticked(items, practice) : items).filter((i) => i.type === 'flashcard');
       break;
     case 'problems':
       // A problem set: every problem, in the lecture's order.
       items = items.filter((i) => i.type === 'problem');
       break;
-    case 'practice': {
+    case 'practice':
       // What the student ticked (lib/sessions/practiceChoice): each card asked as its
       // own kind, a multiple-choice question with its options, and every
       // answer marked as it is given.
-      if (!practice) {
-        items = [];
-        break;
-      }
-      const due = (id: string) => isDueFor(progress?.[id], now, exam?.forItem(id) ?? null);
-      const kept = asRecall(items).filter((i) => {
-        const k = kindOfItem(i);
-        if (!k || !practice.kinds.has(k) || !isGradable(i)) return false;
-        if (practice.sectionIds && !practice.sectionIds.has(i._sectionId)) return false;
-        for (const w of whichOf(i, progress, missedIds, due)) if (practice.which.has(w)) return true;
-        return false;
-      });
-      // In order is the lecture's teaching order, as Learn walks it
-      // (withTeachingOrder), not the order the file lists the cards in.
-      const byRank = (list: SessionItem[]) =>
-        inTeachingOrder(list)
-          .map((item, i) => ({ item, i }))
-          .sort((a, b) => (a.item._rank ?? Infinity) - (b.item._rank ?? Infinity) || a.i - b.i)
-          .map(({ item }) => item);
-      const ordered = (list: SessionItem[]) =>
-        practice.order === 'weakest' ? weakestFirst(list, now, progress) : practice.order === 'mixed' ? spaced(shuffle(list)) : byRank(list);
-      if (practice.newCap == null) items = ordered(kept);
-      else {
-        // Every card already met first, in the order chosen; then new ones in
-        // the lecture's order, as many as the cap. Weakest first alone would
-        // put a fresh lecture's new cards ahead of the ones fading.
-        const isNew = (i: SessionItem) => {
-          const r = progress?.[i.id];
-          return !r || r.got + r.missed === 0;
-        };
-        items = [...ordered(kept.filter((i) => !isNew(i))), ...kept.filter(isNew).slice(0, practice.newCap)];
-      }
+      items = practice ? ticked(items, practice) : [];
       break;
-    }
     case 'definitions':
       // Terms: type the word from its meaning. Reading the glossary is what
       // Browse is for.

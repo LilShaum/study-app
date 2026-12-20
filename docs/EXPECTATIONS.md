@@ -967,6 +967,14 @@ Flashcards mode moves the card, since elsewhere a flashcard sits between
 other kinds of question and there is no deck. A second right answer
 minutes later adds next to nothing to the memory model, so the repeats do
 not over-schedule. Checked by store/session.test.ts (the deck test).
+Every Flashcards button opens this deck: the lecture page's and a section's
+Flashcards row (every flashcard, in order) and the Practice page's
+Flashcards row or a choice of only flashcards (that choice's cards, in its
+order), since `choiceLink` sends a flashcards-only choice to it. Until
+2026-12-20 they opened a plain Practice sitting and the deck was reached
+only by its address (the grading walk found it; app-check now opens every
+way to study by tapping, and fails if a button lands elsewhere). In a deck
+whose sections are mixed, the jump to a section is hidden.
 
 **Working means.** In Learn, Today, Review and Practice alike; a card with
 numbered points is a written answer, not a flip card; the three labels
