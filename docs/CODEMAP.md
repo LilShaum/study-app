@@ -268,6 +268,7 @@ Everything handed to the AI and read back: the generator spec, the prompt builde
 
 The lecture check: what is wrong or weak in a lecture, the rubric, slide coverage.
 
+- `askedBeforeTaught.ts`: Questions that name a term the lecture only defines in a later section.
 - `contentChecks.ts`: Two questions about the cards themselves, shared by the session order (lib/sessions/learnSteps), the course check (lib/checks/courseHealth) and the session audit (lib/sessions/sessionAudit), so the three never disagree.
 - `courseHealth.ts`: Runs the checks on a lecture that need no source material and returns findings by severity.
 - `questionQuality.ts`: Checks on what the questions ASK, as opposed to whether the file is well formed.
