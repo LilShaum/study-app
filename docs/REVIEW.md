@@ -34,6 +34,8 @@ It answers, each with file:line:
 2. Does it break any rule in CLAUDE.md's "How the owner wants it to work",
    or an expectation in its EXPECTATIONS entry?
 3. Is there a decision in the diff that the "Decisions" list leaves out?
+   Does any stated reason rest on something no longer true for him (a
+   class he is not taking, an exam already past, a limit that has lifted)?
 4. Could a test it adds fail? A test that passes whatever the code does
    proves nothing (the owner, 2026-11-27: tests "rigorous and able to fail").
 5. Bugs: run `code-review` on the diff (and `security-review` for sync,

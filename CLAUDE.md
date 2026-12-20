@@ -236,6 +236,13 @@ this is the intent it serves.
   the engine and fails if new cards are starved (his 12-17 report: coverage
   "barely growing over about 200 questions"). A change to the quiz that
   moves its floors says why.
+- **Reasons are checked against his use now** (2026-12-20, angry that a
+  figure design was argued from stats and psych lectures he does not use).
+  Before a reason goes into a plan or recommendation, check it against his
+  current classes, deadlines and use, and re-check any reason tied to an
+  exam or a date once it passes. "Built for any class" means a feature must
+  not break on a class he lacks; it never lets such a class outweigh the
+  classes he studies.
 - **Working with the owner:** usage is limited, so ask before expensive
   work. "What's next?" means work you can do without them. Done means
   tested and live.
