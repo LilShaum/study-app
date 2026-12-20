@@ -363,7 +363,12 @@ and each figure's `where` say what the rest became. A slide in none of them
 is reported (`uncovered-slides`, with the slides to look at), and Fix asks
 the AI to write its cards or say why it teaches nothing, which comes back
 as `source_pages.not_taught`. Material numbered more than once (parts,
-weeks) is left out rather than guessed. About this lecture shows
+weeks: "Part 2, slide 8") is checked part by part: the file gives one count
+for all of it, so a part runs to the highest number anything names in it,
+holes inside a part are named ("Part 1, slide 6; Part 2, slides 4–5"), and
+slides at the end of a part show as the parts falling short of the count
+(this was left out until 2026-12-20, so every multi-part lecture went
+unchecked). About this lecture shows
 "42 slides, all accounted for" or the slides nothing came from. Each
 card's "From your notes" line names its slide ("From your notes, slide
 12").

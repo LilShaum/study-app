@@ -15,7 +15,7 @@ import { answerPoints, isListOfNames } from '../grading/answerPoints';
 import { givesAway, restatesDefinition, sameFact, sameName, type Asked } from './contentChecks';
 import { acceptedForms, normalise } from '../grading/typedAnswer';
 import { sectionDensity } from './sectionDensity';
-import { runsOf, sourceCoverage } from './sourceCoverage';
+import { sourceCoverage } from './sourceCoverage';
 import { kindsOf } from '../prompts/makeKinds';
 import { answerReached } from '../grading/problemAnswer';
 import { multiKey, multiReasons } from '../grading/multiKey';
@@ -493,13 +493,12 @@ export function analyseCourseHealth(course: Course): CourseHealth {
   // docs/proposals/trust.md): the one gap the generator's own inventory
   // cannot show, since a skipped slide is missing from that list too.
   const coverage = sourceCoverage(course);
-  if (coverage?.missing.length) {
-    const n = coverage.missing.length;
-    const unit = n === 1 ? coverage.unit : `${coverage.unit}s`;
+  if (coverage?.gaps) {
+    const n = coverage.gaps;
     findings.push({
       id: 'uncovered-slides',
       severity: 'warning',
-      message: `Nothing here comes from ${unit} ${runsOf(coverage.missing)}, and the AI didn't say why. Look at ${n === 1 ? 'it' : 'them'} on your ${coverage.unit}s: anything to know there is missing from this lecture.`,
+      message: `Nothing here comes from ${coverage.where}, and the AI didn't say why. Look at ${n === 1 ? 'it' : 'them'} on your ${coverage.unit}s: anything to know there is missing from this lecture.`,
     });
   }
 

@@ -55,9 +55,30 @@ describe('sourceCoverage', () => {
     expect(sourceCoverage(c)?.missing).toEqual([]);
   });
 
-  it('stays out of material numbered more than once', () => {
-    const c = course([{ range: 'Part 2, slides 1–4', items: [card('a')] }], { count: 4 });
-    expect(sourceCoverage(c)).toBeNull();
+  it('checks material in parts, each part numbered from 1', () => {
+    const c = course(
+      [
+        { range: 'Part 1, slides 2–5', items: [card('a', 'Part 1, slide 7')] },
+        { range: 'Part 2, slides 2–3', items: [card('b', 'Part 2, slide 6; Part 1, slide 8')] },
+      ],
+      { count: 14, not_taught: [{ range: 'Part 1, slide 1', why: 'title' }, { range: 'Part 2, slide 1', why: 'title' }] },
+    );
+    // Part 1 runs to 8 and misses 6; Part 2 runs to 6 and misses 4–5.
+    expect(sourceCoverage(c)).toMatchObject({ gaps: 3, where: 'Part 1, slide 6; Part 2, slides 4–5' });
+    const f = analyseCourseHealth(c).findings.find((x) => x.id === 'uncovered-slides');
+    expect(f?.message).toContain('Part 1, slide 6; Part 2, slides 4–5');
+    expect(planFixes(c).missingSlides).toBe('Part 1, slide 6; Part 2, slides 4–5');
+  });
+
+  it('counts the slides at the end of a part that nothing names', () => {
+    const c = course([{ range: 'Part 1, slides 1–3', items: [card('a', 'Part 2, slides 1–4')] }], { count: 9 });
+    expect(sourceCoverage(c)).toMatchObject({ gaps: 2, where: '2 slides at the end of a part (the file counts 9, and names 7)' });
+  });
+
+  it('says nothing for material in parts when every slide is accounted for', () => {
+    const c = course([{ range: 'Part 1, slides 1–2', items: [card('a', 'Part 2, slides 1–2')] }], { count: 4 });
+    expect(sourceCoverage(c)).toMatchObject({ gaps: 0, where: '' });
+    expect(analyseCourseHealth(c).findings.some((x) => x.id === 'uncovered-slides')).toBe(false);
   });
 
   it('reports the missing slides in the lecture check, with the slides to look at', () => {
