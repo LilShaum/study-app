@@ -16,9 +16,12 @@ set -euo pipefail
 if [ -f "$CLAUDE_PROJECT_DIR/docs/ASKS.md" ]; then
   echo "Open asks from the owner, one line each, to work before anything new."
   echo "Read the full entry in docs/ASKS.md (their words) before working on one:"
-  sed -n '/^## Open/,/^## Done/p' "$CLAUDE_PROJECT_DIR/docs/ASKS.md" | sed '$d' | awk '
+  # Open and Waiting only (parked and done asks are not work). Each entry is
+  # one line since the list is built from the asks page (2026-12-20); joining
+  # the next line, as before, swallowed every second ask.
+  sed -n '/^## Open/,/^## Done/p' "$CLAUDE_PROJECT_DIR/docs/ASKS.md" | sed '/^### Parked/,$d' | awk '
     /^- \*\*/ {
-      line = $0; if ((getline next_line) > 0) line = line " " next_line
+      line = $0
       gsub(/[ \t]+/, " ", line)
       title = line
       if (match(line, /\*\*[^*]+\*\*/)) title = substr(line, RSTART + 2, RLENGTH - 4)

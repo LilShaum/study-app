@@ -35,17 +35,20 @@ the next number (data.js, NEXT_ID).
 
 ### Being worked on
 
+- **A67 · Every change checked against your asks, the visions, other systems and past decisions** (Dec 20 call.) A gatekeeper thread checks every PR before it merges. Owner: "Check every change against your asks".
+- **A68 · Keep the repo's living docs current, and check them before any expensive run** (Dec 20 call: "it's ridiculous that that wasn't even checked for".) This thread is the keeper: every PR updates the docs of what it touches, a regular sweep catches drift, and no Fable or multi-run job starts until its brief, rubric and docs pass a freshness check. First full check on Dec 20. Owner: "Track every Arborous ask to an owner".
 - **A1 · Figures as a framework: the whole rethink** (You called figures "~10% of what I want" (Dec 7); top priority since Dec 4.) Live so far: moving figures (PR 75), the Figures step (76, 77), pushes, cuts and loops (70, 87 to 89), tables in order (90). Next, planned: energy profiles, sort into bins, choose the next step, and organic chemistry polish before January. Owner: "Make figures teach hard concepts well".
 - **A2 · Figure labels on top of each other** (Dec 6, again Dec 14 ("never double checked").) PR 70 rebuilt how labels are placed (Dec 17); PRs 80 and 84 fixed the overlaps found by running the check on all 44 lecture files (Dec 20), and hand-drawn figures can no longer shrink to unreadable text. The check now runs on every lecture whenever figure layout changes. Owner: "Make figures teach hard concepts well".
 - **A3 · Keep the figure notes "Add explanations" asks for** (Roadmap question 3.) Found the app was dropping them. Fixed in PR 79 (open, being reviewed before merge). Owner: "Improve how we work with you".
 - **A4 · docs/ASKS.md kept up to date with everything you say** (Dec 20: one standing page that keeps running with everything you say.) Brought up to date on Dec 20 from every message since Dec 17. From now on each new ask goes on this page and in docs/ASKS.md the day you make it. Owner: "Track every Arborous ask to an owner".
+- **A6 · Stop the main prompt drawing figures, leave them to the Figures step** (Follows from the Figures step (Dec 18).) You said yes, then on the Dec 20 call called "basic by default plus a richer pass" a spitball, so it is being worked as the two-replies design: you pressed "Test it, then build", and it is being tested on two more of your biology lectures. Owner: "Make figures teach hard concepts well".
+- **A10 · A fresh grading of the whole app** (Nov 3 and Nov 17.) Running on Fable 5.2, your pick, narrowed to the design and code audit. Paused at 21:10 UTC until its brief and rubric pass a freshness check; the screens are being re-shot on today's main. Owner: "Grade the whole app again".
 - **A27 · Prompt follow-ups, now that PR 62 is live** (Your rants (Dec 7 to 15).) Each needs one real lecture made with the new prompt: hard questions built hard (and compared with the PSYC set), wrong options that are real misconceptions, what is kept vs skipped, flashcards with facts found nowhere else, explanations that point to the neighbouring idea, repeated or dead rules, generation time (+75%), and why the AI swaps in stand-in terms. Owner: "Map and rework how the course prompt works".
 - **A29 · "The questions are still unclear"** (Dec 15.) Started Dec 20 after your yes, judged on lectures made with the new prompt. Owner: "Map and rework how the course prompt works".
 - **A30 · The rest of the lecture accuracy plan** (Nov 27: "users can trust that the course … is very accurate".) Phase 1 is live; the quote check was dropped (PR 85: slides are pictures, 9 of 299 quotes found). Started Dec 20 after your yes, in its own thread: a new plan that works on picture slides, judged on your biology lectures. Owner: "Track every Arborous ask to an owner".
 - **A31 · Readiness per class, the tree plate, quiet milestones** (docs/proposals/account.md.) Started Dec 20 after your yes; folded into the home page work so it lands with your A to D pick. Owner: "Rework home page and study plan".
 - **A32 · Your own photo of a figure, drawn into the lecture** (docs/proposals/diagrams.md phase 3.) Started Dec 20 after your yes; with the figures thread, after the two-replies test. Owner: "Make figures teach hard concepts well".
 - **A33 · A skill for students that makes their lectures** (Dec 15.) Started Dec 20 after your yes: the make-and-fix-a-lecture skill from PR 62, turned into one a student can run. Owner: "Map and rework how the course prompt works".
-- **A34 · Scantron layout as a practice-test tick** (Nov 25, an idea for later.) Started Dec 20 after your yes, in its own thread (starting): first judged against how your biology exams are actually sat, built only if it holds up. Owner: "Track every Arborous ask to an owner".
 
 ### No owner yet
 
@@ -53,11 +56,6 @@ the next number (data.js, NEXT_ID).
 
 ## Waiting on the owner (do not start)
 
-- **A6 · Stop the main prompt drawing figures, leave them to the Figures step** (Follows from the Figures step (Dec 18).) On a card: the main prompt would get shorter and every figure would be made by the step built for it. Owner: "Map and rework how the course prompt works".
-- **A7 · A new card type that tells two linked terms apart** (From the prompt rework.) On a card. Owner: "Map and rework how the course prompt works".
-- **A8 · Fill-in tables: which rows** (Dec 7 and Dec 11: tables you fill in instead of vague table questions.) Built in PR 83 (drag in Learn, write later). On a card: only the rows your slides stress, or every row. Owner: "Add fill-in tables to the app".
-- **A9 · Home page and one plan to the exam** (Grading reworks 1 and 3; Nov 29: the Library, class page and Today each suggest something different.) PR 81 has option D to try. On a card: pick A, B, C or D, and whether the plan keeps what you studied fresh first or reaches every lecture once. Owner: "Rework home page and study plan".
-- **A10 · A fresh grading of the whole app** (Nov 3 and Nov 17.) Ready. On a card: switch that thread to Fable 5.2 on high effort. Owner: "Grade the whole app again".
 - **A11 · Open Arborous signed in once** (The sync fixes (PRs 55, 72).) Your account has not reached the server since Dec 17, so the new per-lecture sync is unconfirmed on your data. Owner: "Fix study-time bugs after finals".
 - **A12 · Does the Respiration tree still freeze your PC?** ("genuinely lagging and bricking my shit" (Dec 14).) PR 71: the tree grows in as one reveal; the freeze went from 1.5 s to 0.3 s. You said on Dec 20 this one is yours to check. Owner: "Fix study-time bugs after finals".
 - **A13 · Import the fixed Respiration file, after your Help backup** (Dec 16: a caption gave an answer away; "one way" instead of "unidirectional".) Both fixed in the file. You said on Dec 20 this is yours to do once your backup is made. Owner: "Ship finished app updates".
@@ -65,19 +63,23 @@ the next number (data.js, NEXT_ID).
 - **A15 · Paste the project instructions draft** (Dec 17.) Draft at /mnt/project-files/workflow/project-instructions-draft.md, with the rule that Duet tests and picks content and never writes code. Owner: "Improve how we work with you".
 - **A16 · Seven product questions from the grading report** (Nov 17.) Nine technical ones answered on Dec 20 (question 5, a reminder for the second look, was already built); seven need you, in /mnt/project-files/work-with-you-2026-12-20/grading-questions.md. Owner: "Improve how we work with you".
 - **A17 · The 23 goals drafted in EXPECTATIONS.md** (Grading report question 1.) Three that clashed with what you said were reworded (PR 79). The rest need a "goals fine" or which are wrong. Owner: "Improve how we work with you".
-- **A18 · Cram mode: is it wanted?** (Roadmap question 4 (Dec 15), the last one open.) The other roadmap questions are closed. Owner: none yet.
 - **A19 · Move the app to Cloudflare (PR 32)** (Duet's, Dec 14.) Off until set up; held on your 3 questions, the address among them. Owner: none yet.
 - **A20 · Flashcards as a deck: Got it leaves, Hard and Missed go to the back** (Dec 6.) Try page sent; waits for your OK. Owner: none yet.
 - **A21 · A daily reminder arriving on a real phone** (Nov 25 to 30.) White flashes checked on Dec 20 (none in about 230 frames); the first run passed 5 of 7 steps. Only a reminder on your own phone is left. Owner: none yet.
-- **A22 · Parked: problem-solving classes (three picks)** (Nov 29.) The ranked build list was shaped by STAT 255, which you are not using. Reopens when you take a calculation-heavy class. Owner: none yet.
 - **A23 · Brain map rework** (Your Duet list, Dec 17.) No earlier record of it; needs your words on what you meant. Owner: none yet.
 - **A24 · The AI-workflow tip screenshots** (Dec 14.) Waiting on you to send them. Owner: none yet.
-- **A25 · Parked by you: friends and groups, Brightspace on a schedule, a branch per class, free AI helpers on Cloudflare, regenerating the nutrition lectures** (Oct to Dec.) Stays parked until you say. Owner: none yet.
 - **A26 · Delete my account and everything in it; export everything** (docs/proposals/account.md.) Not built. It deletes data on the server, so it waits for your go. Owner: none yet.
-- **A28 · The grading report's seven reworks: what is left** (Nov 17.) Partly done: 2, 3, 4, 5, 6 (mostly) and 7. Left: 1, the plan running to the exam (home page work, waits on your A to D pick); 2, how Learn opens a part and where typed terms go (your question P2 in grading-questions.md); 4, one engine for every sitting, about 3 to 4 weeks (a card in the order thread: wait for your P2 answer, start with Practice, or drop it). Details: /mnt/project-files/work-with-you-2026-12-20/grading-questions.md. Owner: "Rebuild the order questions are taught in".
+- **A28 · The grading report's seven reworks: what is left** (Nov 17.) Done or partly done: 1 (each exam says what your time reaches, PR 81), 3 (home page D), 5, 6 (mostly) and 7. Waiting on your Learn answer (P2 in grading-questions.md): 2, how Learn opens a part and where typed terms go, and 4, one engine for every sitting, which you chose to build with the adaptive Learn ("wait for Learn"). Details: /mnt/project-files/work-with-you-2026-12-20/grading-questions.md. Owner: "Rebuild the order questions are taught in".
 - Anything that needs a real study log (2026-10-15: "put anything that
   requires my real study logs on the back burner"): calibrating the
   simulator, the three-cards-per-term limit, weighting by importance.
+
+### Parked or dropped by the owner
+
+- **A18 · Cram mode** (Roadmap question 4 (Dec 15).) Dropped Dec 20 by your test, "clearly has its own niche": it had none the other ways to study lack. Owner: none yet.
+- **A22 · Parked: problem-solving classes (three picks)** (Nov 29.) The ranked build list was shaped by STAT 255, which you are not using. Reopens when you take a calculation-heavy class. Owner: none yet.
+- **A25 · Parked by you: friends and groups, Brightspace on a schedule, a branch per class, free AI helpers on Cloudflare, regenerating the nutrition lectures** (Oct to Dec.) Stays parked until you say. Owner: none yet.
+- **A34 · Scantron layout as a practice-test tick** (Nov 25, an idea for later.) Parked Dec 20 on your tap: the practice test already flips by question number, marks questions to come back to, checks before hand-in, times you and marks at the end. Reopens if one of your classes' exams uses a separate answer sheet. Owner: none yet.
 
 ## Done
 

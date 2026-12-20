@@ -336,7 +336,7 @@ Fix turns into multiple choice, terms never defined, sections that only test rec
 sections with far fewer or far more items for their slides than the
 rest of the lecture (`lib/checks/sectionDensity.ts`), and questions that name a term
 the lecture only defines in a later section, so Learn asks them before the term is
-read (`asked-before-taught`, `lib/checks/askedBeforeTaught.ts`, 2026-12-20: the owner's
+read (`asks-ahead`, matched by `lib/checks/askedBeforeTaught.ts`, 2026-12-20: the owner's
 Respiration example; minor, since only whoever made the file can move them; the same
 rule in `scripts/audit-course.mjs`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
