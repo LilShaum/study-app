@@ -1251,10 +1251,22 @@ colour for "missed"; today edged in the accent (`components/StudyHeatmap`,
 `lib/progress/dayLeaf`, `lib/progress/heatmap`). A line counted from the first day studied;
 a tap shows a day's minutes and lectures. Four figures: time studied, days
 studied, longest and current streak (from yesterday until today is
-studied). Time by class, most first, then Other, then Removed lectures. A
+studied; the current one shows only while it runs, since "0 days" reads as
+a broken streak). Time by class, most first, then Other, then Removed lectures. A
 removed lecture keeps its days, class code and title (studyLog `retire`,
-kept by sync), so its time stays under its class. No streak nudges, no
-forecast ahead.
+kept by sync), so its time stays under its class. Under each class, how
+much of it the student would recall today, read from the trees' own leaves
+(`lib/progress/record`, cards never studied count as not held), and its
+next exam, tapping through to the exam's page (2026-12-20,
+docs/proposals/account.md item 2). Your trees: every lecture's tree side by
+side, its name and how much of it the student would recall today under
+it, so trees can be ranked at a glance, tapping through to the lecture
+(item 3).
+Milestones, newest first: the first day of study and each hours mark
+(1, 10, 25, 50, 100, 250, 500, 1000), dated by the day it was crossed
+(the first hour left out when it fell on the first day),
+then each lecture with every card met (item 4). A record, never a badge or
+a nudge. No streak nudges, no forecast ahead.
 
 **Working means.** "2 of the last 3 days" for a student who began three
 days ago; a finished class removed from the library still counts.

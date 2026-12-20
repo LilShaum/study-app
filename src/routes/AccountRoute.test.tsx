@@ -73,8 +73,8 @@ describe('The account page', () => {
     expect(within(figures).getByText('Days studied').nextElementSibling?.textContent).toBe('6');
     expect(within(figures).getByText('Longest streak').nextElementSibling?.textContent).toBe('4 days');
     expect(within(figures).getByText('Current streak').nextElementSibling?.textContent).toBe('4 days');
-    const rows = within(screen.getByRole('heading', { name: 'Time by class' }).parentElement!).getAllByRole('listitem');
-    expect(rows.map((r) => [...r.children].map((c) => c.textContent).filter(Boolean))).toEqual([
+    const rows = within(screen.getByRole('heading', { name: 'By class' }).parentElement!).getAllByRole('listitem');
+    expect(rows.map((r) => [...r.children[0]!.children].map((c) => c.textContent).filter(Boolean))).toEqual([
       ['BIOL 210', '1.5 hours'],
       ['CHEM 101', '15 minutes'],
       ['Other', '5 minutes'],
