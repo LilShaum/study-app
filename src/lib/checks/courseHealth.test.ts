@@ -544,3 +544,50 @@ describe('a diagram marked as something to know', () => {
     expect(found(c)).toBeUndefined();
   });
 });
+
+describe('analyseCourseHealth — asked before taught', () => {
+  const two = (first: StudyItem[], second: StudyItem[]): Course =>
+    ({
+      schema_version: '1.0',
+      metadata: { title: 'T' },
+      sections: [
+        { id: 's1', title: 'One', items: first },
+        { id: 's2', title: 'Two', items: second },
+      ],
+    }) as Course;
+  const filler = (k: number) => Array.from({ length: k }, (_, n) => mcq(`f${n}`, `Plain question ${n}?`));
+
+  it('flags a question that names a term defined only in a later section', () => {
+    const h = analyseCourseHealth(
+      two([def('d0', 'Buccal pump'), mcq('q1', 'What sets the depth of tidal ventilation in a frog?'), ...filler(8)], [def('d1', 'Tidal ventilation')]),
+    );
+    expect(find(h, 'asked-before-taught')).toMatchObject({ severity: 'warning', items: ['q1'] });
+    expect(find(h, 'asked-before-taught')?.message).toContain('section 2');
+  });
+
+  it('passes the same question once the term is defined first', () => {
+    const h = analyseCourseHealth(two([def('d1', 'Tidal ventilation'), mcq('q1', 'What sets the depth of tidal ventilation in a frog?'), ...filler(8)], []));
+    expect(find(h, 'asked-before-taught')).toBeUndefined();
+  });
+
+  it('reads a term as a phrase, not a bag of words', () => {
+    const h = analyseCourseHealth(two([mcq('q1', 'A cell opens chloride channels. What happens to the cell?'), ...filler(8)], [def('d1', 'Chloride cell')]));
+    expect(find(h, 'asked-before-taught')).toBeUndefined();
+  });
+
+  it('keeps Greek letters apart and short abbreviations to capitals', () => {
+    const h = analyseCourseHealth(
+      two(
+        [mcq('q1', 'What do γ motor neurons innervate?'), mcq('q2', 'Why does the hand take up more of the body map?'), ...filler(8)],
+        [def('d1', 'α motor neuron'), def('d2', 'Mean arterial pressure (MAP)')],
+      ),
+    );
+    expect(find(h, 'asked-before-taught')).toBeUndefined();
+  });
+
+  it('leaves out a term most questions name: it is the lecture\u2019s subject', () => {
+    const asks = Array.from({ length: 6 }, (_, n) => mcq(`q${n}`, `How does respiration change in case ${n}?`));
+    const h = analyseCourseHealth(two([...asks, ...filler(4)], [def('d1', 'Respiration')]));
+    expect(find(h, 'asked-before-taught')).toBeUndefined();
+  });
+});

@@ -1364,3 +1364,16 @@
     animation: none;
   }
 }
+
+/* A loop's answer to a push (LoopTrace): the line is drawn as time runs, at
+   an even pace, because the pace is time itself. */
+.loop-trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: loop-trace 1.4s linear forwards;
+}
+@keyframes loop-trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

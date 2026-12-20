@@ -22,74 +22,78 @@ Feedback on what was built is broken down in `docs/FEEDBACK.md` (the
 
 The live view of this list, with each ask's thread, is the page
 https://claude.ai/artifact/J7QQfhMijmkUQ9d9s1AKGA (kept by the thread
-"Track every Arborous ask to an owner"). This section was rebuilt from it on
-2026-12-17, after the owner said asks of past weeks had "disappeared". Every
-entry checked against `main` and the merged PRs that day. The older, longer
-entries this section held, with the owner's full words, are kept at the end
-of this file under "Earlier entries"; read the one behind an ask before
-working on it.
+"Track every Arborous ask to an owner"). Open and Waiting are rebuilt from
+that page's data (/mnt/project-files/asks-tracker/data.js, `build.cjs`);
+last on 2026-12-20, each entry checked against `main` and the merged PRs that
+day. The owner asked on 2026-12-20 for one standing page that keeps running
+with everything they say: every new ask goes on the page and here the day it
+is made, with its status. The older, longer entries with the owner's full
+words are kept at the end of this file under "Earlier entries"; read the one
+behind an ask before working on it.
 
 ### Being worked on
 
-- **A flow chart of how a lecture gets made** ("easy for me to follow so I can see exactly how shit is made and connected" (Dec 14). Asked again on today's call.) First version is up: https://claude.ai/artifact/EStoobTKYpXosz9uVHpcda Owner: "Map and rework how the course prompt works".
-- **Big changes to how the prompt works: the planning step, chunks vs items, tags for what builds on what** (Your long Dec 14 message (thinking out loud, so a design to argue, not a build order). Today: "so many big changes, like big changes to how the prompt works".) PR 62 (open) is part 1: the plan, and room for it in the lecture file. The thread compares real options and brings one firm plan to you on a card, judged by your three tests (clean, efficient, effective). Owner: "Map and rework how the course prompt works".
-- **The PSYC question fixes still not showing in new files** ("MAKE SURE THE GOOD QUESTION SHIT FROM PSYC 351 … IS FIXED AND EVEN BETTER" (Dec 13, again Dec 14).) The rules are in the prompt (PR 38) and a script flags repeat flaws (PR 56), but the files still missed them. The thread's step "find where the prompt still makes the logged flaws" is this. Owner: "Map and rework how the course prompt works".
-- **Audit how hard questions are made, not just tagged** ("if its that a hard question is made to be hard or … made and then they are tagged with difficulty" (Dec 14).) Confirmed by the thread: a core finding. Difficulty is a label written after the question, and nothing records what a hard question joins. Owner: "Map and rework how the course prompt works".
-- **An audit of repeated, contradicting or dead rules in the prompt and app logic** (Dec 14: you suspect leftovers, e.g. how Learn picks the next item.) The prompt half is in this thread; the Learn half is in the order thread. Owner: "Map and rework how the course prompt works".
-- **What gets kept and what gets skipped from the slides** (Dec 7: items about intro-slide philosophers in a cog-neuro course.) Confirmed by the thread: it is the weighing step of the prompt's planning pass, which the plan rebuilds. Owner: "Map and rework how the course prompt works".
-- **Content out of order in Learn** (Dec 7 (a figure's questions a section early, linked ideas split) and Dec 14 ("fucking out of order"). Today: "how the order that questions are chosen, for example, in the learn mode".) Your Respiration example (a tidal-ventilation question a section before its definition) is the test case. Owner: "Rebuild the order questions are taught in".
-- **The Learn rebuild plan, and Learn reading like a lesson** (Chosen Dec 7 for after usage reset; "Learn reads like a lesson" parked Nov 29.) Folded into the order rebuild. Owner: "Rebuild the order questions are taught in".
-- **One order logic across Learn, Today and the quiz; review that knows topics** (Dec 14: do the modes share logic or should they; strong on a topic means unseen items that add nothing new need not rush in.) The thread's second step maps every mode that picks items. Owner: "Rebuild the order questions are taught in".
-- **A web of what needs what (definitions before the items built on them)** (Dec 14 brain-dump, "don't force it".) Weighed against simpler options, as you asked. The prompt thread owns where the tags would come from. Owner: "Rebuild the order questions are taught in".
-- **Figures as a framework: the whole rethink** (You called figures "~10% of what I want" (Dec 7); top priority since Dec 4.) You picked C on 12-17: moving figures (places and things that move) where something travels, fixed boxes for chains of cause, made in a short step after the lecture. Plan: `docs/proposals/figure-scenes.md`. Moving figures built and in review (12-18); the figure step after the lecture is next. Owner: "Make figures teach hard concepts well".
-- **Interactive figures as an add-on made after the lecture file** (Dec 14, to explore.) Chosen 12-17 as part of C. Built 12-18: Add to lecture → Figures draws the 3 to 6 figures a lecture builds on most (in review; not yet tried on a real lecture). Owner: "Make figures teach hard concepts well".
-- **A chosen figure is built, never "see page N"; a cheaper "just point to the slide" choice** (Dec 14.) Planned in C (12-17): the figure step builds the hard figures; not running it is the cheap choice. Figure step built 12-18 (in review); the lecture prompt keeps its own figures until a real run shows the step does better. Owner: "Make figures teach hard concepts well".
-- **Fill-in tables (type or drag) instead of vague table questions** (Dec 7 and Dec 11.) Not started. Figure modes still unbuilt: chance simulations, narrow it down, linked views. Owner: "Make figures teach hard concepts well".
-- **"The glossary has been gone forever"** (Dec 15, by voice.) Built in PR 64 (open): glossary on every lecture, Arrange on phones, several files at once. Owner: "Ship the smaller missing app asks".
-- **Phone Arrange opens every folded class; its Done at the top is hard to find** (Dec 6.) Built in PR 64 (open): glossary on every lecture, Arrange on phones, several files at once. Owner: "Ship the smaller missing app asks".
-- **One key-items flashcard deck per unit, always made** (Dec 7: one card per key thing, all its traits on the back, whatever kinds you tick.) Taken by the thread as an option in the same planning step. Owner: "Map and rework how the course prompt works".
-- **Upload several lecture files at once** (Dec 11.) Built in PR 64 (open): glossary on every lecture, Arrange on phones, several files at once. Owner: "Ship the smaller missing app asks".
-- **The ways to study as one system (Practice, quiz, Today, maybe a cram mode)** (Oct, Nov 22 ("harmonious, not features stapled on"), Dec 11.) Taken by the order thread with the order rebuild. Cram mode still waits on your answer. Owner: "Rebuild the order questions are taught in".
-- **Adaptive quiz leftovers** (From the Dec 14-15 rebuild.) Linked twin terms, an "only this kind" shortcut, reload keeping the sitting's plan. Taken by the order thread. Owner: "Rebuild the order questions are taught in".
-- **docs/ASKS.md is out of date** (Found today: many asks it lists as Open are live.) Being brought in line with this page in a small pull request. Owner: "Track every Arborous ask to an owner".
+- **Figures as a framework: the whole rethink** (You called figures "~10% of what I want" (Dec 7); top priority since Dec 4.) Live so far: moving figures (PR 75), the Figures step (76, 77), pushes, cuts and loops (70, 87 to 89), tables in order (90). Next, planned: energy profiles, sort into bins, choose the next step, and organic chemistry polish before January. Owner: "Make figures teach hard concepts well".
+- **Figure labels on top of each other** (Dec 6, again Dec 14 ("never double checked").) PR 70 rebuilt how labels are placed (Dec 17); PRs 80 and 84 fixed the overlaps found by running the check on all 44 lecture files (Dec 20), and hand-drawn figures can no longer shrink to unreadable text. The check now runs on every lecture whenever figure layout changes. Owner: "Make figures teach hard concepts well".
+- **Keep the figure notes "Add explanations" asks for** (Roadmap question 3.) Found the app was dropping them. Fixed in PR 79 (open, being reviewed before merge). Owner: "Improve how we work with you".
+- **docs/ASKS.md kept up to date with everything you say** (Dec 20: one standing page that keeps running with everything you say.) Brought up to date on Dec 20 from every message since Dec 17. From now on each new ask goes on this page and in docs/ASKS.md the day you make it. Owner: "Track every Arborous ask to an owner".
 
 ### No owner yet
 
-- **Keep the figure notes "Add explanations" asks for** (Roadmap question 3: keep asking and have the app keep them, or stop asking.) Needs your answer first (see Waiting on you). Owner: none yet.
-- **A skill that makes generating files better** ("the only part of the app that I kind of dont like" (Dec 14).) The roadmap recommends one "make and fix a lecture" skill right after the prompt plan. No thread yet. Owner: none yet.
-- **How we build the app: the what, how and when with Claude and Duet** (Dec 14: a real workflow plan, including Duet stress-testing the app.) PR 59 covers the checking half. The plan itself (who does what, when) has no thread. Owner: none yet.
-- **Duet's packs rebuilt from the live prompt, with a "how the app really works" sheet** (Dec 15 lesson: Duet guessed how the app behaves.) Not started. Owner: none yet.
-- **The code audit, and a fresh grading session of the whole app** (Nov 22 and Nov 3.) Removal pass done Nov 24; the audit proper and a second grading run not started. Owner: none yet.
-- **The rest of the lecture accuracy plan** (Nov 27: "users can trust that the course … is very accurate".) Phase 1 live; the rest waits on a real test with your slides. Owner: none yet.
+- **Prompt follow-ups to test once PR 62 ships** (Your rants (Dec 7 to 15).) Each needs one real lecture made with the new prompt: hard questions built hard (and compared with the PSYC set), wrong options that are real misconceptions, what is kept vs skipped, flashcards with facts found nowhere else, explanations that point to the neighbouring idea, repeated or dead rules, generation time (+75%), and why the AI swaps in stand-in terms. Owner: none yet.
+- **"The questions are still unclear"** (Dec 15.) Not taken up as its own check yet. Best judged on the first PR 62 lecture. Owner: none yet.
+- **The rest of the lecture accuracy plan** (Nov 27: "users can trust that the course … is very accurate".) Phase 1 is live. The quote check was dropped on Dec 20 (PR 85): slides are pictures, so only 9 of 299 quotes could be found. No new plan yet. Owner: none yet.
+- **Readiness per class, the tree plate, quiet milestones** (docs/proposals/account.md.) Not built. Owner: none yet.
+- **Your own photo of a figure, drawn into the lecture** (docs/proposals/diagrams.md phase 3.) Not built. Owner: none yet.
+- **A skill for students that makes their lectures** (Dec 15.) Not built; the make-and-fix-a-lecture skill in PR 62 is the builders' version. Owner: none yet.
 - **Scantron layout as a practice-test tick** (Nov 25, an idea for later.) Not started. Owner: none yet.
-- **The grading report's 7 reworks (Nov 17)** (Round two of the Fable grading: the big reworks of the app itself.) None started as such. Rework 2 (Learn teaches ideas through questions) and 4 (one engine for every sitting) overlap the order thread, and 5 (keep every answer) and 6 (storage for a whole degree) are with the bugs thread. Unowned: 1 the plan runs to the exam, 3 home is your term not a shelf of files, 7 code sorted by what the app does. Owner: none yet.
-- **Asks you send through Duet are acted on here** (Dec 17, from your Duet chat.) Today the coordinator can only quote Duet's summary of your words, not your own messages, so threads treat them as a paraphrase. How to carry your exact words across is unowned. Owner: none yet.
-- **Brain map rework** (From your Duet list, Dec 17.) I found no earlier record of this in the project, so I can't say yet what it covers. It needs your words on what you meant. Owner: none yet.
 
 ## Waiting on the owner (do not start)
 
-- **The 23 goals drafted in EXPECTATIONS.md** (Grading report question 1 (Nov 17).) The goals for parts that had none. Unconfirmed, so grades resting on them are too. "Goals fine", or which are wrong. Owner: none yet.
-- **The checklist PR (31), and whether a Stop hook should make Claude run it** (Duet's, Dec 14.) Open. Partly overtaken by the app check (PRs 59 and 60). Needs your call: merge, fold into the app check, or close. Owner: none yet.
-- **Free AI helpers on Cloudflare: questions about your notes, a helper for complex diagrams** (From your Duet chat.) Parked: needs your pick of which, if any, and depends on the Cloudflare move. Owner: none yet.
-- **Brightspace notes turned into lectures on a schedule** (From your Duet chat.) Parked by you. Owner: none yet.
-- **A branch per class, and an easy drop-off for lecture PDFs** (From your Duet chat.) Parked by you. Owner: none yet.
-- **The roadmap's questions** (Roadmap, Dec 15. Four still open (the fifth, the docs PR, is merged).) 1 Is the order right (trustworthy lectures before Learn's order and figures)? 2 Fold the six figure PRs into the figure rethink? 3 Keep figure notes from Add explanations? 4 Cram mode: designed, or was it the stress of that day? Owner: "Improve how we work with you".
-- **Open Arborous once and say if "Sync failed" shows** (The sync timeout (Dec 14) is fixed and live (PR 55).) Your cloud copy has not saved since Dec 16, so the fix cannot be confirmed until your app syncs. Owner: "Ship finished app updates".
-- **Import the fixed Respiration file?** (Your Dec 16 screenshots: the bird-breathing caption gave the answer away; the insect and bird items said "one way" instead of "unidirectional".) Both fixed in the file (35 "one way" changed, the caption made neutral). Waiting on your yes to import. Owner: "Ship finished app updates".
-- **Move the app to Cloudflare (PR 32): a free .pages.dev address or your own domain?** (Duet's, Dec 14.) PR 32 open and switched off until set up. Held on your 3 questions, the address among them. Owner: none yet.
-- **Flashcards as a deck: Got it leaves, Hard and Missed go to the back** (Dec 6, after the version that was built backwards.) Try page sent; the deck waits for your OK before it goes in the app. The "less dull" Got it / Missed it ideas also wait on a pick. Owner: none yet.
-- **The grading report's 10 questions (Nov 17), and the design audit's second pass** (Nov 3 and Nov 17. docs/proposals/grade-2026-11-16.md.) None acted on. Among them: Learn opening each part with its idea and a question; when time will not reach an exam, more minutes or which sections first; a lecture's PDF kept in the app beside its cards; may students share answer logs without names. Owner: none yet.
-- **Three things to look at or confirm on your phone** (Nov 25 to 30.) The first run (built Nov 27); a daily reminder arriving on a real phone; whether slow loading and white flashes ever came back. Owner: none yet.
-- **One plan to the exam across lectures** (Nov 29 shakedown: the Library, class page and Today each suggest a different next step.) Left for you to decide. Part of the study-modes row in No owner. Owner: none yet.
-- **Problem-solving classes: three picks** (From "Make Arborous work for every kind of course" (Nov 29).) A ranked build list waits on your picks. Owner: none yet.
-- **The AI-workflow tip screenshots** (Dec 14: to review together after finals.) Waiting on you to send them. Owner: none yet.
-- **Parked by you: friends, anything needing your real study logs, regenerating the nutrition lectures** (Nov 11, Oct 15, Oct 20.) Stays parked until you say. Owner: none yet.
+- **Ship the prompt rework (PR 62)** (Dec 14 and Dec 17: "big changes to how the prompt works".) Built and proved on a real lecture: a plan of the lecture's ideas in the file, a key ideas deck, explanations with a recap, "one way" gone (0 cards), and a make-and-fix-a-lecture skill. Waits for your tap on its card. Owner: "Map and rework how the course prompt works".
+- **Stop the main prompt drawing figures, leave them to the Figures step** (Follows from the Figures step (Dec 18).) On a card: the main prompt would get shorter and every figure would be made by the step built for it. Owner: "Map and rework how the course prompt works".
+- **A new card type that tells two linked terms apart** (From the prompt rework.) On a card. Owner: "Map and rework how the course prompt works".
+- **Fill-in tables: which rows** (Dec 7 and Dec 11: tables you fill in instead of vague table questions.) Built in PR 83 (drag in Learn, write later). On a card: only the rows your slides stress, or every row. Owner: "Add fill-in tables to the app".
+- **Home page and one plan to the exam** (Grading reworks 1 and 3; Nov 29: the Library, class page and Today each suggest something different.) PR 81 has option D to try. On a card: pick A, B, C or D, and whether the plan keeps what you studied fresh first or reaches every lecture once. Owner: "Rework home page and study plan".
+- **A fresh grading of the whole app** (Nov 3 and Nov 17.) Ready. On a card: switch that thread to Fable 5.2 on high effort. Owner: "Grade the whole app again".
+- **Open Arborous signed in once** (The sync fixes (PRs 55, 72).) Your account has not reached the server since Dec 17, so the new per-lecture sync is unconfirmed on your data. Owner: "Fix study-time bugs after finals".
+- **Does the Respiration tree still freeze your PC?** ("genuinely lagging and bricking my shit" (Dec 14).) PR 71: the tree grows in as one reveal, the freeze went from 1.5 s to 0.3 s. Tell us if you still feel it. Owner: "Fix study-time bugs after finals".
+- **Import the fixed Respiration file?** (Dec 16: a caption gave an answer away; "one way" instead of "unidirectional".) Both fixed in the file (back up first). Waiting on your yes. Owner: "Ship finished app updates".
+- **Do the moving figures and the five Figures-step figures feel right?** (Dec 18.) Built and live; only you can judge the feel. Owner: "Make figures teach hard concepts well".
+- **Paste the project instructions draft** (Dec 17.) Draft at /mnt/project-files/workflow/project-instructions-draft.md, with the rule that Duet tests and picks content and never writes code. Owner: "Improve how we work with you".
+- **Seven product questions from the grading report** (Nov 17.) Nine technical ones answered on Dec 20; seven need you, in /mnt/project-files/work-with-you-2026-12-20/grading-questions.md. Owner: "Improve how we work with you".
+- **The 23 goals drafted in EXPECTATIONS.md** (Grading report question 1.) Three that clashed with what you said were reworded (PR 79). The rest need a "goals fine" or which are wrong. Owner: "Improve how we work with you".
+- **Cram mode: is it wanted?** (Roadmap question 4 (Dec 15), the last one open.) The other roadmap questions are closed. Owner: none yet.
+- **The checklist PR (31), and whether a Stop hook should make Claude run it** (Duet's, Dec 14.) Mostly overtaken by the real-app check. Merge, fold in, or close. Owner: none yet.
+- **Move the app to Cloudflare (PR 32)** (Duet's, Dec 14.) Off until set up; held on your 3 questions, the address among them. Owner: none yet.
+- **Flashcards as a deck: Got it leaves, Hard and Missed go to the back** (Dec 6.) Try page sent; waits for your OK. Owner: none yet.
+- **A daily reminder arriving on a real phone** (Nov 25 to 30.) White flashes checked on Dec 20 (none in about 230 frames); the first run passed 5 of 7 steps. Only a reminder on your own phone is left. Owner: none yet.
+- **Problem-solving classes: three picks** (Nov 29.) A ranked build list waits on your picks. Owner: none yet.
+- **Brain map rework** (Your Duet list, Dec 17.) No earlier record of it; needs your words on what you meant. Owner: none yet.
+- **The AI-workflow tip screenshots** (Dec 14.) Waiting on you to send them. Owner: none yet.
+- **Parked by you: friends and groups, Brightspace on a schedule, a branch per class, free AI helpers on Cloudflare, regenerating the nutrition lectures** (Oct to Dec.) Stays parked until you say. Owner: none yet.
+- **Delete my account and everything in it; export everything** (docs/proposals/account.md.) Not built. It deletes data on the server, so it waits for your go. Owner: none yet.
 - Anything that needs a real study log (2026-10-15: "put anything that
   requires my real study logs on the back burner"): calibrating the
   simulator, the three-cards-per-term limit, weighting by importance.
 
 ## Done
 
+- **Checked live on 2026-12-20, sweep of every plan in the repo** (merged Dec 18 to 20, each against `main`):
+  - **Teach in the order of the lecture's ideas, the same order in every mode** (Dec 7 and Dec 14 ("fucking out of order"); Dec 17 call.) PR 69, design B (your pick): the file carries an idea plan; Learn, Practice in order and the quiz follow it. Lectures without a plan work as before.
+  - **A miss brings back the ideas it builds on** (Dec 14: the web of what needs what.) PR 86, in the quiz and Today.
+  - **Today by idea; the quiz carries on after a reload; "only" per kind** (Dec 14 and the quiz rebuild leftovers.) PR 78.
+  - **Flow charts: how a lecture is made, and how Learn, Today, the quiz and sync pick and save** (Dec 14 and Dec 17.) https://claude.ai/artifact/EStoobTKYpXosz9uVHpcda and https://claude.ai/artifact/Kgiv1zFTXwivPj7b3QW6iB
+  - **The tree grows in as one reveal** (Dec 14 freeze.) PR 71 (freeze 1.5 s to 0.3 s); your check is under Waiting on you.
+  - **The glossary on every lecture, Arrange on phones, upload several files** (Dec 6, Dec 11, Dec 15.) PR 64.
+  - **The word you tap keeps its colour on a phone** (Dec 17.) PR 66.
+  - **The Figures step: draws a lecture's 3 to 6 key figures after it is made** (Dec 14: figures as an add-on.) PRs 76 and 77 (More, Add material, Figures).
+  - **Moving figures, pushes and cuts, smoother graphs, arrows round names** (Dec 7 and Dec 14.) PRs 70, 75, 87 to 89.
+  - **How we build the app with Claude and Duet** (Dec 14.) Plan doc https://claude.ai/artifact/3961zZAsQqT1mrSVRu2Vmj. You decided Duet tests and picks content, never writes code. Duet's "how the app really works" sheet done Dec 20.
+  - **Asks you send through Duet reach the threads** (Dec 17.) Your Allow card now carries your own words to the project.
+  - **The code tidy** (Grading rework 7.) PR 68.
+  - **The prompt no longer promises a quote check** (Found Dec 20.) PR 85.
+  - **A lecture check for questions asked before their term is taught** (Dec 14: the owner's Respiration example.) PR 91: the lecture check and `scripts/audit-course.mjs` flag a question that names a term defined only in a later section; 25 of 7,662 items on 64 real files. Checked live on a phone.
 - **Checked live on 2026-12-20** (PR merged the same day):
   - **A full answer log (every answer kept, not just a summary)** (Grading report rework 5, Nov 17.) Dec 17 (PR 67): every answer is logged on the device. Dec 20: sync carries it (a row of answers per lecture) and so does a backup file; a restore adds its answers, never removes any. Checked in the app: three answers backed up on one device were all in the log of a second after restoring, and restoring again doubled none.
   - **Figure-question message that still says "never scored"** (roadmap small fixes, Dec 15.) Dec 20: the lecture check now says a figure nothing asks about yet "is only read" until something does; the same stale line in the generator prompt and code notes fixed (docs/prompt-changelog.md).

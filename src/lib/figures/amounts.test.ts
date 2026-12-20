@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CompareDiagram } from '@/schema/diagram';
-import { amountRows, axisOf, parseAmount, rankOf, ticks, trends } from './amounts';
+import { amountRows, axisOf, meetings, parseAmount, rankOf, ticks, timesOf, together, trends } from './amounts';
 
 const table = (rows: [string, string[]][], axis?: string): CompareDiagram => ({
   kind: 'compare',
@@ -92,5 +92,65 @@ describe('ticks', () => {
   it('puts powers of ten on a log scale and round steps on a linear one', () => {
     expect(ticks(0.5, 120, true)).toEqual([0.1, 1, 10, 100, 1000]);
     expect(ticks(200, 740, false)).toEqual([200, 400, 600, 800]);
+  });
+});
+
+describe('together', () => {
+  const vessels = table(
+    [
+      ['Mean pressure', ['95 mmHg', '55 mmHg', '25 mmHg', '10 mmHg']],
+      ['Total area', ['4 cm²', '40 cm²', '2500 cm²', '80 cm²']],
+      ['Wall', ['Elastic', 'Muscular', 'One cell', 'Thin']],
+    ],
+    'Order from the heart',
+  );
+
+  it('stacks every amount row along the order the lecture named', () => {
+    const t = together(vessels)!;
+    expect(t.along).toEqual([0, 1, 2, 3]);
+    expect(t.rows.map((r) => r.label)).toEqual(['Mean pressure', 'Total area']);
+  });
+
+  it('runs along an amount axis in its own order, leaving the axis out', () => {
+    const t = together(
+      table(
+        [
+          ['Distance', ['5 AU', '1 AU', '10 AU', '2 AU']],
+          ['Mass', ['3 kg', '1 kg', '4 kg', '2 kg']],
+          ['Size', ['30 km', '10 km', '40 km', '20 km']],
+        ],
+        'Distance',
+      ),
+    )!;
+    expect(t.along).toEqual([1, 3, 0, 2]);
+    expect(t.rows.map((r) => r.label)).toEqual(['Mass', 'Size']);
+  });
+
+  it('is not offered without an order, or with one row of amounts', () => {
+    expect(together({ ...vessels, axis: undefined })).toBeNull();
+    expect(together({ ...vessels, rows: vessels.rows.slice(1) })).toBeNull();
+  });
+});
+
+describe('meetings', () => {
+  const vessels = table(
+    [
+      ['Mean pressure', ['95 mmHg', '55 mmHg', '25 mmHg', '10 mmHg']],
+      ['Total area', ['4 cm²', '40 cm²', '2500 cm²', '80 cm²']],
+      ['Velocity', ['21 cm/s', '2.1 cm/s', '0.033 cm/s', '1 cm/s']],
+    ],
+    'Order from the heart',
+  );
+
+  it('says where one amount is greatest and another least, partway along first', () => {
+    const t = together(vessels)!;
+    expect(meetings(vessels, t.rows)).toEqual(['C: total area is greatest, velocity least.', 'A: mean pressure is greatest, total area least.']);
+  });
+
+  it('says how many times the first thing it is, only at ten times or more', () => {
+    const area = together(vessels)!.rows[1];
+    expect(timesOf(area, 2, 0)).toBe(625);
+    expect(timesOf(area, 1, 0)).toBe(10);
+    expect(timesOf(area, 3, 1)).toBeNull();
   });
 });

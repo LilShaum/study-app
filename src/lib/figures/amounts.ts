@@ -208,3 +208,65 @@ export function ticks(lo: number, hi: number, log: boolean): number[] {
 
 /** A label inside a sentence: the first letter lowered unless the word is a name or initials ("Diameter" → "diameter", "ATP" stays). */
 export const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+
+/**
+ * Every amount row at once along the table's order (docs/proposals/figure-gaps.md §3):
+ * the vessels from aorta to venae cavae, with pressure, area and speed stacked so
+ * one column reads all three. Only where the lecture named what the columns are in
+ * order of (an `axis`), there are three things or more, and two rows or more of
+ * amounts besides the axis itself: a set of unlike things is not a line to read along.
+ */
+export function together(d: CompareDiagram): { along: number[]; rows: AmountRow[]; axis: Axis } | null {
+  const axis = axisOf(d);
+  if (!axis || d.columns.length < 3) return null;
+  const rows = amountRows(d).filter((a) => a.row !== axis.row?.row);
+  if (rows.length < 2) return null;
+  const xs = axis.row ? axis.row.values.map((v) => middle(v, axis.row!.log)) : d.columns.map((_, i) => i);
+  const along = xs.map((_, i) => i).sort((a, b) => xs[a] - xs[b]);
+  return { along, rows, axis };
+}
+
+/**
+ * Where two amounts meet at their ends on the same thing: the greatest of one
+ * where the other is least, or both greatest there. Said in words above the
+ * view, because that meeting is what the student is meant to see ("total area
+ * is greatest at the capillaries, where velocity is least"). Read from the
+ * table's numbers only, and never said why: the why is the lecture's.
+ */
+export function meetings(d: CompareDiagram, rows: AmountRow[]): string[] {
+  const ends = rows.map((r) => {
+    const m = r.values.map((v) => middle(v, r.log));
+    const hi = Math.max(...m);
+    const lo = Math.min(...m);
+    // An end counts only when it stands clear of the next value: a tie is no place to point.
+    const clear = (x: number) => m.filter((v) => v === x).length === 1;
+    return { r, top: clear(hi) ? m.indexOf(hi) : -1, bottom: clear(lo) ? m.indexOf(lo) : -1 };
+  });
+  const n = d.columns.length;
+  // Opposite ends before both at the top, and a meeting partway along before one at the start or end of the list.
+  const found: { text: string; rank: number }[] = [];
+  for (let a = 0; a < ends.length; a++)
+    for (let b = a + 1; b < ends.length; b++) {
+      const A = ends[a];
+      const B = ends[b];
+      // The thing's name as the table writes it, first: no article to guess for a name ("Mercury").
+      const say = (i: number, said: string, opposite: boolean) =>
+        found.push({ text: `${d.columns[i].label}: ${said}.`, rank: (opposite ? 0 : 2) + (i > 0 && i < n - 1 ? 0 : 1) });
+      if (A.top >= 0 && A.top === B.bottom) say(A.top, `${lower(A.r.label)} is greatest, ${lower(B.r.label)} least`, true);
+      else if (B.top >= 0 && B.top === A.bottom) say(B.top, `${lower(B.r.label)} is greatest, ${lower(A.r.label)} least`, true);
+      else if (A.top >= 0 && A.top === B.top) say(A.top, `${lower(A.r.label)} and ${lower(B.r.label)} are both greatest`, false);
+    }
+  return found
+    .sort((x, y) => x.rank - y.rank)
+    .slice(0, 2)
+    .map((f) => f.text);
+}
+
+/** How many times another thing's amount this one is, when it is ten times or more either way: 625 times the aorta's. */
+export function timesOf(row: AmountRow, i: number, base: number): number | null {
+  const a = middle(row.values[i], row.log);
+  const b = middle(row.values[base], row.log);
+  if (i === base || a <= 0 || b <= 0) return null;
+  const k = a / b;
+  return k >= 10 || k <= 0.1 ? k : null;
+}

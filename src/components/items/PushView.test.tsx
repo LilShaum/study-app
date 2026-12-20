@@ -64,3 +64,50 @@ describe('pushing a part of a figure', () => {
     expect(screen.getByRole('button', { name: '↑ Push it up instead' })).toBeTruthy();
   });
 });
+
+const settle = () => act(async () => {
+  await new Promise((r) => setTimeout(r, 50));
+});
+
+// The baroreceptor reflex, with one part off the loop.
+const baro = normalizeDiagram({
+  kind: 'flow',
+  parts: [
+    { id: 'bp', label: 'Blood pressure' },
+    { id: 'br', label: 'Baroreceptor firing' },
+    { id: 'symp', label: 'Sympathetic output' },
+    { id: 'co', label: 'Cardiac output' },
+    { id: 'k', label: 'Kidney filtration' },
+  ],
+  links: [
+    { from: 'bp', to: 'br', effect: 'raises' },
+    { from: 'br', to: 'symp', effect: 'lowers' },
+    { from: 'symp', to: 'co', effect: 'raises' },
+    { from: 'co', to: 'bp', effect: 'raises' },
+    { from: 'bp', to: 'k', effect: 'raises' },
+  ],
+}) as FlowDiagram;
+
+describe('PushView on a loop', () => {
+  it('plays the push over time, and a cut arrow of the loop leaves the change where it is', async () => {
+    // Motion turned down: the change spreads at once.
+    const before = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    render(<PushView diagram={baro} title="Baroreflex" />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Blood pressure/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Push it down/ }));
+    await settle();
+    expect(screen.getByText(/negative feedback/)).toBeTruthy();
+    expect(screen.getByText('Blood pressure over time')).toBeTruthy();
+    // Only the loop's own arrows can be cut: not the one out to the kidney.
+    expect(screen.queryByRole('button', { name: /Cut the arrow from blood pressure to kidney/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Cut the arrow from baroreceptor firing to sympathetic output' }));
+    await settle();
+    expect(screen.getByText(/nothing brings blood pressure back: it stays down/)).toBeTruthy();
+    expect(screen.getByText('with the loop whole')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mend the loop' }));
+    await settle();
+    expect(screen.getByText(/negative feedback/)).toBeTruthy();
+    window.matchMedia = before;
+  });
+});

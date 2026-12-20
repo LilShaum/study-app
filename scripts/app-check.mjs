@@ -73,6 +73,8 @@ const WALKS = (id) => [
 const FORWARD = [
   /^Check answer$/, /^Flip card$/, /^Start reading$/, /^Start\b/, /^Begin\b/,
   /^Continue\b/, /^Next\b/, /^Missed it/, /^I don.t know$/,
+  // A figure task's own way on: sketched, sent, run (the walker stopped at a sketch, 12-20).
+  /^Show the real\b/, /^Send$/, /^Run it\b/, /^Run the cycle$/,
 ];
 
 async function tap(p) {

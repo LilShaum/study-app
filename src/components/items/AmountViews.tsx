@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { CompareDiagram } from '@/schema/diagram';
-import { fmt, lower, middle, showAmount, ticks, type AmountRow, type Trend } from '@/lib/figures/amounts';
+import { fmt, lower, meetings, middle, showAmount, ticks, timesOf, type AmountRow, type Axis, type Trend } from '@/lib/figures/amounts';
 
 /**
  * Other ways to see a table's amounts, inside the same figure
@@ -101,15 +101,17 @@ const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['
  */
 export function TrendView({ diagram, trend, showOdd = true }: { diagram: CompareDiagram; trend: Trend; showOdd?: boolean }) {
   const W = 320;
-  const H = 210;
+  const n = diagram.columns.length;
+  // Things in order with no amount to place them by: past five, the names go under the axis, slanted, where they cannot meet.
+  const slant = !trend.axis.row && n > 5;
+  const B = slant ? 74 : 34;
+  const H = 176 + B;
   const L = 44;
   const R = 14;
   const T = 16;
-  const B = 34;
   const y = useMemo(() => domain(trend.y), [trend.y]);
   const x = useMemo(() => (trend.axis.row ? domain(trend.axis.row) : null), [trend.axis.row]);
   const py = (v: number) => T + (1 - pctOf(y.lo, y.hi, trend.y.log)(v)) * (H - T - B);
-  const n = diagram.columns.length;
   const px = (i: number) => {
     if (x && trend.axis.row) return L + pctOf(x.lo, x.hi, trend.axis.row.log)(middle(trend.axis.row.values[i], trend.axis.row.log)) * (W - L - R);
     const k = trend.along.indexOf(i);
@@ -158,12 +160,18 @@ export function TrendView({ diagram, trend, showOdd = true }: { diagram: Compare
               {a && a.lo !== a.hi && <line x1={toX(a.lo)} x2={toX(a.hi)} y1={p.y} y2={p.y} className={isOdd ? 'stroke-warning' : 'stroke-accent'} strokeWidth={3} strokeLinecap="round" opacity={0.45} />}
               <circle cx={p.x} cy={p.y} r={isOdd ? 6 : 4.5} className={isOdd ? 'fill-warning' : 'fill-accent'} />
               {isOdd && <circle cx={p.x} cy={p.y} r={10} fill="none" className="stroke-warning" strokeWidth={1.5} />}
+              {slant ? (
+                <text x={p.x} y={H - B + 12} transform={`rotate(-40 ${p.x} ${H - B + 12})`} textAnchor="end" className={isOdd ? 'fill-text font-semibold' : 'fill-text-2'} fontSize={11}>
+                  {diagram.columns[p.i].label}
+                </text>
+              ) : (
               <text
                 x={x ? (left ? p.x - (isOdd ? 14 : 9) : p.x + (isOdd ? 14 : 9)) : p.x}
                 y={x ? p.y - 7 : up ? p.y - (isOdd ? 15 : 10) : p.y + (isOdd ? 24 : 19)}
                 textAnchor={x ? (left ? 'end' : 'start') : p.x > W - 40 ? 'end' : p.x < L + 24 ? 'start' : 'middle'} className={isOdd ? 'fill-text font-semibold' : 'fill-text-2'} fontSize={11}>
                 {diagram.columns[p.i].label}
               </text>
+              )}
             </g>
           );
         })}
@@ -201,3 +209,93 @@ function lawLine(t: Trend, px: (i: number) => number, py: (v: number) => number)
   }
   return out.join(' ');
 }
+
+/**
+ * Every amount row at once, along the table's order (lib/figures/amounts
+ * together): the things down the side in order, one column of bars for each
+ * amount, so a glance down reads each amount and a glance across reads one
+ * thing whole. Where the area is greatest the speed is least; that is seen
+ * here, not in one row on its own. Tap a thing to read all the table says
+ * about it. The bars are the table's own numbers, nothing worked out.
+ */
+export function TogetherView({ diagram, along, rows, axis }: { diagram: CompareDiagram; along: number[]; rows: AmountRow[]; axis: Axis }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const scales = useMemo(() => rows.map((r) => ({ r, ...domain(r) })), [rows]);
+  const cols = { gridTemplateColumns: `minmax(0, 6.5rem) repeat(${rows.length}, minmax(0, 1fr))` };
+  const met = useMemo(() => meetings(diagram, rows), [diagram, rows]);
+  const first = along[0];
+  return (
+    <div data-diagram className="w-full">
+      {met.map((m) => (
+        <p key={m} className="mb-1 font-display text-small text-text">
+          {m}
+        </p>
+      ))}
+      <div className="mt-3 grid items-end gap-x-5 border-b border-border-strong pb-1.5" style={cols}>
+        <span className="text-micro leading-snug text-text-3">{axis.row ? `by ${lower(axis.label)}` : lower(axis.label)}</span>
+        {scales.map(({ r }) => (
+          <span key={r.row} className="text-micro leading-snug text-text-2">
+            {r.label}
+            {r.unit ? ` (${unitText(r.unit)})` : ''}
+            {r.log && <span className="block text-text-3">×10 a line</span>}
+          </span>
+        ))}
+      </div>
+      {along.map((i) => (
+        <button
+          key={i}
+          type="button"
+          aria-pressed={picked === i}
+          onClick={() => setPicked((p) => (p === i ? null : i))}
+          className={
+            'tap-safe grid w-full items-center gap-x-5 border-b border-border py-1.5 text-left transition-opacity duration-150 motion-reduce:transition-none ' +
+            (picked != null && picked !== i ? 'opacity-50' : '')
+          }
+          style={cols}
+        >
+          <span className={'font-display text-small font-semibold leading-snug ' + (picked === i ? 'text-text underline decoration-accent decoration-2 underline-offset-4' : 'text-accent')}>
+            {diagram.columns[i].label}
+          </span>
+          {scales.map(({ r, t, lo, hi }) => {
+            const at = pctOf(lo, hi, r.log);
+            const v = r.values[i];
+            return (
+              <span key={r.row} className="relative block h-5" aria-label={`${r.label} ${showAmount(v)}`}>
+                {r.log && t.map((tv) => <span key={tv} aria-hidden className="absolute inset-y-0 w-px bg-border-strong opacity-60" style={{ left: `${at(tv) * 100}%` }} />)}
+                <span aria-hidden className={'absolute left-0 top-1/2 h-2.5 -translate-y-1/2 rounded-r-sm ' + (picked === i ? 'bg-text' : 'bg-accent')} style={{ width: `max(3px, ${at(middle(v, r.log)) * 100}%)` }} />
+              </span>
+            );
+          })}
+        </button>
+      ))}
+      <div aria-live="polite" className="mt-3">
+        {picked == null ? (
+          <p className="text-small text-text-2">Read down a column to see how each one changes; tap a name to read all it says there.</p>
+        ) : (
+          <div>
+            <p className="font-display text-body font-semibold text-text">{diagram.columns[picked].label}</p>
+            <dl className="mt-1 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-small">
+              {diagram.rows.map((row, r) => {
+                const amount = rows.find((a) => a.row === r);
+                const k = amount ? timesOf(amount, picked, first) : null;
+                return (
+                  <div key={r} className="contents">
+                    <dt className="max-w-[9rem] text-text-2">{row.label}</dt>
+                    <dd className="text-text">
+                      {row.values[picked] || '—'}
+                      {k != null && <span className="text-text-3">{` · ${k >= 10 ? `${fmt(k)} ×` : `1/${fmt(1 / k)} of`} ${diagram.columns[first].label}`}</span>}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+/** A unit as the slide wrote it: "cm^2" back to "cm²". */
+const unitText = (u: string) => u.replace(/\^(-?\d+)/g, (_, d: string) => [...d].map((c) => SUP[c]).join(''));

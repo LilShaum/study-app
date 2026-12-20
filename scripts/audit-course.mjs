@@ -369,6 +369,50 @@ check(twoStems.length === 0, `no two-part stems${twoStems.length ? ` — judge e
 const longest = mcqs.filter((m) => Array.isArray(m.options) && m.options.length > 1 && m.options.every((o, k) => k === m.correct_index || String(o).length < String(m.options[m.correct_index]).length));
 const share = mcqs.length ? longest.length / mcqs.length : 0;
 check(!(mcqs.length >= 16 && share > 0.35), `right answer is the longest option in ${longest.length}/${mcqs.length} MCQs (${Math.round(share * 100)}%; over 35% is a tell)`, warn);
+// A question that names a term the lecture only defines in a later section:
+// Learn asks it before the term is read (his Respiration example, 12-14).
+// Same rule as the app's lecture check (lib/checks/askedBeforeTaught): the
+// stem only, names matched as phrases, one-word names of six letters or more,
+// short abbreviations only in capitals, a lecture's subject terms left out.
+{
+  const words = (s) => norm(s).split(' ').filter(Boolean).map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
+  const has = (t, n) => {
+    for (let k = 0; k + n.length <= t.length; k++) if (n.every((w, j) => t[k + j] === w)) return true;
+    return false;
+  };
+  const ordered = sections.map((s, k) => ({ s, k })).sort((a, b) => (a.s.order ?? 0) - (b.s.order ?? 0) || a.k - b.k).map(({ s }) => s);
+  const defs = [];
+  const asks = [];
+  ordered.forEach((s, at) =>
+    (s.items ?? []).forEach((i) => {
+      if (i.set_aside) return;
+      if (i.type === 'definition') {
+        const term = String(i.term ?? '');
+        const inner = [...term.matchAll(/\(([^)]+)\)/g)].map((m) => m[1].trim());
+        const names = [term, term.replace(/\([^)]*\)/g, ' '), ...inner, ...(i.also_known_as ?? [])].flatMap((n) => {
+          const w = words(n);
+          if (w.length > 1 || (w.length === 1 && w[0].length >= 6)) return [{ w }];
+          if (w.length === 1 && /^[A-Z0-9α-ω+-]{2,5}$/.test(n)) return [{ w, caps: n }];
+          return [];
+        });
+        defs.push({ id: i.id, key: norm(term), names, at });
+        return;
+      }
+      const text = i.type === 'mcq' || i.type === 'multi' || i.type === 'problem' ? i.question : i.type === 'flashcard' ? i.front : null;
+      if (text) asks.push({ id: i.id, text: String(text), w: words(text), at });
+    }),
+  );
+  const named = asks.map((a) => defs.filter((d) => d.names.some((n) => (n.caps ? new RegExp(`(^|[^A-Za-z0-9])${n.caps.replace(/[+]/g, '\\+')}([^A-Za-z0-9]|$)`).test(a.text) : has(a.w, n.w)))));
+  const count = new Map();
+  for (const l of named) for (const d of l) count.set(d.id, (count.get(d.id) ?? 0) + 1);
+  const first = new Map();
+  for (const d of defs) first.set(d.key, Math.min(first.get(d.key) ?? Infinity, d.at));
+  const early = asks.flatMap((a, k) => {
+    const ahead = named[k].filter((d) => (count.get(d.id) ?? 0) <= asks.length * 0.15 && first.get(d.key) > a.at);
+    return ahead.length ? [`${a.id} (section ${a.at + 1}) names ${ahead.map((d) => `"${d.key}" (section ${first.get(d.key) + 1})`).join(', ')}`] : [];
+  });
+  check(early.length === 0, `no question names a term defined only in a later section${early.length ? ` — move the question to the term's section, or the definition earlier: ${early.join('; ')}` : ''}`, warn);
+}
 
 /* ---- report ---- */
 const byType = {};

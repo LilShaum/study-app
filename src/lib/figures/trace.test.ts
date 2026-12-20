@@ -147,3 +147,17 @@ describe('a chain of causes', () => {
     expect(canTrace({ ...two, links: two.links.map((l) => ({ ...l, effect: undefined, kind: 'leads' as const })) })).toBe(true);
   });
 });
+
+describe('a cut link', () => {
+  it('stops what runs along it and nothing else', () => {
+    const d = normalizeDiagram({
+      kind: 'flow',
+      parts: [{ id: 'w', label: "Wernicke's area" }, { id: 'b', label: "Broca's area" }, { id: 'm', label: 'Motor cortex' }, { id: 'h', label: 'Hearing' }],
+      links: [{ from: 'h', to: 'w' }, { from: 'w', to: 'b', label: 'Arcuate fasciculus' }, { from: 'b', to: 'm' }],
+    }) as FlowDiagram;
+    const sent = send(d, 'h', new Set(['w>b']));
+    expect([...sent.reached].sort()).toEqual(['h', 'w']);
+    expect(sent.stoppedAt.has('w>b')).toBe(true);
+    expect(routeOf(d, 'h', 'm', new Set(['w>b']))).toBeNull();
+  });
+});
