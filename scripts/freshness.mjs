@@ -53,6 +53,16 @@ for (const d of DOCS) {
     continue;
   }
   const [sha, date] = last.split(' ');
+  // A commit with no parent is the start of the history this clone holds (the
+  // squashed first commit, or a shallow clone's edge): the document may be far
+  // older than that date, so it is never called current.
+  const parents = git('rev-list', '--parents', '-n', '1', sha).split(' ').length - 1;
+  if (!parents) {
+    rows.push(
+      `## ${d.key}: ${d.doc.join(', ')}\n  last changed before ${date} (${sha.slice(0, 7)} starts the history here); read it to date it`,
+    );
+    continue;
+  }
   const since = d.watch.length
     ? git('log', '--format=%h %cs %s', `${sha}..${REF}`, '--', ...d.watch)
         .split('\n')
@@ -64,4 +74,7 @@ for (const d of DOCS) {
       (since.length ? '\n' + since.slice(0, 8).map((l) => `    ${l.slice(0, 110)}`).join('\n') + (since.length > 8 ? `\n    … ${since.length - 8} more` : '') : ''),
   );
 }
-console.log(`Freshness at ${REF} (${git('log', '-1', '--format=%h %cs', REF)})\n\n${rows.join('\n\n')}`);
+const shallow = git('rev-parse', '--is-shallow-repository') === 'true'
+  ? '\nThis clone is shallow, so older dates are cut off: run `git fetch --unshallow` first.\n'
+  : '';
+console.log(`Freshness at ${REF} (${git('log', '-1', '--format=%h %cs', REF)})\n${shallow}\n${rows.join('\n\n')}`);
