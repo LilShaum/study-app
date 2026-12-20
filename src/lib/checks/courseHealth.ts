@@ -592,8 +592,16 @@ export function analyseCourseHealth(course: Course): CourseHealth {
     findings.push({
       id: 'asks-ahead',
       severity: 'warning',
-      message: `${ids.length} card${ids.length === 1 ? ' asks' : 's ask'} about something this lecture only teaches in a later section${terms.length ? ` (${terms.slice(0, 4).join(', ')}${terms.length > 4 ? ', …' : ''})` : ''}, so in Learn ${ids.length === 1 ? 'it comes' : 'they come'} before ${ids.length === 1 ? 'its' : 'their'} answer is taught.`,
-      items: few(ids),
+      message: `${ids.length} card${ids.length === 1 ? ' asks' : 's ask'} about something this lecture only teaches in a later section${terms.length ? ` (${terms.slice(0, 4).join(', ')}${terms.length > 4 ? ', …' : ''})` : ''}, so in Learn ${ids.length === 1 ? 'it comes' : 'they come'} before ${ids.length === 1 ? 'its' : 'their'} answer is taught${
+        plan.termAhead.length
+          ? `: ${plan.termAhead
+              .slice(0, 3)
+              .map((t) => `“${t.asked}” (section ${t.section}) uses “${t.term}”, taught in section ${t.taught}`)
+              .join('; ')}${plan.termAhead.length > 3 ? `; +${plan.termAhead.length - 3} more` : ''}`
+          : ''
+      }.`,
+      // Every card, not a few: Fix and the file check act on each one.
+      items: ids,
     });
   }
   if (plan.leansAhead.length) {

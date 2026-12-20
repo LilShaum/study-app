@@ -591,3 +591,21 @@ describe('analyseCourseHealth — asked before taught', () => {
     expect(find(h, 'asks-ahead')).toBeUndefined();
   });
 });
+
+describe('analyseCourseHealth — asks-ahead names every card', () => {
+  it('lists all the cards, not the first twelve, and says where each term is taught', () => {
+    const asks = Array.from({ length: 14 }, (_, n) => mcq(`q${n}`, `Case ${n}: what sets the depth of tidal ventilation?`));
+    const others = Array.from({ length: 90 }, (_, n) => mcq(`o${n}`, `Plain question ${n}?`));
+    const c = {
+      schema_version: '1.0',
+      metadata: { title: 'T' },
+      sections: [
+        { id: 's1', title: 'One', items: [...asks, ...others] },
+        { id: 's2', title: 'Two', items: [def('d1', 'Tidal ventilation')] },
+      ],
+    } as Course;
+    const f = find(analyseCourseHealth(c), 'asks-ahead');
+    expect(f?.items).toHaveLength(14);
+    expect(f?.message).toContain('taught in section 2');
+  });
+});

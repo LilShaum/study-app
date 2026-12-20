@@ -40,7 +40,8 @@ interface IdeaPlanReport {
   /** Hard questions that cite one place: a join needs two (Quality bar, part 3). */
   hardOnePlace: string[];
   /** Questions that name a term the lecture only defines in a later section (any file). */
-  termAhead: { item: string; term: string }[];
+  /** `asked`: the question cut short; `section` and `taught`: 1-based sections it sits in and its term is defined in. */
+  termAhead: { item: string; term: string; asked: string; section: number; taught: number }[];
 }
 
 /**
@@ -54,7 +55,7 @@ function termsAhead(course: Course): IdeaPlanReport['termAhead'] {
   // One matcher for this and the file check (scripts/audit-course.mjs): words
   // in order, not a bag of words, which on 23 real lectures flagged 95 cards,
   // mostly wrongly ("chloride cell" in "chloride channels … the cell").
-  return askedBeforeTaught(course).map((e) => ({ item: e.id, term: e.terms[0].term }));
+  return askedBeforeTaught(course).map((e) => ({ item: e.id, term: e.terms[0].term, asked: e.asked, section: e.section, taught: e.terms[0].section }));
 }
 
 /**
