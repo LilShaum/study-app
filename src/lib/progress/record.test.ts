@@ -44,6 +44,6 @@ describe("the student's record", () => {
   it('names a lecture once every card of it has been met, and not before', () => {
     const a = lecture('Respiration', 4);
     expect(milestones({}, [['a', a]], { a: studied(a, 3) })).toEqual([]);
-    expect(milestones({}, [['a', a]], { a: studied(a, 4) })).toEqual([{ date: null, text: 'Every card of Respiration met' }]);
+    expect(milestones({}, [['a', a]], { a: studied(a, 4) })).toEqual([{ date: null, text: 'Every card of Respiration met', lecture: 'Respiration' }]);
   });
 });

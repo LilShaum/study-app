@@ -35,6 +35,8 @@ interface Milestone {
   /** Local date (YYYY-MM-DD) it was passed, or null when the record does not say. */
   date: string | null;
   text: string;
+  /** For a lecture with every card met: its title, to list under its own heading. */
+  lecture?: string;
 }
 
 /** Hours of study worth a line: the first, then each a good stretch past the last. */
@@ -79,7 +81,7 @@ export function milestones(
       gradable += s.gradable;
       studied += s.studied;
     }
-    if (gradable > 0 && studied >= gradable) met.push({ date: null, text: `Every card of ${course.metadata.title} met` });
+    if (gradable > 0 && studied >= gradable) met.push({ date: null, text: `Every card of ${course.metadata.title} met`, lecture: course.metadata.title });
   }
   return [...dated, ...met];
 }

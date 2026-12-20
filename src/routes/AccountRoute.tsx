@@ -135,16 +135,18 @@ export function AccountRoute() {
                           <span className="text-small tabular-nums text-text-2">{timeStudied(row.seconds)}</span>
                         </div>
                         {hold && (
-                          <Link
-                            to={hold.exam ? `/class/${encodeURIComponent(hold.code)}/exam/${encodeURIComponent(hold.exam.id)}` : `/class/${encodeURIComponent(hold.code)}`}
-                            className="tap-safe mt-0.5 block text-small text-text-3 hover:text-text"
-                          >
+                          // Only the exam is the link: its page opens on a different figure
+                          // (what the daily time covers), so the two never read as one.
+                          <p className="mt-0.5 text-small text-text-3">
                             You would recall about {Math.round(hold.held * 100)}% of it today
                             {hold.exam ? '; ' : ' '}
-                            <span className="whitespace-nowrap">
-                              {hold.exam && `${hold.exam.name} ${hold.inDays === 0 ? 'today' : hold.inDays === 1 ? 'tomorrow' : `in ${hold.inDays} days`} `}›
-                            </span>
-                          </Link>
+                            <Link
+                              to={hold.exam ? `/class/${encodeURIComponent(hold.code)}/exam/${encodeURIComponent(hold.exam.id)}` : `/class/${encodeURIComponent(hold.code)}`}
+                              className="tap-safe whitespace-nowrap underline decoration-border underline-offset-2 hover:text-text"
+                            >
+                              {hold.exam ? `${hold.exam.name} ${hold.inDays === 0 ? 'today' : hold.inDays === 1 ? 'tomorrow' : `in ${hold.inDays} days`}` : 'The class'} ›
+                            </Link>
+                          </p>
                         )}
                       </li>
                     );
@@ -188,13 +190,30 @@ export function AccountRoute() {
           </h2>
           {/* A record, never a badge to chase or a nudge (docs/proposals/account.md). */}
           <ul className="mt-2 border-t border-border">
-            {passed.map((m) => (
-              <li key={`${m.date}:${m.text}`} className="flex items-baseline gap-3 border-b border-border py-2">
-                <span className="w-24 shrink-0 text-micro uppercase tracking-wider text-text-3">{m.date ? onDay(m.date, now) : ''}</span>
-                <span className="text-small text-text">{m.text}</span>
-              </li>
-            ))}
+            {passed
+              .filter((m) => m.date)
+              .map((m) => (
+                <li key={`${m.date}:${m.text}`} className="flex items-baseline gap-3 border-b border-border py-2">
+                  <span className="w-24 shrink-0 text-micro uppercase tracking-wider text-text-3">{onDay(m.date!, now)}</span>
+                  <span className="text-small text-text">{m.text}</span>
+                </li>
+              ))}
           </ul>
+          {/* The record keeps when a card was last seen, not first, so these carry no date. */}
+          {passed.some((m) => !m.date) && (
+            <>
+              <h3 className="mark mt-6 text-text-3">Every card met</h3>
+              <ul className="mt-2 border-t border-border">
+                {passed
+                  .filter((m) => !m.date)
+                  .map((m) => (
+                    <li key={m.text} className="border-b border-border py-2 text-small text-text">
+                      {m.lecture}
+                    </li>
+                  ))}
+              </ul>
+            </>
+          )}
         </section>
       )}
     </div>
