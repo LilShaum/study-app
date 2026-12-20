@@ -176,7 +176,7 @@ export function FillTableView({
             e.preventDefault();
             const next = toWrite[at + 1];
             if (next) inputs.current[next]?.focus();
-            else check();
+            else if (full) check();
           }}
           enterKeyHint={at < toWrite.length - 1 ? 'next' : 'done'}
           autoCapitalize="off"
