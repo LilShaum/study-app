@@ -405,6 +405,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `diagrams.md`: Diagrams, end to end: how, when and why they are made, and how they teach
 - `ecosystem.md`: The ways to study, as one system
 - `figure-foundation.md`: The foundation under interactive figures, reopened
+- `figure-gaps.md`: Closing the gap to the proofs of concept he liked (2026-12-20)
 - `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
 - `figure-scenes.md`: Figures that teach a hard idea, then test it

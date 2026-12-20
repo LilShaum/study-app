@@ -49,6 +49,8 @@ const LinkSchema = z.looseObject({
   kind: z.enum(['leads', 'blocks']).optional().catch(undefined),
   /** Which way the second part moves when the first one rises, as the slides state it. */
   effect: z.enum(['raises', 'lowers']).optional().catch(undefined),
+  /** The pathway crosses the midline on this link, as the slides say: the app draws it on both sides (lib/figures/sides). */
+  crosses: z.boolean().optional().catch(undefined),
 });
 
 const WhatIfSchema = z.looseObject({
@@ -82,7 +84,14 @@ const RawDiagramSchema = z.looseObject({
   rows: lenientArray(RowSchema, 12).optional(),
 });
 
-export type DiagramPart = { id: string; label: string; note?: string; term?: string };
+export type DiagramPart = {
+  id: string;
+  label: string;
+  note?: string;
+  term?: string;
+  /** Never in a file: the side of the body the app drew this copy of the part on (lib/figures/sides). */
+  side?: 'left' | 'right';
+};
 export type DiagramLink = {
   id: string;
   from: string;
@@ -90,6 +99,8 @@ export type DiagramLink = {
   label?: string;
   kind: 'leads' | 'blocks';
   effect?: 'raises' | 'lowers';
+  /** The pathway crosses the midline here (lib/figures/sides). */
+  crosses?: boolean;
   /**
    * Never in a file: set by the app when it joins pathways that share parts
    * (lib/figures/pathways). The starts whose signal this link carries, so two
@@ -235,7 +246,7 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
       const id = l.id ?? `${l.from}>${l.to}`;
       if (linkIds.has(id)) continue;
       linkIds.add(id);
-      links.push({ id, from: l.from, to: l.to, ...(l.label ? { label: l.label } : {}), kind: l.kind ?? 'leads', ...(l.effect ? { effect: l.effect } : {}) });
+      links.push({ id, from: l.from, to: l.to, ...(l.label ? { label: l.label } : {}), kind: l.kind ?? 'leads', ...(l.effect ? { effect: l.effect } : {}), ...(l.crosses === true ? { crosses: true } : {}) });
     }
   }
 
