@@ -1046,7 +1046,11 @@ lecture, not the app's questions.
   sweeping over a branch only names it; it drops nothing. A leaf falls
   once (`store/fallen`). In a sitting the tree grows a leaf only when its
   measure counts a part learned, and never drops one on a miss
-  (`CourseTree` growOnly; the owner, 2026-11-24). On the lecture page it is large, with a line of words
+  (`CourseTree` growOnly; the owner, 2026-11-24). A branch fills a leaf at
+  a time, not a clump: past its first clump each right answer that adds to
+  what is learned grows a few leaves (a 20-card section, five to seven)
+  rather than a dozen every other answer (2026-12-20; the owner, 2026-12-06,
+  "would make the app feel more alive"). On the lecture page it is large, with a line of words
   that agrees with it ("11 sections · 6 fading · 4 not started", read from
   the same `sectionMemory`). Of three versions the owner chose the drawing
   alone, as large as the first screen holds it (2026-11-06; design audit
@@ -1289,7 +1293,8 @@ phone column across it.
 ## Data
 
 - **Backup** (Help → Back up everything) saves everything, including the
-  study log; restore refuses a newer app's format. Without sync, the
+  study log and the full answer log (a restore adds its answers to the
+  device's, never takes any away); restore refuses a newer app's format. Without sync, the
   library says when work has never been backed up, or not for a week with
   new answers since (`lib/data/keepSafe.ts`; Not now quiets it for 3 days), and
   a restore counts as a backup.

@@ -133,4 +133,14 @@ describe('mergeSnapshots — a removed lecture keeps its days', () => {
     expect(out.perCourse.studyLog.a).toBeUndefined();
     expect(out.perCourse.plan.a).toBeUndefined();
   });
+
+  it('keeps every answer of the answer log either device holds, once, in order', () => {
+    const one = { c: 'a', i: 'q1', at: 1, got: true };
+    const two = { c: 'a', i: 'q2', at: 2, got: false };
+    const three = { c: 'b', i: 'q9', at: 3, got: true };
+    const out = mergeSnapshots({ ...EMPTY_SNAPSHOT, answers: { a: [two, one] } }, { ...EMPTY_SNAPSHOT, answers: { a: [one], b: [three] } });
+    expect(out.answers).toEqual({ a: [one, two], b: [three] });
+    // A device that keeps no log has none to add.
+    expect(mergeSnapshots(EMPTY_SNAPSHOT, EMPTY_SNAPSHOT).answers).toBeUndefined();
+  });
 });

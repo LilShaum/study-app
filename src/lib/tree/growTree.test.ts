@@ -440,4 +440,22 @@ describe('the look the owner chose (2026-11-07, look C of docs/proposals/tree.md
       expect(share).toBeLessThan(0.14);
     }
   });
+
+  it('grows a few leaves for each right answer, not a clump every few answers, and moves none already there', () => {
+    // A 20-card section, one card at a time: what a right answer adds to it.
+    const on = (mastery: number) =>
+      new Map(
+        growTree('bioc301', [{ id: 'one', weight: 20, mastery }, ...sections(4, 0.5)])
+          .limbs.filter((l) => l.sectionId === 'one' && l.kind === 'leaf' && l.solid && !l.fallen)
+          .map((l) => [l.leafKey!, l.d]),
+      );
+    const steps = Array.from({ length: 21 }, (_, n) => on(n / 20));
+    const added = steps.slice(1).map((t, n) => t.size - steps[n].size);
+    // Once past the first clump (which the first right answer grows whole),
+    // every answer grows something, fewer than a clump. Whole clumps grew 12
+    // leaves on every other answer and none on the rest.
+    expect(added.slice(2).every((n) => n > 0 && n < 12)).toBe(true);
+    // A leaf, once grown, stays where it grew.
+    for (let n = 1; n < steps.length; n++) for (const [key, d] of steps[n - 1]) expect(steps[n].get(key)).toBe(d);
+  });
 });

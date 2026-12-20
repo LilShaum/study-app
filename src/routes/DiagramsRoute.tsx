@@ -235,9 +235,9 @@ function PlateFigure({
         )}
         {/* The passage the diagram was drawn from stays: it is the evidence
             the drawing is grounded in, and it is already quiet enough to sit
-            under a caption. The difficulty badge does not — a diagram is read,
-            never scored, so a difficulty on it was a field from the data model
-            wearing a component. */}
+            under a caption. The difficulty badge does not: a figure's questions
+            carry their own, so one on the figure was a field from the data
+            model wearing a component. */}
         {!tile && <SourceNote excerpt={item.source_excerpt} page={item.source_page} />}
       </figcaption>
     </figure>
