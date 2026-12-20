@@ -17,7 +17,7 @@ import type { Course, StudyItem } from "@/schema/course";
 import { sortedSections } from "@/lib/lecture/sortedSections";
 import { normaliseTerm } from "../grading/termMatch";
 
-export interface AskedEarly {
+interface AskedEarly {
   id: string;
   /** The question as the student meets it, cut short. */
   asked: string;
