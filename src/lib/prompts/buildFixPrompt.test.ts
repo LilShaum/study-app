@@ -190,3 +190,20 @@ describe('Fix: select all that apply', () => {
     expect(buildFixPrompt(course([bare]))).toMatch(/exactly one reason per statement, in the order of `options`/);
   });
 });
+
+describe('Fix: the course\'s own words', () => {
+  const card = (id: string, front: string, excerpt: string): StudyItem =>
+    ({ id, type: 'flashcard', front, back: 'So the gills meet fresh water.', source_excerpt: excerpt }) as StudyItem;
+  const c = course([
+    def('d1', 'unidirectional ventilation'),
+    ...['flows', 'goes', 'moves', 'passes', 'runs'].map((verb, n) =>
+      card(`f${n}`, `Why water ${verb} one way over these gills?`, 'Fish gills use unidirectional flow of water'),
+    ),
+  ]);
+
+  it('names the stand-in and the slide term, and lists every card that uses it', () => {
+    const prompt = buildFixPrompt(c);
+    expect(prompt).toContain('"one way" (the slides say "unidirectional")');
+    expect(planFixes(c).faultyItems.map((f) => f.item.id).sort()).toEqual(['f0', 'f1', 'f2', 'f3', 'f4']);
+  });
+});

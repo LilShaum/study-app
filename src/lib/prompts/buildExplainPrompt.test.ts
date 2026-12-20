@@ -29,7 +29,7 @@ describe('buildExplainPrompt', () => {
 
   it('carries the spec for an explanation, word for word', () => {
     expect(EXPLAIN_SPEC).toMatch(/^\*\*`explain`\*\*/);
-    expect(EXPLAIN_SPEC).toMatch(/2 to 4 plain sentences/);
+    expect(EXPLAIN_SPEC).toMatch(/2 to 4\s+sentences in plain words around the course.s terms/);
     expect(EXPLAIN_SPEC).not.toMatch(/`definition`\*\*/);
     expect(prompt).toContain(EXPLAIN_SPEC);
   });

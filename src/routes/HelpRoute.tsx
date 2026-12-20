@@ -47,7 +47,7 @@ const MODE_ROWS: { name: string; what: string; scored: boolean }[] = [
   },
   {
     name: 'Practice',
-    what: 'Study whatever you want, however you want, outside the plan: before a class quiz, on a part that feels shaky, only problems, only flashcards on a bus. Each answer is marked as you give it. On top are ready-made sittings, one tap each: To review (what is fading, weakest first), Mistakes, Flashcards (the ones fading first, then up to ten new, as Anki does) and Problems. Below, Choose it yourself: tick the kinds of card (multiple choice, flashcards, written answers, terms, problems; "only" beside one ticks it alone), tick which cards (to review, mistakes, new, already strong), pick an order (Mixed, the way an exam mixes them; In order, as the lectures teach them; Weakest first), and under From tick the sections, or on a class page the lectures and their sections. Start, pinned at the bottom, says how many cards you get. Written answers are left unticked until you tick them. Studies keeps only the cards on empirical studies, or one study. To go straight to one kind, use the links under Practice on the lecture page, or on a section’s page for that section. Mistakes keeps a card you got wrong until you get it right on a later day: right again a minute after the miss is the answer you just saw. On a class page, Mixed puts every lecture in one sitting, so you have to tell apart ideas from different lectures, as an exam does; In order runs one lecture after another. In the last week before one of the class’s exams, Mixed is the default. Each answer counts in its own lecture. Your choices are remembered for next time. Today still decides what comes back when, so a card that is not fading yet gains little from more practice.',
+    what: 'Study whatever you want, however you want, outside the plan: before a class quiz, on a part that feels shaky, only problems, only flashcards on a bus. Each answer is marked as you give it. On top are ready-made sittings, one tap each: To review (what is fading, weakest first), Mistakes, Flashcards (the ones fading first, then up to ten new, as Anki does), Problems, and Key ideas (one card for each big idea of the lecture: recall all its points, then tick the ones you had; in lectures made from now on). Below, Choose it yourself: tick the kinds of card (multiple choice, flashcards, written answers, terms, problems, key ideas; "only" beside one ticks it alone), tick which cards (to review, mistakes, new, already strong), pick an order (Mixed, the way an exam mixes them; In order, as the lectures teach them; Weakest first), and under From tick the sections, or on a class page the lectures and their sections. Start, pinned at the bottom, says how many cards you get. Written answers are left unticked until you tick them. Studies keeps only the cards on empirical studies, or one study. To go straight to one kind, use the links under Practice on the lecture page, or on a section’s page for that section. Mistakes keeps a card you got wrong until you get it right on a later day: right again a minute after the miss is the answer you just saw. On a class page, Mixed puts every lecture in one sitting, so you have to tell apart ideas from different lectures, as an exam does; In order runs one lecture after another. In the last week before one of the class’s exams, Mixed is the default. Each answer counts in its own lecture. Your choices are remembered for next time. Today still decides what comes back when, so a card that is not fading yet gains little from more practice.',
     scored: true,
   },
   {
@@ -116,8 +116,9 @@ const SECTIONS: HelpSection[] = [
             results, use a more capable model on high effort. Why the same message: files kept only in a
             project often reach the AI as text, without their diagrams, and the lecture then misses what
             the diagrams show. If a key diagram is dense, attach a screenshot of that slide too. The prompt
-            has the AI list every term and idea in your material first, so the lecture covers all of it
-            rather than skimming.
+            has the AI list every term in your material and plan the lecture's ideas first, how much
+            each matters and what each builds on, then write every card for one of those ideas, so the
+            lecture covers all of it rather than skimming.
           </li>
           <li>
             The AI hands back a <span className="font-mono">.study.json</span> file. Upload it in
@@ -402,6 +403,11 @@ const SECTIONS: HelpSection[] = [
           count, and the check lists any slide the AI skipped without saying. Every card says which
           slide it came from on its <strong>From your notes</strong> line, so you can check it
           against your slides in seconds.
+        </p>
+        <p className="mt-2">
+          Lectures made from 18 December carry their plan, and the check holds the cards to it: it
+          says when an idea the lecture is about is asked by too few cards, when a question marked hard
+          comes from one slide, or when a card asks about something only taught later.
         </p>
         <p className="mt-2">
           A red cross means something is broken, such as a question that cannot be marked. Tap the

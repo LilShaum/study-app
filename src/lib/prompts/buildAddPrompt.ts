@@ -2,6 +2,7 @@
 // the prompt this app hands out can never drift from the format the app
 // actually parses. Editing it updates both at once.
 import { generatorSpec, hasStudies } from './generatorSpec';
+import { ideaListBlock } from './ideaList';
 import { kindsOf, makeOnlyBlock, type MakeKind } from './makeKinds';
 import { teacherNotesBlock } from './teacherNotes';
 import type { Course } from '@/schema/course';
@@ -106,9 +107,9 @@ ${covered || '(none yet)'}
 
 ════════ GENERATOR SPEC ════════
 
-${generatorSpec(studies)}
+${generatorSpec(studies, kinds)}
 
-${makeOnlyBlock(kinds)}${teacherNotesBlock(notes)}════════ MY SOURCE MATERIAL ════════
+${makeOnlyBlock(kinds)}${ideaListBlock(course)}${teacherNotesBlock(notes)}════════ MY SOURCE MATERIAL ════════
 
 <<< ATTACH YOUR SLIDES / PDF / NOTES TO THIS MESSAGE (NOT ONLY AS PROJECT FILES), OR PASTE THEM BELOW THIS LINE >>>
 `;
