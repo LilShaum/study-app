@@ -17,6 +17,10 @@ npm run knip       # unused files, exports, dependencies
 npm run codemap    # regenerate docs/CODEMAP.md
 npm run shots      # screenshots every route, populated and brand-new,
                    # phone and desktop — needs a build first
+npm run sim        # the study simulator against sim/baseline.json
+node scripts/app-check.mjs --course <file>   # the real-app check
+node scripts/audit-course.mjs <file>         # the course-file check
+node scripts/freshness.mjs   # how current each living doc is
 ```
 
 ## Stack
@@ -90,6 +94,9 @@ your new notes and paste the returned JSON straight back. The paste is
 previewed (what gets added, where, what's skipped as a duplicate, which ids
 are renamed) before anything is committed.
 
+"Figures" (under Add material) draws a lecture's three to six key figures
+after it is made, with a short prompt of its own.
+
 "Add questions" is the second mode of the same dialog, for when you already
 know the existing questions. It needs no notes at all: every item recorded a
 `source_excerpt` from the original source, so the prompt hands those back,
@@ -117,14 +124,20 @@ detail, is in `docs/EXPECTATIONS.md`. On a lecture's page:
 
 - **Today**: the one button, sized to the time you have, from what is fading
   and what is next.
-- **Learn**: the lecture in the slides' order, step by step: Read, then
+- **Learn**: the lecture in the slides' order, step by step, and within a
+  section in the order of the lecture's ideas when the file plans them
+  (`ideas`, `builds_on`; the same order in every mode): Read, then
   Recall (easy multiple choice, flashcards, name the term), then Apply
   (conceptual multiple choice, written answers). `src/lib/sessions/learnSteps.ts`.
 - **Adaptive quiz**: questions one at a time on any lecture, studied or not,
   re-planned after every answer from what was missed, what is shaky and what
   is new. `src/lib/sessions/adaptivePick.ts`.
 - **Practice** and the **practice test**: ticks for kinds, cards and sections;
-  Practice marks as you go, the test marks at the end.
+  Practice marks as you go, the test marks at the end. A lecture made with
+  the planning prompt also has a Key ideas deck.
+
+The home page opens on one Start for the day, and each exam says what the
+daily time reaches (`docs/EXPECTATIONS.md`, Today).
 - **Diagrams**, **Browse** and the **Glossary** for reading.
 
 Scored: multiple choice, select-all, flashcards, a definition's typed recall,

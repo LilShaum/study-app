@@ -71,7 +71,7 @@ this is the intent it serves.
   (2026-10-26). Never read and then name straight away: it "accomplish[es]
   no teaching and slows shit down" (2026-10-26).
 - **Continuous adaptive quiz** (2026-11-22, planned in
-  `docs/proposals/zen.md`): for once a lot has been covered, questions
+  `docs/proposals/zen.md`; built 2026-12-13 to 12-20, PRs 40 to 50 and 78): for once a lot has been covered, questions
   that keep coming, ordered by what was just missed, what is not learned,
   past misses and unsure answers; marked as you go ("the time it took
   reviewing all the answers" was the slowest part of the master prompt),
@@ -375,6 +375,25 @@ relates to it is checked and changed with it: grep for the old behaviour's
 words, and walk its row in `docs/RIPPLES.md` (the prompts, Help,
 EXPECTATIONS, checks, tests). The generator prompt described a Learn order
 the app had dropped weeks before because nobody looked.
+
+**The keeper** (2026-12-20, the owner on a call: "Like I don't have another
+situation where we're running a whole massive expensive check, for example,
+Fable, and the instructions it's running off of are super outdated... it's
+ridiculous that that wasn't even checked for"; and the simulator and "the
+goals on the app repo … should be updated by like our historian"). The
+living documents are EXPECTATIONS (the goals), this file's vision lines,
+LESSONS, ASKS and its page, the rubric, the simulator's baseline and its
+skill, any grading or run brief, HANDOFF, README and RIPPLES. The thread
+"Track every Arborous ask to an owner" keeps them current:
+- every PR that changes an area updates its documents in the same PR (its
+  row in `docs/RIPPLES.md`; the gatekeeper checks it);
+- a regular sweep runs `node scripts/freshness.mjs`, which dates each
+  document against the changes since to what it describes, and fixes what
+  drifted;
+- no expensive run (Fable, or any multi-run or multi-thread job) starts
+  until the brief, rubric and documents it rests on read "current" there,
+  or each listed change has been looked at and answered. A run already
+  going pauses its judging step until that is done.
 
 Plan first: keep a task list for anything over two steps, one task in
 progress at a time, and a task is done only when it is tested and live
