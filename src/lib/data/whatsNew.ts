@@ -22,6 +22,8 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-20',
     items: [
       'The home page opens on one Start for the day, and each exam says what your daily time reaches; tap an exam to see its plan and change your time.',
+      'The adaptive quiz carries on after a reload or a look away, misses and tally kept, until you press Stop here.',
+      'Practice and the quiz setup have "only" beside each kind, to quiz on just that kind in one tap.',
     ],
   },
   {

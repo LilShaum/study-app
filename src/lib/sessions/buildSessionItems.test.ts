@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Course } from '@/schema/course';
 import { buildSessionItems } from './buildSessionItems';
 import { scoredEntries } from '../progress/scored';
 import type { ExamRule } from '../scheduling/exam';
-import { shownOf } from './learnSteps';
+import { phaseOf, shownOf } from './learnSteps';
 import { auditSession } from './sessionAudit';
 
 const course = {
@@ -345,6 +346,36 @@ describe('buildSessionItems — today', () => {
     })),
   } as unknown as Course;
   const old = { got: 1, missed: 0, lastSeen: now - 30 * DAY_MS, stability: 2 };
+
+  it('keeps due cards on one idea of the lecture\'s plan apart, so one does not hand the next its answer', () => {
+    const on = (id: string, idea: string) => ({ ...q('p', Number(id.slice(1))), id, question: `Question ${id} about the planned material?`, idea });
+    const planned = {
+      schema_version: '1.0',
+      metadata: { title: 'P' },
+      sections: [{ id: 'p', title: 'P', ideas: [{ id: 'x', title: 'X' }, { id: 'y', title: 'Y' }], items: [on('x1', 'x'), on('x2', 'x'), on('x3', 'x'), on('y4', 'y'), on('y5', 'y'), on('y6', 'y')] }],
+    } as unknown as Course;
+    const progress = Object.fromEntries(['x1', 'x2', 'x3', 'y4', 'y5', 'y6'].map((id) => [id, old]));
+    const review = buildSessionItems(planned, 'today', { now, progress, minutes: 30 }).filter((i) => i._block === 'review');
+    expect(review).toHaveLength(6);
+    const ideas = review.map((i) => i.id[0]);
+    expect(ideas.some((x, k) => k > 0 && x === ideas[k - 1])).toBe(false);
+  });
+
+  it('leaves the held-back cards of an idea got right every time for later, but not its written answers or problems', () => {
+    const c = JSON.parse(readFileSync('scripts/__fixtures__/ideas.study.json', 'utf8')) as Course;
+    const first = buildSessionItems(c, 'learn', { progress: {} });
+    const right = Object.fromEntries(first.filter((i) => phaseOf(i.type) !== 'read').map((i) => [i.id, { got: 1, missed: 0, lastSeen: now - 2 * DAY_MS, lastGot: true, stability: 30 }]));
+    const held = buildSessionItems(c, 'learn', { progress: right, now }).filter((i) => i._second && i.type !== 'definition');
+    expect(held.length).toBeGreaterThan(0);
+    const today = buildSessionItems(c, 'today', { progress: right, now, minutes: 120 });
+    const ideaOfId = new Map(c.sections.flatMap((sec) => sec.items.map((i) => [i.id, (i as { idea?: string }).idea])));
+    for (const h of held) {
+      const asked = today.some((i) => i.id === h.id);
+      const keeps = h.type === 'problem' || !ideaOfId.get(h.id);
+      if (keeps) continue;
+      expect(asked, h.id).toBe(false);
+    }
+  });
 
   it('opens with what is due, then teaches, in whole steps', () => {
     const progress = { aq0: old, aq1: old };
