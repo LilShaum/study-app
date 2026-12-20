@@ -3,7 +3,7 @@
  */
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { backUpNow, holdingsHere, holdingsOf, keepForUndo, nothingHere, readBackup, restoreAndTell, restoreUndoable, type Backup } from '@/lib/data/backup';
+import { backUpNow, restoreAnswers, holdingsHere, holdingsOf, keepForUndo, nothingHere, readBackup, restoreAndTell, restoreUndoable, type Backup } from '@/lib/data/backup';
 import { countAnswers, readBackedUp, writeBackedUp } from '@/lib/data/keepSafe';
 import { toast } from '@/store/toast';
 import { Sheet } from './Sheet';
@@ -92,7 +92,8 @@ function restore(backup: Backup, undo: boolean): boolean {
     /* counted as none */
   }
   writeBackedUp({ at: Date.parse(backup.createdAt) || Date.now(), lectures: n, lectureIds, answers });
-  window.location.reload();
+  // Its answer log is added before the reload, which would cut the write short.
+  void restoreAnswers(backup).finally(() => window.location.reload());
   return true;
 }
 

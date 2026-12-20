@@ -48,3 +48,13 @@ describe('HandDrawnFigure', () => {
     expect(box.dataset.scrolls).toBeUndefined();
   });
 });
+
+describe('HandDrawnFigure frame', () => {
+  it('widens the frame to hold words drawn past it', () => {
+    layout({ svgWidth: 340, textHeight: 15, frame: 340 });
+    (SVGElement.prototype as unknown as { getBBox: () => DOMRect }).getBBox = () => ({ x: 5, y: 2, width: 360, height: 150 }) as DOMRect;
+    render(<HandDrawnFigure svg={'<svg viewBox="0 0 330 160"><text x="300" y="20">larger σ: flatter, wider</text></svg>'} label="Curves" className="fit" />);
+    expect(screen.getByRole('img', { name: 'Curves' }).querySelector('svg')!.getAttribute('viewBox')).toBe('0 -1 368 161');
+    delete (SVGElement.prototype as unknown as { getBBox?: unknown }).getBBox;
+  });
+});

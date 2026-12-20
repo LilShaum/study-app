@@ -318,8 +318,12 @@ asked of two things to compare, pass: the owner wants integrated
 questions, 2026-12-14), questions to write out that are lists (names,
 labels or questions, nothing explaining why or how: `written-list`) or crowd a section past two (`written-many`), which
 Fix turns into multiple choice, terms never defined, sections that only test recall, figures the AI could not read,
-and sections with far fewer or far more items for their slides than the
-rest of the lecture (`lib/checks/sectionDensity.ts`). Fix turns the findings into
+sections with far fewer or far more items for their slides than the
+rest of the lecture (`lib/checks/sectionDensity.ts`), and questions that name a term
+the lecture only defines in a later section, so Learn asks them before the term is
+read (`asked-before-taught`, `lib/checks/askedBeforeTaught.ts`, 2026-12-20: the owner's
+Respiration example; minor, since only whoever made the file can move them; the same
+rule in `scripts/audit-course.mjs`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
 
 Every slide accounted for (`lib/checks/sourceCoverage.ts`, docs/proposals/trust.md):
@@ -359,6 +363,14 @@ way each goes (lib/figures/chains), never a chain the lecture did not list.
 A pathway is asked as a lesion (Cut and send, lib/figures/trace): with
 two or more starts, which still get through a cut part; with one start
 that branches, which ends are still reached; never on a chain of causes.
+A pathway whose link says it `crosses` the midline, as the slide does, is
+drawn on both sides, left and right with a midline between (lib/figures/
+sides, 2026-12-20, from his favourite proof of concept, the spinal lesion):
+each start follows its own side until it crosses, so a cut on one side
+loses what has not yet crossed from this side and what has already crossed
+from the other, and Brown-Séquard comes out with nobody writing it down.
+An arrow can be cut as well as a part (a tract or nerve drawn as a link,
+the arcuate fasciculus), named by its label in the result.
 Steps in order (a cycle or a straight chain of four or more, one way
 through, nothing signed) are asked as a block (Where does it get stuck?,
 lib/figures/stall): the app picks the one cause near the middle whose label
@@ -381,6 +393,28 @@ change over: the student says which way two or three parts two steps or
 more out go (and, for a loop, whether the change comes back to push the
 part back or further), then sees it spread; right only if all were. That
 what-if is not asked again in words, and the practice test leaves it out.
+Exploring, a push on a part that sits on a loop also plays out over time
+(lib/figures/loop, LoopTrace; `docs/proposals/figure-gaps.md` §2): a line of
+the pushed part leaves where it was and comes back (negative feedback) or
+climbs off the chart (positive), from the signs alone, captioned "which way
+it goes, not how far or how fast". The loop's arrows then turn blue: tapping
+one cuts it, the push plays again without it, the line stays where the push
+left it against the faint line with the loop whole, and the words say what
+the loop was doing ("So the loop was what pulled it back"). Mend the loop
+puts it back. The parts reached are listed in the order the change reaches
+them, and a turn shared by several in a row is said once.
+A comparison table whose things run in an order the table names (its
+`axis`: the vessels from the heart, the planets from the Sun) keeps up to
+eight things, not four, and where it has two rows of amounts or more besides
+the axis it has an **All together** view (lib/figures/amounts `together`,
+AmountViews TogetherView; `docs/proposals/figure-gaps.md` §3): the things
+down the side in order, one column of bars per amount on its own scale (a
+ten-times scale where it spans a hundredfold, said under it), so reading
+down shows how each changes and reading across shows one thing whole;
+tapping a name reads every row of the table for it. Only the table's own
+numbers are drawn. A list of five or more opens on it; the table is one tap
+away, listed rather than squeezed side by side, and the pattern's names sit
+slanted under the axis once there are more than five.
 Where things travel between places (a scene, lib/figures/scene, planned in
 `docs/proposals/figure-scenes.md`; owner chose it 2026-12-17 for movement,
 with boxes kept for chains of cause and cycles), places sit on a grid of at
@@ -437,7 +471,9 @@ student has.
 
 **How it works.** Reviews what is starting to fade (most urgent first;
 in a lecture with a plan of ideas, due cards on one idea kept 3 apart so one
-does not hand the next its answer), then carries on with new material in
+does not hand the next its answer, and a due card got wrong last time has
+one studied card on each idea it builds on just before it, at most 4 a
+sitting, 2026-12-20), then carries on with new material in
 the order Learn teaches it (a lecture's plan of ideas where it has one; a
 held-back card on an idea got right every time, twice or more, waits for
 Learn or the quiz unless it is a written answer or a problem: the owner,
@@ -661,7 +697,10 @@ owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere
 in scope in the order Learn teaches (`withTeachingOrder`), an idea's
 apply-it questions held until something on that idea was asked, and a card
-held until the ideas it builds on were met where the lecture has a plan; an
+held until the ideas it builds on were met where the lecture has a plan
+(and after a miss on such an idea, one question on each of up to two ideas
+it builds on comes in the gap before the miss is re-asked, unless that idea
+was got right, sure, in the 10 answers before; 2026-12-20); an
 idea got right every time (twice or more) draws new cards less (x0.4), one
 with a miss more (x1.5) (the owner, 2026-12-14: strong on a topic, its
 unseen cards need not rush in); an idea is the lecture's own, or Learn's
@@ -1048,7 +1087,11 @@ lecture, not the app's questions.
   sweeping over a branch only names it; it drops nothing. A leaf falls
   once (`store/fallen`). In a sitting the tree grows a leaf only when its
   measure counts a part learned, and never drops one on a miss
-  (`CourseTree` growOnly; the owner, 2026-11-24). On the lecture page it is large, with a line of words
+  (`CourseTree` growOnly; the owner, 2026-11-24). A branch fills a leaf at
+  a time, not a clump: past its first clump each right answer that adds to
+  what is learned grows a few leaves (a 20-card section, five to seven)
+  rather than a dozen every other answer (2026-12-20; the owner, 2026-12-06,
+  "would make the app feel more alive"). On the lecture page it is large, with a line of words
   that agrees with it ("11 sections · 6 fading · 4 not started", read from
   the same `sectionMemory`). Of three versions the owner chose the drawing
   alone, as large as the first screen holds it (2026-11-06; design audit
@@ -1291,7 +1334,8 @@ phone column across it.
 ## Data
 
 - **Backup** (Help → Back up everything) saves everything, including the
-  study log; restore refuses a newer app's format. Without sync, the
+  study log and the full answer log (a restore adds its answers to the
+  device's, never takes any away); restore refuses a newer app's format. Without sync, the
   library says when work has never been backed up, or not for a week with
   new answers since (`lib/data/keepSafe.ts`; Not now quiets it for 3 days), and
   a restore counts as a backup.

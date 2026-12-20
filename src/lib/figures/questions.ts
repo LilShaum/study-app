@@ -1,3 +1,5 @@
+import { asDrawn } from './sides';
+import { overTime } from './processLayout';
 import type { GraphicItem, McqItem } from '@/schema/course';
 import { stallLink, stallQuestion } from './stall';
 import { normalizeDiagram, type Diagram } from '@/schema/diagram';
@@ -166,11 +168,13 @@ function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
     });
   }
 
-  if (diagram.kind === 'flow' && canTrace(diagram)) {
+  // A pathway that crosses the midline is cut on its two sides (lib/figures/sides).
+  const traced = diagram.kind === 'flow' ? asDrawn(diagram) : null;
+  if (traced && canTrace(traced)) {
     // The cut that splits the starts: the lesion an exam asks about. Done on the figure, said then sent;
     // the options only let every mode treat it as a question.
-    const t = traceCut(diagram)!;
-    out.push({ ...base(g, diagram, { kind: 'trace', cut: t.cut }, 'trace'), question: traceQuestion(diagram, t.cut), options: ['Right', 'Not right'], correct_index: 0 });
+    const t = traceCut(traced)!;
+    out.push({ ...base(g, diagram, { kind: 'trace', cut: t.cut }, 'trace'), question: traceQuestion(traced, t.cut), options: ['Right', 'Not right'], correct_index: 0 });
   }
 
   if ((diagram.kind === 'flow' || diagram.kind === 'cycle') && !asDecisionTree(diagram) && canRebuild(diagram)) {
@@ -218,7 +222,7 @@ function writeFigureQuestions(g: GraphicItem): FigureMcq[] {
     const labels = diagram.traces.map((t) => t.label);
     sketchProcess(diagram).forEach((plan, at) => {
       if (plan.name && statedPeriod(wordsAbout(words, plan.name, labels), diagram.time.unit) != null) return;
-      out.push({ ...base(g, diagram, { kind: 'sketch', at }, `sketch-${at}`), question: `Sketch “${plan.name}” over time, then see the real line.`, options: ['Right', 'Not right'], correct_index: 0 });
+      out.push({ ...base(g, diagram, { kind: 'sketch', at }, `sketch-${at}`), question: `Sketch “${plan.name}” ${overTime(diagram.time.unit) ? 'over time' : `against ${diagram.time.unit}`}, then see the real line.`, options: ['Right', 'Not right'], correct_index: 0 });
     });
   }
 

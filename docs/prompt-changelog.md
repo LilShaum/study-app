@@ -24,6 +24,63 @@ owner's words), and **what it replaced**.
 - What it replaced: nothing; one sentence added to the Compare paragraph
   and `"why"?` on the row in the schema line.
 
+---
+
+## 2026-12-20 — a table in order may hold up to eight things
+
+- What changed: the compare schema line says "2 to 4 things on the same
+  rows; up to 8 when they run in an order the axis names".
+- Goal: a table of the vessels from the heart, the layers of the atmosphere
+  or the stages of a process can hold all of them, and the app sets every
+  amount side by side down the list (All together, lib/figures/amounts
+  `together`), the act of his vessels proof of concept from the table's
+  own numbers.
+- Why: the 12-20 figure audit found the vessels chart he liked had no native
+  equal; a four-column cap cut a seven-vessel table in half.
+- Replaced: "2 to 4 things on the same rows".
+
+---
+
+## 2026-12-20 — a pathway can say where it crosses the midline
+
+- What changed: a flow's link may carry `"crosses": true` where the slides
+  say the pathway crosses the midline.
+- Goal: the app draws such a pathway on both sides and lets the student cut
+  one side (lib/figures/sides), the act of his favourite proof of concept
+  (the PSYC 351C spinal lesion), on any paired pathway: sensory and motor
+  tracts, the optic chiasm, hearing.
+- Why: the 2026-12-20 audit found every made lecture draws a pathway once,
+  with the crossing as a box, so the lesson of sides never appeared;
+  doubling every pathway in the prompt was rejected as heavy and error-prone
+  (docs/proposals/figure-gaps.md §1). One optional word, only where the
+  slide says it.
+- What it replaced: nothing.
+
+## 2026-12-20 — no promise that the app looks quotes up
+
+- What changed: the line on `source_excerpt` said "the app looks the quote
+  up there, so a quote that is not on its slide marks the card as
+  untrustworthy". It now says "The student checks the card against that
+  slide, so a quote that is not on its slide is a card they cannot trust."
+- Goal: the prompt says only what the app does.
+- Why: the app has no slide text to look a quote up in; nothing in it
+  checks an excerpt against a slide (found by the figures audit,
+  2026-12-20). Same wording as PR 62, so the two do not conflict.
+- What it replaced: the sentence quoted above.
+
+## 2026-12-20 — figures are scored through their questions
+
+- What changed: "What is graded" said diagrams are read, not scored. It now
+  says a figure is scored only through the questions asked on it
+  (`on_figure`).
+- Goal: the prompt says what the app does.
+- Why: since the figure work (PRs 30 to 37, folded into direction C) the
+  app asks its own questions on a figure and scores them
+  (lib/progress/scored), and a multiple-choice question can name its
+  figure. The lecture check said the same stale thing to students ("never
+  scored", the roadmap's small-fix list, 2026-12-15).
+- What it replaced: "Explanations, examples and diagrams are read, not scored."
+
 ## 2026-12-18 — what the figure step's first real run showed
 
 - What changed: the figure prompt now says the fields every figure carries

@@ -149,6 +149,13 @@ describe('normalizeDiagram', () => {
   describe('compare', () => {
     const cols = [{ label: 'Left' }, { label: 'Right' }];
 
+    it('keeps four things, or up to eight when they run in an order the table names', () => {
+      const many = Array.from({ length: 9 }, (_, i) => ({ label: `V${i}` }));
+      const rows = [{ label: 'r', values: many.map((_, i) => String(i)) }];
+      expect((normalizeDiagram({ kind: 'compare', columns: many, rows }) as CompareDiagram).columns).toHaveLength(4);
+      expect((normalizeDiagram({ kind: 'compare', columns: many, rows, axis: 'Order from the heart' }) as CompareDiagram).columns).toHaveLength(8);
+    });
+
     it('needs at least two columns', () => {
       expect(normalizeDiagram({ kind: 'compare', columns: [{ label: 'Only' }], rows: [{ label: 'r', values: ['x'] }] })).toBeUndefined();
       expect(normalizeDiagram({ kind: 'compare', rows: [{ label: 'r', values: ['x'] }] })).toBeUndefined();

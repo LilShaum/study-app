@@ -399,6 +399,9 @@ function strongIdeas(items: readonly SessionItem[], progress?: Record<string, It
   return new Set([...tally].filter(([, t]) => t.got >= 2 && !t.missed).map(([idea]) => idea));
 }
 
+/** At most this many cards a Today sitting brings in under ideas got wrong. */
+const FOUNDATIONS_PER_SITTING = 4;
+
 /** How many cards apart two due cards on one idea are kept, where the sitting allows. */
 const IDEA_GAP = 3;
 
@@ -698,6 +701,49 @@ export function buildSessionItems(
       .map((item, i) => ({ item, i, u: reviewUrgency(progress?.[item.id], now, exam?.forItem(item.id) ?? null) }))
       .sort((a, b) => a.u - b.u || a.i - b.i)
       .map((e) => e.item);
+  /**
+   * A due card last got wrong, on an idea of the lecture's plan that builds
+   * on others: one card on each of those comes just before it, the most
+   * faded studied one (as the adaptive quiz does after a miss,
+   * lib/sessions/adaptivePick foundationFor). A miss on what rests on a
+   * foundation is often a gap in the foundation, and the re-ask then meets
+   * the idea on firm ground. Only cards studied before (new material is
+   * Learn's), none on an idea the review already has, at most
+   * FOUNDATIONS_PER_SITTING in all.
+   */
+  const withFoundations = (list: SessionItem[], pool: SessionItem[]): SessionItem[] => {
+    const needs = needsOf(course);
+    if (!needs.size) return list;
+    const ideasIn = new Set(list.map((i) => ideaOf(i)).filter(Boolean));
+    const studied = asTyped(asRecall(pool))
+      .filter(isGradable)
+      .filter((i) => {
+        const r = progress?.[i.id];
+        return !!r && r.got + r.missed > 0;
+      });
+    const out: SessionItem[] = [];
+    let added = 0;
+    for (const item of list) {
+      const r = progress?.[item.id];
+      const wrong = !!r && r.got + r.missed > 0 && (r.lastGot != null ? !r.lastGot : r.missed > r.got);
+      const idea = ideaOf(item);
+      if (wrong && idea) {
+        for (const need of (needs.get(idea) ?? []).slice(0, 2)) {
+          if (added >= FOUNDATIONS_PER_SITTING || ideasIn.has(need)) continue;
+          const under = studied
+            .filter((i) => ideaOf(i) === need)
+            .sort((a, b) => reviewUrgency(progress?.[a.id], now, exam?.forItem(a.id) ?? null) - reviewUrgency(progress?.[b.id], now, exam?.forItem(b.id) ?? null))[0];
+          if (!under) continue;
+          out.push(under);
+          ideasIn.add(need);
+          added++;
+        }
+      }
+      out.push(item);
+    }
+    return out;
+  };
+
   // No cap on due cards per term (tried 2026-10-13): holding a due card back
   // a day lets it fade past its point, and cost a 20-minute student 3 to 5
   // points in the simulator (sim/FINDINGS.md). A card is asked when it is due.
@@ -851,7 +897,7 @@ export function buildSessionItems(
       const plan = splitSitting(course, progress ?? {}, now, minutes, undefined, undefined, due.reduce((n, i) => n + cardSeconds(i, pace), 0));
       // The most urgent first, as many as fit; then cards on one idea kept
       // apart, so one does not hand the next its answer (docs/proposals/item-order.md).
-      const review = plan.reviewMinutes > 0 ? spaced(apartByIdea(fitMinutes(due, plan.reviewMinutes, pace))) : [];
+      const review = plan.reviewMinutes > 0 ? withFoundations(spaced(apartByIdea(fitMinutes(due, plan.reviewMinutes, pace))), items) : [];
       const strong = strongIdeas(withRecall(items), progress);
       const learn: SessionItem[] = [];
       let learnSpent = 0;

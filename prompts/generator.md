@@ -44,9 +44,9 @@ and a `source_page`**. The excerpt is the passage it comes from, quoted word
 for word (a few words cut with `…` is fine; a paraphrase is only for a spoken
 transcript or handwriting, where there is no printed text to quote). The page
 says where that passage is, unit included: `"slide 12"`, `"slides 12–13"`,
-`"page 4"`. The student checks the card against that slide, and the app looks
-the quote up there, so a quote that is not on its slide marks the card as
-untrustworthy. Write each card from its passage, not from memory of it.
+`"page 4"`. The student checks the card against that slide, so a quote that
+is not on its slide is a card they cannot trust. Write each card from its
+passage, not from memory of it.
 That is why `source_page` and `source_excerpt` come first in every item:
 know the idea the card is for and its weight (Quality bar, part 2), quote
 the passage that states that idea, and only then write the card from the
@@ -843,11 +843,12 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "parts": [{ "id", "label" (a few words), "note"? (one sentence: what it is or does here),
              "term"? (the thing's name, the same in every figure that shows it) }],
   "links": [{ "from", "to", "label"? (a few words), "kind"? "leads" | "blocks",
-             "effect"? "raises" | "lowers" (when the first rises, the second does this) }],
+             "effect"? "raises" | "lowers" (when the first rises, the second does this),
+             "crosses"? true (the pathway crosses the midline here, as the slides say) }],
   "what_ifs"?: [{ "ask": "What if …?", "name"?, "breaks": [part ids, or link ids "from>to"],
                   "affects"?: [part ids that stop working], "then": what follows, as the slides say }] }
 { "kind": "cycle", "parts": [...in order around the cycle], "links"?: [labels for steps], "what_ifs"? }
-{ "kind": "compare",    // 2 to 4 things on the same rows
+{ "kind": "compare",    // 2 to 4 things on the same rows; up to 8 when they run in an order the axis names
   "columns": [{ "label" }], "rows": [{ "label", "values": [one per column], "why"? }],
   "axis"?: the row label the other rows are read against, or what the columns are in order of }
 { "kind": "curve",      // an area under a normal or t curve; the student drags the cut
@@ -1405,7 +1406,8 @@ measures this overlap across the whole course and reports the share.
 **What is graded.** Questions, flashcards, problems, and each definition as
 a typed term, which tests naming, never use: a definition is the whole card
 for a basic term, and every concept the student must *apply* also needs a
-question. Explanations, examples and diagrams are read, not scored.
+question. Explanations and examples are read, not scored; a figure is
+scored only through the questions asked on it (`on_figure`).
 
 **Across the whole file:**
 - Item `id`s must be unique across the whole course, not just within their

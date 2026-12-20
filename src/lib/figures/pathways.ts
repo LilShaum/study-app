@@ -2,6 +2,7 @@ import type { Course, GraphicItem } from '@/schema/course';
 import { normalizeDiagram, type DiagramLink, type DiagramPart, type FlowDiagram } from '@/schema/diagram';
 import { asDecisionTree } from '@/lib/lecture/diagram';
 import { lower } from './amounts';
+import { asDrawn } from './sides';
 import { canTrace, causesChain, starts, traceCut, traceQuestion } from './trace';
 import type { FigureMcq } from './questions';
 
@@ -99,7 +100,7 @@ function joinPathways(group: Pathway[]): FlowDiagram | null {
       if (from === to) continue;
       const key = `${from}>${to}`;
       const had = links.get(key);
-      links.set(key, { id: key, from, to, kind: 'leads', ...(had?.label || l.label ? { label: had?.label ?? l.label } : {}), via: [...new Set([...(had?.via ?? []), ...via])] });
+      links.set(key, { id: key, from, to, kind: 'leads', ...(had?.label || l.label ? { label: had?.label ?? l.label } : {}), ...(had?.crosses || l.crosses ? { crosses: true } : {}), via: [...new Set([...(had?.via ?? []), ...via])] });
     }
   }
   if (parts.size > MAX_PARTS) return null;
@@ -125,8 +126,11 @@ export function pathwayQuestions(course: Course): { sectionId: string; item: Fig
   const out: { sectionId: string; item: FigureMcq }[] = [];
   for (const group of groups(pathwaysOf(course))) {
     const diagram = joinPathways(group);
-    if (!diagram || !canTrace(diagram)) continue;
-    const t = traceCut(diagram)!;
+    if (!diagram) continue;
+    // Joined first, then drawn on both sides where a pathway crosses (lib/figures/sides).
+    const drawn = asDrawn(diagram);
+    if (!canTrace(drawn)) continue;
+    const t = traceCut(drawn)!;
     const last = group[group.length - 1];
     const title = listed(group.map((p, i) => (i ? lower(p.g.title) : p.g.title)));
     out.push({
@@ -135,7 +139,7 @@ export function pathwayQuestions(course: Course): { sectionId: string; item: Fig
         id: `${last.g.id}~pathways`.slice(0, 160),
         type: 'mcq',
         difficulty: 'hard',
-        question: traceQuestion(diagram, t.cut),
+        question: traceQuestion(drawn, t.cut),
         options: ['Right', 'Not right'],
         correct_index: 0,
         ...(last.g.tags ? { tags: last.g.tags } : {}),

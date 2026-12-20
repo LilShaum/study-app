@@ -109,6 +109,7 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/sessions/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
 - `InteractiveFigure.tsx`: A hand-built interactive figure (schema/diagram InteractiveDiagram), drawn by the figure gallery's engine into a box the engine owns.
 - `ItemRenderer.tsx`: Picks the right card for an item by its type.
+- `LoopTrace.tsx`: A loop's answer to a push, drawn over time (lib/figures/loop): the pushed part's line leaves where it was and comes back, runs away, or, with the loop cut, stays where the push left it.
 - `McqCard.tsx`: Shows a multiple choice question, shuffles the options, and marks the pick with its reasons.
 - `MechanismFigure.tsx`: A mechanism where it is read or browsed: stepped through with its arrows, and, where the figure is live, "Push the arrows yourself" to draw them.
 - `MechanismView.tsx`: A reaction mechanism as curved arrows (docs/proposals/figure-pipeline.md, decided 2026-12-05).
@@ -268,6 +269,7 @@ Everything handed to the AI and read back: the generator spec, the prompt builde
 
 The lecture check: what is wrong or weak in a lecture, the rubric, slide coverage.
 
+- `askedBeforeTaught.ts`: Questions that name a term the lecture only defines in a later section.
 - `contentChecks.ts`: Two questions about the cards themselves, shared by the session order (lib/sessions/learnSteps), the course check (lib/checks/courseHealth) and the session audit (lib/sessions/sessionAudit), so the three never disagree.
 - `courseHealth.ts`: Runs the checks on a lecture that need no source material and returns findings by severity.
 - `questionQuality.ts`: Checks on what the questions ASK, as opposed to whether the file is well formed.
@@ -406,6 +408,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `diagrams.md`: Diagrams, end to end: how, when and why they are made, and how they teach
 - `ecosystem.md`: The ways to study, as one system
 - `figure-foundation.md`: The foundation under interactive figures, reopened
+- `figure-gaps.md`: Closing the gap to the proofs of concept he liked (2026-12-20)
 - `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
 - `figure-scenes.md`: Figures that teach a hard idea, then test it

@@ -366,6 +366,8 @@ function fillableRows(d: CompareDiagram): number[] {
  * across three things or more; one row between two things is a coin toss.
  */
 export function canFill(d: CompareDiagram): boolean {
+  // An ordered table of five to eight things is read all together (amounts); its cells are too narrow on a phone to fill.
+  if (d.columns.length > 4) return false;
   const rows = fillableRows(d);
   return rows.length >= 2 || (rows.length === 1 && d.columns.length >= 3);
 }

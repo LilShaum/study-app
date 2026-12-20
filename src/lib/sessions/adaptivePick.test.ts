@@ -261,4 +261,53 @@ describe('the adaptive quiz by the lecture’s ideas (docs/proposals/item-order.
     expect(weak).toBeGreaterThan(strong * 2);
     expect(strong).toBeGreaterThan(0);
   });
+
+  describe('a miss brings back the ideas it builds on (2026-12-20)', () => {
+    // c builds on a and b; plenty of other cards so nothing comes back by chance.
+    const cands = () => [
+      ...Array.from({ length: 4 }, (_, i) => onIdea(`a${i}`, 'a')),
+      ...Array.from({ length: 4 }, (_, i) => onIdea(`b${i}`, 'b')),
+      ...Array.from({ length: 4 }, (_, i) => onIdea(`c${i}`, 'c', ['a', 'b'])),
+      ...Array.from({ length: 30 }, (_, i) => onIdea(`z${i}`, 'z')),
+    ];
+    const pick = (asked: Asked[]) => pickNext(cands(), asked, { now: NOW, rand: () => 0.99 });
+    const ans = (key: string, got = true, unsure = false): Asked => ({ key, got, unsure });
+
+    it('asks one question on each foundation before the miss comes back, then moves on', () => {
+      const asked: Asked[] = [ans('a0'), ...['z0', 'z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'z7', 'z8', 'z9', 'z10'].map((k) => ans(k)), ans('c0', false)];
+      const first = pick(asked)!;
+      expect(first.key.startsWith('a')).toBe(true);
+      // Another card on it, not the one just got right.
+      expect(first.key).not.toBe('a0');
+      asked.push(ans(first.key));
+      const second = pick(asked)!;
+      expect(second.key.startsWith('b')).toBe(true);
+      asked.push(ans(second.key));
+      // Both brought back: nothing more on them for this miss.
+      const third = pick(asked)!;
+      expect(third.key.startsWith('a') || third.key.startsWith('b')).toBe(false);
+      // And the miss still comes back on time.
+      for (let i = 0; i < MISS_GAP; i++) asked.push(ans(pick(asked)!.key));
+      expect(asked.slice(-MISS_GAP - 1).some((a) => a.key === 'c0')).toBe(true);
+    });
+
+    it('leaves a foundation got right, sure, just before the miss', () => {
+      const asked: Asked[] = [ans('z0'), ans('b1'), ans('z1'), ans('c0', false)];
+      const next = pick(asked)!;
+      expect(next.key.startsWith('a')).toBe(true);
+      asked.push(ans(next.key));
+      expect(pick(asked)!.key.startsWith('b')).toBe(false);
+    });
+
+    it('still brings it back when that right answer was unsure', () => {
+      const asked: Asked[] = [ans('z0'), ans('a1', true, true), ans('b1', true, true), ans('z1'), ans('c0', false)];
+      expect(['a', 'b']).toContain(pick(asked)!.key[0]);
+    });
+
+    it('brings nothing back after a right answer, or for an idea that builds on nothing', () => {
+      expect(pick([ans('z0'), ans('c0')])!.key[0]).not.toMatch(/[ab]/);
+      const missedFoundation = pickNext(cands(), [ans('z0'), ans('a1', false)], { now: NOW, rand: () => 0.99 })!;
+      expect(missedFoundation.key[0]).not.toMatch(/[ab]/);
+    });
+  });
 });
