@@ -1,52 +1,30 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+/**
+ * The first run: a sample tree the student grows, lets fade and wins back,
+ * then the daily time, their name, an account and the first lecture. The
+ * device checks, the sample lecture and the account step are in
+ * components/onboarding/.
+ */
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useOnboardingStore } from '@/store/onboarding';
 import { usePlanStore, DAILY_CHOICES } from '@/store/plan';
 import { useFallenStore } from '@/store/fallen';
 import { useProfileStore } from '@/store/profile';
-import { cloud, cloudError, syncNow } from '@/lib/data/cloud';
+import { cloudError } from '@/lib/data/cloud';
 import { pushBlock, turnOnReminders } from '@/lib/data/push';
 import { useRemindersStore } from '@/store/reminders';
 import { timeLabel } from '@/lib/scheduling/usualTime';
 
-/** Times offered for the daily reminder; any other is set on the student's page. */
-const REMIND_TIMES = ['08:00', '12:00', '18:00', '21:00'];
-import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import { CourseTree } from './CourseTree';
 import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 import { Icon, type IconName } from './Icon';
+import { detectPlatform, inFrame, isInstalled } from './onboarding/device';
+import { DAY, DEMO, DEMO_ID, studied } from './onboarding/demo';
+import { AccountStep, Words } from './onboarding/AccountStep';
 
-type Platform = 'ios' | 'android' | 'desktop';
-
-/**
- * iPadOS reports a desktop user agent, so touch points are the only reliable
- * tell. Getting this wrong shows "look for the install icon in the address
- * bar" to someone holding an iPad, where there isn't one.
- */
-function detectPlatform(): Platform {
-  const ua = navigator.userAgent;
-  if (/iphone|ipod/i.test(ua)) return 'ios';
-  if (/ipad/i.test(ua)) return 'ios';
-  if (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'ios';
-  if (/android/i.test(ua)) return 'android';
-  return 'desktop';
-}
-
-function isInstalled(): boolean {
-  const nav = navigator as Navigator & { standalone?: boolean };
-  // navigator.standalone is the only signal Safari gives for a Home Screen app.
-  return window.matchMedia?.('(display-mode: standalone)').matches === true || nav.standalone === true;
-}
-
-/** True inside an iframe, where "open Safari's Share menu" names the wrong app. */
-function inFrame(): boolean {
-  try {
-    return window.self !== window.top;
-  } catch {
-    return true;
-  }
-}
+/** Times offered for the daily reminder; any other is set on the student's page. */
+const REMIND_TIMES = ['08:00', '12:00', '18:00', '21:00'];
 
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
@@ -66,40 +44,6 @@ function Glyph({ name }: { name: IconName }) {
   );
 }
 
-
-/**
- * The tree the first run grows: any lecture, never saved. Its sections have
- * no names and there are no questions: the first run explains what the
- * tree's parts mean in general, not through a made-up topic (the owner,
- * 2026-11-11, 2026-11-25 and 2026-11-26: "a more general explanation of the
- * tree and what its parts represent"; docs/proposals/first-run-general.md).
- * Six sections and this id draw the most balanced tree of the ones tried;
- * the shape comes from the id and the sections' sizes.
- */
-const DEMO_ID = 'arborous:first-run:4';
-const DEMO: Course = {
-  schema_version: '1.0',
-  metadata: { title: 'A lecture' },
-  sections: Array.from({ length: 6 }, (_, s) => ({
-    id: `s${s + 1}`,
-    title: '',
-    items: Array.from({ length: 6 + ((s * 3) % 4) }, (_, i) => ({
-      id: `s${s + 1}-q${i + 1}`,
-      type: 'mcq',
-      question: '',
-      options: ['', '', '', ''],
-      answer: 0,
-    })),
-  })),
-} as unknown as Course;
-
-const DAY = 86_400_000;
-
-/** A section studied: every item answered right, last seen `ago` ms before now. */
-function studied(sectionId: string, at: number): Record<string, ItemResult> {
-  const section = DEMO.sections.find((s) => s.id === sectionId)!;
-  return Object.fromEntries(section.items.map((it) => [it.id, { got: 3, missed: 0, lastSeen: at } as ItemResult]));
-}
 
 type Page = 'title' | 'install' | 'tree' | 'fade' | 'time' | 'name' | 'account' | 'remind' | 'start';
 
@@ -683,98 +627,5 @@ function FirstRun() {
       )}
       </div>
     </div>
-  );
-}
-
-/** A page's words: the one thing to see, and the one thing to do. */
-function Words({ lead, line, big = false }: { lead: string; line?: string; big?: boolean }) {
-  return (
-    <div>
-      <h1 className={`font-display font-semibold text-text ${big ? 'text-display' : 'text-title'}`}>{lead}</h1>
-      {line && <p className="mt-2 max-w-prose text-body text-text-2">{line}</p>}
-    </div>
-  );
-}
-
-/**
- * An account in the first run: email and password, made or signed in to
- * here, so the lectures to come are kept and synced from the start (the
- * owner, 2026-11-25). Not now carries on; so does an account that needs its
- * email confirmed first.
- */
-function AccountStep({ signingIn, onDone, onSkip }: { signingIn: boolean; onDone: () => void; onSkip: () => void }) {
-  const [have, setHave] = useState(signingIn);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const sb = await cloud();
-      const { data, error: authError } = have
-        ? await sb.auth.signInWithPassword({ email, password })
-        : await sb.auth.signUp({ email, password });
-      if (authError) throw authError;
-      if (!data.session) {
-        setError('Check your email to confirm the account, then sign in from Settings.');
-        return;
-      }
-      await syncNow().catch(() => undefined);
-      onDone();
-    } catch (err) {
-      setError(cloudError(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-4">
-      <Words
-        lead={have ? 'Welcome back.' : 'Keep your progress on every device.'}
-        line={
-          have
-            ? 'Sign in and your lectures and progress come back.'
-            : 'An account syncs your lectures and progress, and keeps them safe if you lose this device.'
-        }
-      />
-      <input
-        type="email"
-        autoComplete="email"
-        required
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="Email"
-        aria-label="Email"
-        className="field w-full"
-      />
-      <input
-        type="password"
-        autoComplete={have ? 'current-password' : 'new-password'}
-        required
-        minLength={6}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder={have ? 'Password' : 'A password, 6 characters or more'}
-        aria-label="Password"
-        className="field w-full"
-      />
-      {error && <p className="text-small text-error">{error}</p>}
-      <div className="mt-2 flex flex-col items-center gap-3 wide:items-start">
-        <button type="submit" disabled={busy} className="press press-ink tap-safe">
-          {have ? 'Sign in' : 'Make my account'}
-        </button>
-        <button type="button" onClick={() => setHave((h) => !h)} className="tap-safe text-small text-text-3 hover:text-text">
-          {have ? 'I need an account' : 'I already have an account'}
-        </button>
-        <button type="button" onClick={onSkip} className="tap-safe text-small text-text-3 hover:text-text">
-          Not now
-        </button>
-      </div>
-    </form>
   );
 }

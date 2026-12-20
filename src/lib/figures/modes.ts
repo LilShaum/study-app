@@ -1,4 +1,5 @@
-import type { FlowDiagram, ProcessDiagram } from '@/schema/diagram';
+import type { CompareDiagram, FlowDiagram, ProcessDiagram } from '@/schema/diagram';
+import { amountRows } from './amounts';
 import { niceScale } from './processLayout';
 import { cycleOf, turns } from './reading';
 
@@ -14,8 +15,10 @@ import { cycleOf, turns } from './reading';
  * - **Sketch it first** (graphs over time): the line hidden, the student
  *   sets it, the real one drawn over. A study's results are predicted in
  *   words instead (lib/figures/questions).
- * - **Fill in the table** (comparisons): the rows where the things differ
- *   emptied, their values set out below, put back in their cells.
+ * - **Fill in the table** (comparisons): the rows the slides stress (those
+ *   with a `why`) emptied and filled back in, by dragging their values in
+ *   on first meeting and by typing short ones after
+ *   (docs/proposals/fill-tables.md).
  */
 
 /* ------------------------------------------------------------------ */
@@ -327,4 +330,95 @@ export function markSketch(plan: SketchPlan, guess: number[]): boolean[] {
 export function sketchStart(plan: SketchPlan): number[] {
   if (plan.shape === 'line') return plan.points.map(() => plan.points[0].truth);
   return plan.points.map(() => plan.lo + (plan.hi - plan.lo) * 0.5);
+}
+
+/* ------------------------------------------------------------------ */
+/* Fill in the table                                                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * At most this many cells emptied, and this many rows: past that it is a
+ * sorting chore on a phone, not a test of what sets the things apart.
+ */
+const MAX_FILL_CELLS = 8;
+const MAX_FILL_ROWS = 3;
+
+const norm = (v: string) => v.trim().toLowerCase();
+
+/**
+ * The rows worth filling: the ones the slides stress (the generator gave
+ * them a `why`), where every cell is filled and the things differ. A table
+ * on a slide is most often a summary to read, and filling every row back in
+ * is memorising a grid (the owner, 2026-12-12), so a row with no `why` is
+ * never emptied. A row of amounts among three things or more is left to the
+ * order question, which asks what those numbers mean.
+ */
+function fillableRows(d: CompareDiagram): number[] {
+  const amounts = d.columns.length >= 3 ? new Set(amountRows(d).map((a) => a.row)) : new Set<number>();
+  return d.rows.flatMap((r, i) =>
+    r.why && r.values.every((v) => v.trim()) && new Set(r.values.map(norm)).size > 1 && !amounts.has(i) ? [i] : [],
+  );
+}
+
+/**
+ * Whether filling tests something a single question could not: which thing
+ * has which value, across the rows that set them apart. Two such rows, or one
+ * across three things or more; one row between two things is a coin toss.
+ */
+export function canFill(d: CompareDiagram): boolean {
+  // An ordered table of five to eight things is read all together (amounts); its cells are too narrow on a phone to fill.
+  if (d.columns.length > 4) return false;
+  const rows = fillableRows(d);
+  return rows.length >= 2 || (rows.length === 1 && d.columns.length >= 3);
+}
+
+/**
+ * Which rows are emptied, whole: a row with only some cells gone is solved by
+ * the ones left. Where most of the things differ goes first, since that is
+ * the contrast the table is for; then back in the table's order.
+ */
+export function fillRows(d: CompareDiagram): number[] {
+  const n = d.columns.length;
+  const room = Math.max(1, Math.min(MAX_FILL_ROWS, Math.floor(MAX_FILL_CELLS / n)));
+  const spread = (i: number) => new Set(d.rows[i].values.map(norm)).size;
+  return [...fillableRows(d)].sort((a, b) => spread(b) - spread(a) || a - b).slice(0, room).sort((a, b) => a - b);
+}
+
+/** A cell's id: its row and column. */
+export const cellId = (row: number, col: number) => `${row}:${col}`;
+
+/** The cells to fill, in reading order: row by row, left to right. */
+export function fillCells(d: CompareDiagram, rows: number[]): string[] {
+  return rows.flatMap((r) => d.columns.map((_, c) => cellId(r, c)));
+}
+
+/** A cell's value, by its id. */
+export function cellValue(d: CompareDiagram, id: string): string {
+  const [r, c] = id.split(':').map(Number);
+  return d.rows[r]?.values[c] ?? '';
+}
+
+/**
+ * Whether the cells can be typed rather than placed: each a word or two, the
+ * way a term is typed on a written card. A sentence is placed from the ones
+ * given, since nobody types a sentence back word for word.
+ */
+export function typeable(d: CompareDiagram, cells: string[]): boolean {
+  return cells.every((c) => {
+    const v = cellValue(d, c).trim();
+    return v.length <= 28 && v.split(/\s+/).length <= 3;
+  });
+}
+
+/**
+ * Per cell, whether the value put there belongs there. Two cells that hold
+ * the same words take either (merge sort and quick sort are both n log n).
+ */
+export function markFill(d: CompareDiagram, cells: string[], placed: Record<string, string>): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  for (const cell of cells) {
+    const got = placed[cell];
+    out[cell] = !!got && norm(cellValue(d, got)) === norm(cellValue(d, cell));
+  }
+  return out;
 }

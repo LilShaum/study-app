@@ -118,6 +118,18 @@ Add questions prompts; Fix carries the quality bar only, even-out has its
 own short rules, and Add explanations carries the explain and narration
 rules.
 
+**The plan is in the file** (2026-12-17, docs/proposals/prompt-ideas.md):
+the AI writes each section's ideas first (`ideas`: a short id, a title in
+the slides' terms, a weight of key, supporting, background or scene, the
+slides, and the earlier ideas it builds on), then every card from it, each
+naming its `idea` (the latest idea it relies on) and filed in that idea's
+section. A hard question is built from two passages on two slides, both
+quoted and named. The lecture check holds the cards to the plan (below),
+and the Fix, Add questions, Add material and Add explanations prompts
+list the plan so new cards join it. A file without a plan works as before.
+The prompt carries the figure, select-all and problem rules only when that
+kind is ticked.
+
 **Which class** (2026-11-25): from the library, step 1 first asks which
 class it is for (the classes in the library, Another to type a code, or
 nothing picked); the pick is stamped on the lecture whatever the AI wrote,
@@ -321,9 +333,28 @@ asked of two things to compare, pass: the owner wants integrated
 questions, 2026-12-14), questions to write out that are lists (names,
 labels or questions, nothing explaining why or how: `written-list`) or crowd a section past two (`written-many`), which
 Fix turns into multiple choice, terms never defined, sections that only test recall, figures the AI could not read,
-and sections with far fewer or far more items for their slides than the
-rest of the lecture (`lib/checks/sectionDensity.ts`). Fix turns the findings into
+sections with far fewer or far more items for their slides than the
+rest of the lecture (`lib/checks/sectionDensity.ts`), and questions that name a term
+the lecture only defines in a later section, so Learn asks them before the term is
+read (`asked-before-taught`, `lib/checks/askedBeforeTaught.ts`, 2026-12-20: the owner's
+Respiration example; minor, since only whoever made the file can move them; the same
+rule in `scripts/audit-course.mjs`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
+
+Against the lecture's own plan (`lib/checks/ideaPlan.ts`, a file with
+`ideas` only): a key idea asked by fewer than three cards or one kind
+(`thin-key-ideas`, Fix writes the missing sides), a hard question that cites
+one slide (`hard-one-place`, Fix rebuilds the join or marks it medium), a
+card filed before its idea is taught (`asks-ahead`), an idea built on a
+later one (`plan-order`), cards naming no idea (`unplanned-cards`), a
+scene-setting idea with questions (`scene-asked`), and more key ideas than
+about one for every two slides (`too-many-key`). On any file: a card that
+names a term only a later section defines (`asks-ahead`, a term named by
+over 15% of cards being the lecture's subject). From the owner's standing
+corrections (`lib/checks/slideWording.ts`, first only in
+`scripts/audit-course.mjs`): "page N" in a lecture made from slides,
+"the left/right graph", and a written card pointing at a figure "above";
+Fix repairs each.
 
 Every slide accounted for (`lib/checks/sourceCoverage.ts`, docs/proposals/trust.md):
 the file says how many slides there are (`metadata.source_pages`) and which
@@ -342,7 +373,9 @@ about is reported with the slides' findings (`untested-figures`), unless
 the app asks on it itself or a question is set on it (`on_figure`). The app
 asks a few questions on a figure itself (lib/figures/questions: a
 what-if's consequence, a model's prediction, which phase a moment is in; never a
-comparison table's cell, which is memorising a grid, owner 2026-12-12), shown on the figure in Learn's
+comparison table's cell, which is memorising a grid, owner 2026-12-12; a table is filled in only on
+the rows the generator gave a `why`, the ones the slides stress: placed in Learn, short ones written
+elsewhere, each row's `why` shown after, docs/proposals/fill-tables.md), shown on the figure in Learn's
 Apply, Review, Practice and the test like any multiple choice, the figure
 still before the answer and alive in the asked case after; those do not
 stand in for the lecture's own questions on it. A mechanism is drawn
@@ -360,6 +393,14 @@ way each goes (lib/figures/chains), never a chain the lecture did not list.
 A pathway is asked as a lesion (Cut and send, lib/figures/trace): with
 two or more starts, which still get through a cut part; with one start
 that branches, which ends are still reached; never on a chain of causes.
+A pathway whose link says it `crosses` the midline, as the slide does, is
+drawn on both sides, left and right with a midline between (lib/figures/
+sides, 2026-12-20, from his favourite proof of concept, the spinal lesion):
+each start follows its own side until it crosses, so a cut on one side
+loses what has not yet crossed from this side and what has already crossed
+from the other, and Brown-Séquard comes out with nobody writing it down.
+An arrow can be cut as well as a part (a tract or nerve drawn as a link,
+the arcuate fasciculus), named by its label in the result.
 Steps in order (a cycle or a straight chain of four or more, one way
 through, nothing signed) are asked as a block (Where does it get stuck?,
 lib/figures/stall): the app picks the one cause near the middle whose label
@@ -382,6 +423,28 @@ change over: the student says which way two or three parts two steps or
 more out go (and, for a loop, whether the change comes back to push the
 part back or further), then sees it spread; right only if all were. That
 what-if is not asked again in words, and the practice test leaves it out.
+Exploring, a push on a part that sits on a loop also plays out over time
+(lib/figures/loop, LoopTrace; `docs/proposals/figure-gaps.md` §2): a line of
+the pushed part leaves where it was and comes back (negative feedback) or
+climbs off the chart (positive), from the signs alone, captioned "which way
+it goes, not how far or how fast". The loop's arrows then turn blue: tapping
+one cuts it, the push plays again without it, the line stays where the push
+left it against the faint line with the loop whole, and the words say what
+the loop was doing ("So the loop was what pulled it back"). Mend the loop
+puts it back. The parts reached are listed in the order the change reaches
+them, and a turn shared by several in a row is said once.
+A comparison table whose things run in an order the table names (its
+`axis`: the vessels from the heart, the planets from the Sun) keeps up to
+eight things, not four, and where it has two rows of amounts or more besides
+the axis it has an **All together** view (lib/figures/amounts `together`,
+AmountViews TogetherView; `docs/proposals/figure-gaps.md` §3): the things
+down the side in order, one column of bars per amount on its own scale (a
+ten-times scale where it spans a hundredfold, said under it), so reading
+down shows how each changes and reading across shows one thing whole;
+tapping a name reads every row of the table for it. Only the table's own
+numbers are drawn. A list of five or more opens on it; the table is one tap
+away, listed rather than squeezed side by side, and the pattern's names sit
+slanted under the axis once there are more than five.
 Where things travel between places (a scene, lib/figures/scene, planned in
 `docs/proposals/figure-scenes.md`; owner chose it 2026-12-17 for movement,
 with boxes kept for chains of cause and cycles), places sit on a grid of at
@@ -436,8 +499,16 @@ slides, decides.
 **Goal.** The one thing to press each day: the best use of the time the
 student has.
 
-**How it works.** Reviews what is starting to fade (most urgent first),
-then carries on with new material, within the day's minutes (default 30,
+**How it works.** Reviews what is starting to fade (most urgent first;
+in a lecture with a plan of ideas, due cards on one idea kept 3 apart so one
+does not hand the next its answer, and a due card got wrong last time has
+one studied card on each idea it builds on just before it, at most 4 a
+sitting, 2026-12-20), then carries on with new material in
+the order Learn teaches it (a lecture's plan of ideas where it has one; a
+held-back card on an idea got right every time, twice or more, waits for
+Learn or the quiz unless it is a written answer or a problem: the owner,
+2026-12-14, strong on a topic, its unseen cards that add nothing new need
+not rush in; docs/proposals/item-order.md), within the day's minutes (default 30,
 re-asks of misses and measured card times included). In the last 4 days
 before an exam with unseen material, review takes at most 40% of the time.
 In the last 3 days, a day of 30 minutes or more is split into 3 sittings
@@ -455,6 +526,16 @@ in all, the first struck hardest. A class whose exams are all behind it
 suggests nothing; on an exam's own day it still counts.
 It replaced one Start over every lecture and a row per lecture with a
 share of the daily time, which shrank as the library grew.
+Since option D (2026-12-17, grading report reworks 1 and 3): on a phone
+the home page opens on the day's time, set large with "change" under it,
+one Start into the first suggestion, the others as quiet links after
+"Then", and "Stop whenever. What's left waits for tomorrow." Under it, one
+row per exam coming, saying in plain words what the daily time reaches
+("At 60 min a day you get through 7 of Midterm 1 Review's 10 parts. The
+other 4 lectures won't fit."). Upload, New lecture and Find move to the
+foot; the search shows when Find is tapped. On a computer the same day and
+exams sit on the left page. The "to review" counts on the library are the
+sitting's, the number the class page shows.
 
 In a Today or Learn sitting the header counts within the part you are
 in, "Review · 2 of 5" then "Section 1 · 3 of 9" (`lib/sessions/partCount`), which
@@ -656,7 +737,10 @@ owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere
 in scope in the order Learn teaches (`withTeachingOrder`), an idea's
 apply-it questions held until something on that idea was asked, and a card
-held until the ideas it builds on were met where the lecture has a plan; an
+held until the ideas it builds on were met where the lecture has a plan
+(and after a miss on such an idea, one question on each of up to two ideas
+it builds on comes in the gap before the miss is re-asked, unless that idea
+was got right, sure, in the 10 answers before; 2026-12-20); an
 idea got right every time (twice or more) draws new cards less (x0.4), one
 with a miss more (x1.5) (the owner, 2026-12-14: strong on a topic, its
 unseen cards need not rush in); an idea is the lecture's own, or Learn's
@@ -677,11 +761,13 @@ file) is one card, and an answer counts for both
 asked again straight away; an unsure card comes back once, not each time it
 is answered unsure; a parked card is not drawn again when new cards run out.
 No "Try the missed again" at the end (the quiz brings misses back itself),
-and the quiz never saves a bookmark over the lecture's Learn one. A reload
-starts a new sitting: every answer is already saved, only the sitting's
-plan is lost.
-
-**Not yet.** A term linked across lectures can be asked once in each.
+and the quiz never saves a bookmark over the lecture's Learn one. A term
+defined the same way in two chosen lectures is one card too. A reload, or
+opening the same quiz again within 2 hours before Stop here, carries the
+sitting on: what was asked, the tally, the misses still to come back and
+the start the end compares with (`store/adaptiveSitting`; the owner's
+leftover of 2026-12-15). On the setup, and on Practice's, each kind has an
+"only" beside it that ticks it alone in one tap.
 
 ### Practice
 
@@ -696,8 +782,17 @@ sentence; the owner, 2026-11-03: "having it hidden is bad").
 - **Ready-made** sittings on top, one tap each, with their counts: To
   review (weakest first), Mistakes, Flashcards (Anki's way: every flashcard
   already met that is due or a mistake, weakest first, then up to ten new
-  in the lecture's order; `PracticeChoice.newCap`), and Problems when
-  there are any.
+  in the lecture's order; `PracticeChoice.newCap`), Problems when
+  there are any, and Key ideas when the lecture's plan has them.
+- **Key ideas** (the owner, 2026-12-07: a deck of the key items, "front =
+  item, back = all its key traits together", made "regardless of ticks"):
+  one card for each idea the lecture is about, from the `recap` the
+  generator writes for each key idea in the plan (`lib/lecture/keyIdeas`).
+  The front is what the course calls it; the student recalls what makes it
+  up, writing or in their head, then ticks each point they had, as a written
+  answer is marked. Its own kind under Choose it yourself, in Flashcards
+  mode and in Review once met; never in Learn, which teaches the pieces
+  first, and none in a lecture made before the plan.
 - **Choose it yourself**: ticks for the kinds (multiple choice, flashcards,
   written answers, terms, problems; written answers apart from flashcards
   and unticked by default), ticks for which cards (to review, mistakes,
@@ -954,6 +1049,24 @@ stored on the lectures, so they sync, back up and share with them. Each
 lecture follows the nearest upcoming exam that covers it, and the next one
 after that has passed.
 
+**An exam's page** (`/class/:code/exam/:id`, `lib/scheduling/examPlan`,
+2026-12-17): one sentence first that answers "is my time enough" (what
+share of the exam the daily time covers, and what all of it takes a day:
+every section met once, plus the reviews the app's own memory rules will
+ask for before the day, rounded and said as "about"), a Start into today's
+sitting for the class (the class page's own), the daily time to change, each lecture
+with how much is studied and whether the time reaches it, a dashed line
+where it runs out, and the practice test for that exam. What the time
+reaches is what is studied first (kept up), then the rest in class order:
+a part learned and reviewed beat the whole seen once in the simulator.
+With one daily time shared between exams, each day to the exam is shared
+afresh, so a final behind a midterm gets more once the midterm is sat.
+
+**Working means.** The figure lands within about a fifth of what the
+simulated student needed (checked on one real lecture, 2026-12-17; more
+to do); a student can tell in one look what won't fit and change their
+time from the same page.
+
 ### Arranging the library
 
 **Goal.** The library and every class are in the student's order, with the
@@ -1041,7 +1154,11 @@ lecture, not the app's questions.
   sweeping over a branch only names it; it drops nothing. A leaf falls
   once (`store/fallen`). In a sitting the tree grows a leaf only when its
   measure counts a part learned, and never drops one on a miss
-  (`CourseTree` growOnly; the owner, 2026-11-24). On the lecture page it is large, with a line of words
+  (`CourseTree` growOnly; the owner, 2026-11-24). A branch fills a leaf at
+  a time, not a clump: past its first clump each right answer that adds to
+  what is learned grows a few leaves (a 20-card section, five to seven)
+  rather than a dozen every other answer (2026-12-20; the owner, 2026-12-06,
+  "would make the app feel more alive"). On the lecture page it is large, with a line of words
   that agrees with it ("11 sections · 6 fading · 4 not started", read from
   the same `sectionMemory`). Of three versions the owner chose the drawing
   alone, as large as the first screen holds it (2026-11-06; design audit
@@ -1284,7 +1401,8 @@ phone column across it.
 ## Data
 
 - **Backup** (Help → Back up everything) saves everything, including the
-  study log; restore refuses a newer app's format. Without sync, the
+  study log and the full answer log (a restore adds its answers to the
+  device's, never takes any away); restore refuses a newer app's format. Without sync, the
   library says when work has never been backed up, or not for a week with
   new answers since (`lib/data/keepSafe.ts`; Not now quiets it for 3 days), and
   a restore counts as a backup.
@@ -1468,7 +1586,12 @@ project files (work-with-you-2026-12-20/goals-check.md).
   found it hidden under More). The same diagram is interactive in Learn, the section page
   and here, a grid tile on a computer included: a still tile read as a picture and was never opened (the owner, 2026-11-30: "none of the diagrams … were interactable"). A diagram the app
   cannot draw falls back to the svg or `where`, and the lecture check
-  reports it (`diagram-undrawable`) for Fix. A figure marked to know that
+  reports it (`diagram-undrawable`) for Fix. A drawing the lecture made
+  itself (`svg`) is never shrunk past reading: where fitting it to the
+  screen would make its words smaller than body-text size, it is drawn at
+  that size, opens on its topmost words, and scrolls sideways, with a line
+  that says so (2026-12-20, a check of every lecture's figures found 6px
+  words on a phone). A figure marked to know that
   no question uses (the app asks nothing on a straight chain by itself) is
   reported too (`figure-unasked`), so it is not only ever seen.
 - **Help**: the answer to what a student wonders while studying, short,

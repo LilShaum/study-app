@@ -48,9 +48,16 @@ It checks the contract and his standing rules: page numbers and "left/right
 graph" in student text, written answers that point at a figure "above" (the app
 shows none there), plain stand-ins for course terms the slide doesn't use,
 two-part stems (judge each: a recall pair is a flaw, an integrated cause-and-
-effect or comparison is wanted), and the right answer being the longest option.
+effect or comparison is wanted), the right answer being the longest option, and
+a question that names a term defined only in a later section (Learn would ask
+it before the term is read: move it, or the definition, then re-run).
 Then import the file through the app's own parser (`src/schema/parseCourse.ts`)
 and get item counts, figure counts and minutes from the result, not from a list.
+Read the app's lecture check on it too (`analyseCourseHealth`): for a file with
+a plan (`ideas`) it holds the cards to the plan (key ideas asked too little,
+"hard" questions from one slide, cards asking ahead of where their idea or
+term is taught), and on any file it flags page numbers, left/right and a
+figure "above". A finding there is what he will see on import.
 
 Also remember what the app adds by itself: every figure drawn from a
 `diagram` and not marked `purpose: "picture"` (no `purpose` counts too) gets

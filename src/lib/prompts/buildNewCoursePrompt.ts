@@ -27,7 +27,7 @@ four-pass reading procedure and the coverage obligations — and hand back the
 
 ════════ YOUR INSTRUCTIONS ════════
 
-${generatorSpec(studies)}
+${generatorSpec(studies, kinds)}
 
 ${makeOnlyBlock(kinds)}${moreContextBlock(moreContext)}${teacherNotesBlock(notes)}${previousLectureBlock(previous)}════════ MY SOURCE MATERIAL ════════
 

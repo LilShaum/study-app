@@ -49,6 +49,8 @@ const LinkSchema = z.looseObject({
   kind: z.enum(['leads', 'blocks']).optional().catch(undefined),
   /** Which way the second part moves when the first one rises, as the slides state it. */
   effect: z.enum(['raises', 'lowers']).optional().catch(undefined),
+  /** The pathway crosses the midline on this link, as the slides say: the app draws it on both sides (lib/figures/sides). */
+  crosses: z.boolean().optional().catch(undefined),
 });
 
 const WhatIfSchema = z.looseObject({
@@ -65,7 +67,11 @@ const WhatIfSchema = z.looseObject({
 });
 
 const ColumnSchema = z.looseObject({ id: idText.optional().catch(undefined), label: text(60) });
-const RowSchema = z.looseObject({ label: text(60), values: z.array(z.preprocess((v) => (v == null ? '' : String(v)), z.string().max(240))).catch([]) });
+const RowSchema = z.looseObject({
+  label: text(60),
+  values: z.array(z.preprocess((v) => (v == null ? '' : String(v)), z.string().max(240))).catch([]),
+  why: z.string().optional().catch(undefined),
+});
 
 const lenientArray = <T extends z.ZodType>(schema: T, max: number) =>
   z.preprocess(
@@ -78,11 +84,19 @@ const RawDiagramSchema = z.looseObject({
   parts: lenientArray(PartSchema, 16).optional(),
   links: lenientArray(LinkSchema, 30).optional(),
   what_ifs: lenientArray(WhatIfSchema, 6).optional(),
-  columns: lenientArray(ColumnSchema, 4).optional(),
+  // Two to four things; up to eight when they run in an order the table names (its axis), like the vessels from the heart.
+  columns: lenientArray(ColumnSchema, 8).optional(),
   rows: lenientArray(RowSchema, 12).optional(),
 });
 
-export type DiagramPart = { id: string; label: string; note?: string; term?: string };
+export type DiagramPart = {
+  id: string;
+  label: string;
+  note?: string;
+  term?: string;
+  /** Never in a file: the side of the body the app drew this copy of the part on (lib/figures/sides). */
+  side?: 'left' | 'right';
+};
 export type DiagramLink = {
   id: string;
   from: string;
@@ -90,6 +104,8 @@ export type DiagramLink = {
   label?: string;
   kind: 'leads' | 'blocks';
   effect?: 'raises' | 'lowers';
+  /** The pathway crosses the midline here (lib/figures/sides). */
+  crosses?: boolean;
   /**
    * Never in a file: set by the app when it joins pathways that share parts
    * (lib/figures/pathways). The starts whose signal this link carries, so two
@@ -103,7 +119,13 @@ export type FlowDiagram = { kind: 'flow' | 'cycle'; parts: DiagramPart[]; links:
 export type CompareDiagram = {
   kind: 'compare';
   columns: { id: string; label: string }[];
-  rows: { label: string; values: string[] }[];
+  /**
+   * `why`, on the rows the slides stress only: why the things differ on that
+   * row, the link a teacher would draw (docs/proposals/fill-tables.md). Those
+   * rows, and only those, are the ones the student fills back in
+   * (lib/figures/modes); a row without one is read, never asked.
+   */
+  rows: { label: string; values: string[]; why?: string }[];
   /**
    * What the other rows are read against (docs/proposals/figure-foundation.md): a row's label
    * ("Diameter"), or what the columns are already in order of, least first ("Distance from the Sun").
@@ -198,13 +220,16 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
   const d = parsed.data;
 
   if (d.kind === 'compare') {
-    const columns = (d.columns ?? []).map((c, i) => ({ id: c.id ?? `c${i}`, label: c.label }));
+    const axis = typeof d.axis === 'string' && d.axis.trim() ? d.axis.trim().slice(0, 80) : undefined;
+    const columns = (d.columns ?? []).slice(0, axis ? 8 : 4).map((c, i) => ({ id: c.id ?? `c${i}`, label: c.label }));
     if (columns.length < 2) return undefined;
     const rows = (d.rows ?? [])
-      .map((r) => ({ label: r.label, values: columns.map((_, i) => (r.values[i] ?? '').trim()) }))
+      .map((r) => {
+        const why = typeof r.why === 'string' ? r.why.trim().slice(0, 300) : '';
+        return { label: r.label, values: columns.map((_, i) => (r.values[i] ?? '').trim()), ...(why ? { why } : {}) };
+      })
       .filter((r) => r.values.some(Boolean));
     if (rows.length === 0) return undefined;
-    const axis = typeof d.axis === 'string' && d.axis.trim() ? d.axis.trim().slice(0, 80) : undefined;
     return { kind: 'compare', columns, rows, ...(axis ? { axis } : {}) };
   }
 
@@ -235,7 +260,7 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
       const id = l.id ?? `${l.from}>${l.to}`;
       if (linkIds.has(id)) continue;
       linkIds.add(id);
-      links.push({ id, from: l.from, to: l.to, ...(l.label ? { label: l.label } : {}), kind: l.kind ?? 'leads', ...(l.effect ? { effect: l.effect } : {}) });
+      links.push({ id, from: l.from, to: l.to, ...(l.label ? { label: l.label } : {}), kind: l.kind ?? 'leads', ...(l.effect ? { effect: l.effect } : {}), ...(l.crosses === true ? { crosses: true } : {}) });
     }
   }
 

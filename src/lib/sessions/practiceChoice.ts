@@ -3,6 +3,7 @@ import type { ItemResult } from '@/store/progress';
 import type { AnyItem } from './buildSessionItems';
 import { answerPoints, isWrittenExample } from '../grading/answerPoints';
 import { figureQuestions, isFigureTask } from '../figures/questions';
+import { isKeyIdeaCard, keyIdeaCards } from '../lecture/keyIdeas';
 
 /**
  * A Practice sitting, as the student builds it (docs/proposals/practice.md):
@@ -12,7 +13,7 @@ import { figureQuestions, isFigureTask } from '../figures/questions';
  * multiple different things can be selected", the owner, 2026-11-03); the
  * order is one of three ways of ordering that set.
  */
-export type PracticeKind = 'questions' | 'figures' | 'flashcards' | 'written' | 'terms' | 'problems';
+export type PracticeKind = 'questions' | 'figures' | 'flashcards' | 'written' | 'terms' | 'problems' | 'key-ideas';
 export type Which = 'due' | 'missed' | 'new' | 'strong';
 export type Order = 'mixed' | 'inorder' | 'weakest';
 
@@ -23,6 +24,7 @@ export const PRACTICE_KINDS: { value: PracticeKind; label: string }[] = [
   { value: 'written', label: 'Written answers' },
   { value: 'terms', label: 'Terms' },
   { value: 'problems', label: 'Problems' },
+  { value: 'key-ideas', label: 'Key ideas' },
 ];
 
 export const WHICH: { value: Which; label: string }[] = [
@@ -70,6 +72,7 @@ export function kindOfItem(item: AnyItem): PracticeKind | null {
     case 'multi':
       return 'questions';
     case 'flashcard':
+      if (isKeyIdeaCard(item)) return 'key-ideas';
       return answerPoints(item) ? 'written' : 'flashcards';
     case 'recall':
     case 'definition':
@@ -144,7 +147,7 @@ export function kindsIn(courses: Course[]): PracticeKind[] {
   const have = new Set<PracticeKind>();
   for (const c of courses)
     for (const s of c.sections)
-      for (const i of s.items.flatMap((x) => (x.type === 'graphic' ? figureQuestions(x) : [x]))) {
+      for (const i of [...s.items.flatMap((x) => (x.type === 'graphic' ? figureQuestions(x) : [x])), ...keyIdeaCards(s)]) {
         if (i.set_aside) continue;
         const k = isWrittenExample(i) ? 'written' : kindOfItem(i);
         if (k) have.add(k);

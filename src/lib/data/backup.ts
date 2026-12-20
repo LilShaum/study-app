@@ -10,6 +10,10 @@
  * keys rather than store fields means a store added later is backed up
  * without anyone remembering to add it here, and restoring is exact: the
  * stores read the same strings they wrote.
+ *
+ * The answer log is not in localStorage (lib/data/answerLog), so the file
+ * carries it beside the keys, and a restore adds its answers to this
+ * device's log: an answer is never taken away.
  */
 
 import { useCoursesStore } from '@/store/courses';
@@ -23,6 +27,7 @@ import { useFallenStore } from '@/store/fallen';
 import { pack, unpack, writePackedCourses } from './packedStorage';
 import { countAnswers, writeBackedUp } from './keepSafe';
 import { hasSavedSignIn } from './cloud';
+import { allAnswers, keepAnswers, type LoggedAnswer } from './answerLog';
 import { toast, useToastStore } from '@/store/toast';
 
 const PREFIX = 'arborous:';
@@ -76,6 +81,8 @@ export interface Backup {
   version: 1;
   createdAt: string;
   data: Record<string, string>;
+  /** Every logged answer (lib/data/answerLog). Absent from backups made before it was kept, or where there is no log. */
+  answers?: LoggedAnswer[];
 }
 
 function ownKeys(): string[] {
@@ -148,6 +155,8 @@ export function readBackup(text: string): { ok: true; backup: Backup } | { ok: f
     if (k.startsWith(PREFIX) && typeof v === 'string') data[k] = v;
   }
   const backup: Backup = { kind: KIND, version: 1, createdAt: String(b.createdAt ?? ''), data };
+  // Checked one by one when restored (answerLog keepAnswers).
+  if (Array.isArray(b.answers)) backup.answers = b.answers;
   if (fromNewerApp(backup)) {
     return { ok: false, error: 'This backup is from a newer version of Arborous. Close the app, open it again to update, then restore.' };
   }
@@ -232,6 +241,11 @@ export function restoreBackup(backup: Backup): boolean {
     }
     return false;
   }
+}
+
+/** A backup's answers added to this device's log; resolves once written, or at once when it has none. */
+export function restoreAnswers(backup: Backup): Promise<void> {
+  return backup.answers?.length ? keepAnswers(backup.answers).catch(() => undefined) : Promise.resolve();
 }
 
 /** sessionStorage: a restore in this tab, to be said once the page has reloaded. */
@@ -402,7 +416,10 @@ export function watchForRestore(): void {
  */
 export async function backUpNow(): Promise<boolean> {
   const now = new Date();
-  const saved = await saveFile(backupFileName(now), JSON.stringify(makeBackup(now)));
+  const backup = makeBackup(now);
+  const log = await allAnswers();
+  if (log) backup.answers = Object.values(log).flat();
+  const saved = await saveFile(backupFileName(now), JSON.stringify(backup));
   if (saved) {
     const ids = Object.keys(useCoursesStore.getState().courses);
     writeBackedUp({ at: now.getTime(), lectures: ids.length, lectureIds: ids, answers: countAnswers(useProgressStore.getState().byCourse) });

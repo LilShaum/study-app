@@ -1,6 +1,7 @@
 /**
  * Builds the list of cards for a sitting in each study mode: Learn, Practice, Review, Today and the rest.
  */
+import { isKeyIdeaCard, keyIdeaCards } from '../lecture/keyIdeas';
 import type { Course, StudyItem } from '@/schema/course';
 import { isWrittenExample, writtenFromExample } from '../grading/answerPoints';
 import type { ItemResult } from '@/store/progress';
@@ -380,6 +381,59 @@ function withTeachingOrder(cards: SessionItem[], taught: readonly SessionItem[],
 }
 
 /**
+ * The ideas of a lecture's plan the student has got right every time, at
+ * least twice (the adaptive quiz's "strong", lib/sessions/adaptivePick).
+ * Only a lecture with a plan has ideas to be strong on.
+ */
+function strongIdeas(items: readonly SessionItem[], progress?: Record<string, ItemResult>): Set<string> {
+  const tally = new Map<string, { got: number; missed: number }>();
+  for (const item of items) {
+    const idea = ideaOf(item);
+    const r = progress?.[item.id];
+    if (!idea || !r || r.got + r.missed === 0) continue;
+    const t = tally.get(idea) ?? { got: 0, missed: 0 };
+    const wrong = r.lastGot != null ? !r.lastGot : r.missed > r.got;
+    if (wrong) t.missed++;
+    else t.got++;
+    tally.set(idea, t);
+  }
+  return new Set([...tally].filter(([, t]) => t.got >= 2 && !t.missed).map(([idea]) => idea));
+}
+
+/** At most this many cards a Today sitting brings in under ideas got wrong. */
+const FOUNDATIONS_PER_SITTING = 4;
+
+/** How many cards apart two due cards on one idea are kept, where the sitting allows. */
+const IDEA_GAP = 3;
+
+/**
+ * A list with cards on one idea of the lecture's plan kept IDEA_GAP apart
+ * where it can be, otherwise in its own order. A lecture without a plan is
+ * left as it is.
+ */
+function apartByIdea(list: SessionItem[]): SessionItem[] {
+  const out: SessionItem[] = [];
+  const left = [...list];
+  const lastAt = new Map<string, number>();
+  while (left.length) {
+    // How long since this card's idea was asked: the first far enough, or
+    // else the one asked longest ago.
+    const since = (i: SessionItem) => {
+      const idea = ideaOf(i);
+      const at = idea ? lastAt.get(idea) : undefined;
+      return at === undefined ? Infinity : out.length - at;
+    };
+    let k = left.findIndex((i) => since(i) > IDEA_GAP);
+    if (k < 0) k = left.reduce((best, i, n) => (since(i) > since(left[best]) ? n : best), 0);
+    const [item] = left.splice(k, 1);
+    const idea = ideaOf(item);
+    if (idea) lastAt.set(idea, out.length);
+    out.push(item);
+  }
+  return out;
+}
+
+/**
  * How well the student knows one item right now, 0-1: the memory model's
  * recall estimate (lib/scheduling/memory.ts), the same one Review runs on. Lifetime
  * accuracy, which this used to be, never forgets: a term got right five
@@ -459,7 +513,8 @@ export function buildSessionItems(
   let items: SessionItem[] = sections.flatMap((section) =>
     // Set aside by the student (schema: set_aside): out of every session.
     // Browse renders from the file and shows them with Put back.
-    [...section.items, ...(chains.get(section.id) ?? [])]
+    // A key idea's card for the Key ideas deck (lib/lecture/keyIdeas) comes after the section's own.
+    [...section.items, ...(chains.get(section.id) ?? []), ...(mode === 'browse' ? [] : keyIdeaCards(section))]
       // A figure to know brings the questions asked on it (lib/figures/questions), right behind it.
       .flatMap((item): StudyItem[] => (mode !== 'browse' && item.type === 'graphic' ? [item, ...figureQuestions(item)] : [mode === 'browse' ? item : (withItsFigure(item, graphics) as StudyItem)]))
       .filter((item) => (mode === 'browse' || !item.set_aside) && !askedAside.has(item.id) && (!onlyIds || onlyIds.has(item.id))).map((item) => ({
@@ -648,6 +703,49 @@ export function buildSessionItems(
       .map((item, i) => ({ item, i, u: reviewUrgency(progress?.[item.id], now, exam?.forItem(item.id) ?? null) }))
       .sort((a, b) => a.u - b.u || a.i - b.i)
       .map((e) => e.item);
+  /**
+   * A due card last got wrong, on an idea of the lecture's plan that builds
+   * on others: one card on each of those comes just before it, the most
+   * faded studied one (as the adaptive quiz does after a miss,
+   * lib/sessions/adaptivePick foundationFor). A miss on what rests on a
+   * foundation is often a gap in the foundation, and the re-ask then meets
+   * the idea on firm ground. Only cards studied before (new material is
+   * Learn's), none on an idea the review already has, at most
+   * FOUNDATIONS_PER_SITTING in all.
+   */
+  const withFoundations = (list: SessionItem[], pool: SessionItem[]): SessionItem[] => {
+    const needs = needsOf(course);
+    if (!needs.size) return list;
+    const ideasIn = new Set(list.map((i) => ideaOf(i)).filter(Boolean));
+    const studied = asTyped(asRecall(pool))
+      .filter(isGradable)
+      .filter((i) => {
+        const r = progress?.[i.id];
+        return !!r && r.got + r.missed > 0;
+      });
+    const out: SessionItem[] = [];
+    let added = 0;
+    for (const item of list) {
+      const r = progress?.[item.id];
+      const wrong = !!r && r.got + r.missed > 0 && (r.lastGot != null ? !r.lastGot : r.missed > r.got);
+      const idea = ideaOf(item);
+      if (wrong && idea) {
+        for (const need of (needs.get(idea) ?? []).slice(0, 2)) {
+          if (added >= FOUNDATIONS_PER_SITTING || ideasIn.has(need)) continue;
+          const under = studied
+            .filter((i) => ideaOf(i) === need)
+            .sort((a, b) => reviewUrgency(progress?.[a.id], now, exam?.forItem(a.id) ?? null) - reviewUrgency(progress?.[b.id], now, exam?.forItem(b.id) ?? null))[0];
+          if (!under) continue;
+          out.push(under);
+          ideasIn.add(need);
+          added++;
+        }
+      }
+      out.push(item);
+    }
+    return out;
+  };
+
   // No cap on due cards per term (tried 2026-10-13): holding a due card back
   // a day lets it fade past its point, and cost a 20-minute student 3 to 5
   // points in the simulator (sim/FINDINGS.md). A card is asked when it is due.
@@ -734,7 +832,8 @@ export function buildSessionItems(
       break;
     case 'learn': {
       // Read the definition, then recall it a few cards later in its step.
-      const all = learnOrder(withRecall(items), progress, openings, questionsFirst, ideas);
+      // Never a key idea's card (lib/lecture/keyIdeas): Learn teaches its pieces.
+      const all = learnOrder(withRecall(items.filter((i) => !isKeyIdeaCard(i))), progress, openings, questionsFirst, ideas);
       // Pick up where you stopped, as Today does: a step whose every question
       // has been answered is done, and Review brings it back when it fades.
       // Once every step is done, Learn is the whole thing again.
@@ -799,7 +898,10 @@ export function buildSessionItems(
       // share of the time, then Learn's steps for the rest (lib/scheduling/today.ts).
       const due = dueFirst(items);
       const plan = splitSitting(course, progress ?? {}, now, minutes, undefined, undefined, due.reduce((n, i) => n + cardSeconds(i, pace), 0));
-      const review = plan.reviewMinutes > 0 ? spaced(fitMinutes(due, plan.reviewMinutes, pace)) : [];
+      // The most urgent first, as many as fit; then cards on one idea kept
+      // apart, so one does not hand the next its answer (docs/proposals/item-order.md).
+      const review = plan.reviewMinutes > 0 ? withFoundations(spaced(apartByIdea(fitMinutes(due, plan.reviewMinutes, pace))), items) : [];
+      const strong = strongIdeas(withRecall(items), progress);
       const learn: SessionItem[] = [];
       let learnSpent = 0;
       // Time ran out at a step that would not fit. Stop there: going on to a
@@ -808,13 +910,19 @@ export function buildSessionItems(
       let full = false;
       for (const { section } of sectionsToLearn(course, progress ?? {}, now)) {
         if (full) break;
-        const steps = learnOrder(withRecall(items.filter((i) => i._sectionId === section.id)), progress, openings, questionsFirst, ideas);
+        const steps = learnOrder(withRecall(items.filter((i) => i._sectionId === section.id && !isKeyIdeaCard(i))), progress, openings, questionsFirst, ideas);
         for (let s = 0; s < (steps[0]?._steps ?? 0); s++) {
           const step = steps.filter((i) => i._step === s);
           // Carry on where Learn left off: a step whose every question has
           // been answered is done, and Review brings it back when it fades.
-          const fresh = newOnly(step);
-          if (!fresh.length) continue;
+          let fresh = newOnly(step);
+          // Strong on an idea, its held-back cards that only ask it again
+          // need not take today's minutes (the owner, 2026-12-14: "if strong
+          // on a topic, unseen items that add nothing new" need not rush
+          // in). Written answers and problems still come: they practise
+          // what the exam asks. Learn and the quiz still have the rest.
+          if (fresh[0]?._second) fresh = fresh.filter((i) => !isGradable(i) || i.type === 'problem' || kindOfItem(i) === 'written' || !strong.has(ideaOf(i) ?? ''));
+          if (!fresh.some(isGradable)) continue;
           // The second look waits for the next sitting when this one has
           // already taught the section (see withoutSecondLook).
           if (fresh[0]._second && (recent(section.id) || learn.some((i) => i._sectionId === section.id && !i._second))) continue;

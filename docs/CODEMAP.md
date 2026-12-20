@@ -31,6 +31,7 @@ One component per screen (the hash route it serves is in src/router.tsx).
 - `ClassRoute.tsx`: "I–III, V, part of VI": the lectures an exam covers, by their numbers on this page.
 - `CourseRoute.tsx`: The lecture page: its tree, sections, and the ways to study it.
 - `DiagramsRoute.tsx`: The diagrams page: a lecture's figures in one gallery, to flick through and read.
+- `ExamRoute.tsx`: "/class/:code/exam/:examId": one exam, planned to the day (grading report rework 1, the home page's option D, 2026-12-17).
 - `GlossaryRoute.tsx`: The glossary page: every term in a lecture, indexed by letter and searchable.
 - `HelpRoute.tsx`: The Help page: what the app does, including the parts that are not obvious.
 - `LibraryRoute.tsx`: The classes open on the library, on this device.
@@ -66,7 +67,7 @@ Dialogs, panels and pieces shared by several screens.
 - `MakeKindsField.tsx`: Which kinds of item to make (lib/prompts/makeKinds), as boxes always in view.
 - `NewCourseDialog.tsx`: The sheet that hands a student the generator prompt and opens the lecture file it produces.
 - `NumberOrder.tsx`: "Put in order: 10, 13, 15, 17, 19" when a class's names number its lectures and the list disagrees.
-- `Onboarding.tsx`: Times offered for the daily reminder; any other is set on the student's page.
+- `Onboarding.tsx`: The first run: a sample tree the student grows, lets fade and wins back, then the daily time, their name, an account and the first lecture.
 - `PracticeKinds.tsx`: One kind of card at a time, one tap from the lecture or section page: every multiple-choice question, every flashcard, every written answer, every term, every problem, or a practice test.
 - `PromptStep.tsx`: One step of a prompt screen (New lecture, Add to a lecture): its number and the task in the heading, then the controls.
 - `RemindersField.tsx`: The settings control for turning study reminders on and choosing which kinds to get.
@@ -100,13 +101,16 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `ExplainCard.tsx`: A key idea explained, to read before the questions on it: what it is, why, and how it follows from what came before, as a tutor would say it in class.
 - `FigureAsk.tsx`: "Predict, then see" on a figure: the question comes before the figure moves, the other outcomes are the wrong options, and once answered the figure plays the case (docs/proposals/interactive.md).
 - `FigureQuestion.tsx`: The figure a question is asked on (lib/figures/questions), above its options.
-- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, sketch a graph over time first, say what gets through a cut, say which way a push goes, say where a blocked sequence gets stuck.
+- `FigureTaskCard.tsx`: A figure's own modes that are done on the figure, not picked from options (lib/figures/modes): rebuild a pathway, fill in a table's stressed rows, sketch a graph over time first, say what gets through a cut, say which way a push goes, say where a blocked sequence gets stuck.
+- `FillTableView.tsx`: Fill in a comparison (lib/figures/modes, docs/proposals/fill-tables.md): the rows the slides stress are emptied.
 - `FlashcardCard.tsx`: When the card comes back after each answer ("in 7 hours", "in 4 days"): lib/scheduling/memory inWords.
 - `frame.ts`: How an item is bounded.
 - `GraphicCard.tsx`: Where a figure is in the student's own material, when the app has no drawing of its own.
+- `HandDrawnFigure.tsx`: The smallest a hand-drawn figure's words may be drawn, as the height of a line of them in px.
 - `IdeaNote.tsx`: The explanation a question rests on (an `explain` item, lib/sessions/learnSteps explanationFor), under its answer: open after a miss, where the why is most needed and Today never showed it; folded as "Why" after a right answer, for the curious and for a right guess (docs/proposals/understanding.md).
 - `InteractiveFigure.tsx`: A hand-built interactive figure (schema/diagram InteractiveDiagram), drawn by the figure gallery's engine into a box the engine owns.
 - `ItemRenderer.tsx`: Picks the right card for an item by its type.
+- `LoopTrace.tsx`: A loop's answer to a push, drawn over time (lib/figures/loop): the pushed part's line leaves where it was and comes back, runs away, or, with the loop cut, stays where the push left it.
 - `McqCard.tsx`: Shows a multiple choice question, shuffles the options, and marks the pick with its reasons.
 - `MechanismFigure.tsx`: A mechanism where it is read or browsed: stepped through with its arrows, and, where the figure is live, "Push the arrows yourself" to draw them.
 - `MechanismView.tsx`: A reaction mechanism as curved arrows (docs/proposals/figure-pipeline.md, decided 2026-12-05).
@@ -150,6 +154,7 @@ The study screen: the card session, browsing, the rail and glossary.
 
 Zustand stores: lectures, progress, the study log, settings. Everything saved on the device.
 
+- `adaptiveSitting.ts`: An adaptive quiz's sitting, kept so a reload carries it on (the owner's leftover from 2026-12-15: "a reload loses the sitting's plan").
 - `courses.ts`: Holds every imported lecture, persisted, with actions to import, merge, edit and remove them.
 - `fallen.ts`: Which of a section's lost leaves have already been seen to fall.
 - `learn.ts`: Which sections were started questions first, so a sitting left partway and opened again carries on the way the section began.
@@ -184,6 +189,8 @@ When things come back: the memory model, Today and its minutes, exams, reminders
 
 - `dailyShare.ts`: One daily time, shared between courses.
 - `exam.ts`: When the exam date starts to steer Review, and for which items.
+- `examOutlook.ts`: Every exam coming, each with its plan to the day (examPlan) and what the student's daily time reaches: the home page's exam rows and the exam page read from here, so both say the same thing.
+- `examPlan.ts`: What the whole run to an exam costs, and what a daily time reaches (grading report rework 1, docs/proposals/grade-2026-11-16.md).
 - `forecast.ts`: Counts how many studied cards come due now, today, tomorrow and later.
 - `libraryToday.ts`: Works out what Today holds across all lectures: minutes, reviews, new material and exam days.
 - `memory.ts`: How well an item is remembered right now, and how that changes with each answer.
@@ -253,6 +260,7 @@ Everything handed to the AI and read back: the generator spec, the prompt builde
 - `evenOptions.ts`: Builds the small repair prompt that rewrites wrong options so the right answer is no longer the longest.
 - `generatorSpec.ts`: The canonical generator spec, imported straight from prompts/generator.md.
 - `handBack.ts`: How the prompts ask the AI to return JSON: as a file the student uploads to the app, not text to paste (the paste boxes are gone).
+- `ideaList.ts`: The lecture's plan, for a prompt that writes more items into it (Fix, More practice, Add material, Explain more): each section's ideas, so a new card names the idea it serves and lands where that idea is taught (prompts/generator.md, Pass 3).
 - `idPrefix.ts`: A prefix no item id in the course starts with ("add1_", "add2_", …), for a prompt to give the model: one rule it can follow, where a list of taken ids would be too long to show whole.
 - `makeKinds.ts`: The kinds of item a student can ask a lecture to have, chosen when it is generated (the owner, 2026-10-29: "check boxes for the user to check off whether they want certain types of items made or not, that way if they just want flash cards for example they will just get flash cards").
 - `mergeFragment.ts`: Plans and applies the merge of an AI-written fragment into an existing lecture.
@@ -265,12 +273,16 @@ Everything handed to the AI and read back: the generator spec, the prompt builde
 
 The lecture check: what is wrong or weak in a lecture, the rubric, slide coverage.
 
+- `askedBeforeTaught.ts`: Questions that name a term the lecture only defines in a later section.
 - `contentChecks.ts`: Two questions about the cards themselves, shared by the session order (lib/sessions/learnSteps), the course check (lib/checks/courseHealth) and the session audit (lib/sessions/sessionAudit), so the three never disagree.
 - `courseHealth.ts`: Runs the checks on a lecture that need no source material and returns findings by severity.
+- `courseWords.ts`: Whether the cards say things the way the slides do, from two of the owner's standing corrections (CLAUDE.md, "What he has had to correct again and again"):
+- `ideaPlan.ts`: Checks a lecture against its own plan: each section's `ideas` and every card's `idea` (prompts/generator.md, Pass 3; docs/proposals/prompt-ideas.md).
 - `questionQuality.ts`: Checks on what the questions ASK, as opposed to whether the file is well formed.
 - `rubric.ts`: The measured half of the course-generation rubric (docs/rubric.md): what a script can count on a generated lecture, the same way every time, so runs on different classes and prompt versions can be compared.
 - `sceneCheck.ts`: _no header yet_
 - `sectionDensity.ts`: How many items each section has for the slides it comes from.
+- `slideWording.ts`: Wording that points the student at the wrong place, from the owner's standing corrections (CLAUDE.md, "What he has had to correct again and again"; first run only in scripts/audit-course.mjs, so only his files were checked).
 - `sourceCoverage.ts`: Every slide of the student's material accounted for (docs/proposals/trust.md).
 
 ## src/lib/lecture/
@@ -286,6 +298,7 @@ Reading a lecture file: glossary, studies, figures, ids, sections, export, diagr
 - `figurePurpose.ts`: What a figure is for, said plainly.
 - `generateId.ts`: Short, reasonably-unique id for a client-created item (prefix_ab12cd34).
 - `glossary.ts`: Builds a lecture's glossary from its definitions, indexed by letter, and filters it by search.
+- `keyIdeas.ts`: The Key ideas deck: one card for each idea the lecture is about, the owner's "key items" deck (2026-12-07: "front = item, back = all its key traits together", made "regardless of ticks").
 - `kinds.ts`: Which item types are one kind of thing: the lists that were written out by hand in several files.
 - `notesFromAI.ts`: The AI's notes to the student (metadata.notes_for_student), blanks dropped.
 - `prepareSvg.ts`: Prepares a course's inline `svg` for rendering: makes it theme-legible and strips anything executable.
@@ -340,6 +353,7 @@ Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motio
 - `statusBarFallback.ts`: Room for the iPhone status bar when iOS will not say how much.
 - `useDialog.ts`: What every modal owes the person using it: Escape closes it, the page behind does not scroll while it is up, and focus goes back to whatever opened it when it closes.
 - `useDragPlace.tsx`: Drag a name or a value onto its place, for the figure modes that put things back (Rebuild it, Fill in the table).
+- `useExamOutlooks.ts`: The exams coming and what the daily time reaches for each (lib/scheduling/examOutlook), read from the stores, for the home page and the exam page.
 - `useHeldBefore.ts`: _no header yet_
 - `useKeyboardShortcuts.ts`: Binds a window-level keydown handler while `enabled`.
 - `useListKeys.ts`: The keyboard through a page's list, on a computer (docs/proposals/ design-update.md, "The keyboard for everything"): J and K move to the next and previous row, Enter opens the one with focus (it is a link or a button), and / goes to the page's search box.
@@ -356,6 +370,7 @@ The study simulator (see .claude/skills/simulate and sim/FINDINGS.md).
 - `class-practice.sim.ts`: Simulation of a class's Practice before a test: five synthetic lectures studied one after another.
 - `course.ts`: Synthetic courses for the simulator.
 - `engine.ts`: The study simulator: runs a month of simulated study through the app and scores it against a model of forgetting.
+- `lecture-tool.sim.ts`: The lecture tools a thread needs to make and fix a lecture the way a student does, through the app's own code (`.claude/skills/generate-lecture`).
 - `lecture.sim.ts`: Simulation of days of study on a real lecture through the app's own Learn, Review and Today code.
 - `order-audit.sim.ts`: Order audit: in Learn's real order for a whole lecture, how often is a card asked before the definition of a term it uses has been read?
 - `random.ts`: A small seeded generator, so every run with the same seed is the same run.
@@ -393,6 +408,7 @@ Server code for push reminders (Deno, deployed to Supabase).
 Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 
 - `account.md`: A page of your own ("My account")
+- `chunks.md`: What the AI writes, and what the app makes from it
 - `classes.md`: Classes: a sketch
 - `cleanup.md`: Organising the code and removing leftovers
 - `content-quality.md`: Content quality: what gets asked, in what order, and how well
@@ -403,9 +419,11 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `diagrams.md`: Diagrams, end to end: how, when and why they are made, and how they teach
 - `ecosystem.md`: The ways to study, as one system
 - `figure-foundation.md`: The foundation under interactive figures, reopened
+- `figure-gaps.md`: Closing the gap to the proofs of concept he liked (2026-12-20)
 - `figure-modes.md`: A figure's own practice modes
 - `figure-pipeline.md`: How an interactive figure should travel: prompt, lecture file, app
 - `figure-scenes.md`: Figures that teach a hard idea, then test it
+- `fill-tables.md`: Fill-in tables
 - `first-run-flow.md`: The first run: one lesson per page
 - `first-run-general.md`: The first run without a made-up lecture
 - `grade-2026-11-16.md`: Arborous graded against its goals
@@ -424,6 +442,7 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 - `part4-brief.md`: Brief: part 4, the design update with the first run
 - `phone-round.md`: Phone round: Today, Learn, the lecture page, Practice, Progress
 - `practice.md`: Practice, the practice test and flashcards: one job each
+- `prompt-ideas.md`: The prompt rework: the plan goes into the file
 - `prompt-rewrite.md`: The generator prompt, round of 2026-11-22: what the PSYC run taught
 - `settings.md`: A Settings place
 - `swipes.md`: Swipes in a sitting on a phone

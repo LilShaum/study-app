@@ -37,7 +37,7 @@ const MODE_ROWS: { name: string; what: string; scored: boolean }[] = [
   },
   {
     name: 'Adaptive quiz',
-    what: 'A quiz on any lecture or class, studied or not, that follows how you answer. Pick the kinds of question and the lectures or sections; it remembers your choice. Questions come one at a time and never teach first: the why and the slide show after you answer. A miss comes back a few questions later and again later on, until you get it right twice; one you were unsure of comes back once; new ones keep coming in, in the order Learn teaches them, fewer on what you get right every time and more where you miss; and about one in four checks something you already know, so it stays. With several misses open it checks what you know instead of adding more. The bar on top shows your choice as known, to revisit and new. It never runs out: Stop here shows what moved.',
+    what: 'A quiz on any lecture or class, studied or not, that follows how you answer. Pick the kinds of question and the lectures or sections; it remembers your choice. Questions come one at a time and never teach first: the why and the slide show after you answer. A miss comes back a few questions later and again later on, until you get it right twice; one you were unsure of comes back once; new ones keep coming in, in the order Learn teaches them, fewer on what you get right every time and more where you miss; and about one in four checks something you already know, so it stays. With several misses open it checks what you know instead of adding more. The bar on top shows your choice as known, to revisit and new. It never runs out: Stop here shows what moved. Reload or look away and it carries on where it was, until you press Stop here.',
     scored: true,
   },
   {
@@ -47,7 +47,7 @@ const MODE_ROWS: { name: string; what: string; scored: boolean }[] = [
   },
   {
     name: 'Practice',
-    what: 'Study whatever you want, however you want, outside the plan: before a class quiz, on a part that feels shaky, only problems, only flashcards on a bus. Each answer is marked as you give it. On top are ready-made sittings, one tap each: To review (what is fading, weakest first), Mistakes, Flashcards (the ones fading first, then up to ten new, as Anki does) and Problems. Below, Choose it yourself: tick the kinds of card (multiple choice, flashcards, written answers, terms, problems), tick which cards (to review, mistakes, new, already strong), pick an order (Mixed, the way an exam mixes them; In order, as the lectures teach them; Weakest first), and under From tick the sections, or on a class page the lectures and their sections. Start, pinned at the bottom, says how many cards you get. Written answers are left unticked until you tick them. Studies keeps only the cards on empirical studies, or one study. To go straight to one kind, use the links under Practice on the lecture page, or on a section’s page for that section. Mistakes keeps a card you got wrong until you get it right on a later day: right again a minute after the miss is the answer you just saw. On a class page, Mixed puts every lecture in one sitting, so you have to tell apart ideas from different lectures, as an exam does; In order runs one lecture after another. In the last week before one of the class’s exams, Mixed is the default. Each answer counts in its own lecture. Your choices are remembered for next time. Today still decides what comes back when, so a card that is not fading yet gains little from more practice.',
+    what: 'Study whatever you want, however you want, outside the plan: before a class quiz, on a part that feels shaky, only problems, only flashcards on a bus. Each answer is marked as you give it. On top are ready-made sittings, one tap each: To review (what is fading, weakest first), Mistakes, Flashcards (the ones fading first, then up to ten new, as Anki does), Problems, and Key ideas (one card for each big idea of the lecture: recall all its points, then tick the ones you had; in lectures made from now on). Below, Choose it yourself: tick the kinds of card (multiple choice, flashcards, written answers, terms, problems, key ideas; "only" beside one ticks it alone), tick which cards (to review, mistakes, new, already strong), pick an order (Mixed, the way an exam mixes them; In order, as the lectures teach them; Weakest first), and under From tick the sections, or on a class page the lectures and their sections. Start, pinned at the bottom, says how many cards you get. Written answers are left unticked until you tick them. Studies keeps only the cards on empirical studies, or one study. To go straight to one kind, use the links under Practice on the lecture page, or on a section’s page for that section. Mistakes keeps a card you got wrong until you get it right on a later day: right again a minute after the miss is the answer you just saw. On a class page, Mixed puts every lecture in one sitting, so you have to tell apart ideas from different lectures, as an exam does; In order runs one lecture after another. In the last week before one of the class’s exams, Mixed is the default. Each answer counts in its own lecture. Your choices are remembered for next time. Today still decides what comes back when, so a card that is not fading yet gains little from more practice.',
     scored: true,
   },
   {
@@ -116,8 +116,9 @@ const SECTIONS: HelpSection[] = [
             results, use a more capable model on high effort. Why the same message: files kept only in a
             project often reach the AI as text, without their diagrams, and the lecture then misses what
             the diagrams show. If a key diagram is dense, attach a screenshot of that slide too. The prompt
-            has the AI list every term and idea in your material first, so the lecture covers all of it
-            rather than skimming.
+            has the AI list every term in your material and plan the lecture's ideas first, how much
+            each matters and what each builds on, then write every card for one of those ideas, so the
+            lecture covers all of it rather than skimming.
           </li>
           <li>
             The AI hands back a <span className="font-mono">.study.json</span> file. Upload it in
@@ -187,13 +188,13 @@ const SECTIONS: HelpSection[] = [
         part to read what it does, <strong>Step through it</strong> to follow it in order, and try
         each <strong>What if</strong> to see what breaks when a part fails. Where a figure says what
         raises or lowers what, <strong>Push a part</strong> up or down and watch which way each part
-        goes, where the change turns over, and whether a loop pushes it back. A pathway with more
-        than one route has <strong>Cut and send</strong>: cut a part, say what still gets through,
+        goes, where the change turns over, and whether a loop pushes it back; a loop then plays out over time, and cutting one of its arrows shows what it was doing. A pathway with more
+        than one route has <strong>Cut and send</strong> (on both sides, left and right, where it crosses the midline): cut a part or an arrow, say what still gets through,
         then send a signal and watch where it stops. Steps in order ask <strong>Where does it get stuck?</strong>: one
         step fails, you tap where it stops, then run it and watch. Where things travel between places
         (air through a bird's lungs, an ion across a cell), <strong>Start</strong> plays it one step at a
         time; asked, you tap where something goes next, or block a helper and say which steps still go. A table can be filled in from its own values,
-        and one with amounts can be seen on a scale and put in order. A decision tree can be
+        and one with amounts can be seen on a scale and put in order; where its things run in an order, <strong>All together</strong> sets every amount side by side down the list. A decision tree can be
         walked one question at a time, and on a normal or T curve you drag the cut and watch the
         shaded area's probability change. Where the slides give a formula, move its inputs and the
         graph, the numbers and what the slides say follows move with them; where they show
@@ -204,7 +205,10 @@ const SECTIONS: HelpSection[] = [
         the practice test; once you answer, the figure plays the case you were asked about. A pathway
         also comes back with some names lifted off: tap a name, then its place, and the ones put
         wrong are marked with what that place receives and sends. A graph over time comes back
-        hidden: drag where you think the line goes, and the real one is drawn over yours. Where the
+        hidden: drag where you think the line goes, and the real one is drawn over yours. A table
+        comes back with the rows your slides stress emptied: in Learn you drag each value into its
+        cell, later you write the short ones yourself, and each row's reason opens after you check.
+        Rows the slides only list are for reading and never asked. Where the
         lecture connects figures across slides, you are asked to follow the chain step by step, and
         shown where a wrong answer turned. A reaction mechanism lets you <strong>push the
         arrows</strong>: tap where a pair of electrons starts, then where it goes, and each step is
@@ -399,6 +403,11 @@ const SECTIONS: HelpSection[] = [
           count, and the check lists any slide the AI skipped without saying. Every card says which
           slide it came from on its <strong>From your notes</strong> line, so you can check it
           against your slides in seconds.
+        </p>
+        <p className="mt-2">
+          Lectures made from 18 December carry their plan, and the check holds the cards to it: it
+          says when an idea the lecture is about is asked by too few cards, when a question marked hard
+          comes from one slide, or when a card asks about something only taught later.
         </p>
         <p className="mt-2">
           A red cross means something is broken, such as a question that cannot be marked. Tap the

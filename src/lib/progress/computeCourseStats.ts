@@ -4,6 +4,7 @@
 import type { Course } from '@/schema/course';
 import type { ItemResult } from '@/store/progress';
 import { scoredEntries } from './scored';
+import { accuracyOf } from './due';
 
 export interface StatRow {
   label: string;
@@ -56,10 +57,8 @@ export function computeCourseStats(course: Course, progress: Record<string, Item
     sectionStats.set(sectionId, sec);
   }
 
-  const totalAttempts = totalGot + totalMissed;
-  const accuracyPct = totalAttempts > 0 ? Math.round((totalGot / totalAttempts) * 100) : null;
-  const accOf = (s: { got: number; missed: number }) =>
-    s.got + s.missed > 0 ? Math.round((s.got / (s.got + s.missed)) * 100) : null;
+  const accuracyPct = accuracyOf(totalGot, totalMissed);
+  const accOf = (s: { got: number; missed: number }) => accuracyOf(s.got, s.missed);
 
   const rank = (a: StatRow, b: StatRow) => (a.acc ?? 0) - (b.acc ?? 0);
 

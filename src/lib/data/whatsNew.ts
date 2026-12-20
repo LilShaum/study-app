@@ -19,8 +19,24 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-21',
+    items: [
+      'The home page opens on one Start for the day, and each exam says what your daily time reaches; tap an exam to see its plan and change your time.',
+      'Lectures made from now on are planned first: each card is written for one of the lecture\'s ideas, and hard questions join two slides.',
+      'The lecture check now says when a key idea is asked too little, or a card asks about something taught later.',
+      'Practice has a Key ideas deck: one card for each big idea of a lecture, to recall all its points (lectures made from now on).',
+      'The lecture check finds everyday words used where your slides have the term ("one way" for "unidirectional").',
+    ],
+  },
+  {
     date: '2026-12-20',
-    items: ['Add explanations now keeps the figure notes it asks the AI for, instead of quietly dropping them.'],
+    items: [
+      'The adaptive quiz carries on after a reload, misses kept, until Stop here; Practice and quiz setup have "only" beside each kind.',
+      'Figures: words stay readable; a pathway crossing the midline is on both sides; a pushed loop plays out over time; ordered tables show all together.',
+      'A right answer grows a few leaves on its branch, rather than a clump every few answers.',
+      'Sync and backups now carry every answer you have given, not only a summary of each card.',
+      'Tables come back to fill in: the rows your slides stress, dragged in Learn and written later, with why each differs. For lectures made from now.',
+    ],
   },
   {
     date: '2026-12-18',

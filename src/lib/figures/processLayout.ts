@@ -138,7 +138,16 @@ export function wrap(text: string, n: number): string[] {
  * figure step's run, 12-18), where "through time" would be wrong.
  */
 export function dragLabel(unit: string | undefined): string {
-  const u = (unit ?? '').trim();
-  if (!u || /^(ms|s|sec|secs|seconds?|min|mins|minutes?|h|hr|hrs|hours?|days?|weeks?|months?|years?|yr|ka|ma|ga|myr|million years|generations?|beats?|cycles?)$/i.test(u)) return 'Drag through time';
-  return 'Drag along the axis';
+  return overTime(unit) ? 'Drag through time' : 'Drag along the axis';
+}
+
+/**
+ * Whether a process's axis is time: no unit, or one that names time
+ * ("ms", "days", "age (years)", "billion years ago"). Anything else is an
+ * axis the slides draw along: distance along a gill, PO₂ under the oxygen
+ * curve, which read "over time" in the sketch task (another thread, 12-20).
+ */
+export function overTime(unit: string | undefined): boolean {
+  if (!unit?.trim()) return true;
+  return /\b(time|ms|s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?|months?|years?|yrs?|ago|ka|ma|ga|myr|gyr|billion|million)\b/i.test(unit);
 }

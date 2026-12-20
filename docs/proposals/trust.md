@@ -164,6 +164,33 @@ the device, never uploaded); each quote is looked up on its slide; a card
 whose quote is not there is marked to check. Needs a PDF reader loaded only
 when used.
 
+*Tried on real material, 2026-12-20, and not built.* A trial (pdf.js reading
+the PDF on the device, each card's quote reduced to plain words and looked
+for in the file's text, a near match allowed) was run on the owner's own
+decks against the lectures made from them:
+
+| Lecture | Quotes looked for | In the file | Not in it |
+|---|---|---|---|
+| BIOL 365 Circulatory (OneNote printouts) | 299 | 9 | 290 |
+| BIOL 365 Respiration, Digestion (OneNote printouts) | n/a | the files hold no slide text at all | |
+| PSYC 351 Language, Dec prompt (exported deck with text) | 118 | 80 | 38 |
+| PSYC 351 Language, Nov prompt | 159 | 50 | 109 |
+
+The quotes were not wrong. The slides in a OneNote printout are pictures,
+and the student's handwriting is ink: the AI read both with its eyes, so
+the quotes are there to a person but not to a text search. Even in the
+deck with a text layer, 16 of the 38 misses were figures and tables (text
+inside images) and most of the rest were handwritten notes (typos and all,
+as written). A check that marks a third of the true cards "not in your
+slides" teaches the student to ignore the mark, which is worse than no
+check. Reading pictures on the device (OCR) would mean a large download
+and minutes per deck on a phone, and still not read handwriting well.
+
+So B waits until there is a way to read pictures that is both light and
+good, or until a class's material is mostly typed text. The prompt side
+(every card quotes and names its slide; the plan in the file, the lecture
+check against it) carries accuracy until then.
+
 **The prompt's efficiency (done 2026-11-27, owner's go-ahead).** Read
 through whole. The substance holds; the waste was the end. "Before you
 output" was twelve points and about 925 words, nearly all repeating rules

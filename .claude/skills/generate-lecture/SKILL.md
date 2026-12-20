@@ -1,66 +1,120 @@
 ---
 name: generate-lecture
-description: Make an Arborous lecture (.study.json) from a student's slides or notes the way the app hands out the prompt, then grade it with the rubric and turn what it shows into prompt changes. Use whenever the owner sends slides or notes to turn into a course, asks for a before-and-after test of the generator prompt, or asks how good generation is for a kind of class.
+description: Make an Arborous lecture (.study.json) from a student's slides or notes and fix it the way a student would, through the app's own prompts and checks, then grade it and turn what it shows into prompt changes. Use whenever the owner sends slides or notes to turn into a course, a lecture needs fixing or re-delivering, or a before-and-after test of the generator prompt is asked for.
 ---
 
-# Making and grading a lecture
+# Making and fixing a lecture
 
-The owner, 2026-11-27, makes courses through this project from now on, so
-each one also tests the prompt. The rubric is `docs/rubric.md`; this is the
-procedure, so every thread runs it the same way.
+The owner, 2026-11-27, makes courses through this project, so each one also
+tests the prompt. On 2026-12-15 he got files "checked" that still had flaws
+he had logged, and re-imported one about ten times ("I don't want to import
+it for the millionth fucking time"). On 2026-12-20 he asked for one skill
+for the whole loop: make it, find what is wrong, fix it, prove it, deliver
+once. This is that loop. The rubric is `docs/rubric.md`; the check before
+delivery is the `course-file-check` skill; the app walk is `app-check`.
 
-## Never in the repo
+## Never in the repo, never a copy of the prompt
 
-The repo is public. Slides, notes and the lecture stay in
-`/mnt/project-files/lectures/<class>/` (or the scratchpad), never under the
-repo folder, never in a commit. `docs/rubric-log.md` takes numbers and ids
-only.
+- Slides, notes and lectures stay in `/mnt/project-files/lectures/<class>/`
+  (or the scratchpad), never under the repo, never in a commit.
+  `docs/rubric-log.md` takes numbers and ids only.
+- **No prompt rule is written into this skill or into a brief.** The prompt
+  is always built from the repo's code at the commit that is live (`git
+  log -1 origin/main`), with the tool below. A rule copied into a skill
+  drifts from the prompt the app hands out, and then the file tests a
+  prompt no student has (the Duet packs of 2026-12-15 did this). Note the
+  commit in the generation log.
 
-## 1. Profile the source
+## The tool
 
-Fill in `docs/rubric.md` §1 from the files before generating. Get the text
-out with `pdftotext -layout file.pdf slides.txt` (it puts a form feed
-between pages, which the rubric uses to check a quote's slide). Look at a
-few slides as images too (`pdftoppm -png -r 60 -f N -l N`), because the
-text alone hides how much is in the figures.
-
-## 2. Generate exactly as the app does
-
-- The prompt is `buildNewCoursePrompt(notes, undefined, studies, kinds)`
-  from `src/lib/prompts/buildNewCoursePrompt.ts`, written out with a one-line
-  `npx tsx -e` call, with the student's settings (studies only if their
-  exams ask about studies; the kinds they ticked; all kinds by default).
-- Run it in a fresh session on Opus 5.5 at high effort, with the files
-  attached as the student would attach them (the PDF, not the extracted
-  text). Never on a smaller model to save usage (CLAUDE.md, Models). The
-  thread asks the owner before starting one, because a lecture costs about
-  30 minutes of their usage.
-- Note the wall-clock time. Keep the raw reply untouched as
-  `raw.study.json`: it is what gets scored, not a repaired copy.
-
-## 3. Score it
+Every step runs through the app's own code, so what you see is what a
+student gets. Paths are files outside the repo.
 
 ```
-RUBRIC_COURSE=raw.study.json RUBRIC_SOURCE=slides.txt \
-  npx vitest run src/lib/checks/rubric.test.ts --reporter=verbose
+LT=prompt NOTES=notes.md OUT=prompt.md [KINDS=mcq,flashcard] [STUDIES=1] npm run lecture-tool
+LT=check FILES=a.study.json[,b.study.json] npm run lecture-tool
+LT=fix COURSE=lecture.study.json OUT=fix-prompt.md npm run lecture-tool
+LT=merge COURSE=lecture.study.json REPLY=reply.txt OUT=fixed.study.json npm run lecture-tool
 ```
 
-Then the judged sample (`docs/rubric.md` §3), with the slides open. Write
-every 0 down with its item id and what the slide says.
+`check` prints the app's lecture check (what he sees on import) and the
+numbers a before-and-after compares: items by kind, hard share, right
+answer longest, ideas and key ideas with their recap and explain, and
+stand-in words for the course's terms.
 
-## 4. Hand it over
+## 1. Constraints and source first
 
-Give the owner the lecture as a file from `/mnt/project-files/`. If the
-scorecard found faults, the owner gets the raw file plus a short list of
-what is wrong, and a fixed copy only if they want it: the point is that a
-student without this thread gets the raw quality, so the fix belongs in the
-prompt. Fix the course itself the way a student would (the app's Fix), not
-by hand, when a fixed copy is wanted.
+Before anything, write down his deadline (his time, UTC-7), the time he has,
+the size cap, what he has already studied, and which lectures the exam
+covers; generate only what was asked (`course-file-check` step 1). Then
+profile the source (`docs/rubric.md` §1): `pdftotext -layout`, and a few
+slides as images (`pdftoppm -png -r 60 -f N -l N`), because text alone hides
+the figures.
 
-## 5. Log it and change the prompt
+## 2. Make it the way the app does
 
-Add an entry to `docs/rubric-log.md`. Turn a fault into a prompt change only
-by `docs/rubric.md` §4 (general, smallest, where the rule already lives, no
-new end-of-reply check), on a branch with a PR, and say which log entry it
-answers. A before-and-after test reruns the same source on both prompts
-(the old one from the commit before the change) and logs both.
+- `notes.md` is what the student would type in the app's box: their
+  teacher notes, example questions, title and class. Build the prompt with
+  `LT=prompt` and the kinds and studies setting the student would tick.
+- Run it in a fresh session (an agent with `model: opus`, `effort: high`,
+  the model and effort named, CLAUDE.md "Models") that gets the prompt file
+  as the student's message and the PDFs as attachments, and is told not to
+  open anything else. Ask it to write the start and end time, and what in
+  the prompt was unclear: that list is prompt feedback, read it.
+- Keep the raw reply untouched as `raw.study.json`: it is what gets scored.
+  The thread asks the owner before a run unless the run was already asked
+  for: one lecture costs about 30 minutes of his usage.
+
+## 3. Find what is wrong
+
+1. `LT=check` on the raw file. Every finding is what he would see.
+2. `node scripts/audit-course.mjs raw.study.json slides.txt`.
+3. The rubric's measured part and judged sample (`docs/rubric.md` §2–3),
+   with the slides open. Write every 0 down with its item id and what the
+   slide says.
+4. Read what no script catches: a stem a student cannot answer cold, a
+   wrong option nobody who studied would pick, a key idea missing. The
+   lecture check cannot read meaning; you can.
+
+## 4. Fix it the way a student would
+
+The student's way is the app's Fix: it sends back what the check found.
+Do the same, so the repair tests the Fix prompt too.
+
+1. `LT=fix COURSE=raw.study.json OUT=fix.md`. Send `fix.md` to the **same**
+   agent that made the file, or a fresh one with the PDFs (as a student
+   whose chat is gone would).
+2. Save its whole reply, verdict and all, and `LT=merge` it: that is the
+   app's Apply.
+3. `LT=check` again. One Fix round, two at most. What survives two rounds
+   is a prompt or a check fault: log it (step 7), and fix the file by hand
+   only if he needs it now, saying so in the log.
+
+Never fix by hand what Fix can fix: a hand fix hides the fault from the
+prompt and from every student without this project.
+
+## 5. Prove it
+
+Run `course-file-check` (coverage table, independent answer check) and
+`app-check` on the fixed file, light and dark, and look at the pictures.
+
+## 6. Deliver once
+
+Give him the file from `/mnt/project-files/` with a short note: what it
+covers, whether to re-import (same title and ids keep progress), what was
+checked and what was not, and what the check still says and why it stays.
+If the raw file had faults, say what Fix changed.
+
+## 7. Log it and change the prompt
+
+- `/mnt/project-files/generation-log.md`: model, effort, prompt commit,
+  conditions, Fix rounds, every hand edit.
+- `docs/rubric-log.md`: the scorecard.
+- A fault that survived Fix becomes a prompt change only by
+  `docs/rubric.md` §4 (general, smallest, where the rule already lives), and
+  a rule that did not hold in the prompt gets a check in
+  `src/lib/checks/` that Fix acts on ("one way" for "unidirectional" held
+  through three runs of wording and went only with a check, 2026-12-20).
+- A before-and-after test reruns the same notes on both prompts (the old one
+  built from main, the new from the branch), each in a fresh agent, and
+  compares them with `LT=check FILES=old,new`.

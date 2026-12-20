@@ -42,6 +42,7 @@ the parts, order the steps.
 | **Sketch it first** (graphs over time): one line is hidden, its start given; the student drags where it goes at each point, then the real line draws over theirs | **Build** | The shape of a change (grey matter falls while white matter rises; a response peaks then fades) is what these figures exist to show. Marked on direction, segment by segment, not exact values. |
 | **Set the bars first** (a study's results, when the AI wrote no prediction): the student sets each bar, then the real ones rise beside theirs | **Build** | The pattern across groups (who is higher, where the gap opens) is what a study is remembered by. Marked on which is higher in each pair, not on heights. |
 | **Name the parts** on a table (fill a hidden column) | **Drop** | Which-has-this already asks a table's cells one at a time. |
+| **Fill in the table** on the rows the slides stress (2026-12-20) | **Build** | Replaces the dropped column fill: only rows with a `why`, so it tests a contrast the lecture teaches, never the grid (`fill-tables.md`). |
 
 Also, not a mode: **a question the AI wrote about a figure shows that
 figure.** Items get an optional `figure` (the graphic's id); the app draws

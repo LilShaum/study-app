@@ -164,10 +164,11 @@ function PracticePage() {
   const soon = useMemo(() => (id ? null : examSoon(lectures, now)), [id, lectures, now]);
 
   const [saved] = useState(() => loadSaved(scope));
-  // Written answers are slow and asked for on purpose: ticked only by the student.
   const [kinds, setKinds] = useState<PracticeKind[]>(() => {
     const kept = saved?.kinds.filter((k) => present.includes(k)) ?? [];
-    return kept.length ? kept : present.filter((k) => k !== 'written').length ? present.filter((k) => k !== 'written') : present;
+    // Written answers and key ideas are the slow cards: ticked when chosen, never by default.
+    const quick = present.filter((k) => k !== 'written' && k !== 'key-ideas');
+    return kept.length ? kept : quick.length ? quick : present;
   });
   const [which, setWhich] = useState<Which[]>(() => (saved?.which.length ? saved.which : ALL_WHICH));
   // A class mixes its lectures in the last week before an exam unless the
@@ -273,13 +274,15 @@ function PracticePage() {
     const total = per.reduce((a, p) => a + p.n, 0);
     return { label, use, total, to: firstWith ? choiceLink(firstWith.lid, c, id ? undefined : code, !id && c.order === 'mixed' && per.filter((p) => p.n > 0).length > 1) : '' };
   };
-  const everyKind = present.filter((k) => k !== 'written');
+  const everyKind = present.filter((k) => k !== 'written' && k !== 'key-ideas');
   const presets = [
     ready('To review', 'What is fading, faintest first.', { kinds: everyKind.length ? everyKind : present, which: ['due'], order: 'weakest' }),
     ready('Mistakes', 'Every one you have missed, mixed.', { kinds: present, which: ['missed'], order: 'mixed' }),
     // Anki's way: what is fading first, then up to ten new (docs/proposals/practice.md).
     ...(present.includes('flashcards') ? [ready('Flashcards', `The ones fading, then up to ${FLASHCARDS_NEW} new.`, { kinds: ['flashcards'], which: ['due', 'missed', 'new'], order: 'weakest', newCap: FLASHCARDS_NEW })] : []),
     ...(present.includes('problems') ? [ready('Problems', 'Every problem, mixed.', { kinds: ['problems'], which: ALL_WHICH, order: 'mixed' })] : []),
+    // The owner's key items deck (2026-12-07; lib/lecture/keyIdeas): each idea the lecture is about, whole.
+    ...(present.includes('key-ideas') ? [ready('Key ideas', 'Each big idea whole, like a short answer: recall all its points, then tick the ones you had.', { kinds: ['key-ideas'], which: ALL_WHICH, order: 'inorder' })] : []),
   ].filter((p) => p.total > 0);
 
   const toggle = <T,>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -414,7 +417,7 @@ function PracticePage() {
   );
 
   const kindsTicks = (
-    <Ticks label="Kinds" options={kindOptions} value={kinds} onToggle={(v) => setKinds((ks) => toggle(ks, v))} stacked={wide} />
+    <Ticks label="Kinds" options={kindOptions} value={kinds} onToggle={(v) => setKinds((ks) => toggle(ks, v))} onOnly={(v) => setKinds([v])} stacked={wide} />
   );
   const whichTicks = !adaptive && (
     <Ticks label="Cards" options={whichOptions} value={which} onToggle={(v) => setWhich((ws) => toggle(ws, v))} stacked={wide} />
@@ -667,25 +670,44 @@ function Ticks<T extends string>({
   options,
   value,
   onToggle,
+  onOnly,
   stacked,
 }: {
   label: string;
   options: { value: T; label: string; count: number }[];
   value: T[];
   onToggle: (v: T) => void;
+  /**
+   * Tick this one alone, in one tap: "only multiple choice" without
+   * unticking the rest one by one (the owner's quiz setup, 2026-12-14).
+   */
+  onOnly?: (v: T) => void;
   /** Label above, one tick to a line: for a column of the wide page. */
   stacked?: boolean;
 }) {
   return (
     <fieldset className={`flex flex-col gap-y-1 ${stacked ? '' : 'sm:flex-row sm:items-baseline sm:gap-x-3'}`}>
       <legend className={`mark float-left shrink-0 text-text-3 ${stacked ? '' : 'sm:w-20'}`}>{label}</legend>
-      <div className={`clear-left ${stacked ? '' : 'grid grid-cols-2 gap-x-4 sm:clear-none sm:grid-cols-3'}`}>
+      {/* With "only" beside each, one to a line on a phone: two to a line broke the words. */}
+      <div className={`clear-left ${stacked ? '' : `grid ${onOnly ? 'grid-cols-1' : 'grid-cols-2'} gap-x-4 sm:clear-none sm:grid-cols-3`}`}>
         {options.map((o) => (
-          <label key={o.value} className="tap-safe flex cursor-pointer items-baseline gap-2 py-1 text-small text-text">
-            <input type="checkbox" checked={value.includes(o.value)} onChange={() => onToggle(o.value)} className="accent-accent" />
-            <span>{o.label}</span>
-            <span className="text-xs tabular-nums text-text-3">{o.count}</span>
-          </label>
+          <div key={o.value} className="flex items-baseline gap-3">
+            <label className="tap-safe flex cursor-pointer items-baseline gap-2 whitespace-nowrap py-1 text-small text-text">
+              <input type="checkbox" checked={value.includes(o.value)} onChange={() => onToggle(o.value)} className="accent-accent" />
+              <span>{o.label}</span>
+              <span className="text-xs tabular-nums text-text-3">{o.count}</span>
+            </label>
+            {onOnly && options.length > 1 && !(value.length === 1 && value[0] === o.value) && (
+              <button
+                type="button"
+                onClick={() => onOnly(o.value)}
+                aria-label={`${o.label} only`}
+                className="tap-safe text-xs text-text-3 underline decoration-dotted underline-offset-2 hover:text-accent"
+              >
+                only
+              </button>
+            )}
+          </div>
         ))}
       </div>
     </fieldset>

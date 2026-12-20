@@ -821,8 +821,15 @@ function growTreeFresh(seed: string, sections: TreeSection[]): Tree {
     const capacity = Math.max(minClumps, Math.round(anchors.length / 3));
     // A section that has been studied is never bare: forgetting thins it to
     // its last clump, and the ground under it says what it had.
-    const shown = Math.min(capacity, Math.max(1, Math.round(held * capacity)));
-    const had = Math.min(capacity, Math.max(shown, Math.round(learned * capacity)));
+    // Counted in clumps but filled a leaf at a time: whole clumps made a right
+    // answer grow nothing, then a dozen leaves at once a few answers later
+    // (the owner, 2026-12-06: leaves growing on a right answer "would make
+    // the app feel more alive").
+    const shown = Math.min(capacity, Math.max(1, held * capacity));
+    const reached = Math.min(capacity, Math.max(shown, learned * capacity));
+    const had = Math.ceil(reached - 1e-9);
+    /** How many of clump c's n leaves a level reaches: the clumps before it full, then this one leaf by leaf. */
+    const upTo = (level: number, c: number, n: number) => Math.max(0, Math.min(n, Math.round((level - c) * n)));
     // How far along it is in losing the next clump — 0 when nothing has
     // faded, which is what keeps a small, freshly studied section upright.
     const fading = clamp01(((learned - held) * capacity) / 1.5);
@@ -840,10 +847,11 @@ function growTreeFresh(seed: string, sections: TreeSection[]): Tree {
       // packed at full density, a crown of outlined leaves read as a pile of
       // seeds at phone size (docs/proposals/tree.md §3).
       const leaves = Math.max(3, Math.round((traits.clumpDensity + Math.floor(r() * traits.clumpDensity * 0.6)) * LEAF_SHARE));
-      const onTree = c < shown;
+      const onBranch = upTo(shown, c, leaves);
+      const grown = upTo(reached, c, leaves);
       // The last clumps still on the branch are the next to go; they droop,
       // the outermost most.
-      const droop = onTree ? fading * clamp01(1 - (shown - 1 - c) / 1.5) : 0;
+      const droop = onBranch ? fading * clamp01(1 - (shown - 1 - c) / 1.5) : 0;
       for (let k = 0; k < leaves; k++) {
         // Pack toward the centre so a clump has a dense middle and a ragged
         // edge, the way a mass of leaves actually reads.
@@ -862,6 +870,9 @@ function growTreeFresh(seed: string, sections: TreeSection[]): Tree {
         // Every leaf consumes the same draws whether it shows, droops or
         // lies on the ground, so no state moves any other leaf.
         const leafRand = rng(hashSeed(`${key}/${c}/${k}/${shape}`));
+        // Not grown yet: its draws are taken all the same, so it grows later where they put it.
+        if (k >= grown) continue;
+        const onTree = k < onBranch;
         // Where the clump puts this leaf: a point in the air round its twig.
         const toward = { x: host.at.x + Math.cos(theta) * radius, y: host.at.y + Math.sin(theta) * radius * 0.85 };
         // The leaf grows FROM the wood toward that point: its stalk on the

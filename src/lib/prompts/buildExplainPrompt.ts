@@ -1,4 +1,5 @@
 import type { Course, StudyItem } from '@/schema/course';
+import { ideaListBlock } from './ideaList';
 import { sortedSections } from '../lecture/sortedSections';
 import { freshIdPrefix } from './idPrefix';
 import { EXPLAIN_SPEC, GRAPHIC_SPEC, NARRATION_SPEC } from './generatorSpec';
@@ -137,7 +138,7 @@ ${EXPLAIN_SPEC}
 
 ${NARRATION_SPEC}
 
-${teacherNotesBlock(notes)}════════ THE LECTURE ════════
+${ideaListBlock(course)}${teacherNotesBlock(notes)}════════ THE LECTURE ════════
 
 Title: ${course.metadata.title}${course.metadata.course_code ? `\nCourse code: ${course.metadata.course_code}` : ''}
 

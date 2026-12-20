@@ -813,7 +813,9 @@
      once the 8dp gap between neighbours is counted; the 40px this used to be
      was under both. */
   @media (pointer: coarse) {
-    .tap-safe {
+    /* Not a checkbox or radio: stretched to 44px tall it drew as a thin bar
+       (written answers, fresh-eyes review 2026-12-20); its label is the hit area. */
+    .tap-safe:not(input[type='checkbox']):not(input[type='radio']) {
       min-height: 44px;
     }
     /* Wide as well as tall: a one-letter name ("C", a column of a table)
@@ -1360,5 +1362,18 @@
 @media (prefers-reduced-motion: reduce) {
   .scene-march {
     animation: none;
+  }
+}
+
+/* A loop's answer to a push (LoopTrace): the line is drawn as time runs, at
+   an even pace, because the pace is time itself. */
+.loop-trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: loop-trace 1.4s linear forwards;
+}
+@keyframes loop-trace {
+  to {
+    stroke-dashoffset: 0;
   }
 }

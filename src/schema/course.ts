@@ -38,6 +38,13 @@ const itemBase = {
   // The figure (a graphic's id) a question is about, drawn above it when
   // asked: "which pattern of change…" means nothing without the graph.
   on_figure: z.preprocess((v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 120) : undefined), z.string().optional()),
+  // The idea this card is for: the id of one entry in its own section's
+  // `ideas`, where the card is filed (docs/proposals/prompt-ideas.md). Written by the
+  // generator as it plans, so the app can order, check and gather cards by
+  // what they teach rather than by the words they share. Optional: older
+  // files and other AIs' files have none, and anything malformed is dropped,
+  // never the card.
+  idea: z.preprocess((v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 80) : undefined), z.string().optional()),
 };
 
 export const McqItemSchema = z.looseObject({
@@ -244,6 +251,38 @@ export const StudyItemSchema = z.discriminatedUnion('type', [
   GraphicItemSchema,
 ]);
 
+/**
+ * One idea of a section, as the generator plans it before writing cards
+ * (docs/proposals/prompt-ideas.md): its weight says how many cards it earns,
+ * `builds_on` names the earlier ideas a student needs first. A "scene" idea
+ * frames others and has no cards of its own, so what the generator chose to
+ * skip is written down rather than silent.
+ */
+const IdeaSchema = z.looseObject({
+  id: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1).max(300),
+  weight: z.enum(['key', 'supporting', 'background', 'scene']).optional().catch(undefined),
+  slides: z.string().max(60).optional().catch(undefined),
+  builds_on: z.array(z.string().trim().min(1).max(80)).optional().catch(undefined),
+  // A key idea's card for the Key ideas deck: what the course calls it, and
+  // the 2 to 4 points that make it up (the owner, 2026-12-07: "front = item,
+  // back = all its key traits together", made whatever kinds are ticked).
+  recap: z
+    .object({
+      name: z.string().trim().min(1).max(120),
+      points: z.array(z.string().trim().min(1).max(400)).min(1).max(8),
+    })
+    .optional()
+    .catch(undefined),
+});
+export type Idea = z.infer<typeof IdeaSchema>;
+
+/** A section's ideas, in teaching order: a malformed entry is dropped, never the list or the section. */
+export const IdeasField = z.preprocess(
+  (v) => (Array.isArray(v) ? v.filter((e) => IdeaSchema.safeParse(e).success) : undefined),
+  z.array(IdeaSchema).optional(),
+);
+
 export const SectionSchema = z.looseObject({
   id: z.string().min(1),
   title: z.string(),
@@ -267,6 +306,7 @@ export const SectionSchema = z.looseObject({
    * scored, never set aside and never shuffled into a quiz.
    */
   builds_to: narration(600),
+  ideas: IdeasField,
   items: z.array(StudyItemSchema),
 });
 
