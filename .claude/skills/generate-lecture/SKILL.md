@@ -69,7 +69,8 @@ the figures.
 
 1. `LT=check` on the raw file. Every finding is what he would see.
 2. `node scripts/audit-course.mjs raw.study.json slides.txt`.
-3. The rubric's measured part and judged sample (`docs/rubric.md` §2–3),
+3. The rubric's measured part and the judged part on every gradable item,
+   never a sample (`docs/rubric.md` §2–3; report how many were read),
    with the slides open. Write every 0 down with its item id and what the
    slide says.
 4. Read what no script catches: a stem a student cannot answer cold, a
