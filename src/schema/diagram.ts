@@ -80,7 +80,8 @@ const RawDiagramSchema = z.looseObject({
   parts: lenientArray(PartSchema, 16).optional(),
   links: lenientArray(LinkSchema, 30).optional(),
   what_ifs: lenientArray(WhatIfSchema, 6).optional(),
-  columns: lenientArray(ColumnSchema, 4).optional(),
+  // Two to four things; up to eight when they run in an order the table names (its axis), like the vessels from the heart.
+  columns: lenientArray(ColumnSchema, 8).optional(),
   rows: lenientArray(RowSchema, 12).optional(),
 });
 
@@ -209,13 +210,13 @@ export function normalizeDiagram(raw: unknown): Diagram | undefined {
   const d = parsed.data;
 
   if (d.kind === 'compare') {
-    const columns = (d.columns ?? []).map((c, i) => ({ id: c.id ?? `c${i}`, label: c.label }));
+    const axis = typeof d.axis === 'string' && d.axis.trim() ? d.axis.trim().slice(0, 80) : undefined;
+    const columns = (d.columns ?? []).slice(0, axis ? 8 : 4).map((c, i) => ({ id: c.id ?? `c${i}`, label: c.label }));
     if (columns.length < 2) return undefined;
     const rows = (d.rows ?? [])
       .map((r) => ({ label: r.label, values: columns.map((_, i) => (r.values[i] ?? '').trim()) }))
       .filter((r) => r.values.some(Boolean));
     if (rows.length === 0) return undefined;
-    const axis = typeof d.axis === 'string' && d.axis.trim() ? d.axis.trim().slice(0, 80) : undefined;
     return { kind: 'compare', columns, rows, ...(axis ? { axis } : {}) };
   }
 

@@ -397,6 +397,18 @@ left it against the faint line with the loop whole, and the words say what
 the loop was doing ("So the loop was what pulled it back"). Mend the loop
 puts it back. The parts reached are listed in the order the change reaches
 them, and a turn shared by several in a row is said once.
+A comparison table whose things run in an order the table names (its
+`axis`: the vessels from the heart, the planets from the Sun) keeps up to
+eight things, not four, and where it has two rows of amounts or more besides
+the axis it has an **All together** view (lib/figures/amounts `together`,
+AmountViews TogetherView; `docs/proposals/figure-gaps.md` §3): the things
+down the side in order, one column of bars per amount on its own scale (a
+ten-times scale where it spans a hundredfold, said under it), so reading
+down shows how each changes and reading across shows one thing whole;
+tapping a name reads every row of the table for it. Only the table's own
+numbers are drawn. A list of five or more opens on it; the table is one tap
+away, listed rather than squeezed side by side, and the pattern's names sit
+slanted under the axis once there are more than five.
 Where things travel between places (a scene, lib/figures/scene, planned in
 `docs/proposals/figure-scenes.md`; owner chose it 2026-12-17 for movement,
 with boxes kept for chains of cause and cycles), places sit on a grid of at

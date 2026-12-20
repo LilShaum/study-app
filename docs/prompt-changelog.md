@@ -10,6 +10,21 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-20 — a table in order may hold up to eight things
+
+- What changed: the compare schema line says "2 to 4 things on the same
+  rows; up to 8 when they run in an order the axis names".
+- Goal: a table of the vessels from the heart, the layers of the atmosphere
+  or the stages of a process can hold all of them, and the app sets every
+  amount side by side down the list (All together, lib/figures/amounts
+  `together`), the act of his vessels proof of concept from the table's
+  own numbers.
+- Why: the 12-20 figure audit found the vessels chart he liked had no native
+  equal; a four-column cap cut a seven-vessel table in half.
+- Replaced: "2 to 4 things on the same rows".
+
+---
+
 ## 2026-12-20 — a pathway can say where it crosses the midline
 
 - What changed: a flow's link may carry `"crosses": true` where the slides

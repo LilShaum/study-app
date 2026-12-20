@@ -7,8 +7,8 @@ import { ModelView } from './ModelView';
 import { ProcessView } from './ProcessView';
 import { MechanismFigure } from './MechanismFigure';
 import { ResultsView } from './ResultsView';
-import { ScaleView, TrendView } from './AmountViews';
-import { amountRows, trends } from '@/lib/figures/amounts';
+import { ScaleView, TogetherView, TrendView } from './AmountViews';
+import { amountRows, together, trends } from '@/lib/figures/amounts';
 import { canTrace } from '@/lib/figures/trace';
 import { asDrawn, bareLabel } from '@/lib/figures/sides';
 import { TraceView } from './TraceView';
@@ -673,8 +673,10 @@ function labelSize(lines: string[], probe: SVGTextElement | null): { w: number; 
 function CompareLenses({ diagram, title, still, focus }: { diagram: CompareDiagram; title: string; still: boolean; focus?: DiagramFocus }) {
   const amounts = useMemo(() => amountRows(diagram), [diagram]);
   const pattern = useMemo(() => trends(diagram), [diagram]);
+  const all = useMemo(() => together(diagram), [diagram]);
   const scalable = diagram.columns.length >= 3 ? amounts : [];
-  const [view, setView] = useState<'table' | 'scale' | 'trend'>('table');
+  // A long list in order (five things or more) opens all together, where it reads best; the table is one tap away.
+  const [view, setView] = useState<'table' | 'scale' | 'trend' | 'together'>(all && !still && diagram.columns.length > 4 ? 'together' : 'table');
   const [row, setRow] = useState(0);
   const lens = focus?.lens;
   if (lens?.view === 'scale') {
@@ -691,6 +693,7 @@ function CompareLenses({ diagram, title, still, focus }: { diagram: CompareDiagr
     { id: 'table', label: 'Table' },
     { id: 'scale', label: 'On a scale' },
     ...(pattern.length ? [{ id: 'trend' as const, label: 'The pattern' }] : []),
+    ...(all ? [{ id: 'together' as const, label: 'All together' }] : []),
   ];
   const choices = view === 'scale' ? scalable.map((a) => ({ key: a.row, label: a.label })) : view === 'trend' ? pattern.map((t) => ({ key: t.y.row, label: t.y.label })) : [];
   const picked = choices.find((c) => c.key === row)?.key ?? choices[0]?.key;
@@ -716,6 +719,8 @@ function CompareLenses({ diagram, title, still, focus }: { diagram: CompareDiagr
       )}
       {view === 'table' ? (
         <CompareView diagram={diagram} title={title} still={still} mark={focus?.mark} />
+      ) : view === 'together' && all ? (
+        <TogetherView diagram={diagram} along={all.along} rows={all.rows} axis={all.axis} />
       ) : view === 'scale' ? (
         <ScaleView diagram={diagram} row={scalable.find((a) => a.row === picked) ?? scalable[0]} />
       ) : (
@@ -738,7 +743,8 @@ function CompareView({ diagram, title, still, mark, only }: { diagram: CompareDi
   // A question that reads only some rows shows only those, in the table's own order.
   const shownRows = diagram.rows.map((row, r) => ({ row, r })).filter(({ r }) => !only?.length || only.includes(r));
   // Side by side when the columns fit a phone: three always, four only when every value shown is short.
-  const grid = n <= 3 || shownRows.every(({ row }) => row.values.every((v) => v.length <= 28));
+  // More than four (a table in order, up to eight) are listed, never squeezed side by side.
+  const grid = n <= 3 || (n === 4 && shownRows.every(({ row }) => row.values.every((v) => v.length <= 28)));
   const cols = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` };
   const shown = focus == null ? null : focus;
 
