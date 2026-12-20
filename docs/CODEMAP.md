@@ -31,6 +31,7 @@ One component per screen (the hash route it serves is in src/router.tsx).
 - `ClassRoute.tsx`: "I–III, V, part of VI": the lectures an exam covers, by their numbers on this page.
 - `CourseRoute.tsx`: The lecture page: its tree, sections, and the ways to study it.
 - `DiagramsRoute.tsx`: The diagrams page: a lecture's figures in one gallery, to flick through and read.
+- `ExamRoute.tsx`: "/class/:code/exam/:examId": one exam, planned to the day (grading report rework 1, the home page's option D, 2026-12-17).
 - `GlossaryRoute.tsx`: The glossary page: every term in a lecture, indexed by letter and searchable.
 - `HelpRoute.tsx`: The Help page: what the app does, including the parts that are not obvious.
 - `LibraryRoute.tsx`: The classes open on the library, on this device.
@@ -185,6 +186,8 @@ When things come back: the memory model, Today and its minutes, exams, reminders
 
 - `dailyShare.ts`: One daily time, shared between courses.
 - `exam.ts`: When the exam date starts to steer Review, and for which items.
+- `examOutlook.ts`: Every exam coming, each with its plan to the day (examPlan) and what the student's daily time reaches: the home page's exam rows and the exam page read from here, so both say the same thing.
+- `examPlan.ts`: What the whole run to an exam costs, and what a daily time reaches (grading report rework 1, docs/proposals/grade-2026-11-16.md).
 - `forecast.ts`: Counts how many studied cards come due now, today, tomorrow and later.
 - `libraryToday.ts`: Works out what Today holds across all lectures: minutes, reviews, new material and exam days.
 - `memory.ts`: How well an item is remembered right now, and how that changes with each answer.
@@ -341,6 +344,7 @@ Small hooks and helpers for screens: dialogs, keys, swipes, media queries, motio
 - `statusBarFallback.ts`: Room for the iPhone status bar when iOS will not say how much.
 - `useDialog.ts`: What every modal owes the person using it: Escape closes it, the page behind does not scroll while it is up, and focus goes back to whatever opened it when it closes.
 - `useDragPlace.tsx`: Drag a name or a value onto its place, for the figure modes that put things back (Rebuild it, Fill in the table).
+- `useExamOutlooks.ts`: The exams coming and what the daily time reaches for each (lib/scheduling/examOutlook), read from the stores, for the home page and the exam page.
 - `useHeldBefore.ts`: _no header yet_
 - `useKeyboardShortcuts.ts`: Binds a window-level keydown handler while `enabled`.
 - `useListKeys.ts`: The keyboard through a page's list, on a computer (docs/proposals/ design-update.md, "The keyboard for everything"): J and K move to the next and previous row, Enter opens the one with focus (it is a link or a button), and / goes to the page's search box.
