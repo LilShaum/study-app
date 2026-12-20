@@ -19,6 +19,24 @@ enforced.
 
 ---
 
+### 2026-12-20 · Rule: check a reason against how he uses the app now
+- **What happened:** the figures thread reversed his own pick (the main
+  prompt stops drawing figures) on the grounds that "statistics and
+  psychology lectures would lose their curves and charts". He uses neither.
+  Other reasons in the project had expired the same way: finals-week limits
+  (don't make him re-import, keep usage for questions while he studies),
+  a biology course whose final is over, a problem-solving build list made
+  for stats.
+- **Why:** a reason is written once and then reused after the facts under it
+  change. "Built for any class" became a weight for classes he is not taking,
+  instead of a check that a feature does not break on them.
+- **Rule:** before a reason goes into a recommendation, check it against his
+  current classes, deadlines and use. A class he is not using can show that a
+  design would break, never outweigh what he does use. A reason tied to a
+  date or an exam is re-checked once that date passes.
+- **Enforced:** CLAUDE.md ("Reasons are checked against his use now");
+  docs/REVIEW.md asks the reviewer to check each stated reason.
+
 ### 2026-12-20 · Rule: the label check is run on every lecture, not only the one being worked on
 - **What happened:** "no labels on top of each other" had been logged since
   12-06 and checked one lecture at a time. Running `app-check --only

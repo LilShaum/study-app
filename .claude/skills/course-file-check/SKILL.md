@@ -59,8 +59,12 @@ a plan (`ideas`) it holds the cards to the plan (key ideas asked too little,
 term is taught), and on any file it flags page numbers, left/right and a
 figure "above". A finding there is what he will see on import.
 
-Also remember what the app adds by itself: a figure with `purpose: "know"` gets
-extra sketch and phase tasks in Learn, so count them in the time.
+Also remember what the app adds by itself: every figure drawn from a
+`diagram` and not marked `purpose: "picture"` (no `purpose` counts too) gets
+up to three questions or tasks of its own (`src/lib/figures/questions.ts`), so
+count them in the time. Only a multiple-choice question with `on_figure` shows
+its figure above it; on a flashcard, written answer or problem the figure is
+not shown, so a stem that leans on it fails.
 
 ## 5. Look at it in the app
 

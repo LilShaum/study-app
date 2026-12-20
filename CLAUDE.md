@@ -223,6 +223,26 @@ this is the intent it serves.
 - **Merging** (2026-12-13): a PR whose idea the owner approved is merged by
   Claude once its checks pass and the diff is checked ("dont wait for me
   to merge shit"); a new direction or design pick still waits for them.
+  "Checked" means `docs/REVIEW.md` (2026-12-20): every decision made
+  without him listed in the PR and the reply, and a fresh reviewer that
+  never saw the plan reads the diff before the merge.
+- **Every decision made alone is listed** (2026-12-20, from the Dec 15
+  retro): a default, wording, threshold or reading of an ask he did not
+  choose is one line under "Decisions I made on my own", at the bottom of
+  the PR and of the reply, so nothing he would have chosen differently
+  slips past him.
+- **The adaptive quiz is held to covering the lecture** (2026-12-20):
+  `src/lib/sessions/adaptiveCoverage.test.ts` runs a whole lecture through
+  the engine and fails if new cards are starved (his 12-17 report: coverage
+  "barely growing over about 200 questions"). A change to the quiz that
+  moves its floors says why.
+- **Reasons are checked against his use now** (2026-12-20, angry that a
+  figure design was argued from stats and psych lectures he does not use).
+  Before a reason goes into a plan or recommendation, check it against his
+  current classes, deadlines and use, and re-check any reason tied to an
+  exam or a date once it passes. "Built for any class" means a feature must
+  not break on a class he lacks; it never lets such a class outweigh the
+  classes he studies.
 - **Working with the owner:** usage is limited, so ask before expensive
   work. "What's next?" means work you can do without them. Done means
   tested and live.

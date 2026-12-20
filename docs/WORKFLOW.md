@@ -43,8 +43,9 @@ Here the roles are played by the owner, the session and its agents:
    every figure turned, on a real lecture) and screenshots of every
    screen it touches; the before/after
    comparison (`scripts/compare-shots.mjs`); the fresh-eyes taste review;
-   code review; then the owner's own test (phone, zoomed, both themes,
-   scrolled to the bottom, several taps).
+   code review; the before-merge list in `docs/REVIEW.md` (decisions made
+   alone listed, a fresh reviewer's pass); then the owner's own test
+   (phone, zoomed, both themes, scrolled to the bottom, several taps).
 6. **Show you**: a preview you can try on your phone
    (`scripts/preview.mjs`, published as one private link that each round
    replaces) and the review page with before/after pictures, each item
