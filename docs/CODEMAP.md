@@ -219,6 +219,7 @@ What a sitting asks and in what order: Learn steps, Practice, the practice test,
 - `sessionAudit.ts`: A sitting read the way a student meets it, measured.
 - `sessionHome.ts`: Where a sitting's ways out (Back, Escape, the end's button) lead: back to the page it was started from.
 - `sessionSections.ts`: Finds the runs of consecutive same-section items in a built session list.
+- `tellApart.ts`: Tell two linked terms apart, before they are mixed up (the owner's yes, 2026-12-20; docs/proposals/chunks.md, question 2).
 
 ## src/lib/progress/
 
