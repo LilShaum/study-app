@@ -104,7 +104,12 @@ run is on Respiration, old prompt against new.
 
 - After a miss on an idea, bring back what it builds on, then one card that
   builds on it.
-- Review and Today's due cards are still per card.
+- Review's due cards are still scheduled per card: holding a due card back
+  a day costs points in the simulator (sim/FINDINGS.md), so being strong on
+  an idea does not delay a due card. Today (2026-12-20) uses the plan where
+  it helps without that cost: due cards on one idea are kept 3 apart, and a
+  held-back card on an idea got right every time (twice or more) is left to
+  Learn and the quiz unless it is a written answer or a problem.
 - A lecture check that flags a card naming a term from a later idea.
 - Whether flashcards carry facts found nowhere else (it decides whether a
   strong student can skip them).

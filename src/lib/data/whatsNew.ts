@@ -19,6 +19,13 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-20',
+    items: [
+      'The adaptive quiz carries on after a reload or a look away, misses and tally kept, until you press Stop here.',
+      'Practice and the quiz setup have "only" beside each kind, to quiz on just that kind in one tap.',
+    ],
+  },
+  {
     date: '2026-12-18',
     items: [
       'Practice in order and the adaptive quiz follow the order Learn teaches in; the quiz adds fewer new cards where you are strong, more where you miss.',

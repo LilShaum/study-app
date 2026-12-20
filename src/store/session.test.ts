@@ -854,6 +854,89 @@ describe('the adaptive quiz (the owner, 2026-12-14)', () => {
   });
 });
 
+describe('the adaptive quiz carries on after a reload (the owner, 2026-12-15)', () => {
+  const quiz = {
+    schema_version: '1.0',
+    metadata: { title: 'R' },
+    sections: [{ id: 's1', title: 'One', items: Array.from({ length: 25 }, (_, i) => mcq(`q${i}`, `Q${i}?`)) }],
+  } as Course;
+  const s = () => useSessionStore.getState();
+  const start = async () => {
+    const { useCoursesStore } = await import('./courses');
+    useCoursesStore.setState({ courses: { reload: quiz } });
+    s().init('reload', quiz, 'adaptive');
+  };
+  beforeEach(() => {
+    localStorage.clear();
+    useProgressStore.setState({ byCourse: {} });
+  });
+
+  it('keeps what was asked, the tally and an open miss, as if it never stopped', async () => {
+    await start();
+    const missed = s().current()!.id;
+    s().record(false);
+    for (let n = 0; n < 2; n++) {
+      s().next();
+      s().record(true);
+    }
+    const asked = s().items.map((i) => i.id);
+    // The page reloads: a new store, the same sitting.
+    await start();
+    expect(s().items.slice(0, 3).map((i) => i.id)).toEqual(asked);
+    expect(s().score).toEqual({ got: 2, missed: 1 });
+    expect(s().index).toBe(3);
+    expect(s().answeredIndices.has(3)).toBe(false);
+    // The miss still comes back four questions after it, not as new.
+    const seen = s().items.map((i) => i.id);
+    while (seen.length < 6) {
+      s().record(true);
+      s().next();
+      seen.push(s().current()!.id);
+    }
+    expect(seen.indexOf(missed, 1)).toBe(5);
+  });
+
+  it('starts afresh once it was stopped, or with other ticks', async () => {
+    await start();
+    s().record(false);
+    s().finish();
+    await start();
+    expect(s().items).toHaveLength(1);
+    expect(s().score).toEqual({ got: 0, missed: 0 });
+    s().record(true);
+    s().setPendingPractice({ kinds: ['questions'], which: [], order: 'mixed' } as never);
+    await start();
+    expect(s().items).toHaveLength(1);
+    s().setPendingPractice(null);
+  });
+
+  it('asks a term two chosen lectures share once (lib/progress/linkedTerms)', async () => {
+    const { useCoursesStore } = await import('./courses');
+    const lecture = (title: string, own: string): Course =>
+      ({
+        schema_version: '1.0',
+        metadata: { title },
+        sections: [
+          {
+            id: 's',
+            title: 'S',
+            items: [
+              { id: 'd1', type: 'definition', term: 'Negative feedback', definition: 'A response that reverses a change away from the set point, keeping a variable stable.' },
+              { id: 'd2', type: 'definition', term: own, definition: `A part found only in lecture ${title}, made up for this check.` },
+            ],
+          },
+        ],
+      }) as unknown as Course;
+    const a = lecture('A', 'Effector');
+    const b = lecture('B', 'Sensor');
+    useCoursesStore.setState({ courses: { a, b } });
+    s().initMixed('a', [['a', a], ['b', b]], 'adaptive');
+    const terms = s().adaptivePool.map((i) => `${i._courseId}:${i.id}`);
+    expect(terms.filter((k) => k.endsWith('d1~recall'))).toHaveLength(1);
+    expect(terms).toHaveLength(3);
+  });
+});
+
 describe('session store: Today sized to the time picked', () => {
   afterEach(() => useSessionStore.getState().setPendingMinutes(null));
 
