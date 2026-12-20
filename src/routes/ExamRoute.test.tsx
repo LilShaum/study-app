@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { minutesWord } from '@/lib/scheduling/examPlan';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { Course } from '@/schema/course';
@@ -47,7 +48,7 @@ describe('the exam page', () => {
     expect(screen.getByRole('heading', { name: 'BIOL 365 Final' })).toBeTruthy();
     expect(screen.getAllByText(/· fits$/)).toHaveLength(2);
     expect(screen.queryByText(/reach to here/)).toBeNull();
-    expect(screen.getByText(/Your 120 min a day cover all of it\./)).toBeTruthy();
+    expect(screen.getByText(/Your 2 hours a day cover all of it\./)).toBeTruthy();
     // Nothing studied yet, so today's sitting starts the first lecture.
     expect(screen.getByRole('link', { name: 'Start' }).getAttribute('href')).toMatch(/^\/session\/[ab]\/today\?class=BIOL%20365&from=class$/);
   });
@@ -76,7 +77,7 @@ describe('the exam page', () => {
   it('with no daily time chosen, speaks of the time Today plans, the sum of each lecture\'s own', () => {
     open(null);
     const day = usePlanStore.getState().minutesFor('a') + usePlanStore.getState().minutesFor('b');
-    expect(screen.getByText(new RegExp(`^Your ${day} min a day cover`))).toBeTruthy();
+    expect(screen.getByText(new RegExp(`^Your ${minutesWord(day)} a day cover`))).toBeTruthy();
     expect(screen.queryByRole('radio', { checked: true })).toBeNull();
   });
 

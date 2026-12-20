@@ -12,7 +12,7 @@ import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { DAILY_CHOICES, usePlanStore } from '@/store/plan';
 import { useExamOutlooks } from '@/lib/ui/useExamOutlooks';
 import { normalizeCourseCode } from '@/lib/lecture/courseCode';
-import { aboutTime } from '@/lib/scheduling/examPlan';
+import { aboutTime, minutesWord } from '@/lib/scheduling/examPlan';
 import { studiedShare } from '@/lib/progress/studied';
 import { roman } from '@/lib/lecture/roman';
 import { measuredPace, useStudyLogStore } from '@/store/studyLog';
@@ -82,7 +82,7 @@ export function ExamRoute() {
   const cut = (
     <li key="cut" className="flex items-center gap-3 py-2 text-text" aria-label={`${daily} minutes a day reach to here`}>
       <span className="flex-1 border-t-[1.5px] border-dashed border-text-2" aria-hidden="true" />
-      <span className="mark shrink-0">{shared ? `your ${daily} min, shared,` : `${daily} min a day`} reach to here</span>
+      <span className="mark shrink-0">{shared ? `your ${minutesWord(daily)}, shared,` : `${minutesWord(daily)} a day`} reach to here</span>
       <span className="flex-1 border-t-[1.5px] border-dashed border-text-2" aria-hidden="true" />
     </li>
   );
@@ -103,11 +103,11 @@ export function ExamRoute() {
           daily === 0 ? (
             <>All of it takes {aboutTime(plan.perDay)} a day.</>
           ) : (
-            <>Your {daily} min a day cover all of it.</>
+            <>Your {minutesWord(daily)} a day cover all of it.</>
           )
         ) : (
           <>
-            Your {daily} min a day cover {shareWords(reachedParts, parts)}. All of it takes {aboutTime(plan.perDay)} a day.
+            Your {minutesWord(daily)} a day cover {shareWords(reachedParts, parts)}. All of it takes {aboutTime(plan.perDay)} a day.
           </>
         )}
       </p>

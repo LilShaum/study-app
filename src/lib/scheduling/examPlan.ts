@@ -233,6 +233,13 @@ export function lectureReach(plan: ExamPlan, budgetMinutes: number): LectureReac
 }
 
 /** "about 5 hours", "about 35 min": the daily time, as rough as it is. */
+/** A daily time as a student says it: "60 min", "1½ hours", "3½ hours". */
+export function minutesWord(m: number): string {
+  if (m < 90) return `${m} min`;
+  const h = Math.round(m / 30) / 2;
+  return `${String(h).replace('.5', '½')} hours`;
+}
+
 export function aboutTime(minutes: number): string {
   if (minutes < 90) return `about ${Math.max(5, Math.round(minutes / 5) * 5)} min`;
   const h = Math.round(minutes / 30) / 2;

@@ -9,7 +9,7 @@ import { classExams, classOf, lectureExam, lectureName, lecturesOf, type ClassEx
 import { shareMinutes } from './dailyShare';
 import { daysToExam } from './libraryToday';
 import { examTime } from './memory';
-import { aboutTime, examPlan, lectureReach, type ExamPlan, type LectureReach } from './examPlan';
+import { aboutTime, examPlan, minutesWord, lectureReach, type ExamPlan, type LectureReach } from './examPlan';
 
 export interface ExamOutlook {
   code: string;
@@ -113,7 +113,7 @@ export const shortTitle = (title: string) => title.split(/:\s/)[0]!.replace(/\s*
 /** "At 60 min a day you cover all of it." / "… you get through Midterm 1 Review. The other 4 lectures won't fit." */
 export function outlookLine(o: ExamOutlook): string {
   const daily = o.total ?? o.minutes;
-  const at = `At ${daily} min a day`;
+  const at = `At ${minutesWord(daily)} a day`;
   if (daily <= 0) return `All of it takes ${aboutTime(o.plan.perDay)} a day.`;
   if (o.fits) return `${at} you cover all of it.`;
   const whole = o.lectures.filter((l) => l.reached === l.parts);

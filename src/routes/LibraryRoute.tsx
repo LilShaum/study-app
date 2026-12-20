@@ -24,6 +24,7 @@ import { todayAcrossCourses } from '@/lib/scheduling/libraryToday';
 import { plannedMinutes, studiedToday } from '@/lib/scheduling/todaySitting';
 import { usePlanStore, DAILY_CHOICES } from '@/store/plan';
 import { todaySuggestions } from '@/lib/scheduling/todaySuggestions';
+import { minutesWord } from '@/lib/scheduling/examPlan';
 import { roman } from '@/lib/lecture/roman';
 import { toastNotesFromAI } from '@/lib/lecture/notesFromAI';
 import { ThumbBar } from '@/components/ThumbBar';
@@ -699,12 +700,6 @@ function IndexLine({
  * (lib/scheduling/dailyShare.ts). Off until chosen: until then each course keeps its own.
  */
 /** "60 min", "1½ hours": the day's time, set large. */
-function minutesWord(m: number): string {
-  if (m < 90) return `${m} min`;
-  const h = Math.round(m / 30) / 2;
-  return `${String(h).replace('.5', '½')} hours`;
-}
-
 function DailyTime({ trigger }: { trigger?: string }) {
   const total = usePlanStore((s) => s.total);
   const setTotal = usePlanStore((s) => s.setTotal);

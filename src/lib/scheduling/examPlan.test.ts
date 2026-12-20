@@ -102,6 +102,7 @@ describe('outlookLine', () => {
     expect(outlookLine(o(60, [['A', 3, 3], ['B', 4, 0]]))).toBe("At 60 min a day you get through A. B won't fit.");
     expect(outlookLine(o(60, [['A', 3, 1], ['B', 4, 2], ['C', 4, 0]]))).toBe("At 60 min a day you get through part of A and part of B. C won't fit.");
     expect(outlookLine(o(15, [['A', 3, 0]]))).toBe('At 15 min a day, none of it fits. All of it takes about 5 hours a day.');
+    expect(outlookLine(o(210, [['A', 3, 3]]))).toBe('At 3½ hours a day you cover all of it.');
   });
 });
 
