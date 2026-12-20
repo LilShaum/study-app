@@ -137,7 +137,9 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
     // that adds a few questions "to check understanding" would otherwise slip
     // new scored cards in unasked.
     if (mode === 'explain') {
-      const sections = (parsed.fragment.sections ?? []).map((sec) => ({ ...sec, items: sec.items.filter((i) => i.type === 'explain' || i.type === 'graphic') }));
+      // Figures only where the prompt asked for them: a lecture made with Diagrams.
+      const withFigures = kindsOf(course).includes('graphic');
+      const sections = (parsed.fragment.sections ?? []).map((sec) => ({ ...sec, items: sec.items.filter((i) => i.type === 'explain' || (i.type === 'graphic' && withFigures)) }));
       const kept = sections.reduce((n, sec) => n + sec.items.length, 0);
       const explained = sections.reduce((n, sec) => n + sec.items.filter((i) => i.type === 'explain').length, 0);
       const all = (parsed.fragment.sections ?? []).reduce((n, sec) => n + sec.items.length, 0) + (parsed.fragment.corrections?.length ?? 0);

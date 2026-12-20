@@ -273,7 +273,10 @@ chat, notes on the figures the lecture has none of.
 **Working means.** One to three per section where its questions turn on a
 mechanism, a cause, a comparison or a reason; none for a section of plain
 terms; nothing the slides do not support, and anything from outside them
-labelled. Questions and scores are untouched.
+labelled. The lecture's questions and scores are untouched. A figure note
+it adds (only on a lecture made with Diagrams) is a figure like any other,
+so a figure to know brings the app's own questions on it (2026-12-20:
+before, the dialog dropped these notes though the prompt asked for them).
 
 ### Figures (the figure pass)
 

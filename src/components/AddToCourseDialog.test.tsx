@@ -42,6 +42,28 @@ describe('AddToCourseDialog, explanations', () => {
     expect(items.map((i) => i.id)).toEqual(['q1', 'exp1_a', 'g_new']);
   });
 
+  it('leaves figures out of a lecture made without Diagrams, since its prompt never asked for them', async () => {
+    const noFigures = { ...course, metadata: { ...course.metadata, make: ['mcq'] } } as unknown as Course;
+    useCoursesStore.setState({ courses: { bio: noFigures } });
+    render(<AddToCourseDialog courseId="bio" course={noFigures} initialMode="explain" onClose={() => {}} />);
+    const reply = {
+      sections: [{ id: 's1', items: [
+        { id: 'exp1_a', type: 'explain', title: 'Why the signal lasts', text: 'It is not broken down.' },
+        { id: 'g_new', type: 'graphic', title: 'The cascade', why: 'Each step amplifies the last.', purpose: 'know', where: 'Slide 4' },
+      ] }],
+    };
+    upload(JSON.stringify(reply));
+    expect(await screen.findByText('Left out 1 item that is not an explanation or a figure.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add 1 item' }));
+    expect(useCoursesStore.getState().courses.bio.sections[0].items.map((i) => i.id)).toEqual(['q1', 'exp1_a']);
+  });
+
+  it('refuses a reply of figures with no explanations', async () => {
+    render(<AddToCourseDialog courseId="bio" course={course} initialMode="explain" onClose={() => {}} />);
+    upload(JSON.stringify({ sections: [{ id: 's1', items: [{ id: 'g_new', type: 'graphic', title: 'The cascade', why: 'x', purpose: 'know' }] }] }));
+    expect(await screen.findByText(/no explanations in it/)).toBeTruthy();
+  });
+
   it('says so when a reply has no explanations at all', async () => {
     render(<AddToCourseDialog courseId="bio" course={course} initialMode="explain" onClose={() => {}} />);
     const reply = { sections: [{ id: 's1', items: [{ id: 'x', type: 'flashcard', front: 'F', back: 'B' }] }] };
