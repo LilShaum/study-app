@@ -93,6 +93,13 @@ hand-built gallery figure, so new lectures need signed loop links to get it.
 
 **Pick: B.**
 
+**Built (2026-12-20), the first half:** `together` and the All together view;
+a table with an axis keeps up to eight things (the prompt says so). The
+`ratio` field and its slider are not built: on his files no table yet has
+two amount rows in an order (only two ASTR tables have two amount rows, and
+neither names an axis), so the slider waits until a real lecture has a table
+that states a ratio.
+
 ## Build order
 
 1. Link cuts, then sides and crossings (his favourite), checked on his BIOL

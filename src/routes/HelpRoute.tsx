@@ -193,7 +193,7 @@ const SECTIONS: HelpSection[] = [
         step fails, you tap where it stops, then run it and watch. Where things travel between places
         (air through a bird's lungs, an ion across a cell), <strong>Start</strong> plays it one step at a
         time; asked, you tap where something goes next, or block a helper and say which steps still go. A table can be filled in from its own values,
-        and one with amounts can be seen on a scale and put in order. A decision tree can be
+        and one with amounts can be seen on a scale and put in order; where its things run in an order, <strong>All together</strong> sets every amount side by side down the list. A decision tree can be
         walked one question at a time, and on a normal or T curve you drag the cut and watch the
         shaded area's probability change. Where the slides give a formula, move its inputs and the
         graph, the numbers and what the slides say follows move with them; where they show

@@ -848,7 +848,7 @@ note, and try each what-if. So write no coordinates, sizes or colours
   "what_ifs"?: [{ "ask": "What if …?", "name"?, "breaks": [part ids, or link ids "from>to"],
                   "affects"?: [part ids that stop working], "then": what follows, as the slides say }] }
 { "kind": "cycle", "parts": [...in order around the cycle], "links"?: [labels for steps], "what_ifs"? }
-{ "kind": "compare",    // 2 to 4 things on the same rows
+{ "kind": "compare",    // 2 to 4 things on the same rows; up to 8 when they run in an order the axis names
   "columns": [{ "label" }], "rows": [{ "label", "values": [one per column] }],
   "axis"?: the row label the other rows are read against, or what the columns are in order of }
 { "kind": "curve",      // an area under a normal or t curve; the student drags the cut
