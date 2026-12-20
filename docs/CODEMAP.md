@@ -411,7 +411,6 @@ Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 
 - `account.md`: A page of your own ("My account")
 - `chunks.md`: What the AI writes, and what the app makes from it
-- `class-pages.md`: Classes on home, lectures on the class page
 - `classes.md`: Classes: a sketch
 - `cleanup.md`: Organising the code and removing leftovers
 - `content-quality.md`: Content quality: what gets asked, in what order, and how well
