@@ -156,7 +156,8 @@ function figureFaults(plate) {
     const r = n.getBoundingClientRect();
     if (!t || r.width < 1 || getComputedStyle(n).visibility === 'hidden' || Number(getComputedStyle(n).opacity) < 0.05) return;
     const own = n.closest('[data-diagram]')?.getBoundingClientRect();
-    const off = r.left < box.left - 2 || r.right > box.right + 2 || (own && (r.top < own.top - 2 || r.bottom > own.bottom + 2));
+    // A drawing too wide to read at phone width scrolls sideways (HandDrawnFigure): its words run past the edge on purpose.
+    const off = !n.closest('[data-scrolls]') && (r.left < box.left - 2 || r.right > box.right + 2 || (own && (r.top < own.top - 2 || r.bottom > own.bottom + 2)));
     if (off) found.push(`figure words cut off at the edge: "${t.slice(0, 40)}"`);
     else if (n.tagName.toLowerCase() === 'text' && r.height < 10) found.push(`figure words too small to read (${r.height.toFixed(0)}px high): "${t.slice(0, 40)}"`);
   });

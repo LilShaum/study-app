@@ -81,8 +81,8 @@ function gradableText(item: StudyItem): string {
  *
  * Only `mcq` and `flashcard` items ask a student to USE what they learned. A
  * definition is scored too, but only as its name (Terms mode shows the
- * meaning, the student types the term), and examples and diagrams are read,
- * never tested. So the sharpest signal is a term the course defines but no
+ * meaning, the student types the term), examples are read, never tested,
+ * and a figure only through the questions asked on it. So the sharpest signal is a term the course defines but no
  * question ever uses: the student can name it and has never had to apply it.
  * That is why this counts authored questions only, not the app's recall ones.
  *

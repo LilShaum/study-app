@@ -75,5 +75,10 @@ the old `user_state` row, so the old row is never written and stays whole
 as the backup for an older app; and the save time is stamped by the
 server (a trigger), so devices with clocks apart see each other's saves.
 A safety copy of `user_state` was taken first
-(`user_state_backup_2026_12_17`, no access through the API). Not yet in
-the rows: the full answer log (lib/data/answerLog), which is next.
+(`user_state_backup_2026_12_17`, no access through the API). The full answer log
+(lib/data/answerLog) joined on 2026-12-20: each lecture's answers are a row
+of their own (`answers/` and the lecture's id) beside its lecture row, so a
+device whose browser keeps no log never sends a row without them; it
+neither fetches nor sends answer rows. Answers are only ever added: two
+copies merge as a multiset, the same answer kept once, as the study log
+does. A backup file carries the log too, and a restore adds to it.

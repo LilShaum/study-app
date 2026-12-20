@@ -58,6 +58,12 @@ Open the sheets with the Read tool and actually look, light and dark:
   edge, every value on its scale, the figure as good as the bio figures
   already in the app (his floor, see CLAUDE.md, content rules), and no
   caption, title or note that states what the question asks.
+- **A change to how figures are laid out** (any figure view, its layout
+  code, the gallery engine) is checked with `--only figures` on every
+  lecture in `/mnt/project-files` that has drawn figures, deduplicated, not
+  only the one it was made for: the 12-18 fix for Respiration broke a slider
+  label on an astronomy lecture (LESSONS 2026-12-20). A figure that scrolls
+  sideways on purpose (`data-scrolls`) is not counted as cut off.
 - **Every walk**: the screen after each tap is the one a student expects;
   feedback after a wrong answer explains why; nothing reads as a bug.
 - **The course's words**: the slide's own terms, slide numbers (never PDF

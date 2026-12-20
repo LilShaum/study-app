@@ -530,15 +530,16 @@ export function analyseCourseHealth(course: Course): CourseHealth {
     });
   }
 
-  // A diagram is read, never scored. The generator marks the ones that are
-  // content rather than scenery, and marking one is a promise that the
-  // lecture asks about it too (docs/proposals/narration.md).
+  // A figure is scored only through the questions asked on it: the app's own
+  // (lib/figures/questions) or a question that names it. The generator marks
+  // the ones that are content rather than scenery, and marking one is a
+  // promise that the lecture asks about it (docs/proposals/narration.md).
   if (gaps.untestedFigures.length && questions) {
     const n = gaps.untestedFigures.length;
     findings.push({
       id: 'untested-figures',
       severity: 'warning',
-      message: `${n === 1 ? 'One diagram is' : `${n} diagrams are`} marked as something to know, but no question asks about ${n === 1 ? 'it' : 'them'}: ${gaps.untestedFigures.slice(0, 3).join(', ')}${n > 3 ? `, +${n - 3} more` : ''}. Diagrams are read, never scored, so Add questions is what turns ${n === 1 ? 'it' : 'them'} into something you are tested on.`,
+      message: `${n === 1 ? 'One diagram is' : `${n} diagrams are`} marked as something to know, but nothing asks about ${n === 1 ? 'it' : 'them'} yet: ${gaps.untestedFigures.slice(0, 3).join(', ')}${n > 3 ? `, +${n - 3} more` : ''}. Until something does, ${n === 1 ? 'it is' : 'they are'} only read, so Add questions is what turns ${n === 1 ? 'it' : 'them'} into something you are tested on.`,
     });
   }
 

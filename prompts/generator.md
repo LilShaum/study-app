@@ -44,9 +44,9 @@ and a `source_page`**. The excerpt is the passage it comes from, quoted word
 for word (a few words cut with `…` is fine; a paraphrase is only for a spoken
 transcript or handwriting, where there is no printed text to quote). The page
 says where that passage is, unit included: `"slide 12"`, `"slides 12–13"`,
-`"page 4"`. The student checks the card against that slide, and the app looks
-the quote up there, so a quote that is not on its slide marks the card as
-untrustworthy. Write each card from its passage, not from memory of it.
+`"page 4"`. The student checks the card against that slide, so a quote that
+is not on its slide is a card they cannot trust. Write each card from its
+passage, not from memory of it.
 That is why `source_page` and `source_excerpt` come first in every item:
 know the idea the card is for and its weight (Quality bar, part 2), quote
 the passage that states that idea, and only then write the card from the
@@ -1402,7 +1402,8 @@ measures this overlap across the whole course and reports the share.
 **What is graded.** Questions, flashcards, problems, and each definition as
 a typed term, which tests naming, never use: a definition is the whole card
 for a basic term, and every concept the student must *apply* also needs a
-question. Explanations, examples and diagrams are read, not scored.
+question. Explanations and examples are read, not scored; a figure is
+scored only through the questions asked on it (`on_figure`).
 
 **Across the whole file:**
 - Item `id`s must be unique across the whole course, not just within their

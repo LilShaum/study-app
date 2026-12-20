@@ -43,4 +43,12 @@ describe('lecture rows', () => {
     s.progress.a = { ...s.progress.a, q2: { got: 0, missed: 1, lastSeen: 10 } };
     expect(changedRows(s, sent).map((c) => c.id)).toEqual(['a']);
   });
+
+  it("puts each lecture's answer log in a row of its own, and back", () => {
+    const answers = [{ c: 'a', i: 'q1', at: 9, got: true }];
+    const rows = splitSnapshot({ ...snapshot(), answers: { a: answers, b: [] } });
+    expect(rows.get('answers/a')).toEqual({ answers });
+    expect(rows.has('answers/b')).toBe(false);
+    expect(joinRows(rows).answers).toEqual({ a: answers });
+  });
 });

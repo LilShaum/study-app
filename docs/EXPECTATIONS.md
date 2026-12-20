@@ -435,7 +435,9 @@ student has.
 
 **How it works.** Reviews what is starting to fade (most urgent first;
 in a lecture with a plan of ideas, due cards on one idea kept 3 apart so one
-does not hand the next its answer), then carries on with new material in
+does not hand the next its answer, and a due card got wrong last time has
+one studied card on each idea it builds on just before it, at most 4 a
+sitting, 2026-12-20), then carries on with new material in
 the order Learn teaches it (a lecture's plan of ideas where it has one; a
 held-back card on an idea got right every time, twice or more, waits for
 Learn or the quiz unless it is a written answer or a problem: the owner,
@@ -669,7 +671,10 @@ owner, 2026-12-15: rechecks "too linear … should probably scale", and no
 feeling "stuck in mud"); the rest new cards from anywhere
 in scope in the order Learn teaches (`withTeachingOrder`), an idea's
 apply-it questions held until something on that idea was asked, and a card
-held until the ideas it builds on were met where the lecture has a plan; an
+held until the ideas it builds on were met where the lecture has a plan
+(and after a miss on such an idea, one question on each of up to two ideas
+it builds on comes in the gap before the miss is re-asked, unless that idea
+was got right, sure, in the 10 answers before; 2026-12-20); an
 idea got right every time (twice or more) draws new cards less (x0.4), one
 with a miss more (x1.5) (the owner, 2026-12-14: strong on a topic, its
 unseen cards need not rush in); an idea is the lecture's own, or Learn's
@@ -1074,7 +1079,11 @@ lecture, not the app's questions.
   sweeping over a branch only names it; it drops nothing. A leaf falls
   once (`store/fallen`). In a sitting the tree grows a leaf only when its
   measure counts a part learned, and never drops one on a miss
-  (`CourseTree` growOnly; the owner, 2026-11-24). On the lecture page it is large, with a line of words
+  (`CourseTree` growOnly; the owner, 2026-11-24). A branch fills a leaf at
+  a time, not a clump: past its first clump each right answer that adds to
+  what is learned grows a few leaves (a 20-card section, five to seven)
+  rather than a dozen every other answer (2026-12-20; the owner, 2026-12-06,
+  "would make the app feel more alive"). On the lecture page it is large, with a line of words
   that agrees with it ("11 sections · 6 fading · 4 not started", read from
   the same `sectionMemory`). Of three versions the owner chose the drawing
   alone, as large as the first screen holds it (2026-11-06; design audit
@@ -1317,7 +1326,8 @@ phone column across it.
 ## Data
 
 - **Backup** (Help → Back up everything) saves everything, including the
-  study log; restore refuses a newer app's format. Without sync, the
+  study log and the full answer log (a restore adds its answers to the
+  device's, never takes any away); restore refuses a newer app's format. Without sync, the
   library says when work has never been backed up, or not for a week with
   new answers since (`lib/data/keepSafe.ts`; Not now quiets it for 3 days), and
   a restore counts as a backup.
@@ -1490,7 +1500,12 @@ measured against.
   found it hidden under More). The same diagram is interactive in Learn, the section page
   and here, a grid tile on a computer included: a still tile read as a picture and was never opened (the owner, 2026-11-30: "none of the diagrams … were interactable"). A diagram the app
   cannot draw falls back to the svg or `where`, and the lecture check
-  reports it (`diagram-undrawable`) for Fix. A figure marked to know that
+  reports it (`diagram-undrawable`) for Fix. A drawing the lecture made
+  itself (`svg`) is never shrunk past reading: where fitting it to the
+  screen would make its words smaller than body-text size, it is drawn at
+  that size, opens on its topmost words, and scrolls sideways, with a line
+  that says so (2026-12-20, a check of every lecture's figures found 6px
+  words on a phone). A figure marked to know that
   no question uses (the app asks nothing on a straight chain by itself) is
   reported too (`figure-unasked`), so it is not only ever seen.
 - **Help**: the answer to what a student wonders while studying, short,

@@ -4,7 +4,9 @@
  * and timed out as a term of lectures and answers grew. Here a snapshot is
  * cut into one row per lecture (its content, edit and delete times,
  * progress, and every per-lecture store) and one small row for the rest,
- * and put back together; only rows that changed are sent.
+ * and put back together; only rows that changed are sent. A lecture's
+ * answer log (lib/data/answerLog) has a row of its own beside it, so a
+ * device that keeps no log never sends one without it.
  *
  * The merge itself is unchanged (lib/data/syncMerge): rows fetched since the
  * last sync are put together into a snapshot holding only those lectures,
@@ -23,6 +25,11 @@ export function rowHash(row: unknown): number {
 
 /** The row holding what is not a lecture's: the plan's total and the library's layout. */
 const HEAD_ROW = '';
+/** Before a lecture's id, the row holding its answer log. */
+const ANSWERS = 'answers/';
+
+/** Whether a row is a lecture's answer log. */
+export const isAnswerRow = (id: string) => id.startsWith(ANSWERS);
 
 interface LectureRow {
   course?: Snapshot['courses'][string];
@@ -33,10 +40,16 @@ interface LectureRow {
   perCourse: Record<string, unknown>;
 }
 
+interface AnswersRow {
+  answers: unknown[];
+}
+
 interface HeadRow {
   planTotal?: Snapshot['planTotal'];
   layout?: Snapshot['layout'];
 }
+
+type Row = LectureRow | HeadRow | AnswersRow;
 
 /** Every lecture a snapshot knows of: held, deleted, or only a removed lecture's days of study. */
 function lectureIds(s: Snapshot): Set<string> {
@@ -59,10 +72,11 @@ function lectureRow(s: Snapshot, id: string): LectureRow {
 }
 
 /** A snapshot cut into its rows, by lecture id, with the head under HEAD_ROW. */
-export function splitSnapshot(s: Snapshot): Map<string, LectureRow | HeadRow> {
-  const rows = new Map<string, LectureRow | HeadRow>();
+export function splitSnapshot(s: Snapshot): Map<string, Row> {
+  const rows = new Map<string, Row>();
   rows.set(HEAD_ROW, { ...(s.planTotal ? { planTotal: s.planTotal } : {}), ...(s.layout ? { layout: s.layout } : {}) });
   for (const id of lectureIds(s)) rows.set(id, lectureRow(s, id));
+  for (const [id, answers] of Object.entries(s.answers ?? {})) if (answers.length) rows.set(ANSWERS + id, { answers });
   return rows;
 }
 
@@ -71,6 +85,11 @@ export function joinRows(rows: Map<string, unknown>): Snapshot {
   const s: Snapshot = { courses: {}, editedAt: {}, deletedAt: {}, progress: {}, perCourse: {} };
   for (const [id, value] of rows) {
     if (!value || typeof value !== 'object') continue;
+    if (isAnswerRow(id)) {
+      const { answers } = value as AnswersRow;
+      if (Array.isArray(answers)) (s.answers ??= {})[id.slice(ANSWERS.length)] = answers as NonNullable<Snapshot['answers']>[string];
+      continue;
+    }
     if (id === HEAD_ROW) {
       const head = value as HeadRow;
       if (head.planTotal) s.planTotal = head.planTotal;
@@ -92,8 +111,8 @@ export function joinRows(rows: Map<string, unknown>): Snapshot {
  * device knows (`sent`: each row's fingerprint when last sent or fetched),
  * with their new fingerprints.
  */
-export function changedRows(s: Snapshot, sent: Record<string, number>): { id: string; row: LectureRow | HeadRow; hash: number }[] {
-  const out: { id: string; row: LectureRow | HeadRow; hash: number }[] = [];
+export function changedRows(s: Snapshot, sent: Record<string, number>): { id: string; row: Row; hash: number }[] {
+  const out: { id: string; row: Row; hash: number }[] = [];
   for (const [id, row] of splitSnapshot(s)) {
     const hash = rowHash(row);
     if (sent[id] !== hash) out.push({ id, row, hash });
