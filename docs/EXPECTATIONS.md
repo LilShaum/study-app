@@ -6,6 +6,14 @@ alters what a feature does, update its entry in the same commit. When the
 code and this file disagree, don't pick one yourself: ask the owner which is
 wrong.
 
+Each entry is that feature's page (2026-12-20, the workflow the owner asked
+for: one record of his asks, visions and how each feature should work).
+Besides how it works and what counts as working, an entry holds the owner's
+own words behind it, dated, and the decisions made with the options turned
+down (or a pointer to the `docs/proposals/` file that argues them). His
+visions go into the entry they belong to, not a separate pile; his open asks
+stay in `docs/ASKS.md`. Entries gain these when next touched.
+
 `docs/HANDOFF.md` has the state of the work and its history; this file only
 says what the app should be. Numbers quoted here are the current settings in
 code; the code is their source of truth.

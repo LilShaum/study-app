@@ -20,6 +20,11 @@ chat, does part 2 and writes what it found in the PR.
 - **Ripples.** The row in `docs/RIPPLES.md` walked: prompts, Help,
   EXPECTATIONS, checks and tests changed with it, or why not.
 - **What's new** has a line if a student would notice.
+- **The feature's page.** If the change alters how a feature behaves, its
+  entry in `docs/EXPECTATIONS.md` says so (how it works now, and any
+  decision with the options turned down). The ask's ASKS.md entry is named.
+- **A bug that shipped before.** If this fixes something that broke once
+  already, a line below or a test now catches it.
 
 ## 2. The fresh reviewer
 
@@ -40,6 +45,17 @@ It answers, each with file:line:
    proves nothing (the owner, 2026-11-27: tests "rigorous and able to fail").
 5. Bugs: run `code-review` on the diff (and `security-review` for sync,
    accounts, share links, anything with user input).
+6. If the diff changes how a feature behaves, does its EXPECTATIONS entry
+   say so? If not, that is a finding.
 
-A finding is fixed, or answered in the PR with the reason it stands. Then
-merge (CLAUDE.md, "Merging").
+A finding is fixed, or answered in the PR with the reason it stands. At
+most three rounds of fixes; after that, say in the PR what still fails
+rather than loop. Then merge (CLAUDE.md, "Merging").
+
+## Bugs that shipped twice
+
+Each is a check for the reviewer from now on (add one whenever a bug
+returns).
+
+- Figure labels on top of each other (Dec 6, again Dec 14): any change to
+  figure layout re-runs `app-check --only figures` on every lecture.

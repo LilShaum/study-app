@@ -57,6 +57,63 @@ Here the roles are played by the owner, the session and its agents:
 A step is done when it is checked, not when it is written. "Done" for the
 whole change means merged, live and checked on the live site.
 
+## Between Duet and this project (2026-12-20)
+
+The owner asked for one path from his words to "done", with clear
+delegation, checks, plans with reasons, and efficiency that never costs
+quality. Duet's doc "How your requests get worked through" is the design;
+this is the Arborous part of it.
+
+**Lanes.** Duet's main chat takes in everything he says (voice included),
+routes it and brings him decisions. This project owns Arborous. The Duet
+workshop owns his other apps and the rules shared across repos.
+
+**Levels.** Work moves down one level at a time and results come back up
+one level at a time: him, Duet's chat, this project's coordinator, a
+thread, the thread's agents. Agents gather, test and review; they never
+decide and never report to him.
+
+**One check at each hand-off, not at every step.** A reviewer on every step
+costs far more and finds no more; one check of finished work against a
+clear finish line is what helps.
+
+| Hand-off | The check |
+|---|---|
+| Duet to this project | The relay carries his own message, the finish line and what needs his yes. The ask goes on ASKS.md the same day; the reply names its entry. |
+| Coordinator to a thread | Plan first or just build is decided (below); plan-first work has its plan and reasons before any code. |
+| Thread back | The real-app check with screenshots, each ask checked against his words, `docs/REVIEW.md` with its fresh reviewer, at most three fix rounds (then say what still fails). |
+| Project back to Duet | One "For Duet:" line: the result first, the proof (live link, PR, pictures), what was not checked. |
+
+**Plan first or just build.** A bug, or an ask with one obvious way to do
+it: build, check in the real app, report. An idea or spitball, a new
+feature, a UI change, or anything with more than one sensible design: his
+goal in his words, two or three designs (at least one past his example), a
+fresh critic arguing against them, then one recommendation (step 3 above).
+Anything longer than a session, or on Fable: a plan with a finish line and
+a cost first.
+
+**His standing yes.** A recommended pick that can be undone goes ahead and
+he is told after. Only a new direction, a step that cannot be undone, or
+heavy usage waits for him. Decisions that need him go to Duet's main chat
+as "For Duet:" questions with a recommendation, so Duet can bundle them
+into one card; never a pile of cards at once.
+
+**Spend check** before a Fable, high-effort or multi-thread run (CLAUDE.md,
+"Models"): what it judges against, checked against the latest `main`;
+which steps need the big model; a rough cost; every reason still true for
+him today.
+
+**One record.** `docs/ASKS.md` and its page are the list of his asks;
+`docs/EXPECTATIONS.md` holds each feature's page: how it should work, his
+words behind it, and what was decided. A PR that changes how a feature
+behaves updates its entry; the fresh reviewer fails it otherwise. Duet
+keeps only a one-line index pointing here.
+
+**Lessons go to one home.** A rule about building Arborous goes in
+CLAUDE.md with its entry in `docs/LESSONS.md`; a bug that ships twice
+becomes a line in `docs/REVIEW.md` or a test. Once a month, rules whose
+reason has expired are pruned.
+
 ## Why it is set up this way
 
 - **Separate judges.** Whoever builds a screen reads it through what they
