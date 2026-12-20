@@ -28,11 +28,15 @@ interface IdeaPlanReport {
   leansAhead: { idea: string; on: string }[];
   /** Key ideas asked by fewer than three cards, or by one kind of card only. */
   thinKey: { idea: string; title: string; cards: number }[];
+  /** Key ideas with no `explain` to read: the narration the slides are missing (any file with a plan). */
+  unread: { idea: string; title: string }[];
   /** Scene-setting ideas that still have questions. */
   sceneAsked: string[];
   /** How many ideas are key, and how many slides the lecture has (null when it does not say). */
   key: number;
   slides: number | null;
+  /** Sections that list ideas: the prompt asks for one key idea in each, two where a section joins two. */
+  plannedSections: number;
   /** Hard questions that cite one place: a join needs two (Quality bar, part 3). */
   hardOnePlace: string[];
   /** Questions that name a term the lecture only defines in a later section (any file). */
@@ -104,9 +108,11 @@ export function ideaPlan(course: Course, manyKinds = true): IdeaPlanReport {
     misfiled: [],
     leansAhead: [],
     thinKey: [],
+    unread: [],
     sceneAsked: [],
     key: 0,
     slides: course.metadata.source_pages?.count ?? null,
+    plannedSections: course.sections.filter((s) => s.ideas?.length).length,
     hardOnePlace: [],
     termAhead: termsAhead(course),
   };
@@ -159,6 +165,7 @@ export function ideaPlan(course: Course, manyKinds = true): IdeaPlanReport {
       report.key++;
       const kinds = new Set(asked.map((i) => i.type));
       if (asked.length < 3 || (manyKinds && kinds.size < 2)) report.thinKey.push({ idea: idea.id, title: idea.title, cards: asked.length });
+      if (!(cards.get(idea.id) ?? []).some((i) => i.type === 'explain')) report.unread.push({ idea: idea.id, title: idea.title });
     }
     if (idea.weight === 'scene' && asked.some((i) => ASKED.has(i.type))) report.sceneAsked.push(idea.id);
   }

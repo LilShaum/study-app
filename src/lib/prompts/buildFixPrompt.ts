@@ -9,6 +9,7 @@ import { freshIdPrefix } from './idPrefix';
 import { runsOf, sourceCoverage } from '../checks/sourceCoverage';
 import { analyseCourseHealth } from '../checks/courseHealth';
 import { ideaPlan } from '../checks/ideaPlan';
+import { standInTerms } from '../checks/courseWords';
 import { QUALITY_BAR_SPEC } from './generatorSpec';
 import { teacherNotesBlock } from './teacherNotes';
 import { kindsOf, makeOnlyBlock } from './makeKinds';
@@ -52,6 +53,8 @@ const CORRECTABLE = [
   'figure-above',
   'left-right',
   'page-numbers',
+  'stand-in-terms',
+  'echoes-slide',
 ];
 const RANK = new Map(CORRECTABLE.map((id, n) => [id, n]));
 
@@ -101,6 +104,10 @@ const FAULT_LABELS: Record<string, string> = {
     'it says "the left" or "the right" graph or slide, but slides printed together sit one above the other. Name the figure by its slide or by what it shows',
   'page-numbers':
     'it points to a "page", but I follow the lecture by slide and a page of my handout holds several. Name the slide instead',
+  'stand-in-terms':
+    "it uses everyday words where my slides use the course's own term (the pairs are listed at the top of this part). My exam asks in the course's words: use the slide's term everywhere the card means it, keeping a plain gloss beside it only where it helps (\"unidirectional (one-way)\"), and keep the id. If the words mean something else here, leave them",
+  'echoes-slide':
+    "its right option repeats the slide's wording and the wrong ones do not, so remembering the sentence picks it without understanding. Keep the id and the question. Reword the right option in your own words, or write each wrong option as a mistake a student who studied would make, in the course's own terms (a neighbouring idea's line, the step before or after, the fact turned round), and update distractor_rationale to match",
   'gives-away':
     "this definition uses its own term's words (\"signaling\" in a definition of \"cell signaling\"), so the app can never ask me to name the term from it. Rewrite the definition to explain the idea without the term's words or their word family, keeping the term exactly as it is; if the idea cannot be stated without them, say so",
 };
@@ -125,6 +132,10 @@ interface FixPromptPlan {
   thinKeyTerms: string[];
   /** Key ideas of the lecture's plan asked by too few cards or from one side (lib/checks/ideaPlan). */
   thinKeyIdeas: { id: string; title: string; section: string }[];
+  /** Key ideas with no explanation to read first. */
+  unreadKeyIdeas: { id: string; title: string; section: string }[];
+  /** Everyday words the cards use in place of the slides' term (lib/checks/courseWords). */
+  standIns: { term: string; standIn: string }[];
   /** Slides nothing came from and the AI gave no reason for ("slides 19–21, 30"), or empty. */
   missingSlides: string;
   /** "42 slides": the material's size, as the file states it. */
@@ -174,6 +185,9 @@ export function planFixes(course: Course): FixPromptPlan {
   const thinKeyIdeas = health.findings.some((f) => f.id === 'thin-key-ideas')
     ? ideaPlan(course).thinKey.map((k) => ({ id: k.idea, title: k.title, section: homeOf.get(k.idea) ?? '' }))
     : [];
+  const unreadKeyIdeas = health.findings.some((f) => f.id === 'key-unread')
+    ? ideaPlan(course).unread.map((k) => ({ id: k.idea, title: k.title, section: homeOf.get(k.idea) ?? '' }))
+    : [];
   const coverage = sourceCoverage(course);
   const missingSlides = coverage?.missing.length
     ? `${coverage.unit}${coverage.missing.length === 1 ? '' : 's'} ${runsOf(coverage.missing)}`
@@ -188,11 +202,13 @@ export function planFixes(course: Course): FixPromptPlan {
     untestedTerms,
     thinKeyTerms,
     thinKeyIdeas,
+    unreadKeyIdeas,
+    standIns: health.findings.some((f) => f.id === 'stand-in-terms') ? standInTerms(course).map(({ term, standIn }) => ({ term, standIn })) : [],
     missingSlides,
     slideCount: coverage ? `${coverage.count} ${coverage.unit}${coverage.count === 1 ? '' : 's'}` : '',
     totalFaulty: faultyItems.length,
     faultyItems: faultyItems.slice(0, MAX_FAULTY_ITEMS),
-    empty: missingTerms.length === 0 && untestedTerms.length === 0 && thinKeyTerms.length === 0 && thinKeyIdeas.length === 0 && !missingSlides && faultyItems.length === 0,
+    empty: missingTerms.length === 0 && untestedTerms.length === 0 && thinKeyTerms.length === 0 && thinKeyIdeas.length === 0 && unreadKeyIdeas.length === 0 && !missingSlides && faultyItems.length === 0,
   };
 }
 
@@ -317,6 +333,23 @@ export function buildFixPrompt(course: Course, notes = course.metadata.student_n
       ].join('\n'),
     );
   }
+  if (fix.unreadKeyIdeas.length) {
+    blocks.push(
+      [
+        `## ${blocks.length + 1}. Key ideas with nothing to read (${fix.unreadKeyIdeas.length})`,
+        '',
+        "The lecture's plan marks these ideas key, and no explanation is filed",
+        'under them, so a student who missed the lecture meets their questions',
+        'with only the slides\' bullets.',
+        '',
+        fix.unreadKeyIdeas.map((k) => `  - ${k.title} (idea \`${k.id}\`, section \`${k.section}\`)`).join('\n'),
+        '',
+        'For each, write one `explain` into its section, with that idea in',
+        '`idea`: what it is, why it works or matters, and how it follows from',
+        'the idea before it, as the teacher would have said it, from the notes.',
+      ].join('\n'),
+    );
+  }
 
   if (fix.missingSlides) {
     blocks.push(
@@ -351,6 +384,9 @@ export function buildFixPrompt(course: Course, notes = course.metadata.student_n
         'id is how my progress on that question is stored, so changing it would',
         'lose my history for it.',
         '',
+        ...(fix.standIns.length
+          ? [`Words my slides never use, found on these cards: ${fix.standIns.map((p) => `"${p.standIn}" (the slides say "${p.term}")`).join('; ')}.`, '']
+          : []),
         fix.faultyItems
           .map(({ item, sectionId, faults }) =>
             [

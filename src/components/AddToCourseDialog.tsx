@@ -437,6 +437,12 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
                           asked by too few cards now
                         </li>
                       )}
+                      {fixes.unreadKeyIdeas.length > 0 && (
+                        <li>
+                          write what to read for {plural(fixes.unreadKeyIdeas.length, 'key idea')} that only has
+                          questions now
+                        </li>
+                      )}
                       {fixes.missingSlides && (
                         <li>look at {fixes.missingSlides}, which nothing in the lecture comes from, and write what they teach</li>
                       )}

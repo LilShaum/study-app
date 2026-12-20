@@ -21,6 +21,7 @@ import { answerReached } from '../grading/problemAnswer';
 import { multiKey, multiReasons } from '../grading/multiKey';
 import { ideaPlan } from './ideaPlan';
 import { slideWording } from './slideWording';
+import { echoesSlide, standInTerms } from './courseWords';
 import { sceneFaults } from './sceneCheck';
 
 export type HealthSeverity = 'problem' | 'warning';
@@ -185,12 +186,20 @@ export function analyseCourseHealth(course: Course): CourseHealth {
   // the right answer is two facts glued together and a wrong option can fail
   // on either half. The owner read one as an answer "completely unrelated to
   // the question" (2026-10-26).
-  const twoAsked = mcqs.filter((m) => asksTwoThings(m.question ?? '', m.options?.[m.correct_index] ?? ''));
+  // A flashcard too: its front asks one thing (prompts/generator.md,
+  // `flashcard`); the owner's two-in-one card (2026-12-07) and eleven on the
+  // first planned Respiration run (2026-12-17) asked two.
+  const twoAsked = [
+    ...mcqs.filter((m) => asksTwoThings(m.question ?? '', m.options?.[m.correct_index] ?? '')),
+    // A card is held to one fact even when its two halves are linked: it is
+    // recalled whole, and the eleven were linked ("…, so babies born early…").
+    ...items.filter((i) => i.type === 'flashcard' && asksTwoThings(i.front ?? '', i.back ?? '', true)),
+  ];
   if (twoAsked.length) {
     findings.push({
       id: 'two-questions',
       severity: 'warning',
-      message: `${twoAsked.length} question${twoAsked.length === 1 ? ' asks' : 's ask'} two things at once, so the right answer is two facts joined together and knowing one half counts for nothing.`,
+      message: `${twoAsked.length} card${twoAsked.length === 1 ? ' asks' : 's ask'} two things at once, so the answer is two facts joined together and knowing one half counts for nothing.`,
       items: twoAsked.map((m) => m.id),
     });
   }
@@ -611,11 +620,47 @@ export function analyseCourseHealth(course: Course): CourseHealth {
       message: `${plan.sceneAsked.length} idea${plan.sceneAsked.length === 1 ? ' is' : 's are'} marked as only setting the scene, but still ${plan.sceneAsked.length === 1 ? 'has' : 'have'} questions: ${plan.sceneAsked.slice(0, 3).join(', ')}. If your exam doesn't ask about ${plan.sceneAsked.length === 1 ? 'it' : 'them'}, Not needed keeps those cards out of your sittings.`,
     });
   }
-  if (plan.slides && plan.key > Math.max(4, plan.slides / 2)) {
+  // The prompt asks for one key idea a section, two where a section joins
+  // two (Pass 3); half as many again is the most a reading of it allows.
+  if (plan.key > Math.max(4, Math.ceil(plan.plannedSections * 1.5))) {
     findings.push({
       id: 'too-many-key',
       severity: 'warning',
-      message: `${plan.key} of this lecture's ideas are marked key, for ${plan.slides} slides. When nearly everything is key, nothing is: the weights may not say what your teacher stressed.`,
+      message: `${plan.key} of this lecture's ideas are marked key, across ${plan.plannedSections} sections. When nearly everything is key, nothing is: the weights may not say what your teacher stressed, and the Key ideas deck is too long to help.`,
+    });
+  }
+  if (plan.unread.length && make.includes('explain')) {
+    const n = plan.unread.length;
+    findings.push({
+      id: 'key-unread',
+      severity: 'warning',
+      message: `${n === 1 ? 'One idea this lecture is about has' : `${n} ideas this lecture is about have`} nothing to read before the questions: ${plan.unread
+        .slice(0, 3)
+        .map((k) => k.title)
+        .join('; ')}${n > 3 ? `; +${n - 3} more` : ''}. The slides give the pieces; the explanation is the part the teacher said out loud.`,
+    });
+  }
+
+  const standIns = standInTerms(course);
+  if (standIns.length) {
+    const ids = [...new Set(standIns.flatMap((s) => s.items))];
+    findings.push({
+      id: 'stand-in-terms',
+      severity: 'warning',
+      message: `${ids.length} card${ids.length === 1 ? ' says' : 's say'} ${standIns
+        .slice(0, 3)
+        .map((s) => `"${s.standIn}" where the slides say "${s.term}"`)
+        .join('; ')}${standIns.length > 3 ? `; +${standIns.length - 3} more` : ''}. Your exam asks in the course's words, so a card should use them too, with a plain gloss beside the term if it helps.`,
+      items: few(ids),
+    });
+  }
+  const echoes = make.includes('mcq') ? echoesSlide(course) : [];
+  if (echoes.length >= 3) {
+    findings.push({
+      id: 'echoes-slide',
+      severity: 'warning',
+      message: `${echoes.length} question${echoes.length === 1 ? "'s right answer repeats" : "s' right answers repeat"} the slide's wording and the wrong options don't, so remembering the sentence picks it without understanding it.`,
+      items: few(echoes),
     });
   }
 
@@ -849,6 +894,8 @@ const GROUPS: Record<string, FindingGroup> = {
   'figure-above': 'fix',
   'left-right': 'fix',
   'page-numbers': 'fix',
+  'stand-in-terms': 'fix',
+  'echoes-slide': 'fix',
 };
 
 export function findingGroup(f: Pick<HealthFinding, 'id' | 'severity'>): FindingGroup {
@@ -874,11 +921,12 @@ export function findingGroup(f: Pick<HealthFinding, 'id' | 'severity'>): Finding
  */
 const LINKED = /\b(so|because|therefore|thus|hence|which|meaning|unless|as a result|so that|since)\b/i;
 
-function asksTwoThings(question: string, rightAnswer: string): boolean {
+function asksTwoThings(question: string, rightAnswer: string, oneFact = false): boolean {
   const joined = question.match(/,\s*and\s+(what|how|which|when|where|who)\b([^?]*)\?\s*$/i);
   const twoMarks = (question.match(/\?/g)?.length ?? 0) >= 2;
   if (!joined && !twoMarks) return false;
   if (joined && joined[2].trim().split(/\s+/).filter(Boolean).length <= 4) return false;
+  if (oneFact) return true;
   // A colon is a link too: the second half spells out the first ("Tonic:
   // sustained, fatigue-resistant contractions").
   return !LINKED.test(rightAnswer) && !rightAnswer.includes(':');

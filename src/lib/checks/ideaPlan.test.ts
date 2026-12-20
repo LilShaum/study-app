@@ -154,3 +154,42 @@ describe('wording that points the student to the wrong place', () => {
     expect(w.leftRight).toEqual([]);
   });
 });
+
+describe('key ideas, counted against the sections and the reading', () => {
+  const explain = (id: string, idea: string): StudyItem =>
+    ({ id, type: 'explain', idea, title: 'Why', text: 'Because.', source_excerpt: 'x', source_page: 'slide 1' }) as StudyItem;
+  const section = (n: number, keys: number): Course['sections'][number] => ({
+    id: `s${n}`,
+    title: `S${n}`,
+    ideas: Array.from({ length: keys }, (_, k) => ({ id: `k${n}-${k}`, title: `Key ${n}.${k}`, weight: 'key' as const })),
+    items: Array.from({ length: keys }, (_, k) => card(`f${n}-${k}`, `k${n}-${k}`)),
+  });
+
+  it('finds a key idea with nothing to read before its questions', () => {
+    const c = lecture([{ ...section(1, 2), items: [...section(1, 2).items, explain('e1', 'k1-0')] }]);
+    expect(ideaPlan(c).unread.map((u) => u.idea)).toEqual(['k1-1']);
+    expect(analyseCourseHealth(c).findings.map((f) => f.id)).toContain('key-unread');
+  });
+
+  it('holds key ideas to about one a section', () => {
+    const ok = lecture([1, 2, 3, 4].map((n) => section(n, 1)));
+    const many = lecture([1, 2, 3, 4].map((n) => section(n, 3)));
+    expect(analyseCourseHealth(ok).findings.map((f) => f.id)).not.toContain('too-many-key');
+    expect(analyseCourseHealth(many).findings.map((f) => f.id)).toContain('too-many-key');
+  });
+
+  it('holds a flashcard to one fact, even when its answer links the two', () => {
+    const c = lecture([
+      {
+        id: 's1',
+        title: 'One',
+        items: [
+          card('f1', '', 'Why do large animals need respiratory pigments, and how much more oxygen do they carry?'),
+          card('f2', '', 'What does surfactant do, and why?'),
+        ],
+      },
+    ]);
+    const two = analyseCourseHealth(c).findings.find((f) => f.id === 'two-questions');
+    expect(two?.items).toEqual(['f1']);
+  });
+});
