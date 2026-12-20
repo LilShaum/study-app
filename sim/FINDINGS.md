@@ -22,11 +22,16 @@ standard scenarios: exam score down 1 to 3 points, and the share never
 studied up 1 to 4 points (steady-30 45% vs 47%, never studied 53% vs 51%;
 steady-60 up a point; the harsh student mostly flat). steady-45 with
 Questions first dropped 3 points with never studied up 6, inside its ±4
-spread. The same direction holds under both memory models. The cause was
-not bisected. The likeliest are the changes that add time per section: Learn
-showing every definition (PR 63, 2026-12-17) and the tell-apart card (PR 93).
-Both were wanted for teaching, and a few points of coverage at 30 minutes a
-day is their cost in this model. The adaptive-only scenarios
+spread. The same direction holds under both memory models. **Named the same day** by running
+the suite just before and just after each suspect: PR 63 moved nothing in
+the standard scenarios (the adaptive ones about a point, within spread);
+**PR 93, the tell-apart card, accounts for all of it** (exam score down up to
+3.6 points, never studied up as much as 6; lower in 33 of 48 scenarios, by a point or more in 23; harsh and
+late-start students flat). Those cards are reviews of terms already met, so
+they spend the day's time before new cards get any. The model does not credit
+what telling two terms apart teaches, so this is the cost side only; whether
+the card should stop taking time from new cards is for the thread that built
+it. The adaptive-only scenarios
 (steady-30-adaptive and the others without a "(±n)") had no baseline and now
 have one.
 
