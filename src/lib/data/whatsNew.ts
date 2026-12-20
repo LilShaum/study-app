@@ -21,6 +21,7 @@ export const WHATS_NEW: Change[] = [
   {
     date: '2026-12-21',
     items: [
+      'The home page opens on one Start for the day, and each exam says what your daily time reaches; tap an exam to see its plan and change your time.',
       'Lectures made from now on are planned first: each card is written for one of the lecture\'s ideas, and hard questions join two slides.',
       'The lecture check now says when a key idea is asked too little, or a card asks about something taught later.',
       'Practice has a Key ideas deck: one card for each big idea of a lecture, to recall all its points (lectures made from now on).',

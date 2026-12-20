@@ -12,6 +12,9 @@
  * --taps    how many taps to walk into each study mode (default 5).
  * --only    a comma list of screen names, to re-run only what failed.
  * --desktop also walk at 1280 px (the owner studies on a PC too).
+ * --finish  also take a quiz and a practice test to the end, as CI does
+ *           before every merge (the grading report's guard: open every
+ *           page, finish a sitting, take a test, on a real-sized lecture).
  * --url     check a running site instead of dist/, e.g. the live one
  *           (https://lilshaum.github.io/study-app/) after a merge.
  *
@@ -45,6 +48,9 @@ const TAPS = Number(opt('taps', 5));
 const ONLY = opt('only', '') ? new Set(opt('only', '').split(',')) : null;
 const MAX_FIGURES = 60;
 const SIZES = args.includes('--desktop') ? ['phone', 'desktop'] : ['phone'];
+const FINISH = args.includes('--finish');
+/** Taps allowed to reach the end of a sitting or a test before it counts as stuck. */
+const MAX_TO_END = 400;
 
 /** Screens to look at once. */
 const STILLS = (id) => [
@@ -54,6 +60,9 @@ const STILLS = (id) => [
   ['glossary', `#/study/${id}/glossary`],
   ['progress', `#/study/${id}/progress`],
   ['browse', `#/session/${id}/browse`],
+  ['help', '#/help'],
+  ['settings', '#/settings'],
+  ['account', '#/account'],
 ];
 
 /** Ways to study, each walked tap by tap. */
@@ -77,7 +86,21 @@ const FORWARD = [
   /^Show the real\b/, /^Send$/, /^Run it\b/, /^Run the cycle$/,
 ];
 
-async function tap(p) {
+/** Taking a walk to the end: the way on, wherever it sits (a test's Next and
+    "See my score" are in the thumb bar, outside main), before "I don't know". */
+const TO_END = [
+  /^Check answer$/, /^Flip card$/, /^Start reading$/, /^Start\b/, /^Begin\b/, /^Continue\b/,
+  /^Next\b/, /^Finish$/, /^Finish and mark it$/, /^See my score$/, /^Missed it/, /^Skip$/, /^I don.t know$/,
+];
+
+/** The end of a walk taken to the end: a sitting's "… finished" page, or the
+    test's marked results. */
+const ENDS = {
+  quiz: async (p) => (await p.locator('main h1').filter({ hasText: /finished$/ }).count()) > 0,
+  test: async (p) => (await p.locator('main h2').filter({ hasText: /^By section$/ }).count()) > 0,
+};
+
+async function tap(p, names = FORWARD, scope = 'main') {
   const options = p.locator('main [role=radio]').filter({ visible: true });
   const picked = await options.evaluateAll((els) => els.some((e) => e.getAttribute('aria-checked') === 'true'));
   const n = await options.count();
@@ -85,9 +108,9 @@ async function tap(p) {
     await options.nth(Math.min(1, n - 1)).click();
     await p.waitForTimeout(150);
   }
-  for (const name of FORWARD) {
+  for (const name of names) {
     for (const role of ['button', 'link']) {
-      const el = p.locator('main').getByRole(role, { name }).filter({ visible: true }).first();
+      const el = p.locator(scope).getByRole(role, { name }).filter({ visible: true }).first();
       if (!(await el.count()) || (await el.isDisabled())) continue;
       const label = (await el.innerText()).split('\n')[0].trim();
       await el.click();
@@ -231,6 +254,26 @@ for (const size of SIZES) {
         if (before === after && ++stuck >= 2) errors.push(`tapping "${did}" changed nothing, twice`);
         await shoot(`${name}-${step}`, `after "${did}"`);
       }
+    }
+    // A quiz and a test taken to the end, once (light theme): the screens a
+    // few taps never reach, the result pages, broke unseen before.
+    for (const [name, hash] of FINISH && theme === 'light' ? WALKS(id).filter(([n]) => ENDS[n]) : []) {
+      if (!want(name)) continue;
+      await p.goto(url + hash);
+      await p.waitForTimeout(400);
+      let taps = 0;
+      let last = '';
+      while (taps < MAX_TO_END && !(await ENDS[name](p))) {
+        const did = await tap(p, TO_END, 'body');
+        if (!did) break;
+        last = did;
+        taps++;
+        await p.waitForTimeout(120);
+      }
+      await p.waitForTimeout(600);
+      const done = await ENDS[name](p);
+      if (!done) errors.push(`${name} did not reach its end in ${taps} taps (last: "${last}")`);
+      await shoot(`${name}-end`, done ? `the end, after ${taps} taps` : 'never reached the end');
     }
     await ctx.close();
   }

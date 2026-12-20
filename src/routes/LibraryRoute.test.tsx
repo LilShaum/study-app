@@ -30,24 +30,28 @@ afterEach(() => {
 });
 
 describe("the library's Today, as suggestions (the owner, 2026-11-22)", () => {
-  it('suggests what to study, the first struck hardest, each a way to study', () => {
+  it('opens on one Start into the first suggestion, the others as quiet links (option D, 2026-12-17)', () => {
     open({ a: lecture('Alpha'), b: lecture('Beta') });
-    const today = screen.getByRole('heading', { name: 'Today' }).parentElement!.parentElement!;
-    const learns = within(today).getAllByRole('link', { name: 'Learn' });
-    expect(learns).toHaveLength(2);
-    expect(learns[0].classList.contains('press-ink')).toBe(true);
-    expect(learns[1].classList.contains('press-ink')).toBe(false);
-    expect(learns[0].getAttribute('href')).toMatch(/^\/session\/[ab]\/learn\?from=library$/);
+    const today = screen.getByRole('region', { name: 'Today' });
+    const start = within(today).getByRole('link', { name: 'Start' });
+    expect(start.classList.contains('press-ink')).toBe(true);
+    expect(start.getAttribute('href')).toMatch(/^\/session\/[ab]\/learn\?from=library$/);
+    // The other lecture is one quiet link after it, never a second inked button.
+    const then = within(today).getAllByRole('link').filter((l) => l !== start);
+    expect(then).toHaveLength(1);
+    expect(then[0].classList.contains('press-ink')).toBe(false);
+    expect(then[0].getAttribute('href')).toMatch(/^\/session\/[ab]\/learn\?from=library$/);
+    expect(then[0].getAttribute('href')).not.toBe(start.getAttribute('href'));
     expect(today.textContent).toContain('not started');
-    // No Start over every lecture, no share of a daily time per lecture.
+    // Adding lectures moves to the foot of the page, out of the way.
+    expect(screen.getByRole('button', { name: /New lecture/ }).classList.contains('press-ink')).toBe(false);
     expect(screen.queryByText(/All 2 lectures/)).toBeNull();
-    expect(screen.queryByText('One lecture instead')).toBeNull();
   });
 
   it('leaves New lecture as the main action when there is nothing to suggest', () => {
     useProgressStore.setState({ byCourse: { a: { f: { got: 1, missed: 0, lastSeen: Date.now() } } } });
     open({ a: lecture('Alpha') });
-    expect(screen.queryByRole('heading', { name: 'Today' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Today' })).toBeNull();
     expect(screen.getByRole('button', { name: /New lecture/ }).classList.contains('press-ink')).toBe(true);
   });
 });

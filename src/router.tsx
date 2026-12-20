@@ -2,6 +2,7 @@
  * The app's routes: which screen each hash path opens.
  */
 import { createHashRouter, Navigate } from 'react-router-dom';
+import { ExamRoute } from '@/routes/ExamRoute';
 import { RootLayout } from '@/app/RootLayout';
 import { RouteError } from '@/app/RouteError';
 import { LibraryRoute } from '@/routes/LibraryRoute';
@@ -41,6 +42,7 @@ export const router = createHashRouter([
       { path: 'study/:id/set-aside', element: <SetAsideRoute /> },
       { path: 'class/:code', element: <ClassRoute /> },
       { path: 'class/:code/test', element: <TestRoute /> },
+      { path: 'class/:code/exam/:examId', element: <ExamRoute /> },
       { path: 'class/:code/practice', element: <PracticeRoute /> },
       { path: 'help', element: <HelpRoute /> },
       { path: 'settings', element: <SettingsRoute /> },

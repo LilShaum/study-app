@@ -35,7 +35,10 @@ Here the roles are played by the owner, the session and its agents:
    reimagining").
 4. **Build on a branch**, never on `main`. One pull request per ask, big
    enough to deliver the whole ask.
-5. **Check, in this order**: the automated checks; the app check
+5. **Check, in this order**: the automated checks (on every pull request
+   these include a walk of the built app in a real browser on a
+   real-sized made-up lecture: every page opened, a quiz and a practice
+   test taken to the end); the app check
    (`app-check` skill: every way to study walked on a phone, both themes,
    every figure turned, on a real lecture) and screenshots of every
    screen it touches; the before/after

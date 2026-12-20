@@ -18,6 +18,9 @@
   "ignoreDependencies": [
     "playwright"
   ],
+  "ignoreBinaries": [
+    "playwright"
+  ],
   "ignoreIssues": {
     "src/lib/sessions/buildSessionItems.ts": [
       "types"
