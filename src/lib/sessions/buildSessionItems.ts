@@ -2,6 +2,7 @@
  * Builds the list of cards for a sitting in each study mode: Learn, Practice, Review, Today and the rest.
  */
 import { isKeyIdeaCard, keyIdeaCards } from '../lecture/keyIdeas';
+import { tellApartCards } from './tellApart';
 import type { Course, StudyItem } from '@/schema/course';
 import { isWrittenExample, writtenFromExample } from '../grading/answerPoints';
 import type { ItemResult } from '@/store/progress';
@@ -696,6 +697,19 @@ export function buildSessionItems(
    * date, what would be faintest on the day (see lib/scheduling/memory.ts). Never-seen
    * items are not here: new material comes through Learn.
    */
+  /**
+   * Linked terms to tell apart (lib/sessions/tellApart), for Review and
+   * Today's review: once two of a family are met, and again when due.
+   */
+  const toTellApart = (): SessionItem[] =>
+    (!kind || kind === 'terms' || kind === 'questions') && !onlyIds
+      ? tellApartCards(course, progress, now)
+          .filter((c) => (!sectionId || c._home === sectionId) && !exclude?.has(c.id))
+          .map(({ _home, ...card }) => {
+            const s = course.sections.find((x) => x.id === _home);
+            return { ...card, _sectionTitle: s?.title ?? '', _sectionId: _home, _sectionOrder: s?.order ?? 0 } as SessionItem;
+          })
+      : [];
   const dueFirst = (list: SessionItem[]) =>
     asTyped(asRecall(list))
       .filter(isGradable)
@@ -884,7 +898,7 @@ export function buildSessionItems(
       break;
     case 'review':
       // Unlimited minutes is how the finish screen counts everything due.
-      items = spaced(fitMinutes(dueFirst(items), minutes, pace).slice(0, Number.isFinite(minutes) ? REVIEW_MAX : undefined));
+      items = spaced(fitMinutes([...dueFirst(items), ...toTellApart()], minutes, pace).slice(0, Number.isFinite(minutes) ? REVIEW_MAX : undefined));
       // A mixed-up partner is a typed term: not in a session kept to questions or flashcards.
       if (!kind || kind === 'terms') items = pairConfusions(items);
       break;
@@ -896,7 +910,7 @@ export function buildSessionItems(
       }
       // One sitting sized to the student's minutes: what is due, for Review's
       // share of the time, then Learn's steps for the rest (lib/scheduling/today.ts).
-      const due = dueFirst(items);
+      const due = [...dueFirst(items), ...toTellApart()];
       const plan = splitSitting(course, progress ?? {}, now, minutes, undefined, undefined, due.reduce((n, i) => n + cardSeconds(i, pace), 0));
       // The most urgent first, as many as fit; then cards on one idea kept
       // apart, so one does not hand the next its answer (docs/proposals/item-order.md).

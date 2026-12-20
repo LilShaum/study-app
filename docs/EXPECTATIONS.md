@@ -500,7 +500,12 @@ student has.
 in a lecture with a plan of ideas, due cards on one idea kept 3 apart so one
 does not hand the next its answer, and a due card got wrong last time has
 one studied card on each idea it builds on just before it, at most 4 a
-sitting, 2026-12-20), then carries on with new material in
+sitting, 2026-12-20; and, once two linked terms are met, a card to tell
+them apart before they are mixed up: "Which is tidal ventilation, not
+unidirectional ventilation?" with each term's definition as an option, at
+most 2 new a sitting, then back when due like any card. Linked means names
+ending in the same word, or related terms whose names look alike;
+`lib/sessions/tellApart`, the owner's yes 2026-12-20), then carries on with new material in
 the order Learn teaches it (a lecture's plan of ideas where it has one; a
 held-back card on an idea got right every time, twice or more, waits for
 Learn or the quiz unless it is a written answer or a problem: the owner,

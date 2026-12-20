@@ -25,6 +25,7 @@ export const WHATS_NEW: Change[] = [
       'The lecture check now says when a key idea is asked too little, or a card asks about something taught later.',
       'Practice has a Key ideas deck: one card for each big idea of a lecture, to recall all its points (lectures made from now on).',
       'The lecture check finds everyday words used where your slides have the term ("one way" for "unidirectional").',
+      'Review asks you to tell two look-alike terms apart once you have met both, before you mix them up.',
     ],
   },
   {
