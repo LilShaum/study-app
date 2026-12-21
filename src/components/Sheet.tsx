@@ -15,6 +15,8 @@ interface SheetProps {
   onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
   /** How wide it may grow on a larger screen. */
   width?: 'md' | 'lg' | 'xl' | '2xl' | '4xl';
+  /** Holds something that sticks to the foot of the screen (a tall figure's buttons, useDock). */
+  sticky?: boolean;
 }
 
 const WIDTH = { md: 'sm:max-w-md', lg: 'sm:max-w-lg', xl: 'sm:max-w-xl', '2xl': 'sm:max-w-2xl', '4xl': 'sm:max-w-4xl' };
@@ -34,7 +36,7 @@ const DROP_PX = 90;
  * Dragging the top down puts it away; Close and Escape do too, so the gesture
  * is never the only way.
  */
-export function Sheet({ label, title, onClose, children, onSubmit, width = 'lg' }: SheetProps) {
+export function Sheet({ label, title, onClose, children, onSubmit, width = 'lg', sticky = false }: SheetProps) {
   useDialog(onClose);
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
@@ -83,9 +85,10 @@ export function Sheet({ label, title, onClose, children, onSubmit, width = 'lg' 
     </div>
   );
 
-  // On a computer the page behind it scrolls the whole panel, so the panel is no scroll box of its own: buttons that stick would stick to it, off the screen.
+  // On a computer the page behind scrolls the whole panel. Left as a scroll box of its own, the panel is what buttons stick to, off the screen.
+  const open = sticky ? 'sm:min-w-0 sm:overflow-visible' : '';
   const panel = `sheet-panel w-full overflow-y-auto border-t-2 border-border-strong bg-surface pb-[env(safe-area-inset-bottom)]
-    max-h-[92dvh] sm:my-8 sm:max-h-none sm:min-w-0 sm:overflow-visible sm:rounded-sm sm:border sm:pb-0 sm:shadow-md ${WIDTH[width]}`;
+    max-h-[92dvh] sm:my-8 sm:max-h-none sm:rounded-sm sm:border sm:pb-0 sm:shadow-md ${WIDTH[width]} ${open}`;
   const style = drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined;
 
   return (
