@@ -13,6 +13,9 @@ import { checkFormula, formulasIn } from '@/lib/figures/expr';
 const num = (v: unknown): number | undefined =>
   typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined;
 const str = (v: unknown, max: number): string | undefined => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : typeof v === 'number' ? String(v) : undefined);
+/** As much of an axis title as fits across the plot: at 40, "Membrane potential change (% of original)" lost its last bracket. */
+const AXIS_WORDS = 50;
+
 /**
  * A unit kept whole: one too long for its place loses its trailing note in
  * brackets ("mm Hg (relative to atmospheric)" is "mm Hg"), then whole words
@@ -150,11 +153,11 @@ export function normalizeModel(d: Record<string, unknown>): ModelDiagram | undef
           .map(({ label, y }) => ({ y: y!, ...(label ? { label } : {}) }))
           .slice(0, 4);
         plot = {
-          x: { name: xName, from, to, label: str(px.label, 40) ?? xName },
+          x: { name: xName, from, to, label: str(px.label, AXIS_WORDS) ?? xName },
           y: {
             ...(ok(yFrom, known) ? { from: yFrom } : {}),
             ...(ok(yTo, known) ? { to: yTo } : {}),
-            ...(str(py.label, 40) ? { label: str(py.label, 40) } : {}),
+            ...(str(py.label, AXIS_WORDS) ? { label: str(py.label, AXIS_WORDS) } : {}),
           },
           series,
           marks,

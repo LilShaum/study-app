@@ -13,12 +13,15 @@ export function FigureAsk({
   options,
   answer,
   why,
+  moves = true,
   onAnswer,
 }: {
   question: string;
   options: string[];
   answer: string;
   why?: string;
+  /** The figure changes once this is answered. Where the case asked about is the one it already stands at, it does not. */
+  moves?: boolean;
   onAnswer: (correct: boolean) => void;
 }) {
   // Shuffled once: the answer is never always first.
@@ -49,14 +52,14 @@ export function FigureAsk({
               }
             >
               {right && <span aria-hidden className="mr-1.5">✓</span>}
-              {o}
+              <RichText text={o} />
             </button>
           );
         })}
       </div>
       {done && (
         <div aria-live="polite" className="mt-2 text-small">
-          <p className="font-semibold text-text">{picked === answer ? 'Right.' : `Not quite: ${answer}.`} The figure now shows it.</p>
+          <p className="font-semibold text-text"><RichText text={picked === answer ? 'Right.' : `Not quite: ${answer}.`} />{moves ? ' The figure now shows it.' : ''}</p>
           {why && (
             <p className="mt-1 text-text-2">
               <RichText text={why} />

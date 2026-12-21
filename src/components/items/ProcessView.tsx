@@ -61,7 +61,9 @@ export function ProcessView({
   const variant = diagram.variants.find((v) => v.id === variantId);
   const traces = diagram.traces.map((tr) => ({ ...tr, points: variant?.traces[tr.id] ?? tr.points }));
   const phases = variant?.phases ?? diagram.phases;
-  const groups = panels(traces, time.from, time.unit);
+  // Every case the student can switch to, so the axis stays put when they do.
+  const cases = (diagram.variants.length ? diagram.variants : [{ traces: {} as Record<string, [number, number][]> }]).map((v) => diagram.traces.map((tr) => ({ ...tr, points: v.traces[tr.id] ?? tr.points })));
+  const groups = panels(traces, time.from, time.unit, cases);
   const heights = groups.map((g) => (g.traces.length > 1 ? 168 : groups.length === 1 ? 150 : 76));
   // The phases' names take the top line, so the first panel's unit sits
   // under them, never beside: "relative" ran into "CO₂" (every-lecture check, 12-20).
