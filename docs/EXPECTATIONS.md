@@ -113,7 +113,7 @@ These hold for every feature.
 
 ### New lecture (the generator prompt)
 
-> **Map.** Also called: New lecture, the prompt, the generator (it grew from his first-year "master prompt"). Code: `prompts/generator.md`, `src/components/NewCourseDialog.tsx`, `src/lib/prompts/buildNewCoursePrompt.ts`, `src/lib/prompts/makeKinds.ts`. Guarded by: `src/lib/prompts/generatorSpec.test.ts`, `src/components/NewCourseDialog.test.tsx`, `scripts/audit-course.mjs`, `docs/prompt-changelog.md` (CI: scripts/pr-rules.mjs).
+> **Map.** Also called: New lecture, the prompt, the generator (it grew from his first-year "master prompt"). Code: `prompts/generator.md`, `src/components/NewCourseDialog.tsx`, `src/lib/prompts/buildNewCoursePrompt.ts`, `src/lib/prompts/makeKinds.ts`. Guarded by: `src/lib/prompts/generatorSpec.test.ts`, `src/components/NewCourseDialog.test.tsx`, `scripts/audit-course.mjs`, `docs/prompt-changelog.md` (CI: `scripts/pr-rules.mjs`).
 
 **Goal.** Turn a student's slides into a complete, well-weighted lecture
 file in one AI chat.
@@ -537,7 +537,7 @@ slides, decides.
 
 ### Today
 
-> **Map.** Also called: Today, the daily bit, Start. Code: `src/lib/scheduling/today.ts`, `src/lib/scheduling/todaySitting.ts`, `src/lib/scheduling/todaySuggestions.ts`, `src/routes/LibraryRoute.tsx`. Guarded by: `src/lib/scheduling/today.test.ts`, `src/components/session/TodayEnd.test.tsx`, `sim/run.sim.ts`.
+> **Map.** Also called: Today, the daily bit, Start. Code: `src/lib/scheduling/today.ts`, `src/lib/scheduling/todaySitting.ts`, `src/lib/scheduling/todaySuggestions.ts`, `src/routes/LibraryRoute.tsx`, `src/store/plan.ts`. Guarded by: `src/lib/scheduling/today.test.ts`, `src/components/session/TodayEnd.test.tsx`, `sim/run.sim.ts`.
 
 **Goal.** The one thing to press each day: the best use of the time the
 student has.
@@ -595,7 +595,7 @@ due is starved; new material is reached; the plan follows the exam.
 
 ### Learn
 
-> **Map.** Also called: Learn, following along with the slides, Read / Recall / Apply. Code: `src/lib/sessions/learnSteps.ts`, `src/components/session/CardSession.tsx`, `src/store/learn.ts`. Guarded by: `src/lib/sessions/learnSteps.test.ts`, `sim/order-audit.sim.ts`, `scripts/app-check.mjs` (walk: learn).
+> **Map.** Also called: Learn, following along with the slides, Read / Recall / Apply. Code: `src/lib/sessions/learnSteps.ts`, `src/components/session/CardSession.tsx`, `src/store/learn.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/lib/sessions/learnSteps.test.ts`, `sim/order-audit.sim.ts`, `scripts/app-check.mjs` (walk: learn).
 
 **Goal.** The first time through a section: teach it in small steps so it
 sticks.
@@ -758,7 +758,7 @@ bookmark (`learnAt`).
 
 ### Adaptive quiz
 
-> **Map.** Also called: the adaptive quiz, the continuous quiz, zen (its plan). Code: `src/lib/sessions/adaptivePick.ts`, `src/components/session/AdaptiveBar.tsx`, `src/store/adaptiveSitting.ts`. Guarded by: `src/lib/sessions/adaptiveCoverage.test.ts`, `src/lib/sessions/adaptivePick.test.ts`, `scripts/app-check.mjs` (walk: adaptive).
+> **Map.** Also called: the adaptive quiz, the continuous quiz, zen (its plan). Code: `src/lib/sessions/adaptivePick.ts`, `src/components/session/AdaptiveBar.tsx`, `src/store/adaptiveSitting.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/lib/sessions/adaptiveCoverage.test.ts`, `src/lib/sessions/adaptivePick.test.ts`, `scripts/app-check.mjs` (walk: adaptive).
 
 **Goal.** A quiz, never a lesson (the owner, 2026-12-14: "the whole point is
 that based on how well u do, it adapts to what u need to focus on more either
@@ -823,7 +823,7 @@ leftover of 2026-12-15). On the setup, and on Practice's, each kind has an
 
 ### Practice
 
-> **Map.** Also called: Practice, the boxes to tick. Code: `src/routes/PracticeRoute.tsx`, `src/lib/sessions/practice.ts`, `src/lib/sessions/practiceChoice.ts`. Guarded by: `src/routes/PracticeRoute.test.tsx`, `src/lib/sessions/practiceChoice.test.ts`.
+> **Map.** Also called: Practice, the boxes to tick. Code: `src/routes/PracticeRoute.tsx`, `src/lib/sessions/practice.ts`, `src/lib/sessions/practiceChoice.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/routes/PracticeRoute.test.tsx`, `src/lib/sessions/practiceChoice.test.ts`.
 
 **Goal.** Study what you choose, the way you choose, outside the plan:
 before a quiz, a part that feels shaky, only problems, only flashcards on a
@@ -981,7 +981,7 @@ sections of recall only) count them as they count multiple choice.
 
 ### Flip cards
 
-> **Map.** Also called: flashcards, the deck, Got it / Missed it. Code: `src/components/items/FlashcardCard.tsx`, `src/components/session/cardModes.ts`. Guarded by: `src/components/items/FlashcardCard.test.tsx`, `scripts/app-check.mjs` (walks: flashcards, deck).
+> **Map.** Also called: flashcards, the deck, Got it / Missed it. Code: `src/components/items/FlashcardCard.tsx`, `src/components/session/cardModes.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/components/items/FlashcardCard.test.tsx`, `scripts/app-check.mjs` (walks: flashcards, deck).
 
 **Goal.** A flashcard you check yourself, graded as honestly as the student
 can: knowing it cold, only just, or not at all are three different things
@@ -1095,7 +1095,7 @@ so. A lecture with code in its strings reads, pasted or uploaded.
 
 ### The memory model and review
 
-> **Map.** Also called: memory, review, what is fading. Code: `src/lib/scheduling/memory.ts`, `src/lib/progress/due.ts`, `sim/engine.ts`. Guarded by: `src/lib/scheduling/memory.test.ts`, `sim/run.sim.ts` against `sim/baseline.json`.
+> **Map.** Also called: memory, Review (also a way to study, built by the shared session code below), what is fading. Code: `src/lib/scheduling/memory.ts`, `src/lib/progress/due.ts`, `sim/engine.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`, `src/store/progress.ts`. Guarded by: `src/lib/scheduling/memory.test.ts`, `sim/run.sim.ts` against `sim/baseline.json`.
 
 **Goal.** Bring each card back when it is about to be forgotten.
 
@@ -1115,7 +1115,7 @@ measuring where repetition comes from.
 
 ### Exams and classes
 
-> **Map.** Also called: exams, the class page, plan to the exam. Code: `src/routes/ClassRoute.tsx`, `src/routes/ExamRoute.tsx`, `src/lib/scheduling/examPlan.ts`, `src/lib/progress/classExams.ts`. Guarded by: `src/routes/ExamRoute.test.tsx`, `src/lib/scheduling/examPlan.test.ts`.
+> **Map.** Also called: exams, the class page, plan to the exam. Code: `src/routes/ClassRoute.tsx`, `src/routes/ExamRoute.tsx`, `src/lib/scheduling/examPlan.ts`, `src/lib/progress/classExams.ts`, `src/store/plan.ts`. Guarded by: `src/routes/ExamRoute.test.tsx`, `src/lib/scheduling/examPlan.test.ts`.
 
 **Goal.** Plan for the exam the student actually has.
 
@@ -1145,7 +1145,7 @@ time from the same page.
 
 ### Arranging the library
 
-> **Map.** Also called: Arrange, the library order. Code: `src/components/ArrangeTree.tsx`, `src/components/ArrangeSheet.tsx`, `src/lib/library/arrange.ts`. Guarded by: `src/lib/library/arrange.test.ts`, `src/routes/LibraryRoute.test.tsx`.
+> **Map.** Also called: Arrange, the library order. Code: `src/components/ArrangeTree.tsx`, `src/components/ArrangeSheet.tsx`, `src/lib/library/arrange.ts`, `src/store/library.ts`. Guarded by: `src/lib/library/arrange.test.ts`, `src/routes/LibraryRoute.test.tsx`.
 
 **Goal.** The library and every class are in the student's order, with the
 names they want, so what Today starts with and how lectures are numbered
@@ -1194,7 +1194,7 @@ folded class and let go: same order, classes still folded.
 
 ### Set aside
 
-> **Map.** Also called: set aside, Not needed. Code: `src/routes/SetAsideRoute.tsx`. Guarded by: `src/routes/SetAsideRoute.test.tsx`.
+> **Map.** Also called: set aside, Not needed. Code: `src/routes/SetAsideRoute.tsx`, `src/store/courses.ts` (setAside). Guarded by: `src/routes/SetAsideRoute.test.tsx`.
 
 **Goal.** Let the student take a card out of study without deleting it.
 
@@ -1215,7 +1215,7 @@ lecture, not the app's questions.
 
 ## Seeing progress and the material
 
-> **Map.** Also called: the tree, the lecture page, Progress, Browse, Glossary. Code: `src/lib/tree/growTree.ts`, `src/components/CourseTree.tsx`, `src/routes/CourseRoute.tsx`, `src/routes/ProgressRoute.tsx`, `src/routes/GlossaryRoute.tsx`. Guarded by: `src/lib/tree/growTree.test.ts`, `src/components/CourseTree.test.tsx`, `src/routes/CourseRoute.test.tsx`.
+> **Map.** Also called: the tree, the lecture page, Progress, Browse, Glossary. Code: `src/lib/tree/growTree.ts`, `src/components/CourseTree.tsx`, `src/routes/CourseRoute.tsx`, `src/routes/ProgressRoute.tsx`, `src/routes/GlossaryRoute.tsx`, `src/store/fallen.ts`, `src/components/session/BrowseSession.tsx` (Browse, a way to read the lecture). Guarded by: `src/lib/tree/growTree.test.ts`, `src/components/CourseTree.test.tsx`, `src/routes/CourseRoute.test.tsx`.
 
 - **The tree** shows a lecture's state at a glance: a section never opened
   is a bare branch, what is learned is in leaf, what has faded falls. The
@@ -1375,7 +1375,7 @@ being told where; nothing set once sits on a page that shows something else.
 
 ### Reminders
 
-> **Map.** Also called: reminders, notifications. Code: `src/lib/scheduling/reminderPlan.ts`, `src/lib/data/push.ts`, `src/components/RemindersField.tsx`, `supabase/functions/arborous-push`. Guarded by: `src/lib/scheduling/reminderPlan.test.ts`.
+> **Map.** Also called: reminders, notifications. Code: `src/lib/scheduling/reminderPlan.ts`, `src/lib/data/push.ts`, `src/components/RemindersField.tsx`, `supabase/functions/arborous-push`, `src/store/reminders.ts`. Guarded by: `src/lib/scheduling/reminderPlan.test.ts`.
 
 **Goal.** Bring the student back when it is true that something is there
 (the owner, 2026-11-25: notifications "for various things", asked about

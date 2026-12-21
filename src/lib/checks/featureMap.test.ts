@@ -11,8 +11,14 @@ const doc = fs.readFileSync(path.join(ROOT, 'docs/EXPECTATIONS.md'), 'utf8');
 const maps = doc.split('\n').filter((l) => l.startsWith('> **Map.**'));
 
 describe('the feature map', () => {
-  it('has a Map line on the features', () => {
-    expect(maps.length).toBeGreaterThanOrEqual(20);
+  it('has a Map line under every feature entry', () => {
+    const lines = doc.split('\n');
+    const unmapped = lines
+      .map((l, i) => [l, i] as const)
+      .filter(([l]) => l.startsWith('### '))
+      .filter(([, i]) => !lines.slice(i + 1, i + 4).some((n) => n.startsWith('> **Map.**')))
+      .map(([l]) => l);
+    expect(unmapped).toEqual([]);
   });
 
   it('points only at paths that exist', () => {
