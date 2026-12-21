@@ -445,7 +445,7 @@ check(!(mcqs.length >= 16 && share > 0.35), `right answer is the longest option 
    for a person to read. */
 const live = mcqs.filter((m) => !m.set_aside && Array.isArray(m.options) && m.options.length > 1);
 const hard = live.filter((m) => m.difficulty === 'hard');
-const quotes = (m) => String(m.source_excerpt ?? '').split(/\s(?:…|\.\.\.)\s/).filter((q) => q.trim());
+const quotes = (m) => String(m.source_excerpt ?? '').split(/\s*(?:…|\.\.\.)\s*/).filter((q) => q.trim());
 /** The slides a source_page names, "Part 2, slides 3–4" as 2:3 and 2:4. */
 const placesOf = (page) => {
   const out = new Set();
@@ -504,7 +504,8 @@ const noReason = live.filter((m) => wrongReasons(m).some((r) => !r)).map((m) => 
 check(noReason.length === 0, `every wrong option says why it is wrong${noReason.length ? ` — empty in: ${noReason.join(', ')}` : ''}`);
 const diagnosing = live.filter((m) => wrongReasons(m).some((r) => /\b(picked|chosen) by\b.{0,30}\b(students?|someone|anyone)\b/i.test(r))).map((m) => m.id);
 check(diagnosing.length === 0, `wrong-option notes teach, never "picked by a student who…"${diagnosing.length ? ` — ${diagnosing.join(', ')}` : ''}`);
-const cued = live.filter((m) => /\b(the|this|your) (lecture|notes|slides) (say|state|list|show|predict|describe|give|mention)s?\b|\b(do|does|did) (the|this|your) (lecture|notes|slides?)\b|\baccording to (the|this|your) (lecture|notes|slides?)\b|\b(listed|given|shown) (in|on) (the|this|your) (lecture|notes|slides?)\b/i.test(m.question ?? '')).map((m) => m.id);
+// Only wording that can mean nothing else: "the slide" may be under a microscope.
+const cued = live.filter((m) => /\b(the lecture|this lecture|your (lecture|notes|slides)) (say|state|list|show|predict|describe|give|mention)s?\b|\b(do|does|did) (the lecture|this lecture|your (lecture|notes|slides))\b|\baccording to (the|this|your) (lecture|notes|slides)\b|\b(listed|given|shown) (in|on) (the lecture|this lecture|your (lecture|notes|slides))\b/i.test(m.question ?? '')).map((m) => m.id);
 check(cued.length === 0, `no stem asks about the lecture or slides instead of the subject${cued.length ? ` — ${cued.join(', ')}` : ''}`);
 
 // A second quote that shares nothing with the question or its answer was
@@ -528,18 +529,19 @@ check(stapled.length === 0, `every hard MCQ uses both its passages${stapled.leng
    the forms are read off whatever questions the student gave. */
 const FORMS = {
   'a blank to fill': (q) => /_{2,}/.test(q.stem),
-  'NOT or EXCEPT': (q) => /\b(NOT|EXCEPT)\b/.test(q.stem) || /^[^,?]*\b(which|what)\b[^,?]*\b(not|cannot|except)\b/i.test(q.stem),
+  // "What happens when insulin is not released?" asks nothing negative.
+  'NOT or EXCEPT': (q) => /\b(NOT|EXCEPT)\b/.test(q.stem) || /^[^,?]*\b(which|what)\b(?:(?!\b(?:when|if|that|who|because|while|after|before|where|once|unless)\b)[^,?])*\b(not|cannot|except)\b/i.test(q.stem),
   'a None or All option': (q) => q.options.some((o) => /^\W*(?:[a-e][.)]\s*)?(none|all) of (the (above|other options)|these)\b/i.test(o)),
   'five options': (q) => q.options.length === 5,
 };
 const NONE_ALL = FORMS['a None or All option'];
 const made = live.map((m) => ({ stem: String(m.question ?? ''), options: m.options.map(String), right: m.correct_index }));
 const readExamples = (text) => {
-  const lines = text.split('\n').map((l) => l.trim()).filter((l) => l && !/^(answers?|correct answer|key)\b\s*[:=]|^page \d+/i.test(l));
+  const lines = text.split('\n').map((l) => l.trim()).filter((l) => l && !/^(ans(wers?)?|correct( answer)?|key|solution|explanation)\b\s*(?:[:=]|is\b|\(?[a-f]\)?\.?$)|^page \d+/i.test(l));
   const LETTER = /^\(?[a-f][.):]\s+/i;
   const blocks = [];
   for (const line of lines) {
-    const start = line.match(/^(?:Q|Question)?\s*\d+\s*[.):]\s*(.+)/i);
+    const start = line.match(/^(?:Q|Question)?\s*\d+\s*[.):](?!\d)\s*(.+)/i);
     if (start) blocks.push([start[1]]);
     else blocks.at(-1)?.push(line);
   }
@@ -547,7 +549,11 @@ const readExamples = (text) => {
   const marked = /\(\s*\d*\.?\d+\s*(marks?|points?)?\)\s*$/i;
   return blocks
     .map(([stem, ...rest]) => {
-      if (rest.filter((l) => LETTER.test(l)).length < 3) return { stem, options: rest };
+      if (rest.filter((l) => LETTER.test(l)).length < 3) {
+        // No letters: a later line that closes the question still belongs to it.
+        const end = rest.slice(0, -3).findLastIndex((l) => /[?:]$|_{2,}/.test(l));
+        return { stem: [stem, ...rest.slice(0, end + 1)].join(' '), options: rest.slice(end + 1) };
+      }
       // Lettered: a line with no letter carries on the one before it.
       const joined = [stem];
       for (const l of rest) if (LETTER.test(l)) joined.push(l.replace(LETTER, '')); else joined[joined.length - 1] += ` ${l}`;

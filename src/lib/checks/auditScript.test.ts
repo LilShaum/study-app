@@ -340,6 +340,32 @@ describe('audit-course.mjs — the hard-question rules', () => {
     expect(audit(asked, '--examples', examples).out).toMatch(/✓ NOT or EXCEPT: 16\//);
   });
 
+  it('reads options that are numbers, a stem on two lines, and "Correct: B", without inventing a fifth option', () => {
+    const examples = path.join(tmpDir, 'unlettered.txt');
+    const block = (n: number) => `${n}. What is the constant when the\nenzyme is saturated?\n0.5 mM\n1.5 mM\n2.5 mM\n3.5 mM\n${n % 2 ? 'Correct: B' : 'Ans: B'}`;
+    fs.writeFileSync(examples, [1, 2, 3, 4, 5, 6].map(block).join('\n\n'));
+    const r = audit(lecture('numbers'), '--examples', examples);
+    expect(r.out).not.toMatch(/--examples: found|five options:/);
+    expect(r.code).toBe(0);
+  });
+
+  it('does not count a condition as a negative question', () => {
+    const examples = path.join(tmpDir, 'condition.txt');
+    fs.writeFileSync(examples, [1, 2, 3, 4, 5].map((n) => `${n}. What happens when insulin is not released?\nfoo\nbar\nbaz\nqux`).join('\n\n'));
+    expect(audit(lecture('condition'), '--examples', examples).out).not.toMatch(/NOT or EXCEPT/);
+  });
+
+  it('accepts quotes joined by an ellipsis with no space, and a slide under a microscope', () => {
+    const r = audit(
+      lecture('tight', (q) => {
+        q[0].source_excerpt = 'Humid air weakens the pull… Stomata reopen when a shoot recovers';
+        q[5].question = 'Which cell type is shown on the slide under the microscope?';
+      }),
+    );
+    expect(r.out).toMatch(/✓ every hard MCQ quotes two passages/);
+    expect(r.code).toBe(0);
+  });
+
   it('refuses --examples with no file', () => {
     expect(audit(CLEAN, '--examples').code).toBe(2);
   });
