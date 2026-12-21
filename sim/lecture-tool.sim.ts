@@ -12,6 +12,7 @@
  * - LT=check FILES=a.study.json,b.study.json
  *     the app's lecture check on each file, and the numbers the proof runs compare
  * - LT=fix COURSE=lecture.study.json OUT=fix-prompt.md
+ * - LT=figures COURSE=lecture.study.json OUT=figures-prompt.md (the figure pass, as Add material hands it out)
  *     the Fix prompt the app gives for that file
  * - LT=merge COURSE=lecture.study.json REPLY=reply.txt OUT=fixed.study.json
  *     the AI's whole reply to Fix, merged as the app's Apply does
@@ -24,6 +25,7 @@ import { analyseCourseHealth } from '@/lib/checks/courseHealth';
 import { standInTerms } from '@/lib/checks/courseWords';
 import { buildNewCoursePrompt } from '@/lib/prompts/buildNewCoursePrompt';
 import { buildFixPrompt } from '@/lib/prompts/buildFixPrompt';
+import { buildFiguresPrompt } from '@/lib/prompts/buildFiguresPrompt';
 import { applyMerge, planMerge } from '@/lib/prompts/mergeFragment';
 import { readReply } from '@/lib/prompts/readReply';
 import { ALL_KINDS, type MakeKind } from '@/lib/prompts/makeKinds';
@@ -80,6 +82,10 @@ it(`lecture tool: ${process.env.LT ?? '(set LT)'}`, () => {
       break;
     case 'fix':
       writeFileSync(env('OUT'), buildFixPrompt(load(env('COURSE'))));
+      console.log(`wrote ${env('OUT')}`);
+      break;
+    case 'figures':
+      writeFileSync(env('OUT'), buildFiguresPrompt(load(env('COURSE'))));
       console.log(`wrote ${env('OUT')}`);
       break;
     case 'merge': {

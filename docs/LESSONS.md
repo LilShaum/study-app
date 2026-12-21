@@ -59,6 +59,19 @@ enforced.
   tapping from the lecture or Practice page and fails when a button lands
   anywhere else (both Flashcards buttons must reach the deck).
 
+### 2026-12-20 · Rule: a figure that moves is checked at every step, not only at rest
+- **What happened:** the moving figures (scenes) passed the label check on
+  every lecture, but only in their first frame. Stepping through them in
+  the two-replies test found ions sitting on a place's name, a stair label
+  under two places, and an ion that seemed to turn into another as the
+  places refilled. A fresh reviewer, never the check, saw the last.
+- **Why:** app-check shot each figure once, at rest; a scene's later steps
+  were never drawn.
+- **Enforced by:** `scripts/app-check.mjs` now presses Start and measures
+  labels at every step of a scene, with reduced motion so each frame is
+  settled; `scene.test.ts` checks no thing sits on a name at any step and
+  each thing keeps its seat (`sceneLayout` slots).
+
 ### 2026-12-20 · Rule: the documents a run rests on are dated before it starts
 - **What happened:** the Fable grading run was set going on a brief and
   documents nobody had checked against the app; the simulator's baseline was

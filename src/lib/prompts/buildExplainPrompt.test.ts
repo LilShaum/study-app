@@ -84,16 +84,14 @@ describe('buildExplainPrompt: the narration, for a lecture made before it', () =
     expect(prompt).not.toContain('Already says what it builds to');
   });
 
-  it('says which sections already have it, and which figures', () => {
+  it('says which sections already have it', () => {
     const prompt = buildExplainPrompt(lecture({ builds_to: 'To the cascade.' }));
     expect(prompt).toContain('Already says what it builds to');
-    expect(prompt).toMatch(/Figures it already has, do not write these again:\n\s+- The cascade/);
   });
 
-  it('only asks for figures the student chose to have', () => {
-    expect(buildExplainPrompt(lecture())).toContain('drawn as a `diagram`');
-    expect(buildExplainPrompt(lecture())).toContain('"kind": "flow"');
-    expect(buildExplainPrompt(lecture({}, ['mcq', 'explain']))).not.toContain('drawn as a `diagram`');
+  it('asks for no figures: they come from the lecture and its key-figures reply', () => {
+    expect(buildExplainPrompt(lecture())).not.toContain('drawn as a `diagram`');
+    expect(buildExplainPrompt(lecture())).not.toContain('"kind": "flow"');
   });
 
   it('labels a reason from outside the slides', () => {

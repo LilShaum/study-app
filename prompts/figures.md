@@ -1,7 +1,8 @@
 # The figure pass
 
-The prompt the app hands out after a lecture is made (Add to lecture →
-Figures), to draw the few figures the lecture builds on most. It is not
+The prompt the app hands out after a lecture is made (the second reply in
+New lecture, or Finish this lecture later), to draw the few figures the
+lecture builds on most. It is not
 instructions for coding here. `src/lib/prompts/buildFiguresPrompt.ts` quotes
 its sections by heading, with the `graphic` rules from `generator.md`.
 
@@ -67,7 +68,7 @@ questions.
   "steps": [{ "name" (the slide's words for the stage), "cue"? (what happens, never where
                 things end up: "the chest expands"), "note"? (one to three sentences, from the slides),
               "moves"?: [{ "thing", "to", "via"? (a place it must pass through: the exchanger) }],
-              "makes"?: [{ "from": [thing ids used up], "into": [thing ids made], "at": place id }],
+              "makes"?: [{ "from": [thing ids used up; [] when none is drawn], "into": [thing ids made], "at": place id }],
               "becomes"?: [{ "thing", "label" (its new form, up to 12 characters: "Hb·CO₂") }],
               "by"?: the name of the agent that does this step }],
   "agents"?: [{ "name" (as it reads after "Block": "carbonic anhydrase", "the sodium pump"),
@@ -75,7 +76,7 @@ questions.
                       | "needed" (without it the step stops: a valve, a transporter) }],
   "focus"?: the thing the questions follow (the one the slides follow),
   "together"?: why two of a step's moves happen at once, said after that question,
-  "blocked"?: what blocking the agent does, in the slides' words }
+  "blocked"?: what blocking the first agent listed does, in the slides' words (the app asks about that one) }
 ```
 
 How to lay it out:

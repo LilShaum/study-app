@@ -17,6 +17,9 @@ import { SourceNote } from '@/components/items/SourceNote';
 import { FigureElsewhere, FigureWhy } from '@/components/items/GraphicCard';
 import { DrawnDiagram } from '@/components/items/DrawnDiagram';
 import { useHeldNotes } from '@/components/items/useHeldNotes';
+import { AddToCourseDialog } from '@/components/AddToCourseDialog';
+import { keyFiguresOffered } from '@/lib/prompts/figuresReply';
+import { kindsOf } from '@/lib/prompts/makeKinds';
 import { purposeLabel } from '@/lib/lecture/figurePurpose';
 import type { GraphicItem } from '@/schema/course';
 import { prefersReducedMotion, scrollBehavior } from '@/lib/ui/motion';
@@ -331,6 +334,7 @@ export function DiagramsRoute() {
   // Phone: the plate on the page. Computer: the plate opened large, if any.
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
+  const [finishing, setFinishing] = useState(false);
 
   const { plates, sections } = useMemo(() => {
     if (!course) return { plates: [] as Plate[], sections: [] as { id: string; title: string; count: number; anchor: string }[] };
@@ -394,6 +398,15 @@ export function DiagramsRoute() {
           <p className="mt-2 text-body text-text-2">
             {plates.length} diagram{plates.length === 1 ? '' : 's'} across {sections.length} section
             {sections.length === 1 ? '' : 's'}.
+            {/* Where a student looks for figures, the way to make the key ones move (the fresh-eyes test, 2026-12-21). */}
+            {keyFiguresOffered(course, kindsOf(course)) && (
+              <>
+                {' '}
+                <button type="button" className="press" onClick={() => setFinishing(true)}>
+                  Draw the key ones so they move
+                </button>
+              </>
+            )}
           </p>
 
           {sections.length > 1 &&
@@ -459,6 +472,7 @@ export function DiagramsRoute() {
           )}
         </>
       )}
+      {finishing && <AddToCourseDialog courseId={id} course={course} initialMode="fix" initialPart="figures" onClose={() => setFinishing(false)} />}
     </div>
   );
 }
