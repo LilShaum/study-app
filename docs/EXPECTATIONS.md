@@ -314,7 +314,7 @@ before, the dialog dropped these notes though the prompt asked for them).
 
 ### Figures (the figure pass)
 
-> **Map.** Also called: figures, diagrams, interactive figures, the figure pass. Code: `src/lib/prompts/buildFiguresPrompt.ts`, `src/components/items/DrawnDiagram.tsx`, `src/lib/figures`, `src/routes/DiagramsRoute.tsx`. Guarded by: `src/lib/prompts/buildFiguresPrompt.test.ts`, `scripts/app-check.mjs` (labels, small words).
+> **Map.** Also called: figures, diagrams, interactive figures (code name: the figure pass). Code: `src/lib/prompts/buildFiguresPrompt.ts`, `src/components/items/DrawnDiagram.tsx`, `src/lib/figures`, `src/routes/DiagramsRoute.tsx`. Guarded by: `src/lib/prompts/buildFiguresPrompt.test.ts`, `scripts/app-check.mjs` (labels, small words).
 
 **Goal.** The few figures a lecture's ideas rest on, drawn well enough to
 teach a student who missed the lecture and then test them, never "see
@@ -537,7 +537,7 @@ slides, decides.
 
 ### Today
 
-> **Map.** Also called: Today, the daily bit, Start. Code: `src/lib/scheduling/today.ts`, `src/lib/scheduling/todaySitting.ts`, `src/lib/scheduling/todaySuggestions.ts`, `src/routes/LibraryRoute.tsx`, `src/store/plan.ts`. Guarded by: `src/lib/scheduling/today.test.ts`, `src/components/session/TodayEnd.test.tsx`, `sim/run.sim.ts`.
+> **Map.** Also called: Today, Start. Code: `src/lib/scheduling/today.ts`, `src/lib/scheduling/todaySitting.ts`, `src/lib/scheduling/todaySuggestions.ts`, `src/routes/LibraryRoute.tsx`, `src/store/plan.ts`. Guarded by: `src/lib/scheduling/today.test.ts`, `src/components/session/TodayEnd.test.tsx`, `sim/run.sim.ts`.
 
 **Goal.** The one thing to press each day: the best use of the time the
 student has.
