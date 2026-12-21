@@ -34,14 +34,25 @@ export function readFiguresReply(course: Course, pasted: string, skipDuplicates 
 }
 
 /**
- * Whether the lecture still waits for its key figures: made with figures,
- * and the second reply never brought back (`figures_drawn`).
+ * Whether the lecture still waits for its key figures: made in New lecture
+ * with figures (`figures_waiting`) and the second reply never brought back.
+ * The lecture check says so. A lecture made before the second reply existed
+ * never waits: its student may no longer have the chat.
  */
 export function keyFiguresPending(course: Course, kinds: readonly string[]): boolean {
+  return !!course.metadata.figures_waiting && keyFiguresOffered(course, kinds);
+}
+
+/**
+ * Whether Finish this lecture offers the key figures: a lecture with figures
+ * whose key figures have not come back, older ones included.
+ */
+export function keyFiguresOffered(course: Course, kinds: readonly string[]): boolean {
   return kinds.includes('graphic') && !course.metadata.figures_drawn && course.sections.some((s) => s.items.length > 0);
 }
 
 /** The lecture as it is once its key figures are in: stamped, so nothing offers them again. */
 export function markFiguresDrawn(course: Course, now = new Date()): Course {
-  return { ...course, metadata: { ...course.metadata, figures_drawn: now.toISOString().slice(0, 10) } };
+  const { figures_waiting: _waiting, ...metadata } = course.metadata;
+  return { ...course, metadata: { ...metadata, figures_drawn: now.toISOString().slice(0, 10) } };
 }

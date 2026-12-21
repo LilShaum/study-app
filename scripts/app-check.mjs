@@ -139,7 +139,7 @@ async function tap(p, names = FORWARD, scope = 'main') {
   }
   // A moving figure that asks "where does it go?" is answered by tapping a
   // place on it (SceneView), not an option.
-  const places = p.locator('main svg [role=button]').filter({ visible: true });
+  const places = p.locator('main svg [data-place][role=button]').filter({ visible: true });
   const m = n ? 0 : await places.count();
   if (m) {
     const label = await places.nth(Math.min(1, m - 1)).getAttribute('aria-label');

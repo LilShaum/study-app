@@ -66,8 +66,8 @@ describe('a scene', () => {
 
   it('while learning, blocks a helper: the run starts again and the steps it holds up say so', async () => {
     render(<SceneView diagram={kitchen} title="Kitchen" />);
+    // Blocking plays the first step at once: the tap shows something happen.
     fireEvent.click(screen.getByRole('button', { name: 'What if gas is blocked?' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     await screen.findByText('The slip goes ahead of the food.');
     fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
     await screen.findByText(/This step stops: gas is blocked\./);

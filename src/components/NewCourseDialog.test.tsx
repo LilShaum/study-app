@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { useCoursesStore } from '@/store/courses';
 import { useToastStore } from '@/store/toast';
 import { NewCourseDialog } from './NewCourseDialog';
+import { keyFiguresPending } from '@/lib/prompts/figuresReply';
+import { kindsOf } from '@/lib/prompts/makeKinds';
 
 afterEach(() => {
   cleanup();
@@ -163,6 +165,7 @@ describe('NewCourseDialog: the second reply, its key figures', () => {
     const [lecture] = Object.values(useCoursesStore.getState().courses);
     expect(lecture.sections[0].items.map((i) => i.id)).toEqual(['f1', 'fig1']);
     expect(lecture.metadata.figures_drawn).toBeTruthy();
+    expect(lecture.metadata.figures_waiting).toBeUndefined();
     expect(closed).toBe(true);
   });
 
@@ -177,7 +180,10 @@ describe('NewCourseDialog: the second reply, its key figures', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add lecture' }));
     fireEvent.click(screen.getByRole('button', { name: 'Study now' }));
     expect(closed).toBe(true);
-    expect(Object.values(useCoursesStore.getState().courses)[0].metadata.figures_drawn).toBeUndefined();
+    // Still waiting: the lecture check says so, and Finish this lecture offers them first.
+    const [lecture] = Object.values(useCoursesStore.getState().courses);
+    expect(lecture.metadata.figures_waiting).toBe(true);
+    expect(keyFiguresPending(lecture, kindsOf(lecture))).toBe(true);
   });
 
   it('skips it for a lecture made without figures', async () => {

@@ -356,9 +356,18 @@ export function Measured({
   // three across, 12-20) sets them smaller, and only if that is not enough
   // breaks the longest word: never off the edge.
   const [tight, setTight] = useState<Record<number, 1 | 2>>({});
+  // The window width the smaller rows were found at: a wider window (a phone
+  // turned, a window grown) or the book face arriving lets them try full size again.
+  const tightFor = useRef(0);
+  const fontsIn = useRef(false);
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el) return;
+    if (typeof window !== 'undefined' && window.innerWidth !== tightFor.current) {
+      const wider = window.innerWidth > tightFor.current;
+      tightFor.current = window.innerWidth;
+      if (wider) setTight((t) => (Object.keys(t).length ? {} : t));
+    }
     const over: number[] = [];
     el.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
       if (row.scrollWidth > row.clientWidth + 1) over.push(Number(row.dataset.row));
@@ -394,7 +403,13 @@ export function Measured({
     const ro = new ResizeObserver(() => measure());
     ro.observe(el);
     // Fraunces arriving late changes every label's width.
-    void document.fonts?.ready.then(() => measure());
+    // Once only: rows set smaller before it came are measured afresh.
+    void document.fonts?.ready.then(() => {
+      if (fontsIn.current) return measure();
+      fontsIn.current = true;
+      setTight((t) => (Object.keys(t).length ? {} : t));
+      measure();
+    });
     return () => ro.disconnect();
   }, [measure, parts, ring, version, tight]);
 

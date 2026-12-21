@@ -11,7 +11,7 @@ import { buildPractisePrompt } from '@/lib/prompts/buildPractisePrompt';
 import { buildFixPrompt, planFixes } from '@/lib/prompts/buildFixPrompt';
 import { buildExplainPrompt } from '@/lib/prompts/buildExplainPrompt';
 import { buildFiguresPrompt } from '@/lib/prompts/buildFiguresPrompt';
-import { keyFiguresPending, markFiguresDrawn, readFiguresReply } from '@/lib/prompts/figuresReply';
+import { keyFiguresOffered, keyFiguresPending, markFiguresDrawn, readFiguresReply } from '@/lib/prompts/figuresReply';
 import { hasStudies } from '@/lib/prompts/generatorSpec';
 import { StudiesField } from './StudiesField';
 import { MakeKindsField } from './MakeKindsField';
@@ -98,11 +98,12 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
   const updateCourse = useCoursesStore((s) => s.updateCourse);
 
   const firstSectionId = sortedSections(course)[0]?.id ?? 'added';
-  // Finish this lecture: the key figures first while they wait (the second
-  // reply of making it, skipped then), then what the check found.
-  const pending = keyFiguresPending(course, kindsOf(course));
-  const [part, setPart] = useState<'figures' | 'fix'>(() => (pending ? 'figures' : 'fix'));
-  const figuresNow = mode === 'fix' && pending && part === 'figures';
+  // Finish this lecture: the key figures, offered while they have not come
+  // back, and first when the lecture waits for them (the second reply of
+  // making it, skipped then); then what the check found.
+  const offered = keyFiguresOffered(course, kindsOf(course));
+  const [part, setPart] = useState<'figures' | 'fix'>(() => (keyFiguresPending(course, kindsOf(course)) ? 'figures' : 'fix'));
+  const figuresNow = mode === 'fix' && offered && part === 'figures';
 
   // Re-planned on every keystroke: parsing a paste is cheap and pure, and it
   // means the preview and the error both track what's actually in the box.
@@ -363,7 +364,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
                 </>
               ) : mode === 'fix' ? (
                 <>
-                  {pending && (
+                  {offered && (
                     <div role="radiogroup" aria-label="What to finish" className="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
                       {(
                         [

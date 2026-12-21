@@ -163,6 +163,42 @@ describe('playing a scene', () => {
     expect(oneWay(read(back)).has('lung')).toBe(false);
   });
 
+  it('a step blocked upstream holds back only what has no other source', () => {
+    // A made-up bakery: the sifter makes a little fine flour at the counter;
+    // the mill grinds the grain, with or without fine flour, into flour; the
+    // oven bakes it. The cart carries along whatever is on the counter, and a
+    // flour and a token go through the till together.
+    const bakery = read({
+      kind: 'scene',
+      grid: [4, 1],
+      places: [
+        { id: 'counter', label: 'Counter', at: [0, 0] },
+        { id: 'mill', label: 'Mill', at: [1, 0] },
+        { id: 'till', label: 'Till', at: [2, 0], shape: 'site' },
+        { id: 'shop', label: 'Shop', at: [3, 0] },
+      ],
+      paths: [{ from: 'counter', to: 'mill' }, { from: 'mill', to: 'till' }, { from: 'till', to: 'shop' }],
+      things: [
+        { id: 'grain', name: 'grain', chip: 'grain' },
+        { id: 'fine', name: 'fine flour', chip: 'fine' },
+        { id: 'flour', name: 'flour', chip: 'flour' },
+        { id: 'token', name: 'the token', chip: 'token' },
+      ],
+      start: { grain: 'counter', token: 'mill' },
+      agents: [{ name: 'The sifter', role: 'speeds' }, { name: 'The miller', role: 'speeds' }],
+      steps: [
+        { name: 'Sifting', by: 'The sifter', makes: [{ from: [], into: ['fine'], at: 'counter' }] },
+        { name: 'The cart', moves: [{ thing: 'grain', to: 'mill' }, { thing: 'fine', to: 'mill' }] },
+        { name: 'Milling', by: 'The miller', makes: [{ from: ['grain', 'fine'], into: ['flour'], at: 'mill' }] },
+        { name: 'Sold', moves: [{ thing: 'flour', to: 'shop', via: 'till' }, { thing: 'token', to: 'shop', via: 'till' }] },
+      ],
+    });
+    // The mill still has grain without the sifter: only sifting slows.
+    expect([...stillGo(bakery, 'The sifter')]).toEqual([1, 2, 3]);
+    // Without the miller there is no flour, and the token never goes through the till alone.
+    expect([...stillGo(bakery, 'The miller')]).toEqual([0, 1]);
+  });
+
   it('runs blocked: what needs the agent, and what needs what it makes, does not happen', () => {
     expect([...stillGo(read(blood), 'Carbonic anhydrase')]).toEqual([0]);
     expect([...stillGo(read(fetch), 'The memory controller')]).toEqual([]);
@@ -377,9 +413,31 @@ describe('a place sized for what it holds', () => {
   });
 
   it('grows only the rows that need it', () => {
-    const rowsAt = (id: string) => L.box[id].h;
-    expect(rowsAt('yard')).toBeLessThan(100);
-    expect(L.H).toBeGreaterThan(3 * 82);
+    // A cell is 82 high, its box 5 in from each side: the yard holds nothing
+    // and keeps that; the dock holds five crates and grows.
+    expect(L.box.yard.h).toBe(82 - 10);
+    expect(L.box.dock.h).toBeGreaterThan(82 - 10);
+  });
+
+  it('a lying tube with room for its name beside its things grows its row when they stack', () => {
+    const pipe = normalizeScene({
+      kind: 'scene',
+      grid: [3, 2],
+      places: [
+        { id: 'tank', label: 'Tank', at: [0, 0], span: [3, 1], shape: 'zone' },
+        { id: 'pipe', label: 'Pipe', at: [0, 1], span: [3, 1], shape: 'tube' },
+      ],
+      paths: [{ from: 'tank', to: 'pipe' }],
+      things: Array.from({ length: 9 }, (_, i) => ({ id: `t${i}`, name: `drum ${i}`, chip: `Drum ${i + 1}` })),
+      start: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`t${i}`, 'pipe'])),
+      steps: [{ name: 'Up', moves: [{ thing: 't0', to: 'tank' }] }],
+    })!;
+    const P = layoutScene(pipe);
+    const pts = seats(P.seat.pipe ?? P.box.pipe, P.slot.pipe.widths);
+    expect(new Set(pts.map((q) => q.y)).size).toBeGreaterThan(1);
+    // Every drum stays below the tank above it.
+    const tankFoot = P.box.tank.y + P.box.tank.h;
+    for (const q of pts) expect(q.y - 9).toBeGreaterThanOrEqual(tankFoot);
   });
 });
 

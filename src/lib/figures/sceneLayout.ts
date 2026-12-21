@@ -12,6 +12,10 @@ const CELL_H = 82;
 const LINE = 14;
 /** One row of things resting in a place (`seats`). */
 const ROW = 22;
+/** The least room a lying tube's things need beside its name. */
+const BESIDE = 40;
+/** The room a lying tube of this width leaves its things beside its name. */
+const besideRoom = (p: ScenePlace, w: number) => w - textWidth(p.label, 12.5) - 28;
 /** Between two rows of places joined by a named path: room for the name ("basolateral membrane"). */
 const GUTTER = 18;
 
@@ -119,8 +123,8 @@ export function layoutScene(scene: SceneDiagram): SceneLayout {
     sl.widths = sl.ids.map((t) => widest.get(t)!);
     const p = scene.places.find((q) => q.id === id);
     if (!p) continue;
-    const beside = p.span[0] * cw - 2 * insetOf(p) - textWidth(p.label, 12.5) - 28;
-    const width = lying(p) && beside >= 40 ? beside : seatWidth(p, childrenOf(p), cw) - 2 * insetOf(p);
+    const beside = besideRoom(p, p.span[0] * cw - 2 * insetOf(p));
+    const width = lying(p) && beside >= BESIDE ? beside : seatWidth(p, childrenOf(p), cw) - 2 * insetOf(p);
     most[id] = packRows(width, sl.widths).length;
   }
 
@@ -140,7 +144,12 @@ export function layoutScene(scene: SceneDiagram): SceneLayout {
   const need = (p: ScenePlace): number => {
     const r = most[p.id] ?? 0;
     // A lying tube too short for its name and its things carries its name above it.
-    if (lying(p)) return r && p.span[0] * cw - 2 * insetOf(p) - textWidth(p.label, 12.5) - 28 < 40 ? 30 + 2 * (nameLines[p.id].length * LINE + 10 + (r - 1) * ROW) + 2 * insetOf(p) : 0;
+    // Beside its name, things that fill it stack above it: the row grows for them too.
+    if (lying(p)) {
+      if (!r) return 0;
+      if (besideRoom(p, p.span[0] * cw - 2 * insetOf(p)) >= BESIDE) return r > 1 ? 30 + 2 * ((r - 1) * ROW + 4) + 2 * insetOf(p) : 0;
+      return 30 + 2 * (nameLines[p.id].length * LINE + 10 + (r - 1) * ROW) + 2 * insetOf(p);
+    }
     const lines = nameLines[p.id].length;
     const kids = childrenOf(p);
     // A place with places inside it names itself in a free cell; its things share its lower row.
@@ -199,7 +208,7 @@ export function layoutScene(scene: SceneDiagram): SceneLayout {
       // Its name at the near end, its things along the rest.
       const w = textWidth(p.label, 12.5);
       const c = centre(b);
-      if (b.w - w - 24 >= 40) {
+      if (besideRoom(p, b.w) >= BESIDE) {
         label[p.id] = { lines: [p.label], x: b.x + 14 + w / 2, y: c.y + 4, small };
         seat[p.id] = { ...b, x: b.x + w + 24, w: b.w - w - 28 };
       } else if (most[p.id]) {

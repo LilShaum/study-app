@@ -161,6 +161,9 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
         ...(notes.trim() ? { student_notes: notes.trim() } : {}),
         // What it was made with, so Add material, More practice and Fix keep to it.
         ...(storedKinds(kinds) ? { make: storedKinds(kinds) } : {}),
+        // Waits for its key figures (the second reply) until they come back.
+        // Only lectures made here wait: an older lecture is never told it lacks them.
+        ...(kinds.includes('graphic') ? { figures_waiting: true } : {}),
       },
     };
     const { result: id, ok } = persisted(() => addCourse(placed));

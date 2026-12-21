@@ -224,17 +224,40 @@ function cellsMeet(a: ScenePlace, b: ScenePlace): boolean {
 
 export type SceneState = { at: Record<string, string>; label: Record<string, string>; done: number[] };
 
-/** A step happens unless its agent is blocked, or something it needs was never made or never got there. */
-export function happens(scene: SceneDiagram, i: number, blocked: ReadonlySet<string>, at: Record<string, string>): boolean {
+/**
+ * What of step i can happen from where things are: none of it when its agent
+ * is blocked. A thing moves only if it is there and got where it usually is
+ * by now (blocked further back, the value never left the disk, so the cache
+ * cannot fill). Things that cross through the same carrier (a site they go
+ * `via`) move together or not at all:
+ * SGLT-1 takes no Na⁺ without glucose, the exchanger no Cl⁻ without HCO₃⁻.
+ * Anything else carries along whatever arrived (the stomach passes on starch
+ * though no oligosaccharides were made). Something is made from whatever of its
+ * sources is there: pancreatic amylase still has starch when salivary
+ * amylase is blocked (the figure audit, 12-21, where blocking one helper
+ * slowed everything after it).
+ */
+function stepPart(scene: SceneDiagram, i: number, blocked: ReadonlySet<string>, at: Record<string, string>) {
   const s = scene.steps[i];
-  if (s.by && blocked.has(s.by)) return false;
-  const needs = [...s.moves.map((m) => m.thing), ...s.makes.flatMap((m) => m.from), ...s.becomes.map((c) => c.thing)];
-  if (!needs.every((t) => t in at)) return false;
-  // Blocked further back, a thing may never have got to where this step
-  // takes it on from: the value never left the disk, so the cache cannot fill.
-  if (!blocked.size) return true;
-  const usual = stateAt(scene, i).at;
-  return s.moves.every((m) => at[m.thing] === usual[m.thing]);
+  const none = { moves: [] as SceneStep['moves'], makes: [] as SceneStep['makes'], becomes: [] as SceneStep['becomes'] };
+  if (s.by && blocked.has(s.by)) return none;
+  const usual = blocked.size ? stateAt(scene, i).at : at;
+  const ready = (m: SceneStep['moves'][number]) => m.thing in at && at[m.thing] === usual[m.thing];
+  const carrier = (m: SceneStep['moves'][number]) => (m.via && scene.places.find((q) => q.id === m.via)?.shape === 'site' ? m.via : null);
+  const moves = s.moves.filter((m) => {
+    const c = carrier(m);
+    return c ? s.moves.filter((n) => carrier(n) === c).every(ready) : ready(m);
+  });
+  const makes = s.makes.filter((m) => !m.from.length || m.from.some((f) => f in at)).map((m) => ({ ...m, from: m.from.filter((f) => f in at) }));
+  const becomes = s.becomes.filter((c) => c.thing in at);
+  const did = moves.length + makes.length + becomes.length;
+  return did ? { moves, makes, becomes } : none;
+}
+
+/** Whether any of step i happens from where things are, with these agents blocked. */
+export function happens(scene: SceneDiagram, i: number, blocked: ReadonlySet<string>, at: Record<string, string>): boolean {
+  const p = stepPart(scene, i, blocked, at);
+  return p.moves.length + p.makes.length + p.becomes.length > 0;
 }
 
 /** Where everything is after steps 0..k-1, with these agents blocked. */
@@ -243,8 +266,8 @@ export function stateAt(scene: SceneDiagram, k: number, blocked: ReadonlySet<str
   const label: Record<string, string> = {};
   const done: number[] = [];
   for (let i = 0; i < Math.min(k, scene.steps.length); i++) {
-    if (!happens(scene, i, blocked, at)) continue;
-    const s = scene.steps[i];
+    const s = stepPart(scene, i, blocked, at);
+    if (!s.moves.length && !s.makes.length && !s.becomes.length) continue;
     for (const m of s.makes) {
       for (const f of m.from) delete at[f];
       for (const t of m.into) at[t] = m.at;

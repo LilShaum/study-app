@@ -98,6 +98,8 @@ export function SceneView({
       const to = rest(after);
       const tracks: Record<string, Pt[]> = {};
       for (const m of scene.steps[i].moves) {
+        // Only what moved this time: a thing never made or held back further up stays put.
+        if (!(m.thing in before.at) || after.at[m.thing] === before.at[m.thing]) continue;
         const r = moveRoute(scene, before.at[m.thing], m);
         tracks[m.thing] = [from[m.thing], ...r.slice(1, -1).map((p) => centre(L.box[p])), to[m.thing]].filter(Boolean);
       }
@@ -190,6 +192,10 @@ export function SceneView({
   const [off, setOff] = useState<string | null>(null);
   const offSet = useMemo(() => new Set(off ? [off] : []), [off]);
   const canBlock = scene.agents.filter((a) => scene.steps.some((s) => s.by === a.name));
+  // Blocking one starts the run again and plays its first step at once, so
+  // the tap shows something happen (before, a tap before Start changed only
+  // its own words: the figure audit, 12-21).
+  const kick = useRef(false);
   const toggleBlock = (name: string) => {
     if (busy.current) return;
     const nextOff = off === name ? null : name;
@@ -197,6 +203,7 @@ export function SceneView({
     setK(0);
     setShown(stateAt(scene, 0, new Set(nextOff ? [nextOff] : [])));
     setFlowStep(null);
+    kick.current = !!nextOff;
   };
   const next = async () => {
     if (busy.current) {
@@ -226,6 +233,15 @@ export function SceneView({
     stepping.current = false;
     busy.current = false;
   };
+  const latestNext = useRef(next);
+  useEffect(() => {
+    latestNext.current = next;
+  });
+  useEffect(() => {
+    if (!kick.current) return;
+    kick.current = false;
+    void latestNext.current();
+  }, [off]);
   const back = () => {
     if (busy.current || k === 0) return;
     setK(k - 1);
@@ -280,6 +296,7 @@ export function SceneView({
                     role: 'button',
                     tabIndex: 0,
                     'aria-label': p.label,
+                    'data-place': p.id,
                     onClick: () => void tap(p.id),
                     onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), void tap(p.id)),
                     className: 'cursor-pointer outline-none [&:focus-visible_rect]:fill-[var(--color-accent-light)] [&:hover_rect]:fill-[var(--color-accent-light)]',

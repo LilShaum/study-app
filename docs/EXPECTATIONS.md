@@ -327,10 +327,13 @@ first reply is the lecture, its figures drawn as the main prompt draws them
 (the most illustrative only, the rest pointing to the slide). Made with
 diagrams, the New lecture sheet then stays open for the second reply, in
 the same chat that still has the slides: "Its key figures", one Copy and one
-upload, and "Study now" leaves it (the lecture is saved already). Skipped,
-the lecture check offers it under **Finish this lecture**, the action that
-also sends what the check found; the lecture is stamped `figures_drawn`
-once they come back, so it stops asking. There is no Figures tab, and Add
+upload, and "Study now" (or closing the sheet) leaves it (the lecture is
+saved already). Skipped, the lecture waits (`figures_waiting`): its check
+says "key figures to draw" and **Finish this lecture**, the action that
+also sends what the check found, offers them first. A lecture made before
+this offers them there too, never first and never as a gap in its check.
+Once they come back the lecture is stamped `figures_drawn` and nothing
+asks again. There is no Figures tab, and Add
 explanations draws no figures: figures come from those two replies only.
 
 **How it works.** The second reply copies a short prompt
@@ -378,6 +381,13 @@ read (`asks-ahead`, matched by `lib/checks/askedBeforeTaught.ts`, 2026-12-20: th
 Respiration example; minor, since only whoever made the file can move them; the same
 rule in `scripts/audit-course.mjs`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
+The check's button is **Finish this lecture** (2026-12-20, was "Send these
+to your AI to fix"): it also offers the key figures while they have not
+come back, first when the lecture was made in New lecture with figures and
+the second reply was skipped, when the check also lists "key figures to
+draw". A lecture made before the second reply existed is never told it
+lacks them (its student may no longer have the chat); Finish this lecture
+still offers them.
 
 Against the lecture's own plan (`lib/checks/ideaPlan.ts`, a file with
 `ideas` only): a key idea asked by fewer than three cards or one kind
@@ -503,18 +513,29 @@ Where things travel between places (a scene, lib/figures/scene, planned in
 with boxes kept for chains of cause and cycles), places sit on a grid of at
 most 6 by 6 and the things in them move one step at a time, several at
 once where the slides say they do: Start, Next step, Back, each step's
-note, the point at the end. A thing is a named chip or a dot with a legend;
+note, the point at the end. A step's words change the moment it starts, and
+Next step tapped while things still move lands them and plays the next
+(2026-12-20: taps mid-move were ignored). Each place is sized for
+everything that ever rests in it, and each thing keeps its own spot there,
+so nothing sits on a name or slides into a gap another left (seeming to
+turn into it); a path's name may break onto two lines. A thing is a named chip or a dot with a legend;
 each step draws the whole way each thing went (through a named gate where
 the move says `via`, never straight across); arrows saying one way are
 drawn only where the steps make it true; a path's name never sits on a
 line or an outline. A helper the steps name can be blocked while learning
-(What if … is blocked?): the run starts again, the steps it holds up are
+(What if … is blocked?): the run starts again and plays its first step at
+once, the steps it holds up are
 struck through and say why, and the file's `blocked` words close it. Asked,
 the app writes the questions itself: where the focus thing goes next (not
 on the first step, never a cue that names the answer), where it goes while
 something else moves, and, for a helper the steps name, which steps still
 go when it is blocked (a speeder slows its steps to a trickle, a needed one
-stops them, and what waited on them waits too). The student taps a place
+stops them, and what waited on them waits too, but only what has no other
+source: things that cross through the same carrier go together or not at
+all, anything else carries on with what arrived, and something is made
+from whatever of its sources is there; 2026-12-21, after blocking salivary
+amylase slowed all carbohydrate digestion, where the slides say pancreatic
+amylase does most of it). The student taps a place
 on the figure or ticks steps, then watches it play, each step's verdict
 landing as the run reaches it; a wrong place gets why it is not there
 (where it goes another time, or what passes through it on this step). The practice test leaves these out, since it marks at

@@ -67,6 +67,7 @@ describe('AddToCourseDialog, Finish this lecture: the key figures', () => {
 
   it('adds new figures, redraws one the lecture has under its own id, and keeps nothing else', async () => {
     render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="fix" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'The key figures' }));
     const reply = {
       sections: [
         {
@@ -90,8 +91,14 @@ describe('AddToCourseDialog, Finish this lecture: the key figures', () => {
   });
 
   it('offers the key figures first while they wait, and only what the check found once they are drawn', () => {
-    render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="fix" onClose={() => {}} />);
+    const waiting = { ...withFigure, metadata: { ...withFigure.metadata, figures_waiting: true } } as Course;
+    render(<AddToCourseDialog courseId="bio" course={waiting} initialMode="fix" onClose={() => {}} />);
     expect(screen.getByRole('radio', { name: 'The key figures' }).getAttribute('aria-checked')).toBe('true');
+    cleanup();
+    // A lecture made before the second reply existed: offered, but what the check found comes first.
+    render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="fix" onClose={() => {}} />);
+    expect(screen.getByRole('radio', { name: 'The key figures' }).getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByRole('radio', { name: 'What the check found' }).getAttribute('aria-checked')).toBe('true');
     cleanup();
     const drawn = { ...withFigure, metadata: { ...withFigure.metadata, figures_drawn: '2026-12-20' } } as Course;
     render(<AddToCourseDialog courseId="bio" course={drawn} initialMode="fix" onClose={() => {}} />);
@@ -101,6 +108,7 @@ describe('AddToCourseDialog, Finish this lecture: the key figures', () => {
 
   it('says so when a reply has no figures', async () => {
     render(<AddToCourseDialog courseId="bio" course={withFigure} initialMode="fix" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'The key figures' }));
     upload(JSON.stringify({ sections: [{ id: 's1', items: [{ id: 'x', type: 'flashcard', front: 'F', back: 'B' }] }] }));
     expect(await screen.findByText(/no figures in it/)).toBeTruthy();
   });
