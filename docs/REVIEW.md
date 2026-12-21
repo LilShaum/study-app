@@ -35,7 +35,9 @@ part 3, the last word before the merge.
 ## 2. The fresh reviewer
 
 An agent spawned with its model named (Opus 5.5), given only the diff, the
-PR description, `CLAUDE.md` and the entries the change touches in
+PR description, `CLAUDE.md`, his rules in full (`docs/WORKFLOW.md`, and
+`.claude/rules/app-vision.md` for anything a student sees or a prompt
+change) and the entries the change touches in
 `docs/EXPECTATIONS.md` and `docs/FEEDBACK.md`. Not the plan or the chat:
 a reviewer handed the maker's reasoning tends to agree with it.
 
@@ -51,7 +53,8 @@ It answers, each with file:line:
 4. Could a test it adds fail? A test that passes whatever the code does
    proves nothing (the owner, 2026-11-27: tests "rigorous and able to fail").
 5. Bugs: run `/code-review` on the diff (and `security-review` for sync,
-   accounts, share links, anything with user input). It follows the root
+   accounts, share links, rendering course diagrams, anything with user
+   input). It follows the root
    `REVIEW.md` as merged on `origin/main`, and only when the clone knows its
    default branch, which a cloud clone does not: first run `git fetch origin
    main && git remote set-head origin main`.
@@ -95,7 +98,8 @@ diff or page, and the sources below.
 
 **Sources.** His own words for the ask (its `docs/ASKS.md` entry and the
 messages it names, never a summary of them), CLAUDE.md "How the owner wants
-it to work", the `docs/EXPECTATIONS.md` and `docs/FEEDBACK.md` entries the
+it to work" with its full entries (`.claude/rules/app-vision.md`,
+`docs/WORKFLOW.md`), the `docs/EXPECTATIONS.md` and `docs/FEEDBACK.md` entries the
 change touches, `docs/LESSONS.md`, and what has merged since the work began.
 
 **The four checks.** Sized to the change: a one-line fix gets four short

@@ -123,7 +123,8 @@ changing it, and treat a gap as work worth proposing.
 - **Models** (2026-11-04): name the model of every agent, never let it
   inherit. Sonnet for exact specs, searches and mechanical edits; Opus for
   planning, judging and anything a student reads; courses on Opus at high
-  effort. Fable only for the grading session, as a fresh session. **Spend
+  effort. Fable only for the grading session, as a fresh session. Check this
+  session's own model fits before the first message. **Spend
   check** (2026-12-20): before any Fable, multi-thread or unusually
   high-effort run, one "For Duet:" question with what the full entry lists.
 - **The keeper** (2026-12-20): a PR updates the documents of the area it
@@ -204,6 +205,7 @@ changing it, and treat a gap as work worth proposing.
   changed with it. Grep for the old behaviour's words and walk its row in
   `docs/RIPPLES.md`.
 - Plan first: a task list for anything over two steps, one task at a time.
+- If the owner types `P4-1`, `P4-2` or `P4-3`: `docs/proposals/part4-brief.md`.
 
 Load the skill when the work matches; don't wait until halfway through:
 
@@ -216,5 +218,5 @@ Load the skill when the work matches; don't wait until halfway through:
 | The same, before showing the owner, or when it "feels cheap / slop / unintuitive" | `taste-review` |
 | Before saying "done", "fixed", "live", "covered" or "checked" | `app-check`; for any `.study.json`, `course-file-check` too |
 | Scheduling, Review, Learn, Today, the memory model, "will this help students" | `simulate` |
-| Before shipping code; anything with accounts, sync, share links or user input | `code-review`; `security-review` |
+| Before shipping code; anything with accounts, sync, share links, rendering course diagrams or user input | `code-review`; `security-review` |
 | Making or editing a skill; the learning science (`docs/evidence.md`) | `skill-creator`; the PubMed connector |
