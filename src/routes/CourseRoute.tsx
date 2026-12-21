@@ -1,7 +1,7 @@
 /**
  * The lecture page: its tree, sections, and the ways to study it.
  */
-import { keyFiguresPending } from '@/lib/prompts/figuresReply';
+import { keyFiguresOffered, keyFiguresPending } from '@/lib/prompts/figuresReply';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { PracticeKinds } from '@/components/PracticeKinds';
@@ -141,6 +141,7 @@ export function CourseRoute() {
   const { id } = useParams<{ id: string }>();
   const course = useCoursesStore((s) => (id ? s.courses[id] : undefined));
   const [adding, setAdding] = useState<AddMode | null>(null);
+  const [addPart, setAddPart] = useState<'figures' | undefined>(undefined);
   const [editingDetails, setEditingDetails] = useState(false);
   // Indexing straight into the map keeps the selector's return reference
   // stable — a getter that built an object would change the snapshot on every
@@ -660,6 +661,23 @@ export function CourseRoute() {
                   <PracticeKinds courseId={id} course={course} />
                 </div>
               )}
+              {/* Where a student looks for figures, the way to make the key
+                  ones move (the fresh-eyes test, 2026-12-21: only the
+                  lecture check offered it, and nobody looked there). */}
+              {m.label === 'Diagrams' && keyFiguresOffered(course, kindsOf(course)) && (
+                <div className="-mt-1 pb-3">
+                  <button
+                    type="button"
+                    className="press text-small"
+                    onClick={() => {
+                      setAddPart('figures');
+                      setAdding('fix');
+                    }}
+                  >
+                    Draw the key ones so they move
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -874,7 +892,16 @@ export function CourseRoute() {
       {editingDetails && <CourseDetailsDialog courseId={id} course={course} onClose={() => setEditingDetails(false)} />}
 
       {adding && (
-        <AddToCourseDialog courseId={id} course={course} initialMode={adding} onClose={() => setAdding(null)} />
+        <AddToCourseDialog
+          courseId={id}
+          course={course}
+          initialMode={adding}
+          initialPart={addPart}
+          onClose={() => {
+            setAdding(null);
+            setAddPart(undefined);
+          }}
+        />
       )}
     </div>
   );

@@ -82,7 +82,10 @@ describe('AddToCourseDialog, Finish this lecture: the key figures', () => {
     };
     upload(JSON.stringify(reply));
     expect(await screen.findByText('Left out 1 item that is not a figure.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^Add 1 item/ }));
+    // Said as New lecture says it, never as a list of ids.
+    expect(screen.getByText('2 figures that move')).toBeTruthy();
+    expect(screen.getByText('1 in place of a still one, 1 new')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add the figures' }));
     const items = useCoursesStore.getState().courses.bio.sections[0].items;
     expect(items.map((i) => i.id)).toEqual(['q1', 'g1', 'fig1_a']);
     expect((items[1] as { why?: string }).why).toBe('Redrawn.');

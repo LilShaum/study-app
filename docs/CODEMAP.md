@@ -62,6 +62,7 @@ Dialogs, panels and pieces shared by several screens.
 - `Icon.tsx`: ICONS — one hand, the same hand as the drawings.
 - `iconPaths.ts`: The icon set, as inline SVG markup in a 0 0 24 24 viewBox.
 - `KeepSafe.tsx`: Shows one quiet line on the library about backing up the student's work.
+- `KeyFiguresPreview.tsx`: What a key-figures reply will do, said the same way wherever it comes back (New lecture's second step, Finish this lecture): how many figures will move, and how many replace a still one.
 - `LazyTree.tsx`: A lecture's tree, drawn when its row comes near the screen.
 - `LectureTree.tsx`: The line of words: the plain statement that agrees with the drawing.
 - `MakeKindsField.tsx`: Which kinds of item to make (lib/prompts/makeKinds), as boxes always in view.

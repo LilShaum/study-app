@@ -37,7 +37,7 @@ describe('NewCourseDialog: the file is the way in', () => {
     expect(screen.queryByPlaceholderText(/Paste the AI/)).toBeNull();
   });
 
-  it('shows the AI\'s notes once, when the lecture is added and the sheet closes', async () => {
+  it('shows the AI\'s notes as a line in the key-figures step, never a toast over it or the next screen', async () => {
     useToastStore.setState({ toasts: [] });
     render(
       <MemoryRouter>
@@ -46,13 +46,26 @@ describe('NewCourseDialog: the file is the way in', () => {
     );
     await upload(JSON.stringify({ ...JSON.parse(reply), metadata: { title: 'Made up', notes_for_student: ['Slide 4 was blank.', 'Two figures were unreadable.'] } }));
     fireEvent.click(screen.getByRole('button', { name: 'Add lecture' }));
-    // Not over the key-figures step: they wait until the sheet closes.
-    expect(useToastStore.getState().toasts.filter((t) => t.message.startsWith('The AI left'))).toHaveLength(0);
+    // A line in the sheet with a way to the notes, which the lecture page holds (shakedown, 2026-11-29).
+    expect(screen.getByText(/The AI left 2 notes on what it left out and what to check/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'read them' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Study now' }));
-    // One short line with a way to the notes, which the lecture page holds (shakedown, 2026-11-29).
+    // Never also a toast (the fresh-eyes test, 2026-12-21: it covered the buttons below it).
+    expect(useToastStore.getState().toasts.filter((t) => t.message.startsWith('The AI left'))).toHaveLength(0);
+  });
+
+  it('still toasts the AI\'s notes for a lecture made without figures, which has no second step', async () => {
+    useToastStore.setState({ toasts: [] });
+    render(
+      <MemoryRouter>
+        <NewCourseDialog onClose={() => {}} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByLabelText('Diagrams'));
+    await upload(JSON.stringify({ ...JSON.parse(reply), metadata: { title: 'Made up', notes_for_student: ['Slide 4 was blank.'] } }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add lecture' }));
     const notes = useToastStore.getState().toasts.filter((t) => t.message.startsWith('The AI left'));
     expect(notes).toHaveLength(1);
-    expect(notes[0].message).toBe('The AI left 2 notes on this lecture: what it left out and what to check.');
     expect(notes[0].actionLabel).toBe('Read');
   });
 

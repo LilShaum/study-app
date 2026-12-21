@@ -328,9 +328,16 @@ first reply is the lecture, its figures drawn as the main prompt draws them
 diagrams, the New lecture sheet then stays open for the second reply, in
 the same chat that still has the slides: "Its key figures", one Copy and one
 upload, and "Study now" (or closing the sheet) leaves it (the lecture is
-saved already). Skipped, the lecture waits (`figures_waiting`): its check
-says "key figures to draw" and **Finish this lecture**, the action that
-also sends what the check found, offers them first. A lecture made before
+saved already); the AI's notes on the lecture are a line in that sheet,
+never a toast over it. Skipped, the lecture waits (`figures_waiting`): its
+check lists them under "Still to come" (not "To fix": nothing is wrong with
+the lecture) and **Finish this lecture**, the action that also sends what
+the check found, offers them first. Where a student looks for figures, the
+Diagrams row and the Diagrams page say **Draw the key ones so they move**,
+opening the same step (the fresh-eyes test of 2026-12-21: nobody found it
+under the check alone). Both places show the result the same way ("6
+figures that move", how many in place of still ones) and the same button,
+Add the figures. A lecture made before
 this offers them there too, never first and never as a gap in its check.
 Once they come back the lecture is stamped `figures_drawn` and nothing
 asks again. There is no Figures tab, and Add

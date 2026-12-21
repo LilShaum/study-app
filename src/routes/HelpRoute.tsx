@@ -130,7 +130,7 @@ const SECTIONS: HelpSection[] = [
             into the same chat, which still has your slides, and upload what it makes. It draws the few
             figures the lecture rests on so they move (what travels where, a loop, a pathway), redrawing
             any it already has in place. The lecture is saved already, so <strong>Study now</strong> skips
-            this; <strong>Finish this lecture</strong> offers it later.
+            this; <strong>Draw the key ones so they move</strong>, under Diagrams, offers it later.
           </li>
         </ol>
         <p className="mt-2">
@@ -319,9 +319,11 @@ const SECTIONS: HelpSection[] = [
           </li>
           <li>
             <strong>Finish this lecture</strong>, in the lecture check, asks the AI to fix what the
-            check found. While a lecture&rsquo;s key figures were never drawn, it offers them first: the
-            few figures the lecture rests on, drawn so you can step through them and be asked on them.
-            Paste it into the chat that wrote the lecture: a figure is drawn from its slide.
+            check found. While a lecture&rsquo;s key figures were never drawn, it offers them too (first
+            if you skipped them when making it): the few figures the lecture rests on, drawn so you can
+            step through them and be asked on them. Paste it into the chat that wrote the lecture: a
+            figure is drawn from its slide. Diagrams offers the same, as <strong>Draw the key ones so
+            they move</strong>.
           </li>
           <li>
             <strong>Even out the answers</strong>, in the lecture check when the right answer is

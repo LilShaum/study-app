@@ -9,7 +9,7 @@ import type { Course } from '@/schema/course';
 import { parseCourse } from '@/schema/parseCourse';
 import { buildNewCoursePrompt } from '@/lib/prompts/buildNewCoursePrompt';
 import { buildFiguresPrompt } from '@/lib/prompts/buildFiguresPrompt';
-import { markFiguresDrawn, readFiguresReply } from '@/lib/prompts/figuresReply';
+import { figuresAddedSay, markFiguresDrawn, readFiguresReply } from '@/lib/prompts/figuresReply';
 import { useCoursesStore } from '@/store/courses';
 import { persisted } from '@/lib/data/safeStorage';
 import { toast } from '@/store/toast';
@@ -21,7 +21,8 @@ import { PromptBody, PromptStep, Row, Rows } from './PromptStep';
 import { Sheet } from './Sheet';
 import { ALL_KINDS, storedKinds, type MakeKind } from '@/lib/prompts/makeKinds';
 import { cutMessage, readReply } from '@/lib/prompts/readReply';
-import { toastNotesFromAI } from '@/lib/lecture/notesFromAI';
+import { notesFromAI, toastNotesFromAI } from '@/lib/lecture/notesFromAI';
+import { KeyFiguresPreview } from './KeyFiguresPreview';
 import { plural } from '@/lib/ui/plural';
 
 const STORAGE_FULL =
@@ -179,12 +180,14 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
 
   const stored = made ? lectures[made.id] : undefined;
   const figures = useMemo(() => (stored && reply.trim() ? readFiguresReply(stored, reply) : null), [stored, reply]);
-  const studyNow = () => {
+  // The AI's notes are a line in the sheet, not a toast over the next screen
+  // (the fresh-eyes test, 2026-12-21: it covered the buttons it rose over).
+  const studyNow = (about = false) => {
     if (!made) return;
     onClose();
-    navigate(`/study/${made.id}`);
-    toastNotesFromAI(made.course, made.id);
+    navigate(`/study/${made.id}${about ? '?about=1' : ''}`);
   };
+  const aiNotes = made ? notesFromAI(made.course).length : 0;
   const addFigures = () => {
     if (!made || !figures || 'error' in figures) return;
     const { ok } = persisted(() => {
@@ -193,7 +196,7 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
       if (latest) updateCourse(made.id, markFiguresDrawn(latest));
     });
     studyNow();
-    if (ok) toast(`${plural(figures.redrawn + figures.added, 'figure')} drawn into “${made.title}”.`, { type: 'success' });
+    if (ok) toast(figuresAddedSay(figures.redrawn + figures.added, made.title), { type: 'success' });
     else toast(STORAGE_FULL, { type: 'error', duration: 12000 });
   };
 
@@ -226,13 +229,23 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
 
   if (made && stored) {
     return (
-      <Sheet label={`The key figures of ${made.title}`} title="Its key figures" onClose={studyNow} width="2xl">
+      <Sheet label={`The key figures of ${made.title}`} title="Its key figures" onClose={() => studyNow()} width="2xl">
         <p role="status" className="flex items-baseline gap-2 px-5 pt-4 text-sm text-text-2">
           <span className="self-center text-success">
             <Icon name="check-circle" size={15} />
           </span>
           <span>
             <span className="text-text">{made.title}</span> is in your library, ready to study now.
+            {aiNotes > 0 && (
+              <>
+                {' '}
+                The AI left {aiNotes === 1 ? 'a note' : `${aiNotes} notes`} on what it left out and what to check:{' '}
+                <button type="button" onClick={() => studyNow(true)} className="press">
+                  read {aiNotes === 1 ? 'it' : 'them'}
+                </button>
+                .
+              </>
+            )}
           </span>
         </p>
         <PromptBody
@@ -270,21 +283,12 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
                   {figures.error}
                 </div>
               )}
-              {figures && 'plan' in figures && (
-                <div className="border-l-2 border-border-strong py-2 pl-3 text-sm">
-                  <div className="font-medium text-text">{plural(figures.redrawn + figures.added, 'figure')}</div>
-                  <div className="mt-0.5 text-text-2">
-                    {[figures.redrawn > 0 && `${figures.redrawn} redrawn in place`, figures.added > 0 && `${figures.added} new`].filter(Boolean).join(', ')}
-                  </div>
-                  {figures.cut && <div className="mt-1 text-text-2">{figures.cut}</div>}
-                  {figures.note && <div className="mt-1 text-text-3">{figures.note}</div>}
-                </div>
-              )}
+              {figures && 'plan' in figures && <KeyFiguresPreview redrawn={figures.redrawn} added={figures.added} cut={figures.cut} note={figures.note} />}
             </>
           }
         />
         <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
-          <button type="button" onClick={studyNow} className="press">
+          <button type="button" onClick={() => studyNow()} className="press">
             Study now
           </button>
           <button type="button" onClick={addFigures} disabled={!figures || 'error' in figures} className="press press-ink">

@@ -56,3 +56,6 @@ export function markFiguresDrawn(course: Course, now = new Date()): Course {
   const { figures_waiting: _waiting, ...metadata } = course.metadata;
   return { ...course, metadata: { ...metadata, figures_drawn: now.toISOString().slice(0, 10) } };
 }
+
+/** What the toast says once a key-figures reply is in, wherever it came back. */
+export const figuresAddedSay = (n: number, title: string) => `${n === 1 ? '1 figure now moves' : `${n} figures now move`} in “${title}”.`;

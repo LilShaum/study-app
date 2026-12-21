@@ -99,18 +99,17 @@ export function CourseHealthPanel({ course, onFix, onEvenOut, keyFigures = false
 
       {open && (
         <div className="space-y-4 border-t border-border px-2 py-3">
-          {(fix.length > 0 || keyFigures) && (
+          {/* Not a fault of the lecture: the step that was skipped (the fresh-eyes test, 2026-12-21, read it as one under "To fix"). */}
+          {keyFigures && (
+            <section>
+              <h3 className="mark mb-1.5 text-text-3">Still to come</h3>
+              <p className="text-text-2">Its key figures, drawn so they move: what travels where, a loop, a pathway.</p>
+            </section>
+          )}
+          {fix.length > 0 && (
             <section>
               <h3 className="mark mb-1.5 text-text-3">To fix</h3>
-              <ul className="space-y-1.5">
-                {keyFigures && (
-                  <li className="flex gap-2">
-                    <span className="text-text-3">•</span>
-                    <span className="text-text-2">The figures it rests on aren&rsquo;t drawn to move yet: what travels where, a loop, a pathway.</span>
-                  </li>
-                )}
-                {fix.map(item)}
-              </ul>
+              <ul className="space-y-1.5">{fix.map(item)}</ul>
             </section>
           )}
           {(slides.length > 0 || missing > 0) && (

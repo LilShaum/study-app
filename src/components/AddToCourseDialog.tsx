@@ -11,7 +11,8 @@ import { buildPractisePrompt } from '@/lib/prompts/buildPractisePrompt';
 import { buildFixPrompt, planFixes } from '@/lib/prompts/buildFixPrompt';
 import { buildExplainPrompt } from '@/lib/prompts/buildExplainPrompt';
 import { buildFiguresPrompt } from '@/lib/prompts/buildFiguresPrompt';
-import { keyFiguresOffered, keyFiguresPending, markFiguresDrawn, readFiguresReply } from '@/lib/prompts/figuresReply';
+import { KeyFiguresPreview } from './KeyFiguresPreview';
+import { figuresAddedSay, keyFiguresOffered, keyFiguresPending, markFiguresDrawn, readFiguresReply } from '@/lib/prompts/figuresReply';
 import { hasStudies } from '@/lib/prompts/generatorSpec';
 import { StudiesField } from './StudiesField';
 import { MakeKindsField } from './MakeKindsField';
@@ -45,6 +46,8 @@ interface AddToCourseDialogProps {
   onClose: () => void;
   /** Which prompt to hand out. Both paths merge through the same plan. */
   initialMode?: AddMode;
+  /** In Finish this lecture, open on the key figures (from Diagrams) or on what the check found. */
+  initialPart?: 'figures' | 'fix';
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -67,7 +70,7 @@ const TYPE_LABELS: Record<string, string> = {
  * student sees "12 items into 2 sections, 3 duplicates skipped" before
  * anything touches their course.
  */
-export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'material' }: AddToCourseDialogProps) {
+export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'material', initialPart }: AddToCourseDialogProps) {
   const [mode, setMode] = useState<AddMode>(initialMode);
   const [pasted, setPasted] = useState('');
   const [notes, setNotes] = useState(course.metadata.student_notes ?? '');
@@ -102,12 +105,12 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
   // back, and first when the lecture waits for them (the second reply of
   // making it, skipped then); then what the check found.
   const offered = keyFiguresOffered(course, kindsOf(course));
-  const [part, setPart] = useState<'figures' | 'fix'>(() => (keyFiguresPending(course, kindsOf(course)) ? 'figures' : 'fix'));
+  const [part, setPart] = useState<'figures' | 'fix'>(() => initialPart ?? (keyFiguresPending(course, kindsOf(course)) ? 'figures' : 'fix'));
   const figuresNow = mode === 'fix' && offered && part === 'figures';
 
   // Re-planned on every keystroke: parsing a paste is cheap and pure, and it
   // means the preview and the error both track what's actually in the box.
-  const result = useMemo((): { plan: MergePlan; cut: string | null; share?: [number, number]; skipped?: string[]; note?: string } | { error: string } | null => {
+  const result = useMemo((): { plan: MergePlan; cut: string | null; share?: [number, number]; skipped?: string[]; note?: string; redrawn?: number; added?: number } | { error: string } | null => {
     if (!pasted.trim()) return null;
 
     // The key figures: figures only, new ones into their sections, a redraw under its own id.
@@ -242,7 +245,7 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
     if (figuresNow) {
       const latest = useCoursesStore.getState().courses[courseId];
       if (latest) updateCourse(courseId, markFiguresDrawn(latest));
-      toast(`${plural(plan.totalAdded + plan.totalCorrected, 'figure')} drawn into “${course.metadata.title}”.`, { type: 'success' });
+      toast(figuresAddedSay(plan.totalAdded + plan.totalCorrected, course.metadata.title), { type: 'success' });
       onClose();
       return;
     }
@@ -604,7 +607,10 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
               </div>
             )}
 
-            {plan && (
+            {figuresNow && result && 'redrawn' in result && result.redrawn !== undefined && (
+              <KeyFiguresPreview redrawn={result.redrawn} added={result.added ?? 0} />
+            )}
+            {plan && !figuresNow && (
               <div className="border-l-2 border-border-strong py-2 pl-3 text-sm">
                 {plan.totalAdded === 0 && plan.totalCorrected === 0 && plan.totalFramed === 0 && plan.totalAccounted === 0 ? (
                   <div className="text-text-2">
@@ -723,7 +729,9 @@ export function AddToCourseDialog({ courseId, course, onClose, initialMode = 'ma
             disabled={!canApply}
             className="press press-ink"
           >
-            {plan && (plan.totalAdded > 0 || plan.totalCorrected > 0 || plan.totalFramed > 0)
+            {figuresNow
+              ? 'Add the figures'
+              : plan && (plan.totalAdded > 0 || plan.totalCorrected > 0 || plan.totalFramed > 0)
               ? [
                   plan.totalAdded > 0 ? `Add ${plural(plan.totalAdded, 'item')}` : null,
                   plan.totalCorrected > 0 ? `fix ${plural(plan.totalCorrected, 'item')}` : null,
