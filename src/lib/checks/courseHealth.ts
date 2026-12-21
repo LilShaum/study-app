@@ -15,6 +15,7 @@ import { answerPoints, isListOfNames } from '../grading/answerPoints';
 import { givesAway, restatesDefinition, sameFact, sameName, type Asked } from './contentChecks';
 import { acceptedForms, normalise } from '../grading/typedAnswer';
 import { sectionDensity } from './sectionDensity';
+import { askedFromSlide } from './slideAsked';
 import { sourceCoverage } from './sourceCoverage';
 import { kindsOf } from '../prompts/makeKinds';
 import { answerReached } from '../grading/problemAnswer';
@@ -433,9 +434,12 @@ export function analyseCourseHealth(course: Course): CourseHealth {
   // none by design, so it needs questions written with `on_figure`. A
   // pathway with seven steps and none was found on a phone check
   // (2026-12-11): the student met it only as a picture.
+  // One left on its slide is judged by that slide's questions
+  // (lib/checks/slideAsked).
+  const fromSlide = askedFromSlide(course);
   const onFigure = new Set(items.flatMap((i) => ('on_figure' in i && typeof i.on_figure === 'string' ? [i.on_figure] : [])));
   const unasked = questions
-    ? items.filter((i): i is Extract<StudyItem, { type: 'graphic' }> => i.type === 'graphic' && i.purpose === 'know' && !i.set_aside && !onFigure.has(i.id) && figureQuestions(i).length === 0)
+    ? items.filter((i): i is Extract<StudyItem, { type: 'graphic' }> => i.type === 'graphic' && i.purpose === 'know' && !i.set_aside && !onFigure.has(i.id) && figureQuestions(i).length === 0 && !fromSlide(i))
     : [];
   if (unasked.length) {
     findings.push({

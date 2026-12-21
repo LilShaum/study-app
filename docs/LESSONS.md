@@ -32,6 +32,18 @@ enforced.
   `GraphicCard.test.tsx`); for the rest, tap every control of a figure and
   read its caption against what is drawn.
 
+### 2026-12-21 · Rule: a check that always fails checks nothing
+- **What happened:** he worried the hard-question rules were in the prompt
+  and ignored. In a lecture already marked checked, 8 of 22 hard questions
+  rested on one passage. The script meant to stop that failed every real
+  lecture 8 to 21 times for drawings the app makes itself, so its failures
+  were skimmed past, and it never looked at hard questions at all.
+- **Why:** the checks on hard questions ran only on a file with a plan, and
+  nobody asked why the script never came back clean.
+- **Enforced by:** `scripts/audit-course.mjs` (the hard-question block, the
+  false failures gone), step 4 of `course-file-check`: a file with a ✗ is
+  not handed over.
+
 ### 2026-12-21 · Rule: a rule that keeps being broken becomes a check
 - **What happened:** the decisions list, What's new, the prompt changelog,
   updating the documents a change describes and copy without habit em
