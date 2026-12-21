@@ -42,8 +42,17 @@ questions that use them. No one-and-done item tacked on at the end.
 ## 4. Run the scripts (never count by hand)
 
 ```
-node scripts/audit-course.mjs <file> [source.txt]
+node scripts/audit-course.mjs <file> [source.txt] [--examples questions.txt]
 ```
+A file with a **✗** is not handed over: send it back through Fix (or fix it)
+and run again. If the student gave past questions, save them as plain text
+(numbered, one option a line) and pass `--examples`: the lecture must use
+their forms (blanks, NOT, a None option, five options) at least half as often.
+The hard questions fail on their own (2026-12-21): resting on one passage, too
+few of them, or the right answer longest among them. A script cannot tell a
+real join from two quotes side by side (about one hard question in five on
+four new lectures), so **read every hard question** and ask "could one passage alone answer it?", the ones the script
+lists first; if so, build the join or mark it medium.
 It checks the contract and his standing rules: page numbers and "left/right
 graph" in student text, written answers that point at a figure "above" (the app
 shows none there), plain stand-ins for course terms the slide doesn't use,
