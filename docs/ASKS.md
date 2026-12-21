@@ -24,7 +24,7 @@ The live view of this list, with each ask's thread, is the page
 https://claude.ai/artifact/J7QQfhMijmkUQ9d9s1AKGA (kept by the thread
 "Track every Arborous ask to an owner"). Open and Waiting are rebuilt from
 that page's data (/mnt/project-files/asks-tracker/data.js, `build.cjs`);
-last on 2026-12-20, each entry checked against `main` and the merged PRs that
+last on 2026-12-21, each entry checked against `main` and the merged PRs that
 day. The owner asked on 2026-12-20 for one standing page that keeps running
 with everything they say: every new ask goes on the page and here the day it
 is made, with its status. The older, longer entries with the owner's full
@@ -32,6 +32,14 @@ words are kept at the end of this file under "Earlier entries"; read the one
 behind an ask before working on it. Each ask has a stable id (A1, A2 …),
 the same on the page; a reply about an ask names its id, and a new ask takes
 the next number (data.js, NEXT_ID).
+
+Each ask is also marked lasting or one-off (2026-12-21, his ask: situational
+asks must not carry into later builds by accident). Unmarked asks are
+lasting: a rule or a feature later work keeps. A one-off is a single task,
+or tied to one course, exam or moment, and says why; later builds do not
+inherit it. Where it could be either, the entry says so and quotes him.
+Counts today: 49 lasting, 17 one-off, 3 unsure.
+Done asks that were one-off (marked on the page): A40, A48, A50, A54, A55, A56.
 
 ### Being worked on
 
@@ -42,9 +50,9 @@ the next number (data.js, NEXT_ID).
 - **A3 · Keep the figure notes "Add explanations" asks for** (Roadmap question 3.) Found the app was dropping them. Fixed in PR 79 (open, being reviewed before merge). Owner: "Improve how we work with you".
 - **A4 · docs/ASKS.md kept up to date with everything you say** (Dec 20: one standing page that keeps running with everything you say.) Brought up to date on Dec 20 from every message since Dec 17. From now on each new ask goes on this page and in docs/ASKS.md the day you make it. Owner: "Track every Arborous ask to an owner".
 - **A6 · How figures get made: the two-replies design** (Follows from the Figures step (Dec 18).) You picked two replies (Dec 20, 21:21 UTC): the main prompt keeps drawing figures. You pressed "Test it, then build", so it is being tested on two more of your biology lectures before it is built. Owner: "Make figures teach hard concepts well".
-- **A10 · A fresh grading of the whole app** (Nov 3 and Nov 17.) Running on Fable 5.2, your pick, narrowed to the design and code audit. Paused at 21:10 UTC until its brief and rubric pass a freshness check; the screens are being re-shot on today's main. Owner: "Grade the whole app again".
-- **A27 · Prompt follow-ups, now that PR 62 is live** (Your rants (Dec 7 to 15).) Each needs one real lecture made with the new prompt: hard questions built hard (and compared with the PSYC set), wrong options that are real misconceptions, what is kept vs skipped, flashcards with facts found nowhere else, explanations that point to the neighbouring idea, repeated or dead rules, generation time (+75%), and why the AI swaps in stand-in terms. Owner: "Map and rework how the course prompt works".
-- **A29 · "The questions are still unclear"** (Dec 15.) Started Dec 20 after your yes, judged on lectures made with the new prompt. Owner: "Map and rework how the course prompt works".
+- **A10 · A fresh grading of the whole app** (Nov 3 and Nov 17.) Running on Fable 5.2, your pick, narrowed to the design and code audit. Paused at 21:10 UTC until its brief and rubric pass a freshness check; the screens are being re-shot on today's main. Owner: "Grade the whole app again". _One-off: one grading run; what it finds carries forward, the run does not._
+- **A27 · Prompt follow-ups, now that PR 62 is live** (Your rants (Dec 7 to 15).) Each needs one real lecture made with the new prompt: hard questions built hard, wrong options that are real misconceptions, what is kept vs skipped, flashcards with facts found nowhere else, explanations that point to the neighbouring idea, repeated or dead rules, generation time (+75%), and why the AI swaps in stand-in terms. Owner: "Map and rework how the course prompt works".
+- **A29 · "The questions are still unclear"** (Dec 15.) Started Dec 20 after your yes, judged on lectures made with the new prompt. Owner: "Map and rework how the course prompt works". _Lasting or one-off? "The questions are still unclear" (Dec 15) was said about the files made for finals; unsure whether it is a rule for every lecture or about those files._
 - **A30 · The rest of the lecture accuracy plan** (Nov 27: "users can trust that the course … is very accurate".) Phase 1 is live; the quote check was dropped (PR 85: slides are pictures, 9 of 299 quotes found). Started Dec 20 after your yes, in its own thread: a new plan that works on picture slides, judged on your biology lectures. Owner: "Track every Arborous ask to an owner".
 - **A31 · Readiness per class, the tree plate, quiet milestones** (docs/proposals/account.md.) Started Dec 20 after your yes; folded into the home page work so it lands with your A to D pick. Owner: "Rework home page and study plan".
 - **A32 · Your own photo of a figure, drawn into the lecture** (docs/proposals/diagrams.md phase 3.) Started Dec 20 after your yes; with the figures thread, after the two-replies test. Owner: "Make figures teach hard concepts well".
@@ -56,18 +64,18 @@ the next number (data.js, NEXT_ID).
 
 ## Waiting on the owner (do not start)
 
-- **A11 · Open Arborous signed in once** (The sync fixes (PRs 55, 72).) Your account has not reached the server since Dec 17, so the new per-lecture sync is unconfirmed on your data. Owner: "Fix study-time bugs after finals".
+- **A11 · Open Arborous signed in once** (The sync fixes (PRs 55, 72).) Your account has not reached the server since Dec 17, so the new per-lecture sync is unconfirmed on your data. Owner: "Fix study-time bugs after finals". _One-off: a one-time check that sync works on your account._
 - **A12 · Does the Respiration tree still freeze your PC?** ("genuinely lagging and bricking my shit" (Dec 14).) PR 71: the tree grows in as one reveal; the freeze went from 1.5 s to 0.3 s. You said on Dec 20 this one is yours to check. Owner: "Fix study-time bugs after finals".
-- **A13 · Import the fixed Respiration file, after your Help backup** (Dec 16: a caption gave an answer away; "one way" instead of "unidirectional".) Both fixed in the file. You said on Dec 20 this is yours to do once your backup is made. Owner: "Ship finished app updates".
-- **A14 · Do the moving figures and the five Figures-step figures feel right?** (Dec 18.) Built and live; only you can judge the feel. Owner: "Make figures teach hard concepts well".
-- **A15 · Paste the project instructions draft** (Dec 17.) Draft at /mnt/project-files/workflow/project-instructions-draft.md, with the rule that Duet tests and picks content and never writes code. Owner: "Improve how we work with you".
-- **A16 · Seven product questions from the grading report** (Nov 17.) Nine technical ones answered on Dec 20 (question 5, a reminder for the second look, was already built); seven need you, in /mnt/project-files/work-with-you-2026-12-20/grading-questions.md. Owner: "Improve how we work with you".
-- **A17 · The 23 goals drafted in EXPECTATIONS.md** (Grading report question 1.) Three that clashed with what you said were reworded (PR 79). The rest need a "goals fine" or which are wrong. Owner: "Improve how we work with you".
-- **A19 · Move the app to Cloudflare (PR 32)** (Duet's, Dec 14.) Off until set up; held on your 3 questions, the address among them. Owner: none yet.
+- **A13 · Import the fixed Respiration file, after your Help backup** (Dec 16: a caption gave an answer away; "one way" instead of "unidirectional".) Both fixed in the file. You said on Dec 20 this is yours to do once your backup is made. Owner: "Ship finished app updates". _One-off: BIOL 365 is over: only if you reopen it._
+- **A14 · Do the moving figures and the five Figures-step figures feel right?** (Dec 18.) Built and live; only you can judge the feel. Owner: "Make figures teach hard concepts well". _One-off: one look at figures already built._
+- **A15 · Paste the project instructions draft** (Dec 17.) Draft at /mnt/project-files/workflow/project-instructions-draft.md, with the rule that Duet tests and picks content and never writes code. Owner: "Improve how we work with you". _One-off: paste once._
+- **A16 · Seven product questions from the grading report** (Nov 17.) Nine technical ones answered on Dec 20 (question 5, a reminder for the second look, was already built); seven need you, in /mnt/project-files/work-with-you-2026-12-20/grading-questions.md. Owner: "Improve how we work with you". _One-off: answer once; the answers become the rules._
+- **A17 · The 23 goals drafted in EXPECTATIONS.md** (Grading report question 1.) Three that clashed with what you said were reworded (PR 79). The rest need a "goals fine" or which are wrong. Owner: "Improve how we work with you". _One-off: approve once; the goals then stand._
+- **A19 · Move the app to Cloudflare (PR 32)** (Duet's, Dec 14.) Off until set up; held on your 3 questions, the address among them. Owner: none yet. _One-off: one move._
 - **A20 · Flashcards as a deck: Got it leaves, Hard and Missed go to the back** (Dec 6.) Try page sent; waits for your OK. Owner: none yet.
-- **A21 · A daily reminder arriving on a real phone** (Nov 25 to 30.) White flashes checked on Dec 20 (none in about 230 frames); the first run passed 5 of 7 steps. Only a reminder on your own phone is left. Owner: none yet.
-- **A23 · Brain map rework** (Your Duet list, Dec 17.) No earlier record of it; needs your words on what you meant. Owner: none yet.
-- **A24 · The AI-workflow tip screenshots** (Dec 14.) Waiting on you to send them. Owner: none yet.
+- **A21 · A daily reminder arriving on a real phone** (Nov 25 to 30.) White flashes checked on Dec 20 (none in about 230 frames); the first run passed 5 of 7 steps. Only a reminder on your own phone is left. Owner: none yet. _One-off: one check on a real phone._
+- **A23 · Brain map rework** (Your Duet list, Dec 17.) No earlier record of it; needs your words on what you meant. Owner: none yet. _Lasting or one-off? Only "Brain map rework" on your Duet list (Dec 17), no earlier words: lasting if it means a redesign, one-off if a fix._
+- **A24 · The AI-workflow tip screenshots** (Dec 14.) Waiting on you to send them. Owner: none yet. _One-off: one look._
 - **A26 · Delete my account and everything in it; export everything** (docs/proposals/account.md.) Not built. It deletes data on the server, so it waits for your go. Owner: none yet.
 - **A28 · The grading report's seven reworks: what is left** (Nov 17.) Done or partly done: 1 (each exam says what your time reaches, PR 81), 3 (home page D), 5, 6 (mostly) and 7. Waiting on your Learn answer (P2 in grading-questions.md): 2, how Learn opens a part and where typed terms go, and 4, one engine for every sitting, which you chose to build with the adaptive Learn ("wait for Learn"). Details: /mnt/project-files/work-with-you-2026-12-20/grading-questions.md. Owner: "Rebuild the order questions are taught in".
 - Anything that needs a real study log (2026-10-15: "put anything that
@@ -76,9 +84,9 @@ the next number (data.js, NEXT_ID).
 
 ### Parked or dropped by the owner
 
-- **A18 · Cram mode** (Roadmap question 4 (Dec 15).) Dropped Dec 20 by your test, "clearly has its own niche": it had none the other ways to study lack. Owner: none yet.
+- **A18 · Cram mode** (Roadmap question 4 (Dec 15).) Dropped Dec 20 by your test, "clearly has its own niche": it had none the other ways to study lack. Owner: none yet. _One-off: dropped on Dec 20._
 - **A22 · Parked: problem-solving classes (three picks)** (Nov 29.) The ranked build list was shaped by STAT 255, which you are not using. Reopens when you take a calculation-heavy class. Owner: none yet.
-- **A25 · Parked by you: friends and groups, Brightspace on a schedule, a branch per class, free AI helpers on Cloudflare, regenerating the nutrition lectures** (Oct to Dec.) Stays parked until you say. Owner: none yet.
+- **A25 · Parked by you: friends and groups, Brightspace on a schedule, a branch per class, free AI helpers on Cloudflare, regenerating the nutrition lectures** (Oct to Dec.) Stays parked until you say. Owner: none yet. _Lasting or one-off? A mix: friends and groups or a branch per class would last; "regenerating the nutrition lectures" is one course._
 - **A34 · Scantron layout as a practice-test tick** (Nov 25, an idea for later.) Parked Dec 20 on your tap: the practice test already flips by question number, marks questions to come back to, checks before hand-in, times you and marks at the end. Reopens if one of your classes' exams uses a separate answer sheet. Owner: none yet.
 
 ## Done
