@@ -204,3 +204,47 @@ describe('audit-course.mjs — the false positives it used to produce', () => {
     expect(r.code).toBe(0);
   });
 });
+
+describe('audit-course.mjs — figures the app draws or points to', () => {
+  const withGraphic = (name: string, extra: Record<string, unknown>) =>
+    audit(
+      mutated(name, (c) => {
+        c.sections[0].items.push({ id: 'g_x', type: 'graphic', title: 'A figure', source_excerpt: 'x', ...extra });
+        c.metadata.total_items += 1;
+      }),
+    ).out;
+
+  it('asks no svg of a figure drawn from its diagram, or one that points at the slide', () => {
+    for (const out of [
+      withGraphic('g-diagram', { diagram: { kind: 'mechanism', nodes: [{ id: 'a', label: 'Trypsin' }], links: [] } }),
+      withGraphic('g-where', { where: 'Part 1, slide 3' }),
+    ]) {
+      expect(out).not.toMatch(/[✗!] g_x:/);
+      expect(out).toMatch(/✓ g_x: has a diagram/);
+    }
+  });
+
+  it('fails a figure with nothing to show', () => {
+    for (const [n, extra] of Object.entries({ none: {}, bare: { diagram: {} }, hollow: { diagram: { kind: 'mechanism', nodes: [], links: [] } } }))
+      expect(withGraphic(`g-${n}`, extra)).toMatch(/✗ g_x: has a diagram/);
+  });
+});
+
+describe('audit-course.mjs — PDF pages in the passage under a card', () => {
+  const passage = (name: string, source_page: string, source_excerpt: string) =>
+    audit(
+      mutated(name, (c) => {
+        for (const s of c.sections) for (const i of s.items) i.source_page = source_page;
+        c.sections[0].items[0].source_excerpt = source_excerpt;
+      }),
+    ).out;
+
+  it('warns on a page the file maker put in, for a slide deck', () => {
+    expect(passage('p-deck', 'Part 2, slide 3', 'Lipase (Part 1, page 7) splits fats')).toMatch(/! passages under the cards point to slides/);
+  });
+
+  it("leaves a book's page, and a slide's own reference to one, alone", () => {
+    expect(passage('p-book', 'page 7', 'Lipase (page 7) splits fats')).toMatch(/✓ passages under the cards/);
+    expect(passage('p-ref', 'slide 3', 'Lipase, see textbook page 133')).toMatch(/✓ passages under the cards/);
+  });
+});

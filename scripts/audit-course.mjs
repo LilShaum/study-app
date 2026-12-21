@@ -292,9 +292,21 @@ if (definitions.length) {
   );
 }
 
-/* ---- diagrams ---- */
+/* ---- diagrams ----
+   A figure is drawn by the app from its `diagram`, points at the slide with
+   `where`, or carries its own `svg`. Only the last has an svg to check: held to
+   all three, a good Digestion file (2026-12-21) failed 20 times on figures the
+   app draws fine, and real failures drown in that. */
 for (const g of items.filter((i) => i.type === 'graphic')) {
-  const svg = String(g.svg ?? '');
+  const svg = String(g.svg ?? '').trim();
+  if (!svg) {
+    // A kind and something in it, so an empty diagram does not pass as a
+    // drawing. Whether the app can draw it is the lecture check's
+    // (`diagram-undrawable`), which has the app's own parser.
+    const drawn = typeof g.diagram?.kind === 'string' && Object.values(g.diagram).some((v) => v && typeof v === 'object' && Object.keys(v).length > 0);
+    check(drawn || !!String(g.where ?? '').trim(), `${g.id}: has a diagram, a place on the slides (where) or an svg to show`);
+    continue;
+  }
   check(!/<script|\son[a-z]+\s*=|<foreignObject|href\s*=\s*["']?\s*(https?:|javascript:)/i.test(svg), `${g.id}: no script, event handlers or external refs in svg`);
   check(/viewBox/i.test(svg), `${g.id}: svg has a viewBox`);
   check(!!String(g.alt_text ?? '').trim(), `${g.id}: has alt_text`);
@@ -336,6 +348,12 @@ const hits = (re) => units.filter((u) => re.test(textOf(u))).map((u) => u.id ?? 
 // PDF page numbers mean nothing in his OneNote; slides are what he can find.
 const pageRefs = hits(/\b(page|pp?\.|pg\.?)\s*\d+/i);
 check(pageRefs.length === 0, `no PDF "page N" in student text (cite slides)${pageRefs.length ? ` — ${pageRefs.join(', ')}` : ''}`);
+// The passage shown under each card: a "(Part 2, page 7)" there was put in by
+// whoever made the file, not by the slide, and in a slide deck it points nowhere
+// (6 cards of a file whose other references had all been turned into slides).
+const slideDeck = items.some((i) => /\bslides?\s*\d/i.test(String(i.source_page ?? '')));
+const pagedPassages = slideDeck ? items.filter((i) => /\((?:part\s*\d+,\s*)?page\s*\d+\)/i.test(String(i.source_excerpt ?? ''))).map((i) => i.id) : [];
+check(pagedPassages.length === 0, `passages under the cards point to slides, not PDF pages${pagedPassages.length ? ` — ${pagedPassages.join(', ')}` : ''}`, warn);
 // The app prints source_page under each item ("From your notes, page N"). A
 // manual's or printed notes' page is real; a page of a slide-deck PDF is not.
 const pagedSources = items.filter((i) => /\b(page|pp?\.|pg\.?)\s*\d+/i.test(String(i.source_page ?? ''))).length;
