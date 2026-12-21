@@ -5,7 +5,7 @@ description: How to design, draw and check a figure in Arborous that teaches a h
 
 # Teaching figures
 
-A figure in Arborous earns its place when a student understands something from it that a sentence could not give them, and can then prove it in a question. Everything here serves those two jobs. The owner's proof-of-concept figures (for example the PSYC 351C spinal lesion figure) are the floor, never the goal: a new figure must teach at least as well as they do.
+A figure in Arborous earns its place when a student understands something from it that a sentence could not give them, and can then prove it in a question. Everything here serves those two jobs. The owner's proof-of-concept figures (for example the blood pressure loop in his BIOL 365 Midterm 2 file) are the floor, never the goal: a new figure must teach at least as well as they do.
 
 ## The one idea
 
@@ -15,10 +15,12 @@ A figure in Arborous earns its place when a student understands something from i
 
 A lecture file cannot carry a drawing: it names places, steps and amounts, and the app lays them out. So this skill is for work on the app itself, a figure's renderer or one drawn by hand, and for judging what the generator makes. Never paste these rules into the generator prompt: the AI that makes lectures has no way to follow "draw the thing" until the lecture format can hold a drawing.
 
+Draw few. The owner's rule (2026-12-07, CLAUDE.md "Which figures are drawn"): only the figures many ideas rest on or the slides clearly stress, and only where the app draws them well; the rest point to the slide.
+
 ## Workflow
 
 1. **Name the hard part.** Write the one sentence a student gets wrong about this idea, from the lecture or the owner's notes. That sentence decides what moves, what is lit and what the question asks.
-2. **Start from the slide's own picture.** Open the slide, not its text: keep its layout (which way the bird faces, which limb is on the left) so the student recognises it, and check every number on the existing figure against it. A figure already in the app can be wrong.
+2. **Start from the slide's own picture.** Open the slide, not its text: keep its layout (which way the bird faces, which limb is on the left) so the student recognises it, and check every number on the existing figure against it. A figure already in the app can be wrong. **Drawing the thing never drops a quantity** the slide or the current figure shows: if the drawing cannot carry its value on a scale, keep the graph under the drawing, moving with it.
 3. **Write the model first.** If the app already has a model for this kind (a scene's steps and blocks, a process's lines and phases), keep it and change only the drawing: stepping, blocking and the questions then keep working. Otherwise, a small pure model of the real behaviour (the steps, amounts, thresholds, what blocks what), in the course's own terms. The motion, the live readout, the caption and the questions all read from it, so they can never disagree. Never invent a number the slides lack.
 4. **Choose the object** (see "The one idea" above) and list its parts, grouped: what stays, what moves, the one part to watch.
 5. **Show, then ask.** The figure first plays or steps through the idea, then asks the student to predict, place, block or trace it. A question never names the answer in its stem or caption, and never asks about something the figure has not shown yet. `references/patterns.md` lists the show-then-ask patterns and which hard idea each one fits.
