@@ -66,6 +66,30 @@ describe('whatIfEffect', () => {
 });
 
 describe('flowRows', () => {
+  it('puts an outside input beside what it acts on, not at the top of the figure', () => {
+    // Calcium out of a muscle cell: three pumps act on the fourth step of a chain.
+    const { rows } = flowRows(make(['start', 'a', 'b', 'c', 'end', 'pump1', 'pump2', 'pump3'], ['start>a', 'a>b', 'b>c', 'c>end', 'pump1|c', 'pump2|c', 'pump3|c']));
+    expect(rows[0]).toEqual(['start']);
+    // Three a row at most, so the third stops a row higher.
+    expect(rows[2]).toEqual(expect.arrayContaining(['b', 'pump1', 'pump2']));
+    expect(rows[1]).toEqual(expect.arrayContaining(['a', 'pump3']));
+  });
+
+  it('sets two inputs either side of the part they join, not both to its right', () => {
+    const { rows } = flowRows(make(['gen', 'enzyme', 'a0', 'b0', 'a', 'b'], ['gen>enzyme', 'enzyme>a', 'enzyme>b', 'a0>a', 'b0>b']));
+    expect(rows[1]).toEqual(['a0', 'enzyme', 'b0']);
+    expect(rows[2]).toEqual(['a', 'b']);
+  });
+
+  it('keeps the first part written on top, and never draws an input level with or below what it feeds', () => {
+    const d = make(['first', 'other', 'x', 'y', 'z'], ['first>z', 'other>x', 'x>y', 'y>z']);
+    const { rows } = flowRows(d);
+    const at = (id: string) => rows.findIndex((r) => r.includes(id));
+    expect(at('first')).toBe(0);
+    for (const l of d.links) expect(at(l.from)).toBeLessThan(at(l.to));
+    expect(rows.every((r) => r.length > 0)).toBe(true);
+  });
+
   it('puts a chain one part per row in order', () => {
     const { rows, backLinks } = flowRows(make(['A', 'B', 'C'], ['A>B', 'B>C']));
     expect(rows).toEqual([['A'], ['B'], ['C']]);
@@ -275,5 +299,18 @@ describe('lines that keep to the gaps', () => {
     expect(crossesParts(lane.line, [between])).toBe(false);
     expect(lane.end.y).toBeLessThan(bottom.y);
     expect(lane.dir.y).toBeGreaterThan(0);
+  });
+});
+
+describe('a label whose only clear place is far from its line', () => {
+  it('is set on its own line instead, so it is not read as another one’s', () => {
+    const part = (x: number, y: number, w: number) => ({ x, y, w, h: 24 });
+    const [top, left, right] = [part(100, 0, 140), part(0, 70, 130), part(262, 70, 78)];
+    const at = (b: Rect) => linkShape(top, b, {});
+    const shapes = [at(left), at(right)];
+    // Words too wide for the gaps beside the short arrow.
+    const placed = placeLabels([{ id: 'r', shape: shapes[1], sizes: [{ w: 52, h: 14 }] }], [top, left, right, part(300, 24, 40)], { w: 340, h: 200 }, shapes.map((s) => s.line));
+    const l = placed.get('r')!;
+    expect(lineGap(l.rect, shapes[1].line)).toBeLessThanOrEqual(14);
   });
 });

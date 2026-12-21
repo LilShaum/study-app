@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from 'react';
 import type { ModelDiagram, ModelInput, ModelPlot } from '@/schema/diagram';
 import { evaluate, fillText, formatNumber, type Env } from '@/lib/figures/expr';
 import { FigureAsk } from './FigureAsk';
+import { RichText } from './RichText';
 
 /**
  * A relationship between quantities, written by the generator in the safe
@@ -62,12 +63,18 @@ export function ModelView({
   title,
   still,
   keepFrom,
+  hideNotes = false,
+  onAsked,
 }: {
   diagram: ModelDiagram;
   title: string;
   still: boolean;
   /** Keep the curve at these inputs, dashed, beside the live one: a question's case set against where it started. */
   keepFrom?: Record<string, number>;
+  /** The lines under the plot hidden: a question is being asked, and they can state its answer. */
+  hideNotes?: boolean;
+  /** Its own question has been answered, so what the page says about the figure can show. */
+  onAsked?: () => void;
 }) {
   const start = useMemo(() => Object.fromEntries(diagram.inputs.map((i) => [i.id, i.value])), [diagram.inputs]);
   const [values, setValues] = useState<Record<string, number>>(start);
@@ -78,7 +85,12 @@ export function ModelView({
   // A predict question comes first: the inputs wait until it is answered.
   const waiting = !!diagram.predict && !asked && !still;
 
-  const readouts = diagram.readouts.filter((r) => !r.when || evaluate(r.when, env));
+  // The lines under the plot say what follows ("multiplies the rate per unit
+  // weight by 0.56"), which is what the question asks, so they wait for the
+  // answer; faded, they could still be read (2026-12-21). The one large value
+  // is where the figure stands now, which the prediction starts from.
+  const quiet = waiting || hideNotes;
+  const readouts = diagram.readouts.filter((r) => (r.big || !quiet) && (!r.when || evaluate(r.when, env)));
   const outcome = diagram.outcomes.find((o) => evaluate(o.when, env));
 
   return (
@@ -91,6 +103,7 @@ export function ModelView({
           why={diagram.predict.why}
           onAnswer={() => {
             setAsked(true);
+            onAsked?.();
             setValues((cur) => ({ ...cur, ...diagram.predict!.set }));
           }}
         />
@@ -104,16 +117,20 @@ export function ModelView({
           {readouts.map((r, i) =>
             r.big ? (
               <p key={i} className="font-display text-title font-semibold tabular-nums text-text">
-                {fillText(r.text, env)}
+                <RichText text={fillText(r.text, env)} />
               </p>
             ) : (
               <p key={i} className="text-small tabular-nums text-text-2">
-                {fillText(r.text, env)}
+                <RichText text={fillText(r.text, env)} />
               </p>
             ),
           )}
           {/* What follows at these settings is about one case; a still figure under a question is not asking about it. */}
-          {outcome && !still && <p className="mt-2 border-l-2 border-border-strong pl-3 text-small text-text">{fillText(outcome.text, env)}</p>}
+          {outcome && !still && !quiet && (
+            <p className="mt-2 border-l-2 border-border-strong pl-3 text-small text-text">
+              <RichText text={fillText(outcome.text, env)} />
+            </p>
+          )}
         </div>
       </div>
 
@@ -147,12 +164,15 @@ export function ModelView({
   );
 }
 
+/** An input's name keeps its own case: set in capitals, b read as B and r_m as R_M, which are other quantities. */
 function InputControl({ input, value, onChange }: { input: ModelInput; value: number; onChange: (v: number) => void }) {
   const id = useId();
   if ('options' in input) {
     return (
       <div role="radiogroup" aria-label={input.label}>
-        <span className="mark text-text-3">{input.label}</span>
+        <span className="font-display text-small text-text-2">
+          <RichText text={input.label} />
+        </span>
         <div className="mt-0.5 flex flex-wrap gap-x-4 gap-y-1">
           {input.options.map((o) => (
             <button
@@ -173,7 +193,9 @@ function InputControl({ input, value, onChange }: { input: ModelInput; value: nu
   return (
     <label htmlFor={id} className="block">
       <span className="flex items-baseline justify-between gap-3">
-        <span className="mark text-text-3">{input.label}</span>
+        <span className="font-display text-small text-text-2">
+          <RichText text={input.label} />
+        </span>
         <output htmlFor={id} className="font-display text-small tabular-nums text-text">
           {formatNumber(value, input.digits)}
           {input.unit ? ` ${input.unit}` : ''}
@@ -399,7 +421,11 @@ function Scale({ scale, env }: { scale: NonNullable<ModelDiagram['scale']>; env:
   const on = at === -1 ? n - 1 : at;
   return (
     <div className="mt-3">
-      {scale.label && <p className="mark text-text-3">{scale.label}</p>}
+      {scale.label && (
+        <p className="font-display text-small text-text-2">
+          <RichText text={scale.label} />
+        </p>
+      )}
       <svg viewBox="0 0 340 62" className="w-full text-text" role="img" aria-label={`${scale.label ?? 'Scale'}: ${scale.bands[on].label}`}>
         {scale.bands.map((b, i) => {
           const x0 = toX(i ? scale.bands[i - 1].up_to : scale.min);

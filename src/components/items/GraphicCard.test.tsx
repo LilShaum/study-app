@@ -16,6 +16,21 @@ describe('a figure on a card', () => {
     expect(screen.getByText(/to know/)).toBeTruthy();
   });
 
+  it('holds what is said about a figure, and the lines under its plot, until the question it opens with is answered', () => {
+    const diagram = {
+      kind: 'model',
+      inputs: [{ id: 'b', label: 'Slope b', min: 0, max: 1, step: 0.05, value: 0.75 }],
+      readouts: [{ text: 'b = {b|2}', big: true }, { text: 'Rate per unit weight is multiplied by {10^(b-1)|2}' }],
+      outcomes: [{ when: 'b < 1', text: 'Rate per unit weight falls.' }],
+      predict: { question: 'What happens to the rate per unit weight?', options: ['It falls', 'It rises'], answer: 'It falls', set: { b: 0.75 } },
+    };
+    render(<GraphicCard item={figure({ why: 'Small animals run hotter for their weight.', caption: 'It falls with size.', diagram } as unknown as Partial<GraphicItem>)} />);
+    expect(screen.getByText('b = 0.75')).toBeTruthy();
+    for (const t of [/run hotter/, /falls with size/, /multiplied by/, /weight falls/]) expect(screen.queryByText(t)).toBeNull();
+    fireEvent.click(screen.getByText('It rises'));
+    for (const t of [/run hotter/, /falls with size/, /multiplied by 0\.56/, /weight falls/]) expect(screen.getByText(t)).toBeTruthy();
+  });
+
   it('with no drawing, says where the real one is and never reads as broken', () => {
     render(<GraphicCard item={figure({ why: 'Look at the crossing.', purpose: 'picture', where: 'slide 10' })} />);
     expect(screen.getByText('slide 10')).toBeTruthy();

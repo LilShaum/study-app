@@ -18,6 +18,25 @@ describe('how measures over time are drawn', () => {
     expect(p[0].ticks).toContain(100);
     expect(p[0].unitLabel).toMatch(/% of its value at 20 years of age/);
   });
+  it('lines that come together are never drawn as change from the start: their levels are the point', () => {
+    // Concurrent flow: medium falls, blood rises, and they level off together.
+    const p = panels([tr('medium', undefined, [[0, 0.95], [10, 0.55]]), tr('blood', undefined, [[0, 0.1], [10, 0.5]])], 0, '');
+    expect(p[0].mode).toBe('shared');
+  });
+  it('two small measures that match under a large one leave it as change from the start', () => {
+    const p = panels([tr('pfc', 'cm³', [[20, 21], [80, 13.5]]), tr('v1', 'cm³', [[20, 6], [80, 5.2]]), tr('hc', 'cm³', [[20, 6.2], [80, 5]])], 20, 'years of age');
+    expect(p[0].mode).toBe('change');
+  });
+  it('every case of a figure is drawn one way, on one scale, so switching moves the lines and not the axis', () => {
+    const base = [tr('medium', undefined, [[0, 1], [10, 0.3]]), tr('blood', undefined, [[0, 0.7], [10, 0.1]])];
+    const other = [tr('medium', undefined, [[0, 0.8], [10, 0.6]]), tr('blood', undefined, [[0, 0.1], [10, 0.2]])];
+    const [a] = panels(base, 0, '', [base, other]);
+    const [b] = panels(other, 0, '', [base, other]);
+    expect([a.mode, a.lo, a.hi, a.ticks]).toEqual([b.mode, b.lo, b.hi, b.ticks]);
+    expect(a.mode).toBe('shared');
+    expect(a.lo).toBeLessThanOrEqual(0.1);
+    expect(a.hi).toBeGreaterThanOrEqual(1);
+  });
   it('a measure that starts at zero or below is never drawn as a percentage of it', () => {
     const p = panels([tr('a', 'µV', [[0, 0], [1, 10]]), tr('b', 'µV', [[0, 1], [1, 2]])], 0, 'ms');
     expect(p[0].mode).toBe('shared');

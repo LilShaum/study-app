@@ -19,6 +19,19 @@ enforced.
 
 ---
 
+### 2026-12-21 · Rule: judge a figure after tapping it, against its own words
+- **What happened:** going through every kind of figure at phone width found
+  a graph that showed the opposite of the sentence under it (tapping
+  Concurrent flow redrew the axis as % of the start, so blood shot up to 325%
+  while the words said the two level off), and figures asking a question
+  with the answer printed under it, only faded. `app-check` had passed them
+  all: nothing overlapped.
+- **Why:** the check looks for touching labels and small words, and figures
+  were looked at as they open, not in the state a tap leaves them in.
+- **Enforced by:** tests for both (`processLayout.test.ts`,
+  `GraphicCard.test.tsx`); for the rest, tap every control of a figure and
+  read its caption against what is drawn.
+
 ### 2026-12-21 · Rule: a rule that keeps being broken becomes a check
 - **What happened:** the decisions list, What's new, the prompt changelog,
   updating the documents a change describes and copy without habit em

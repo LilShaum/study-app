@@ -448,6 +448,21 @@ lib/figures/stall): the app picks the one cause near the middle whose label
 names something that can fail, not a condition or a plain "leads to", hides
 the causes, the student taps where it stops, and a run lights the steps up
 to that one, the rest left dark, with the stuck step's note.
+A graph with cases to switch between (countercurrent and concurrent, an
+electrode moved) keeps one way of drawing and one scale for all of them, so
+switching moves the lines and never the axis; same-unit lines of very
+different sizes are drawn as change from the start unless they come
+together, where how close they get is the point (lib/figures/processLayout,
+2026-12-21: concurrent flow was drawn as blood climbing to 325% under words
+saying the two level off). In a pathway, an outside input sits just above
+what it acts on, not at the top of the page (lib/lecture/diagram
+`settleInputs`). A model that opens with a question of its own holds what
+the page says about it, and the lines under its plot, until it is answered
+(useHeldNotes); a question on a model hides those lines the same way.
+Stepping through a figure taller than the screen, or trying a what-if on
+it, the part that changed is brought into view and its note and buttons
+stay at the foot of the screen (useDock). Symbols keep their case and their
+subscripts (r with a small m, never "R_M").
 A figure whose links say what raises or lowers what (an `effect`, or a
 block), with at least one that lowers, can be pushed (lib/figures/signs,
 figure-foundation §17). In Learn, Push a part sits beside Cut and send:

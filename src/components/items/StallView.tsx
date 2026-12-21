@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import type { DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { drawsAsRing } from '@/lib/lecture/diagram';
 import { isRing, neverReached, stuckRun } from '@/lib/figures/stall';
-import { lower } from '@/lib/figures/amounts';
 import { Measured, type LinkStyle } from './DrawnDiagram';
 
 /**
@@ -91,8 +90,9 @@ export function StallView({ diagram, title, link: linkId, onDone }: { diagram: F
   };
 
   const name = (id: string) => byId.get(id)?.label ?? id;
-  // In a sentence, a step without the number the slide counted it by.
-  const said = (id: string) => lower(name(id).replace(/^\s*\d+[.):]?\s+/, ''));
+  // In a sentence, a step without the number the slide counted it by, quoted
+  // as the lecture writes it: put in lower case, Ras and Raf-1 lost their names.
+  const said = (id: string) => `“${name(id).replace(/^\s*\d+[.):]?\s+/, '')}”`;
   const from = byId.get(link.from);
   const ring = isRing(diagram);
   const after = never.size > 1 ? ', or anything after it' : '';
@@ -138,7 +138,7 @@ export function StallView({ diagram, title, link: linkId, onDone }: { diagram: F
           </p>
           {from?.note && (
             <div className="mt-4 border-l-2 border-warning pl-3">
-              <p className="font-display text-small font-semibold text-text">Stuck in {said(from.id)}</p>
+              <p className="font-display text-small font-semibold text-text">Stuck at {said(from.id)}</p>
               <p className="mt-0.5 text-small text-text-2">{from.note}</p>
             </div>
           )}

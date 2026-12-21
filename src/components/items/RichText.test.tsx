@@ -28,4 +28,10 @@ describe('RichText', () => {
     expect(container.querySelector('b')).toBeNull();
     expect(container.textContent).toBe('<img src=x onerror=alert(1)> <b>bold</b>');
   });
+
+  it('sets a symbol with its subscript, and leaves a name in code alone', () => {
+    const { container } = render(<p><RichText text="r_m over r_i, K_ATP, rate_const and `x_1`" /></p>);
+    expect([...container.querySelectorAll('sub')].map((e) => e.textContent)).toEqual(['m', 'i', 'ATP']);
+    expect(container.textContent).toBe('rm over ri, KATP, rate_const and x_1');
+  });
 });

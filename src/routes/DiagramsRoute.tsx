@@ -16,6 +16,7 @@ import { useSwipe } from '@/lib/ui/useSwipe';
 import { SourceNote } from '@/components/items/SourceNote';
 import { FigureElsewhere, FigureWhy } from '@/components/items/GraphicCard';
 import { DrawnDiagram } from '@/components/items/DrawnDiagram';
+import { useHeldNotes } from '@/components/items/useHeldNotes';
 import { purposeLabel } from '@/lib/lecture/figurePurpose';
 import type { GraphicItem } from '@/schema/course';
 import { prefersReducedMotion, scrollBehavior } from '@/lib/ui/motion';
@@ -160,6 +161,7 @@ function PlateFigure({
   const svg = useMemo(() => prepareSvg(item.svg), [item.svg]);
   const diagram = useMemo(() => normalizeDiagram(item.diagram), [item.diagram]);
   const purpose = purposeLabel(item.purpose);
+  const { held, onAsked } = useHeldNotes(item.id, diagram);
 
   return (
     <figure
@@ -187,11 +189,11 @@ function PlateFigure({
           // as a picture, and the owner never found that a click opened the
           // working one (2026-11-30). The title still opens it large.
           <div className="mt-4">
-            <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} />
+            <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} onAsked={onAsked} />
           </div>
         ) : (
           <div className="mt-4 border-y border-border py-5">
-            <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} />
+            <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} onAsked={onAsked} />
           </div>
         )
       ) : svg && (tile ? (
@@ -223,9 +225,9 @@ function PlateFigure({
         )}
         {/* Why it is on the screen and what to look at: the sentences that
             went with the figure and never made it onto the slide. */}
-        {!tile && <FigureWhy why={item.why} where={item.where} drawn={!!(svg || diagram)} className="mt-1 max-w-prose text-small text-text-2" />}
-        {tile && item.caption && <p className="mt-1 line-clamp-2 text-small text-text-3">{item.caption}</p>}
-        {!tile && item.caption && <p className="mt-1 max-w-prose text-small text-text-3">{item.caption}</p>}
+        {!tile && !held && <FigureWhy why={item.why} where={item.where} drawn={!!(svg || diagram)} className="mt-1 max-w-prose text-small text-text-2" />}
+        {tile && !held && item.caption && <p className="mt-1 line-clamp-2 text-small text-text-3">{item.caption}</p>}
+        {!tile && !held && item.caption && <p className="mt-1 max-w-prose text-small text-text-3">{item.caption}</p>}
         {/* A figure with no drawing of ours is still a plate: it says where
             the real one is, so the gallery indexes what the lecture turns on. */}
         {tile && !svg && !diagram && (
@@ -262,6 +264,7 @@ function PlateDetail({
   const svg = useMemo(() => prepareSvg(item.svg), [item.svg]);
   const diagram = useMemo(() => normalizeDiagram(item.diagram), [item.diagram]);
   const purpose = purposeLabel(item.purpose);
+  const { held, onAsked } = useHeldNotes(item.id, diagram);
 
   // The arrow keys turn the plate, as pages are turned.
   useEffect(() => {
@@ -278,7 +281,7 @@ function PlateDetail({
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)] gap-x-8 p-6">
         <div className="flex min-h-64 items-center justify-center text-text [&_svg]:max-h-[70vh] [&_svg]:max-w-full">
           {diagram ? (
-            <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} />
+            <DrawnDiagram key={item.id} diagram={diagram} title={item.alt_text || item.title} onAsked={onAsked} />
           ) : svg ? (
             <HandDrawnFigure svg={svg} label={item.alt_text || item.title} className="figure-svg w-full [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:w-full" />
           ) : (
@@ -293,10 +296,10 @@ function PlateDetail({
             </Link>
           </p>
           <h2 className="mt-1 font-display text-title font-semibold text-text">{item.title}</h2>
-          <div className="mt-3">
+          <div className="mt-3" hidden={held}>
             <FigureWhy why={item.why} where={item.where} drawn={!!(svg || diagram)} className="text-small text-text-2" />
           </div>
-          {item.caption && <p className="mt-2 text-small text-text-3">{item.caption}</p>}
+          {!held && item.caption && <p className="mt-2 text-small text-text-3">{item.caption}</p>}
           <SourceNote excerpt={item.source_excerpt} page={item.source_page} />
           <div className="mt-6 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-small text-text-3">
             <button type="button" onClick={() => onStep(-1)} className="press tap-safe">
