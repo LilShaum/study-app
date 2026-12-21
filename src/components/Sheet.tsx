@@ -83,8 +83,9 @@ export function Sheet({ label, title, onClose, children, onSubmit, width = 'lg' 
     </div>
   );
 
+  // On a computer the page behind it scrolls the whole panel, so the panel is no scroll box of its own: buttons that stick would stick to it, off the screen.
   const panel = `sheet-panel w-full overflow-y-auto border-t-2 border-border-strong bg-surface pb-[env(safe-area-inset-bottom)]
-    max-h-[92dvh] sm:my-8 sm:max-h-none sm:rounded-sm sm:border sm:pb-0 sm:shadow-md ${WIDTH[width]}`;
+    max-h-[92dvh] sm:my-8 sm:max-h-none sm:min-w-0 sm:overflow-visible sm:rounded-sm sm:border sm:pb-0 sm:shadow-md ${WIDTH[width]}`;
   const style = drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined;
 
   return (

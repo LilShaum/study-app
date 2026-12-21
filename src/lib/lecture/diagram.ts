@@ -583,9 +583,9 @@ function showsLine(r: Rect, line: Pt[]): boolean {
   for (let i = 1; i < line.length; i++) {
     const step = Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y);
     if (!covers(r, line[i])) seen += step;
-    else if (Math.hypot(end.x - line[i].x, end.y - line[i].y) < 14) return false;
+    else if (Math.hypot(end.x - line[i].x, end.y - line[i].y) < 9) return false;
   }
-  return seen >= 26;
+  return seen >= 12;
 }
 
 function bringHome(

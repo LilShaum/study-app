@@ -40,5 +40,5 @@ export function useDock(root: RefObject<HTMLElement>, changed: string | undefine
   }, [root, active, changed]);
 
   // Clear of the bar of buttons a phone keeps at the foot of a study page (ThumbBar), where there is one.
-  return active ? 'sticky bottom-0 z-10 paper-grain border-t border-border bg-bg pb-3 [body:has(.float-bar)_&]:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] wide:!bottom-0' : '';
+  return active ? 'sticky bottom-0 z-10 paper-grain border-t border-border bg-bg pb-3 [body:has(.float-bar)_&]:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] wide:!bottom-0 sm:[[role=dialog]_&]:!-bottom-4' : '';
 }
