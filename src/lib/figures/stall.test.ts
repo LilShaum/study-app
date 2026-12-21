@@ -42,7 +42,7 @@ describe('blocking one step of a sequence', () => {
     const l = stallLink(wash)!;
     // "timer runs out" and "pressure sensor reads empty" qualify; "next load added" is far from the middle; the timer is nearest it.
     expect([l.from, l.to]).toEqual(['wash', 'drain']);
-    expect(stallQuestion(wash, l)).toBe('Suppose “timer runs out” never happens. Where does the cycle get stuck?');
+    expect(stallQuestion(wash, l)).toBe('Suppose the step “timer runs out” is blocked. Where does the cycle get stuck?');
   });
 
   it('in a ring, runs every step but the one that never comes, ending where it sticks', () => {
