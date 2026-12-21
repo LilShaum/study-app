@@ -173,7 +173,8 @@ What shipped and what is open is kept in one place, not here (a list here
 went stale within days, 2026-12-20): `docs/ASKS.md`, built from the asks
 page https://claude.ai/artifact/J7QQfhMijmkUQ9d9s1AKGA, each ask with its
 id, status and owner. `node scripts/freshness.mjs` says how current each
-living document is.
+living document is, and `scripts/pr-rules.mjs` (CI) fails a PR that leaves
+one behind, skips the decisions list or What's new, or adds course content.
 
 The finals of 2026-12 taught how a crunch should run (constraints first,
 real estimates, one checked delivery): the three 2026-12-15 lines in
