@@ -14,6 +14,12 @@ down (or a pointer to the `docs/proposals/` file that argues them). His
 visions go into the entry they belong to, not a separate pile; his open asks
 stay in `docs/ASKS.md`. Entries gain these when next touched.
 
+Each entry opens with a **Map** line: the names the feature goes by, where
+it lives in the code, and the tests and checks that guard it, so an ask in
+the owner's words leads straight to the code
+(`src/lib/checks/featureMap.test.ts` fails when a path in one stops
+existing). Add a Map line to a new entry.
+
 `docs/HANDOFF.md` has the state of the work and its history; this file only
 says what the app should be. Numbers quoted here are the current settings in
 code; the code is their source of truth.
@@ -106,6 +112,8 @@ These hold for every feature.
 ## Getting lectures in
 
 ### New lecture (the generator prompt)
+
+> **Map.** Also called: New lecture, the prompt, the generator (it grew from his first-year "master prompt"). Code: `prompts/generator.md`, `src/components/NewCourseDialog.tsx`, `src/lib/prompts/buildNewCoursePrompt.ts`, `src/lib/prompts/makeKinds.ts`. Guarded by: `src/lib/prompts/generatorSpec.test.ts`, `src/components/NewCourseDialog.test.tsx`, `scripts/audit-course.mjs`, `docs/prompt-changelog.md` (CI: `scripts/pr-rules.mjs`).
 
 **Goal.** Turn a student's slides into a complete, well-weighted lecture
 file in one AI chat.
@@ -243,6 +251,8 @@ figure was drawn.
 
 ### Add material
 
+> **Map.** Also called: Add material, add to a lecture. Code: `src/components/AddToCourseDialog.tsx`, `src/lib/prompts/buildAddPrompt.ts`, `src/lib/prompts/mergeFragment.ts`. Guarded by: `src/components/AddToCourseDialog.test.tsx`, `src/lib/prompts/mergeFragment.test.ts`.
+
 **Goal.** Add later slides to a lecture the student already has, without
 repeating it and without dropping what the new slides teach.
 
@@ -259,6 +269,8 @@ spec asks for. New items join the right existing section.
 
 ### Add questions (once called More practice)
 
+> **Map.** Also called: Add questions, More practice. Code: `src/lib/prompts/buildPractisePrompt.ts`. Guarded by: `src/lib/prompts/buildPractisePrompt.test.ts`.
+
 **Goal.** New questions on material the student already has, when the
 existing ones are known.
 
@@ -272,6 +284,8 @@ them; written answers only when ticked.
 existing cards, and nothing that is not in the notes.
 
 ### Add explanations
+
+> **Map.** Also called: Add explanations, the reasons. Code: `src/lib/prompts/buildExplainPrompt.ts`. Guarded by: `src/lib/prompts/buildExplainPrompt.test.ts`.
 
 **Goal.** Give a lecture made before explanations existed the teaching
 before its questions: the connections a teacher makes in class, for a
@@ -300,6 +314,8 @@ before, the dialog dropped these notes though the prompt asked for them).
 
 ### Figures (the figure pass)
 
+> **Map.** Also called: figures, diagrams, interactive figures (code name: the figure pass). Code: `src/lib/prompts/buildFiguresPrompt.ts`, `src/components/items/DrawnDiagram.tsx`, `src/lib/figures`, `src/routes/DiagramsRoute.tsx`. Guarded by: `src/lib/prompts/buildFiguresPrompt.test.ts`, `scripts/app-check.mjs` (labels, small words).
+
 **Goal.** The few figures a lecture's ideas rest on, drawn well enough to
 teach a student who missed the lecture and then test them, never "see
 slide N" (owner 2026-12-14; option C picked 2026-12-17,
@@ -323,6 +339,8 @@ the slides' terms, every step and effect from the slides; nothing drawn
 twice; the check finds nothing.
 
 ### The lecture check and Fix
+
+> **Map.** Also called: the lecture check, course health, Fix. Code: `src/lib/checks/courseHealth.ts`, `src/components/CourseHealthPanel.tsx`, `src/lib/prompts/buildFixPrompt.ts`, `scripts/audit-course.mjs`. Guarded by: `src/lib/checks/courseHealth.test.ts`, `src/lib/checks/auditScript.test.ts`, `src/lib/checks/rubric.test.ts`.
 
 **Goal.** Show the student what is wrong or missing in a lecture file,
 and get it corrected by the AI that wrote it.
@@ -519,6 +537,8 @@ slides, decides.
 
 ### Today
 
+> **Map.** Also called: Today, Start. Code: `src/lib/scheduling/today.ts`, `src/lib/scheduling/todaySitting.ts`, `src/lib/scheduling/todaySuggestions.ts`, `src/routes/LibraryRoute.tsx`, `src/store/plan.ts`. Guarded by: `src/lib/scheduling/today.test.ts`, `src/components/session/TodayEnd.test.tsx`, `sim/run.sim.ts`.
+
 **Goal.** The one thing to press each day: the best use of the time the
 student has.
 
@@ -574,6 +594,8 @@ is what the lecture page promised; the bar under it is the whole sitting.
 due is starved; new material is reached; the plan follows the exam.
 
 ### Learn
+
+> **Map.** Also called: Learn, following along with the slides, Read / Recall / Apply. Code: `src/lib/sessions/learnSteps.ts`, `src/components/session/CardSession.tsx`, `src/store/learn.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/lib/sessions/learnSteps.test.ts`, `sim/order-audit.sim.ts`, `scripts/app-check.mjs` (walk: learn).
 
 **Goal.** The first time through a section: teach it in small steps so it
 sticks.
@@ -736,6 +758,8 @@ bookmark (`learnAt`).
 
 ### Adaptive quiz
 
+> **Map.** Also called: the adaptive quiz, the continuous quiz, zen (its plan). Code: `src/lib/sessions/adaptivePick.ts`, `src/components/session/AdaptiveBar.tsx`, `src/store/adaptiveSitting.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/lib/sessions/adaptiveCoverage.test.ts`, `src/lib/sessions/adaptivePick.test.ts`, `scripts/app-check.mjs` (walk: adaptive).
+
 **Goal.** A quiz, never a lesson (the owner, 2026-12-14: "the whole point is
 that based on how well u do, it adapts to what u need to focus on more either
 what u got wrong, or is weak, or u havent learned yet"; "all of this while
@@ -799,6 +823,8 @@ leftover of 2026-12-15). On the setup, and on Practice's, each kind has an
 
 ### Practice
 
+> **Map.** Also called: Practice, the boxes to tick. Code: `src/routes/PracticeRoute.tsx`, `src/lib/sessions/practice.ts`, `src/lib/sessions/practiceChoice.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/routes/PracticeRoute.test.tsx`, `src/lib/sessions/practiceChoice.test.ts`.
+
 **Goal.** Study what you choose, the way you choose, outside the plan:
 before a quiz, a part that feels shaky, only problems, only flashcards on a
 bus. Each answer is marked as it is given (docs/proposals/practice.md).
@@ -861,6 +887,8 @@ lecture. The count on Start is the sitting Start opens.
 
 ### Practice test
 
+> **Map.** Also called: the practice test, the test. Code: `src/routes/TestRoute.tsx`, `src/routes/test`, `src/lib/sessions/practiceTest.ts`. Guarded by: `src/routes/TestRoute.test.tsx`, `src/lib/sessions/practiceTest.test.ts`, `scripts/app-check.mjs` (walk: test, taken to the end).
+
 **Goal.** Rehearse the exam: find out whether you are ready, the way the
 exam will ask, with nothing marked until it ends. Studying with each answer
 marked as you give it is Practice's job (docs/proposals/practice.md: one
@@ -921,6 +949,8 @@ what the test found.
 
 ### Select all that apply
 
+> **Map.** Also called: select all, multi. Code: `src/components/items/MultiCard.tsx`. Guarded by: `src/components/items/MultiCard.test.tsx`.
+
 **Goal.** Make each statement about an idea a judgement of its own, true
 or false, so a half-known idea shows: a student cannot strike out three
 options and take the fourth (the owner, 2026-11-04: "multi select
@@ -950,6 +980,8 @@ question-quality checks (restated from the notes, cued by "the notes",
 sections of recall only) count them as they count multiple choice.
 
 ### Flip cards
+
+> **Map.** Also called: flashcards, the deck, Got it / Missed it. Code: `src/components/items/FlashcardCard.tsx`, `src/components/session/cardModes.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/components/items/FlashcardCard.test.tsx`, `scripts/app-check.mjs` (walks: flashcards, deck).
 
 **Goal.** A flashcard you check yourself, graded as honestly as the student
 can: knowing it cold, only just, or not at all are three different things
@@ -997,6 +1029,8 @@ differ on a card's first answer.
 
 ### Written answers
 
+> **Map.** Also called: written answers, write the answer, short answer. Code: `src/components/items/RecallCard.tsx`, `src/lib/grading`. Guarded by: `src/components/items/RecallCard.test.tsx`.
+
 **Goal.** Practise the questions an exam asks you to write (short and long
 answers, a worked calculation) by writing them, not by flipping a card.
 
@@ -1014,6 +1048,8 @@ point ("2) hours") does not start a new one; an ordinary flashcard stays a
 flip card.
 
 ### Worked problems
+
+> **Map.** Also called: problems, calculations. Code: `src/components/items/ProblemCard.tsx`. Guarded by: `src/components/items/ProblemCard.test.tsx`.
 
 **Goal.** Practise what an exam has the student work out (a calculation,
 code to trace or write, a reaction to predict, a proof) by working it, in a
@@ -1059,6 +1095,8 @@ so. A lecture with code in its strings reads, pasted or uploaded.
 
 ### The memory model and review
 
+> **Map.** Also called: memory, Review (also a way to study, built by the shared session code below), what is fading. Code: `src/lib/scheduling/memory.ts`, `src/lib/progress/due.ts`, `sim/engine.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`, `src/store/progress.ts`. Guarded by: `src/lib/scheduling/memory.test.ts`, `sim/run.sim.ts` against `sim/baseline.json`.
+
 **Goal.** Bring each card back when it is about to be forgotten.
 
 **How it works.** Each card's memory is R = exp(−t/S); it is due below
@@ -1076,6 +1114,8 @@ and forecast, re-checking the 3-cards rule, weighting by importance, and
 measuring where repetition comes from.
 
 ### Exams and classes
+
+> **Map.** Also called: exams, the class page, plan to the exam. Code: `src/routes/ClassRoute.tsx`, `src/routes/ExamRoute.tsx`, `src/lib/scheduling/examPlan.ts`, `src/lib/progress/classExams.ts`, `src/store/plan.ts`. Guarded by: `src/routes/ExamRoute.test.tsx`, `src/lib/scheduling/examPlan.test.ts`.
 
 **Goal.** Plan for the exam the student actually has.
 
@@ -1104,6 +1144,8 @@ to do); a student can tell in one look what won't fit and change their
 time from the same page.
 
 ### Arranging the library
+
+> **Map.** Also called: Arrange, the library order. Code: `src/components/ArrangeTree.tsx`, `src/components/ArrangeSheet.tsx`, `src/lib/library/arrange.ts`, `src/store/library.ts`. Guarded by: `src/lib/library/arrange.test.ts`, `src/routes/LibraryRoute.test.tsx`.
 
 **Goal.** The library and every class are in the student's order, with the
 names they want, so what Today starts with and how lectures are numbered
@@ -1152,6 +1194,8 @@ folded class and let go: same order, classes still folded.
 
 ### Set aside
 
+> **Map.** Also called: set aside, Not needed. Code: `src/routes/SetAsideRoute.tsx`, `src/store/courses.ts` (setAside). Guarded by: `src/routes/SetAsideRoute.test.tsx`.
+
 **Goal.** Let the student take a card out of study without deleting it.
 
 **How it works.** "Not needed?" under any card: not on my exam, or wrong or
@@ -1170,6 +1214,8 @@ Put back; set aside as wrong, it stays out of Fix, which rewrites the
 lecture, not the app's questions.
 
 ## Seeing progress and the material
+
+> **Map.** Also called: the tree, the lecture page, Progress, Browse, Glossary. Code: `src/lib/tree/growTree.ts`, `src/components/CourseTree.tsx`, `src/routes/CourseRoute.tsx`, `src/routes/ProgressRoute.tsx`, `src/routes/GlossaryRoute.tsx`, `src/store/fallen.ts`, `src/components/session/BrowseSession.tsx` (Browse, a way to read the lecture). Guarded by: `src/lib/tree/growTree.test.ts`, `src/components/CourseTree.test.tsx`, `src/routes/CourseRoute.test.tsx`.
 
 - **The tree** shows a lecture's state at a glance: a section never opened
   is a bare branch, what is learned is in leaf, what has faded falls. The
@@ -1265,6 +1311,8 @@ lecture, not the app's questions.
 
 ### Your page (Account) and its days of study
 
+> **Map.** Also called: your page, the account page, days of study. Code: `src/routes/AccountRoute.tsx`, `src/components/StudyHeatmap.tsx`. Guarded by: `src/routes/AccountRoute.test.tsx`, `src/components/StudyHeatmap.test.tsx`.
+
 **Goal.** The student's own place (docs/proposals/account.md): their study
 habits to see and to show (the owner, 2026-11-11: "for users to see their
 study habits or to flex"), and their account and things, without guilt
@@ -1306,6 +1354,8 @@ days ago; a finished class removed from the library still counts.
 
 ### Settings
 
+> **Map.** Also called: Settings. Code: `src/routes/SettingsRoute.tsx`. Guarded by: `src/routes/SettingsRoute.test.tsx`.
+
 **What it is for.** One place for everything a student sets once (the
 owner, 2026-11-25: "we need a settings area for all this kind of shit to
 live … light mode … their username … notifications, help, changing your
@@ -1324,6 +1374,8 @@ What's new: `#/help?s=new` opens that section). `#/sync` opens Settings.
 being told where; nothing set once sits on a page that shows something else.
 
 ### Reminders
+
+> **Map.** Also called: reminders, notifications. Code: `src/lib/scheduling/reminderPlan.ts`, `src/lib/data/push.ts`, `src/components/RemindersField.tsx`, `supabase/functions/arborous-push`, `src/store/reminders.ts`. Guarded by: `src/lib/scheduling/reminderPlan.test.ts`.
 
 **Goal.** Bring the student back when it is true that something is there
 (the owner, 2026-11-25: notifications "for various things", asked about
@@ -1449,6 +1501,8 @@ the first screen, and uses the room on a desktop rather than stretching a
 phone column across it.
 
 ## Data
+
+> **Map.** Also called: sync, backups, import and export. Code: `src/lib/data/cloud.ts`, `src/lib/data/syncMerge.ts`, `src/lib/data/backup.ts`, `src/lib/data/byCourseStorage.ts`. Guarded by: `src/lib/data/cloud.test.ts`, `src/lib/data/syncMerge.test.ts`, `src/lib/data/backup.test.ts`.
 
 - **Backup** (Help → Back up everything) saves everything, including the
   study log and the full answer log (a restore adds its answers to the
