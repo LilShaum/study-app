@@ -286,6 +286,7 @@ The lecture check: what is wrong or weak in a lecture, the rubric, slide coverag
 - `rubric.ts`: The measured half of the course-generation rubric (docs/rubric.md): what a script can count on a generated lecture, the same way every time, so runs on different classes and prompt versions can be compared.
 - `sceneCheck.ts`: _no header yet_
 - `sectionDensity.ts`: How many items each section has for the slides it comes from.
+- `slideAsked.ts`: Whether a figure the app does not draw is asked about by the questions from its slide.
 - `slideWording.ts`: Wording that points the student at the wrong place, from the owner's standing corrections (CLAUDE.md, "What he has had to correct again and again"; first run only in scripts/audit-course.mjs, so only his files were checked).
 - `sourceCoverage.ts`: Every slide of the student's material accounted for (docs/proposals/trust.md).
 
