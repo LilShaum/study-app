@@ -10,6 +10,46 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-21 — rebuilt: one home per rule, quote-first kept, hard from the plan
+
+- What changed: the whole prompt laid out in the order the AI works
+  (read, plan, write, check), each rule in one place: 30 rules that were
+  said two or three times now said once (`src/lib/prompts/promptRules.test.ts`
+  fails if one goes missing or is repeated). 98.6 KB to about 85 KB with
+  every kind ticked. A card's quote is the one line that proves it (a card
+  resting on two lines quotes both, joined with " … "). The sides of an
+  idea name their form: telling apart, using and predicting are
+  multiple-choice; "why" is multiple-choice only where the reason has a
+  believable rival. Hard questions come from the plan's `builds_on` links
+  (or a result set against two explanations), and the AI covers each quote
+  in turn: if the other alone answers it, it is not a join, and it is
+  medium. A card read off a graph quotes what the slide or a note says
+  about it, or asks only what the plot plainly shows. Before output, every
+  figure marked `know` is checked for a question on it.
+- Goal: the owner's "build it all" pick of 2026-12-20 (plan:
+  https://claude.ai/artifact/7zEDTtSzSJyGA9oihvNRyv): a leaner prompt,
+  fewer right answers that echo the slide, multiple choice back, hard
+  questions hard because of the thinking.
+- Why, with the numbers (Opus 5.5 high, his BIOL lectures, one run each):
+  answer-first (writing the card before its quote, the plan's idea) was
+  tested against quote-first on Respiration and lost: right answers that
+  echo the slide 25/87 against 15/97, right answer the longest 33% against
+  18%. **Quote-first stays** (his Dec 7 "write the source quote first, then
+  the card from it"; REVIEW.md part 3 (d): nothing reversed, so nothing to
+  ask). Unbacked cards, checked by a reader on every gradable card: live
+  prompt 5 of 157 (3.2%), quote-first 9 of 188 (4.8%), answer-first 6 of
+  197 (3.0%); most were graph questions quoting only the axes, hence the
+  graph rule. Digestion: echoes 14/96 live, 9/82 new. The final Respiration
+  run: 265 items, 96 multiple-choice (live 71 on 12-20), echoes 17/96, 13
+  hard (quote-first before the cover test 24/97: the test demotes
+  questions one slide answers alone; whether it demotes real joins too is
+  open). The multiple-choice count moves ±20% between runs of one prompt,
+  so the 12-20 "fixed output budget" reading was wrong. Break check on
+  ASTR 201 lecture 7 (not his use, ranked last): 71 items, 7/32 hard, two
+  `know` figures without a question (the check flags them).
+- What it replaced: the 12-17 to 12-20 layout, where quality rules sat in
+  three places; "about 60 KB" in the plan was wrong, since the main prompt
+  keeps drawing figures (the figures pick of 12-20).
 ## 2026-12-20 — the figure pass becomes the lecture's second reply (generator.md unchanged)
 
 - What changed: no change to `generator.md`. `prompts/figures.md` and

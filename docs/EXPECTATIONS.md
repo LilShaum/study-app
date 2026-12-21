@@ -146,6 +146,17 @@ list the plan so new cards join it. A file without a plan works as before.
 The prompt carries the figure, select-all and problem rules only when that
 kind is ticked.
 
+**Quote first, one home per rule** (2026-12-21, the owner's "build it all"
+of 2026-12-20; `docs/prompt-changelog.md`). The prompt runs in the order the
+AI works, each rule said once (`promptRules.test.ts`). Each card is written
+from its quote, and the quote is the line that proves it. Writing the card
+before its quote was tested and not taken: right answers echoing the slide
+25 of 87 against 15 of 97 for quote-first, unbacked cards 3.0% against
+4.8% (the live prompt 3.2%), so his Dec 7 "write the source quote first"
+holds unchanged. A hard question joins two passages that each fail alone;
+the passage shown after an answer is now that one line, shorter than
+before.
+
 **Which class** (2026-11-25): from the library, step 1 first asks which
 class it is for (the classes in the library, Another to type a code, or
 nothing picked); the pick is stamped on the lecture whatever the AI wrote,
@@ -602,7 +613,11 @@ them apart before they are mixed up: "Which is tidal ventilation, not
 unidirectional ventilation?" with each term's definition as an option, at
 most 2 new a sitting, then back when due like any card. Linked means names
 ending in the same word, or related terms whose names look alike;
-`lib/sessions/tellApart`, the owner's yes 2026-12-20), then carries on with new material in
+`lib/sessions/tellApart`, the owner's yes 2026-12-20. A first one waits
+until every section is started, in Today and Review alike: before that its
+minutes came out of new cards, up to 4 points on the simulated exam, and
+the simulator cannot credit what telling terms apart teaches; 2026-12-21,
+sim/FINDINGS.md), then carries on with new material in
 the order Learn teaches it (a lecture's plan of ideas where it has one; a
 held-back card on an idea got right every time, twice or more, waits for
 Learn or the quiz unless it is a written answer or a problem: the owner,

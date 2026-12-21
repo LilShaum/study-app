@@ -699,12 +699,15 @@ export function buildSessionItems(
    * items are not here: new material comes through Learn.
    */
   /**
-   * Linked terms to tell apart (lib/sessions/tellApart), for Review and
-   * Today's review: once two of a family are met, and again when due.
+   * Linked terms to tell apart (lib/sessions/tellApart): once two of a
+   * family are met, and again when due. A first one waits until every
+   * section is started: before that, its minutes came out of new cards
+   * (the simulator, 2026-12-21: up to 4 points on the exam, sim/FINDINGS.md).
    */
+  const nothingNew = () => !sectionsToLearn(course, progress ?? {}, now).length;
   const toTellApart = (): SessionItem[] =>
     (!kind || kind === 'terms' || kind === 'questions') && !onlyIds
-      ? tellApartCards(course, progress, now)
+      ? tellApartCards(course, progress, now, nothingNew() ? undefined : 0)
           .filter((c) => (!sectionId || c._home === sectionId) && !exclude?.has(c.id))
           .map(({ _home, ...card }) => {
             const s = course.sections.find((x) => x.id === _home);
@@ -914,7 +917,7 @@ export function buildSessionItems(
       }
       // One sitting sized to the student's minutes: what is due, for Review's
       // share of the time, then Learn's steps for the rest (lib/scheduling/today.ts).
-      const due = [...dueFirst(items), ...toTellApart()];
+      const due = dueFirst(items);
       const plan = splitSitting(course, progress ?? {}, now, minutes, undefined, undefined, due.reduce((n, i) => n + cardSeconds(i, pace), 0));
       // The most urgent first, as many as fit; then cards on one idea kept
       // apart, so one does not hand the next its answer (docs/proposals/item-order.md).
@@ -960,9 +963,14 @@ export function buildSessionItems(
         }
         if (learnSpent >= plan.learnMinutes * 60) break;
       }
+      // Then tell-apart cards, as many as fit in what is left of the sitting
+      // (a first one only once nothing new is waiting, toTellApart).
+      const used = review.reduce((n, i) => n + cardSeconds(i, pace), 0) + learnSpent;
+      let left = minutes * 60 - used;
+      const apart = toTellApart().filter((i) => (left -= cardSeconds(i, pace)) >= 0);
       // A mixed-up partner brought in beside a due card is part of the review
       // too, whether or not it was due itself.
-      items = [...pairConfusions(review).map((i) => ({ ...i, _block: 'review' })), ...learn];
+      items = [...pairConfusions([...review, ...apart]).map((i) => ({ ...i, _block: 'review' })), ...learn];
       break;
     }
     case 'missed':

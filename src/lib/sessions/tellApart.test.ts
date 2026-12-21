@@ -53,9 +53,21 @@ describe('telling linked terms apart', () => {
     expect(tellApartCards(lecture, after, NOW + 60_000).map((c) => c.id)).not.toContain(card.id);
   });
 
-  it('comes into Review, not Learn', () => {
-    const p = seen('d2', 'd3');
-    expect(buildSessionItems(lecture, 'review', { progress: p, now: NOW, minutes: Infinity }).some((i) => i.id.endsWith('~apart'))).toBe(true);
-    expect(buildSessionItems(lecture, 'learn', { progress: p, now: NOW }).some((i) => i.id.endsWith('~apart'))).toBe(false);
+  it('a first one waits until nothing new is left to learn, and never comes in Learn', () => {
+    const apart = (mode: 'review' | 'today' | 'learn', progress: Record<string, ItemResult>, minutes = 60) =>
+      buildSessionItems(lecture, mode, { progress, now: NOW, minutes }).filter((i) => i.id.endsWith('~apart'));
+    // d1, d4, d5, d6 not yet met: new cards come first, in Today and Review.
+    const some = seen('d2', 'd3');
+    expect(apart('today', some)).toEqual([]);
+    expect(apart('review', some, Infinity)).toEqual([]);
+    // Every card started: now there is time for them.
+    const all = seen('d1', 'd2', 'd3', 'd4', 'd5', 'd6');
+    expect(apart('today', all).length).toBeGreaterThan(0);
+    expect(apart('review', all, Infinity).length).toBeGreaterThan(0);
+    expect(apart('learn', all)).toEqual([]);
+    // One already asked comes back when it is due, even with d4 to d6 still new.
+    const id = apart('today', all)[0].id;
+    const later = { ...seen('d1', 'd2', 'd3'), [id]: answered(undefined, true, NOW - 60 * day) };
+    expect(apart('review', later, Infinity).map((i) => i.id)).toContain(id);
   });
 });

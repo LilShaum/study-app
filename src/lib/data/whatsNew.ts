@@ -22,10 +22,10 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-21',
     items: [
       'Home opens on one Start, each exam says what your daily time reaches, and your page shows each class held, all your trees and milestones.',
-      'Lectures made from now on are planned first: each card is written for one of the lecture\'s ideas, and hard questions join two slides.',
+      'New lectures are planned first, each card for one idea; hard questions truly join two slides; the passage after an answer is the line that proves it.',
       'The lecture check finds a key idea asked too little, a card on something taught later, everyday words for your slides\' terms, and skipped slides.',
       'Practice has a Key ideas deck: one card for each big idea of a lecture, to recall all its points (lectures made from now on).',
-      'Review asks you to tell two look-alike terms apart once you have met both, before you mix them up.',
+      'Once every section is started, Today and Review ask you to tell two look-alike terms apart, before you mix them up.',
     ],
   },
   {

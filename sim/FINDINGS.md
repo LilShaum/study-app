@@ -10,6 +10,28 @@ it holds under both memory models (`fsrs` and `harsh`).
 
 ---
 
+## 2026-12-21 · Tell-apart cards wait until every section is started; re-baselined
+
+**What changed.** A first tell-apart card (PR 93) now comes, in Today and
+Review alike, only once every section of the lecture is started; one
+already asked still comes back when due. Two cheaper fixes were tried
+first and did not hold: giving them only the time left in a Today sitting
+(steady-45 still -2, busy-20 never studied +3 against tell-apart off),
+because the student's next Today sitting would have spent that time on new
+cards; and leaving them out only when the sitting itself had no new cards
+(steady-30 45% against 47% off).
+
+**What moved** (3 seeds, against the 2026-12-20 baseline, which had the
+cards). Exam score up in most standard scenarios: busy-20 +4 (never
+studied -5), steady-45 +3, steady-30 +2, crammer +2, steady-45 Questions
+first +3 (never studied -6); harsh students flat (±1); the adaptive-only
+scenarios unchanged. That matches a control run with the cards switched
+off entirely, scenario for scenario, so the 12-20 drop is back.
+
+**Assumes.** The model does not credit what telling two terms apart
+teaches, so this measures the cost only. Whether a caught-up student gains
+from the cards is not something the simulator can show.
+
 ## 2026-12-20 · Re-baselined after four weeks without one; the suite does not see the idea plan
 
 **Why now.** The keeper's freshness check (`scripts/freshness.mjs`) found

@@ -19,6 +19,18 @@ enforced.
 
 ---
 
+### 2026-12-21 · Rule: one pair of AI runs is not a cause; measure the spread first
+- **What happened:** the 12-20 plan for the prompt rebuild said the AI's
+  output was a fixed size, so the new plan and quotes had squeezed out
+  multiple choice (107 to 71), and that the rebuilt prompt would be about
+  60 KB. Both reached the owner as facts. Five more runs showed multiple
+  choice moves ±20% between runs of one prompt (71 to 109), and the prompt
+  came to 85 KB because the main prompt keeps drawing figures.
+- **Why:** a cause read off one run of each prompt is a guess, and a size
+  given before the layout is settled is a hope; he plans on both.
+- **Enforced by:** not yet a check. The prompt changelog gives each count
+  with the runs it came from, and a cause is named only once it holds
+  across at least two runs of one prompt.
 ### 2026-12-21 · Rule: a check that always fails checks nothing
 - **What happened:** he worried the hard-question rules were in the prompt
   and ignored. In a lecture already marked checked, 8 of 22 hard questions
