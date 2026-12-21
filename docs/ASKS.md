@@ -38,7 +38,7 @@ asks must not carry into later builds by accident). Unmarked asks are
 lasting: a rule or a feature later work keeps. A one-off is a single task,
 or tied to one course, exam or moment, and says why; later builds do not
 inherit it. Where it could be either, the entry says so and quotes him.
-Counts today: 47 lasting, 19 one-off, 3 unsure.
+Counts today: 49 lasting, 17 one-off, 3 unsure.
 Done asks that were one-off (marked on the page): A40, A48, A50, A54, A55, A56.
 
 ### Being worked on
@@ -65,7 +65,7 @@ Done asks that were one-off (marked on the page): A40, A48, A50, A54, A55, A56.
 ## Waiting on the owner (do not start)
 
 - **A11 · Open Arborous signed in once** (The sync fixes (PRs 55, 72).) Your account has not reached the server since Dec 17, so the new per-lecture sync is unconfirmed on your data. Owner: "Fix study-time bugs after finals". _One-off: a one-time check that sync works on your account._
-- **A12 · Does the Respiration tree still freeze your PC?** ("genuinely lagging and bricking my shit" (Dec 14).) PR 71: the tree grows in as one reveal; the freeze went from 1.5 s to 0.3 s. You said on Dec 20 this one is yours to check. Owner: "Fix study-time bugs after finals". _One-off: about your PC and one lecture; ends when you answer._
+- **A12 · Does the Respiration tree still freeze your PC?** ("genuinely lagging and bricking my shit" (Dec 14).) PR 71: the tree grows in as one reveal; the freeze went from 1.5 s to 0.3 s. You said on Dec 20 this one is yours to check. Owner: "Fix study-time bugs after finals".
 - **A13 · Import the fixed Respiration file, after your Help backup** (Dec 16: a caption gave an answer away; "one way" instead of "unidirectional".) Both fixed in the file. You said on Dec 20 this is yours to do once your backup is made. Owner: "Ship finished app updates". _One-off: BIOL 365 is over: only if you reopen it._
 - **A14 · Do the moving figures and the five Figures-step figures feel right?** (Dec 18.) Built and live; only you can judge the feel. Owner: "Make figures teach hard concepts well". _One-off: one look at figures already built._
 - **A15 · Paste the project instructions draft** (Dec 17.) Draft at /mnt/project-files/workflow/project-instructions-draft.md, with the rule that Duet tests and picks content and never writes code. Owner: "Improve how we work with you". _One-off: paste once._
@@ -85,7 +85,7 @@ Done asks that were one-off (marked on the page): A40, A48, A50, A54, A55, A56.
 ### Parked or dropped by the owner
 
 - **A18 · Cram mode** (Roadmap question 4 (Dec 15).) Dropped Dec 20 by your test, "clearly has its own niche": it had none the other ways to study lack. Owner: none yet. _One-off: dropped on Dec 20._
-- **A22 · Parked: problem-solving classes (three picks)** (Nov 29.) The ranked build list was shaped by STAT 255, which you are not using. Reopens when you take a calculation-heavy class. Owner: none yet. _One-off: shaped by STAT 255; reopens only with a calculation-heavy class._
+- **A22 · Parked: problem-solving classes (three picks)** (Nov 29.) The ranked build list was shaped by STAT 255, which you are not using. Reopens when you take a calculation-heavy class. Owner: none yet.
 - **A25 · Parked by you: friends and groups, Brightspace on a schedule, a branch per class, free AI helpers on Cloudflare, regenerating the nutrition lectures** (Oct to Dec.) Stays parked until you say. Owner: none yet. _Lasting or one-off? A mix: friends and groups or a branch per class would last; "regenerating the nutrition lectures" is one course._
 - **A34 · Scantron layout as a practice-test tick** (Nov 25, an idea for later.) Parked Dec 20 on your tap: the practice test already flips by question number, marks questions to come back to, checks before hand-in, times you and marks at the end. Reopens if one of your classes' exams uses a separate answer sheet. Owner: none yet.
 
