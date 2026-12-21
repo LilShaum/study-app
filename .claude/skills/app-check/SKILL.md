@@ -56,6 +56,10 @@ words cut off at its edge or drawn under 10px, a button that opens the wrong
 way to study, a mode with no way forward or that does not move when tapped.
 A way the lecture offers no button for (no flashcards, no flashcards row)
 is listed under "Not walked", not as a problem.
+A figure that moves (a scene) is also played with reduced motion and
+measured at every step; a step with a problem gets its own picture
+(`…-figure-NN-step-K.png`), since a scene clean at rest can put a thing on a
+name three steps in.
 
 ## 2. Look at the pictures (the script does not judge)
 

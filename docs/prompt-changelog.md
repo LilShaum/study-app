@@ -10,6 +10,30 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-20 — the figure pass becomes the lecture's second reply (generator.md unchanged)
+
+- What changed: no change to `generator.md`. `prompts/figures.md` and
+  `buildFiguresPrompt` are now handed out as the second reply in the same
+  chat right after a lecture is made (New lecture stays open for it), or
+  later from Finish this lecture; the Figures tab is gone. The pass now
+  says to write no questions (the app asks on every figure it draws),
+  `makes.from` is `[]` when nothing drawn is used up, `blocked` describes
+  blocking the first agent listed, and tags are the section's terms as
+  listed. `buildExplainPrompt` (Add explanations) no longer asks for figure
+  notes or carries the graphic rules.
+- Goal: the owner's pick of 2026-12-20, "Test it, then build", on the
+  two-replies design (`docs/proposals/figure-system.md`): one chat, the
+  lecture with figures as today, then its key figures drawn to move.
+- Why: tested on two of his biology lectures (Ion & Water, Digestion) with
+  Opus on high effort: 6 and 5 figures redrawn so they move, all merged
+  cleanly, 0 label problems at any step. The test agents' unclear points
+  (makes from nothing, which agent `blocked` means, questions written
+  beside figures, tags) are the wording changes above.
+- What it replaced: the Add material → Figures step (PR 76), and the
+  figure notes in Add explanations (PR 79, kept for a few hours).
+
+---
+
 ## 2026-12-20 — a reason on the table rows that matter
 
 - What changed: Compare tables take an optional `why` on a row, written
