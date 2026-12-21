@@ -46,7 +46,11 @@ describe('pr-rules: the description', () => {
     expect(run(['scripts/x.mjs'], 'What it does.\n').out).toMatch(/Decisions I made on my own/);
     expect(run(['docs/x.md'], 'What it does.\n\n## Decisions I made on my own\n\n').code).toBe(1);
   });
+  it('fails when the phrase is only mentioned in a sentence', () => {
+    expect(run(['docs/x.md'], 'A PR without "Decisions I made on my own" fails.\n- another point\n').code).toBe(1);
+  });
   it('passes with a list, or None', () => {
+    expect(run(['docs/x.md'], 'x\n\n**Decisions I made on my own**\n- One.\n').code).toBe(0);
     expect(run(['docs/x.md'], GOOD).code).toBe(0);
     expect(run(['docs/x.md'], 'x\n\nDecisions I made on my own\n\nNone.\n').code).toBe(0);
   });
@@ -68,6 +72,10 @@ describe('pr-rules: what a change must bring with it', () => {
     expect(run(['src/lib/scheduling/plan.ts', 'sim/baseline.json'], base).code).toBe(0);
     expect(run(['src/lib/scheduling/plan.ts'], `${base}baseline.json: no change, because the numbers do not move.`).code).toBe(0);
   });
+  it('fails a document named with no reason', () => {
+    const r = run(['src/lib/scheduling/plan.ts'], `${GOOD}See EXPECTATIONS.md and baseline.json and .claude/skills/simulate/SKILL.md.\n`);
+    expect(r.code).toBe(1);
+  });
   it('does not count a test file as a change to what a document describes', () => {
     expect(run(['src/lib/scheduling/plan.test.ts'], GOOD).code).toBe(0);
   });
@@ -76,5 +84,6 @@ describe('pr-rules: what a change must bring with it', () => {
     expect(run(['src/routes/HelpRoute.tsx'], body).out).toMatch(/What's new/);
     expect(run(['src/routes/HelpRoute.tsx'], `${body}What’s new: none, because spacing only.`).code).toBe(0);
     expect(run(['src/routes/HelpRoute.tsx', 'src/lib/data/whatsNew.ts'], body).code).toBe(0);
+    expect(run(['src/routes/HelpRoute.tsx'], `${body}**What's new**: none, because spacing only.`).code).toBe(0);
   });
 });

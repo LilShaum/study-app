@@ -22,6 +22,7 @@ const local = {
               const text = c.value.trim();
               if (!/^eslint-disable(-next-line|-line)?\b/.test(text)) continue;
               const reason = text.split(/\s--\s/)[1];
+              // Eight characters at least: "-- ok" or "-- fine" is not a reason.
               if (!reason || reason.trim().length < 8) context.report({ loc: c.loc, messageId: 'bare' });
             }
           },

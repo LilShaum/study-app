@@ -58,7 +58,9 @@ if (body !== undefined) {
   const isTest = (f) => /\.test\.tsx?$|__fixtures__/.test(f);
 
   // 1. The decisions list, with at least one line under it.
-  if (!has(/Decisions I made on my own[^\n]*\n+\s*(?:[-*]|\d+\.|None)\s*\S/i))
+  // On a line of its own (a heading or a bold label), so a sentence that only
+  // mentions the list does not count as one.
+  if (!has(/^[ \t]*#*[ \t]*\**Decisions I made on my own\**:?\**[ \t]*\n+\s*(?:[-*]|\d+\.|\**None)\s*\S/im))
     fails.push('The description has no "Decisions I made on my own" list (docs/REVIEW.md part 1). Add one line per choice the owner did not make, or "None." when that is true.');
 
   // 2. The prompt and its log.
@@ -70,8 +72,10 @@ if (body !== undefined) {
     if (!d.watch.length) continue;
     const touched = changed.filter((f) => !isTest(f) && d.watch.some((w) => under(f, w)) && !d.doc.includes(f));
     if (!touched.length || d.doc.some((f) => changed.includes(f))) continue;
-    // Its path, or its file name where that is unique (every skill is a SKILL.md).
-    const named = d.doc.some((f) => body.includes(f) || (!f.endsWith('SKILL.md') && body.includes(f.split('/').pop())));
+    // A line that names it (its path, or its file name where that is unique:
+    // every skill is a SKILL.md) and gives the reason.
+    const names = (line, f) => line.includes(f) || (!f.endsWith('SKILL.md') && line.includes(f.split('/').pop()));
+    const named = body.split('\n').some((line) => /\bbecause\b/i.test(line) && d.doc.some((f) => names(line, f)));
     if (!named)
       fails.push(
         `${touched.slice(0, 3).join(', ')}${touched.length > 3 ? ' …' : ''} changed what ${d.doc.join(' and ')} describes. Update it in this PR, or say in the description why it needs nothing ("${d.doc[0]}: no change, because …").`,
@@ -80,7 +84,7 @@ if (body !== undefined) {
 
   // 4. What's new, for a change to a screen.
   const screens = changed.filter((f) => !isTest(f) && (under(f, 'src/routes') || under(f, 'src/components')));
-  if (screens.length && !changed.includes('src/lib/data/whatsNew.ts') && !has(/What['’]s new\s*:/i))
+  if (screens.length && !changed.includes('src/lib/data/whatsNew.ts') && !has(/What['’]s new\**\s*:/i))
     fails.push(`${screens.slice(0, 3).join(', ')} changed a screen with no What's new line. Add one in src/lib/data/whatsNew.ts, or write "What's new: none, because …" in the description.`);
 }
 

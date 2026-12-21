@@ -6,7 +6,7 @@ import { ESLint } from 'eslint';
 const lint = async (code: string) => {
   const eslint = new ESLint();
   const [r] = await eslint.lintText(code, { filePath: 'src/__lint_probe__.ts' });
-  return r.messages.map((m) => m.ruleId);
+  return r.messages.map((m) => m.ruleId ?? m.message);
 };
 
 describe('a lint skip must say why', () => {
@@ -20,6 +20,6 @@ describe('a lint skip must say why', () => {
 
   it('fails a skip that no longer skips anything', async () => {
     const ids = await lint('// eslint-disable-next-line no-debugger -- probe: nothing to skip here\nexport const x = 1;\n');
-    expect(ids).toContain(null); // ESLint reports unused directives with no rule id
+    expect(ids.some((m) => /Unused eslint-disable directive/.test(String(m)))).toBe(true);
   });
 });
