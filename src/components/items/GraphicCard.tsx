@@ -113,7 +113,7 @@ export function GraphicCard({
 
       {asks && !held && why('prose-set mt-4 text-body text-text')}
       {!held && item.caption && <div className="mt-2 text-sm text-text-2">{item.caption}</div>}
-      <SourceNote excerpt={item.source_excerpt} page={item.source_page} open={notesOpen} />
+      {!held && <SourceNote excerpt={item.source_excerpt} page={item.source_page} open={notesOpen} />}
     </div>
   );
 }

@@ -7,16 +7,62 @@ import { Fragment, type ReactNode } from 'react';
 const FENCE = /```(?:[\w+#.-]*\n)?([\s\S]*?)\n?```/g;
 const INLINE = /`([^`\n]+)`/g;
 
-/** A symbol written flat, `r_m` or `K_ATP`: one letter, then what is set below it. A longer name (`rate_const`) is code, and left alone. */
-const SYMBOL = /(?<![\w])([A-Za-zΑ-Ωα-ω])_([A-Za-z0-9]{1,8})(?!\w)/g;
+/**
+ * A symbol written flat, three ways: a formula's count (`CO_2`, `H_2O`), a
+ * half-life or numbered symbol (`t_1/2`, `x_1`), and one letter with a name
+ * under it (`r_m`, `K_ATP`, `V_max`, `Na_v1.5`). A name out of code
+ * (`rate_const`, `x_train`, `p_value`) and an address are left alone.
+ */
+const SYMBOL = new RegExp(
+  [
+    String.raw`(?<![a-z_]{2}|_)([A-Z][a-z]?|[)\]])_(\d+(?:/\d+)?)(?![\d_])`,
+    String.raw`(?<!\w)([a-zΑ-Ωα-ω])_(\d+(?:/\d+)?)(?!\w)`,
+    String.raw`(?<!\w)([A-ZΑ-Ω]|Na|Ca|Cl)_([A-Za-z][A-Za-z0-9]{0,7}(?:\.\d+)?)(?!\w)`,
+    String.raw`(?<!\w)([a-zα-ω])_([A-Z][A-Za-z0-9]{0,7}|[a-z][a-z0-9]?)(?!\w)`,
+  ].join('|'),
+  'g',
+);
+const ADDRESS = /\S*(?::\/\/|www\.)\S*/g;
+
+/** Text cut at its symbols: [words, what is set below them] in turn. */
+function symbols(text: string): { at: number; end: number; base: string; sub: string }[] {
+  const links = [...text.matchAll(ADDRESS)].map((m) => [m.index, m.index + m[0].length]);
+  return [...text.matchAll(SYMBOL)]
+    .filter((m) => !links.some(([a, b]) => m.index >= a && m.index < b))
+    .map((m) => {
+      const [base, sub] = m.slice(1).filter((g) => g !== undefined);
+      return { at: m.index, end: m.index + m[0].length, base, sub };
+    });
+}
+
+/** The same, for words drawn in an SVG, where a `<sub>` cannot go. */
+export function SvgSymbols({ text }: { text: string }): ReactNode {
+  const found = text.includes('_') ? symbols(text) : [];
+  if (found.length === 0) return text;
+  let last = 0;
+  const out: ReactNode[] = [];
+  for (const s of found) {
+    out.push(
+      <tspan key={last}>{text.slice(last, s.at) + s.base}</tspan>,
+      <tspan key={`s${s.at}`} dy="0.25em" fontSize="0.75em">
+        {s.sub}
+      </tspan>,
+      // Back up to the line: an empty tspan moves nothing, so a zero-width space carries it.
+      <tspan key={`b${s.at}`} dy="-0.19em">{'\u200b'}</tspan>,
+    );
+    last = s.end;
+  }
+  out.push(<tspan key="end">{text.slice(last)}</tspan>);
+  return <Fragment>{out}</Fragment>;
+}
 
 /** Plain words with their symbols set as the slide sets them: r with a small m under it, not "r_m". */
 function plain(text: string, key: string): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;
-  for (const m of text.matchAll(SYMBOL)) {
-    out.push(text.slice(last, m.index) + m[1], <sub key={`${key}s${m.index}`}>{m[2]}</sub>);
-    last = m.index + m[0].length;
+  for (const s of symbols(text)) {
+    out.push(text.slice(last, s.at) + s.base, <sub key={`${key}s${s.at}`}>{s.sub}</sub>);
+    last = s.end;
   }
   if (last < text.length) out.push(text.slice(last));
   return out;

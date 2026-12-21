@@ -23,6 +23,10 @@ describe('how measures over time are drawn', () => {
     const p = panels([tr('medium', undefined, [[0, 0.95], [10, 0.55]]), tr('blood', undefined, [[0, 0.1], [10, 0.5]])], 0, '');
     expect(p[0].mode).toBe('shared');
   });
+  it('sees lines that cross between two far-apart points', () => {
+    const p = panels([tr('a', 'mM', [[0, 10], [10, 1]]), tr('b', 'mM', [[0, 0.5], [10, 2]])], 0, 's');
+    expect(p[0].mode).toBe('shared');
+  });
   it('two small measures that match under a large one leave it as change from the start', () => {
     const p = panels([tr('pfc', 'cm³', [[20, 21], [80, 13.5]]), tr('v1', 'cm³', [[20, 6], [80, 5.2]]), tr('hc', 'cm³', [[20, 6.2], [80, 5]])], 20, 'years of age');
     expect(p[0].mode).toBe('change');

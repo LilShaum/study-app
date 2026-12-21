@@ -314,3 +314,13 @@ describe('a label whose only clear place is far from its line', () => {
     expect(lineGap(l.rect, shapes[1].line)).toBeLessThanOrEqual(14);
   });
 });
+
+describe('a label on its own short arrow', () => {
+  it('never covers the arrow: its head and some of its line stay in sight', () => {
+    const [parent, child] = [{ x: 92, y: 0, w: 79, h: 28 }, { x: 19, y: 72, w: 133, h: 28 }];
+    const shape = linkShape(parent, child, {});
+    const { rect: r } = placeLabels([{ id: 'l', shape, sizes: [{ w: 62, h: 28 }] }], [parent, child], { w: 340, h: 110 }).get('l')!;
+    const hidden = shape.line.filter((p) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h);
+    expect(hidden.length / shape.line.length).toBeLessThan(0.5);
+  });
+});

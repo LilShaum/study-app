@@ -156,7 +156,7 @@ function FlowView({ diagram: given, title, still, whatIf }: { diagram: FlowDiagr
       )}
       {!still && (
         <>
-          <div className={dock}>
+          <div data-dock className={dock}>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {stepping ? (
               <>

@@ -3,7 +3,7 @@ import { useId, useMemo, useState } from 'react';
 import type { ModelDiagram, ModelInput, ModelPlot } from '@/schema/diagram';
 import { evaluate, fillText, formatNumber, type Env } from '@/lib/figures/expr';
 import { FigureAsk } from './FigureAsk';
-import { RichText } from './RichText';
+import { RichText, SvgSymbols } from './RichText';
 
 /**
  * A relationship between quantities, written by the generator in the safe
@@ -101,6 +101,7 @@ export function ModelView({
           options={diagram.predict.options}
           answer={diagram.predict.answer}
           why={diagram.predict.why}
+          moves={Object.entries(diagram.predict.set).some(([id, v]) => start[id] !== v)}
           onAnswer={() => {
             setAsked(true);
             onAsked?.();
@@ -183,7 +184,7 @@ function InputControl({ input, value, onChange }: { input: ModelInput; value: nu
               onClick={() => onChange(o.value)}
               className={'tap-safe py-1 font-display text-small text-accent hover:text-accent-hover ' + (value === o.value ? 'underline decoration-accent decoration-2 underline-offset-4' : '')}
             >
-              {o.label}
+              <RichText text={o.label} />
             </button>
           ))}
         </div>
@@ -294,11 +295,11 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
           </g>
         ))}
         <text x={W - R} y={H - 2} textAnchor="end" className="fill-text-2 font-display text-[12px] italic">
-          {plot.x.label}
+          <SvgSymbols text={plot.x.label} />
         </text>
         {plot.y.label && (
           <text x={L + 4} y={T - 4} className="fill-text-2 font-display text-[12px] italic">
-            {plot.y.label}
+            <SvgSymbols text={plot.y.label} />
           </text>
         )}
 
@@ -356,14 +357,14 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
         {/* Labels outside the clip, so one near an edge is not cut. */}
         {seriesLabels(series, plot.series.length, (p) => [X(p[0]), yc(p[1])], [yFrom, yTo], plot.y.label ? textWidth(plot.y.label, 12) : 0).map((l) => (
           <text key={`l${l.i}`} x={l.x} y={l.y} textAnchor="middle" className="fill-text-2 font-display text-[11px]" paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
-            {l.text}
+            <SvgSymbols text={l.text} />
           </text>
         ))}
         {plot.lines.map((h, i) => {
           const y = evaluate(h.y, env);
           return h.label && Number.isFinite(y) ? (
             <text key={`hl${i}`} x={W - R} y={Y(y) - 4} textAnchor="end" className="fill-text-2 font-display text-[11px] tabular-nums" paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
-              {fillText(h.label, env)}
+              <SvgSymbols text={fillText(h.label, env)} />
             </text>
           ) : null;
         })}
@@ -374,7 +375,7 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
           const right = X(x) > W - 90;
           return (
             <text key={`ml${i}`} x={X(x) + (right ? -5 : 5)} y={y !== undefined && Number.isFinite(y) ? yc(y) - 7 : T + 9} textAnchor={right ? 'end' : 'start'} className="fill-text-2 font-display text-[11px] tabular-nums" paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
-              {fillText(m.label, env)}
+              <SvgSymbols text={fillText(m.label, env)} />
             </text>
           );
         })}
@@ -385,7 +386,7 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
             s.label ? (
               <span key={i}>
                 <span className={'mr-1.5 inline-block w-5 border-t align-middle ' + (s.dash ? 'border-dashed border-text-2' : 'border-text')} />
-                {s.label}
+                <RichText text={s.label} />
               </span>
             ) : null,
           )}
@@ -434,7 +435,7 @@ function Scale({ scale, env }: { scale: NonNullable<ModelDiagram['scale']>; env:
             <g key={i}>
               <line x1={x0} x2={x1} y1={32} y2={32} stroke="currentColor" strokeWidth={i === on ? 3 : 1} className={i === on ? 'text-text' : 'text-text-3'} />
               <text x={(x0 + x1) / 2} y={22} textAnchor="middle" className={'font-display text-[11px] ' + (i === on ? 'fill-text font-semibold' : 'fill-text-3')}>
-                {b.label}
+                <SvgSymbols text={b.label} />
               </text>
               {i < n - 1 && (
                 <>

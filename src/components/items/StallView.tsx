@@ -1,3 +1,4 @@
+import { RichText } from './RichText';
 import { useEffect, useMemo, useState } from 'react';
 import type { DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { drawsAsRing } from '@/lib/lecture/diagram';
@@ -78,13 +79,13 @@ export function StallView({ diagram, title, link: linkId, onDone }: { diagram: F
     if (shown != null) {
       return (
         <span key={p.id} data-part={p.id} className={cls}>
-          {p.label}
+          <RichText text={p.label} />
         </span>
       );
     }
     return (
       <button key={p.id} type="button" data-part={p.id} aria-pressed={picked === p.id} onClick={() => setPicked(p.id)} className={cls + ' tap-safe'}>
-        {p.label}
+        <RichText text={p.label} />
       </button>
     );
   };
@@ -125,21 +126,21 @@ export function StallView({ diagram, title, link: linkId, onDone }: { diagram: F
           <p className="font-display text-body text-text">
             {right ? (
               <>
-                <span className="text-success">Right:</span> it gets stuck at {said(link.from)}.
+                <span className="text-success">Right:</span> it gets stuck at <RichText text={said(link.from)} />.
               </>
             ) : (
               <>
-                It gets stuck at {said(link.from)}, <span className="text-error">not {said(picked!)}</span>.
+                It gets stuck at <RichText text={said(link.from)} />, <span className="text-error">not <RichText text={said(picked!)} /></span>.
               </>
             )}
           </p>
           <p className="mt-1 text-small text-text-2">
-            “{link.label!.trim()}” is what moves it on, so it never reaches {said(link.to)}{after}.
+            “{link.label!.trim()}” is what moves it on, so it never reaches <RichText text={said(link.to)} />{after}.
           </p>
           {from?.note && (
             <div className="mt-4 border-l-2 border-warning pl-3">
-              <p className="font-display text-small font-semibold text-text">Stuck at {said(from.id)}</p>
-              <p className="mt-0.5 text-small text-text-2">{from.note}</p>
+              <p className="font-display text-small font-semibold text-text">Stuck at <RichText text={said(from.id)} /></p>
+              <p className="mt-0.5 text-small text-text-2"><RichText text={from.note} /></p>
             </div>
           )}
         </div>

@@ -82,7 +82,11 @@ const level = (tr: ProcessTrace) => tr.points.reduce((s, p) => s + Math.abs(p[1]
  * under prefrontal cortex) say nothing of the kind.
  */
 function meet(big: ProcessTrace, small: ProcessTrace): boolean {
-  return [...big.points, ...small.points].some(([x]) => {
+  const xs = [...big.points, ...small.points].map((p) => p[0]);
+  const [a0, b0] = [Math.min(...xs), Math.max(...xs)];
+  // Between the points too: lines given by two points each can cross with neither near the crossing.
+  const between = Array.from({ length: 61 }, (_, i) => a0 + ((b0 - a0) * i) / 60);
+  return [...xs, ...between].some((x) => {
     const [a, b] = [valueAt(big.points, x), valueAt(small.points, x)];
     return Math.max(a, b) <= 1.2 * Math.min(a, b);
   });

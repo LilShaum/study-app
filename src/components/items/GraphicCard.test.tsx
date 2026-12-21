@@ -1,5 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { useHeldNotes } from './useHeldNotes';
+import type { Diagram } from '@/schema/diagram';
 import type { GraphicItem } from '@/schema/course';
 import { GraphicCard } from './GraphicCard';
 import { SlidesCard } from './SlidesCard';
@@ -24,11 +26,23 @@ describe('a figure on a card', () => {
       outcomes: [{ when: 'b < 1', text: 'Rate per unit weight falls.' }],
       predict: { question: 'What happens to the rate per unit weight?', options: ['It falls', 'It rises'], answer: 'It falls', set: { b: 0.75 } },
     };
-    render(<GraphicCard item={figure({ why: 'Small animals run hotter for their weight.', caption: 'It falls with size.', diagram } as unknown as Partial<GraphicItem>)} />);
+    render(<GraphicCard item={figure({ why: 'Small animals run hotter for their weight.', caption: 'It falls with size.', source_excerpt: 'the passage says so', diagram } as unknown as Partial<GraphicItem>)} />);
     expect(screen.getByText('b = 0.75')).toBeTruthy();
-    for (const t of [/run hotter/, /falls with size/, /multiplied by/, /weight falls/]) expect(screen.queryByText(t)).toBeNull();
+    for (const t of [/run hotter/, /falls with size/, /multiplied by/, /weight falls/, /passage says so/]) expect(screen.queryByText(t)).toBeNull();
     fireEvent.click(screen.getByText('It rises'));
-    for (const t of [/run hotter/, /falls with size/, /multiplied by 0\.56/, /weight falls/]) expect(screen.getByText(t)).toBeTruthy();
+    // The case asked about is the one the plot already shows, so it must not claim to have moved.
+    expect(screen.queryByText(/figure now shows it/)).toBeNull();
+    for (const t of [/run hotter/, /falls with size/, /multiplied by 0\.56/, /weight falls/, /passage says so/]) expect(screen.getByText(t)).toBeTruthy();
+  });
+
+  it('asks again, notes held again, when a figure is turned away from and back', () => {
+    const model = { kind: 'model', predict: {} } as unknown as Diagram;
+    const { result, rerender } = renderHook(({ id }) => useHeldNotes(id, model), { initialProps: { id: 'a' } });
+    act(() => result.current.onAsked());
+    expect(result.current.held).toBe(false);
+    rerender({ id: 'b' });
+    rerender({ id: 'a' });
+    expect(result.current.held).toBe(true);
   });
 
   it('with no drawing, says where the real one is and never reads as broken', () => {

@@ -576,6 +576,18 @@ const ADRIFT = 14;
  * every label has its place, one adrift moves onto its own line where that is
  * clear of the parts, the other lines and the other labels.
  */
+/** Whether a line with this label on it still reads as an arrow: its head clear, and enough of the rest to follow. */
+function showsLine(r: Rect, line: Pt[]): boolean {
+  const end = line[line.length - 1];
+  let seen = 0;
+  for (let i = 1; i < line.length; i++) {
+    const step = Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y);
+    if (!covers(r, line[i])) seen += step;
+    else if (Math.hypot(end.x - line[i].x, end.y - line[i].y) < 14) return false;
+  }
+  return seen >= 26;
+}
+
 function bringHome(
   placed: Map<string, { rect: Rect; pick: number; onLine?: boolean }>,
   labels: { id: string; shape: LinkShape; sizes: { w: number; h: number }[] }[],
@@ -590,7 +602,7 @@ function bringHome(
     for (const f of [0.5, 0.4, 0.6, 0.3, 0.7]) {
       const at = shape.line[Math.round(f * (shape.line.length - 1))];
       placed.set(id, { rect: { x: at.x - w / 2, y: at.y - h / 2, w, h }, pick: was.pick, onLine: true });
-      if (clearOf(id, placed, labels, parts, bounds, allLines)) break;
+      if (showsLine(placed.get(id)!.rect, shape.line) && clearOf(id, placed, labels, parts, bounds, allLines)) break;
       placed.set(id, was);
     }
   }

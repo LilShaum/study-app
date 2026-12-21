@@ -240,7 +240,7 @@ function PlateFigure({
             under a caption. The difficulty badge does not: a figure's questions
             carry their own, so one on the figure was a field from the data
             model wearing a component. */}
-        {!tile && <SourceNote excerpt={item.source_excerpt} page={item.source_page} />}
+        {!tile && !held && <SourceNote excerpt={item.source_excerpt} page={item.source_page} />}
       </figcaption>
     </figure>
   );
@@ -300,7 +300,7 @@ function PlateDetail({
             <FigureWhy why={item.why} where={item.where} drawn={!!(svg || diagram)} className="text-small text-text-2" />
           </div>
           {!held && item.caption && <p className="mt-2 text-small text-text-3">{item.caption}</p>}
-          <SourceNote excerpt={item.source_excerpt} page={item.source_page} />
+          {!held && <SourceNote excerpt={item.source_excerpt} page={item.source_page} />}
           <div className="mt-6 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-small text-text-3">
             <button type="button" onClick={() => onStep(-1)} className="press tap-safe">
               ← Previous
