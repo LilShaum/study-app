@@ -45,6 +45,9 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
 fi
 
 cd "$CLAUDE_PROJECT_DIR"
+# A cloud clone does not know which branch is the default, and /code-review
+# then skips the root REVIEW.md. Never stops the session from starting.
+{ git fetch -q origin main && git remote set-head origin main; } >/dev/null 2>&1 || true
 npm install --no-audit --no-fund
 # After npm install, which would prune it.
 npm install --no-save --no-audit --no-fund playwright@1.56

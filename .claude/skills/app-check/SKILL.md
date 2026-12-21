@@ -63,7 +63,8 @@ Open the sheets with the Read tool and actually look, light and dark:
 
 - **Every figure**: labels readable and apart, nothing cut off at the
   edge, every value on its scale, the figure as good as the bio figures
-  already in the app (his floor, see CLAUDE.md, content rules), and no
+  already in the app (his floor: `.claude/rules/app-vision.md`,
+  "What he has had to correct again and again"), and no
   caption, title or note that states what the question asks.
 - **A change to how figures are laid out** (any figure view, its layout
   code, the gallery engine) is checked with `--only figures` on every

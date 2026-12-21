@@ -1,5 +1,8 @@
 # Before a merge
 
+(The `REVIEW.md` at the repo root is a different file: the short list
+`/code-review` reads. This is the whole before-merge check.)
+
 Every pull request goes through this list before it is merged, whoever
 merges it (the owner, 2026-12-20, through Duet: decisions taken alone were
 getting lost, and work merged that nobody but its maker had read). The
@@ -39,15 +42,19 @@ a reviewer handed the maker's reasoning tends to agree with it.
 It answers, each with file:line:
 
 1. Does the diff do what the description says, and nothing it does not say?
-2. Does it break any rule in CLAUDE.md's "How the owner wants it to work",
+2. Does it break any rule in CLAUDE.md's "How the owner wants it to work"
+   (in full in `.claude/rules/app-vision.md` and `docs/WORKFLOW.md`),
    or an expectation in its EXPECTATIONS entry?
 3. Is there a decision in the diff that the "Decisions" list leaves out?
    Does any stated reason rest on something no longer true for him (a
    class he is not taking, an exam already past, a limit that has lifted)?
 4. Could a test it adds fail? A test that passes whatever the code does
    proves nothing (the owner, 2026-11-27: tests "rigorous and able to fail").
-5. Bugs: run `code-review` on the diff (and `security-review` for sync,
-   accounts, share links, anything with user input).
+5. Bugs: run `/code-review` on the diff (and `security-review` for sync,
+   accounts, share links, anything with user input). It follows the root
+   `REVIEW.md` as merged on `origin/main`, and only when the clone knows its
+   default branch, which a cloud clone does not: first run `git fetch origin
+   main && git remote set-head origin main`.
 6. If the diff changes how a feature behaves, does its EXPECTATIONS entry
    say so? If not, that is a finding.
 
@@ -58,11 +65,8 @@ rather than loop. Then the gate (part 3), then merge (CLAUDE.md,
 
 ## Bugs that shipped twice
 
-Each is a check for the reviewer from now on (add one whenever a bug
-returns).
-
-- Figure labels on top of each other (Dec 6, again Dec 14): any change to
-  figure layout re-runs `app-check --only figures` on every lecture.
+Each is a line in the root `REVIEW.md`, so `/code-review` looks for it on
+every diff. Add one there whenever a bug returns.
 
 ## 3. The gate
 
@@ -105,7 +109,8 @@ with their date); a "pass" with no evidence is not an answer.
   goal behind it, or a scenario he thought out loud against, is a miss. A
   page that asks him something he has already answered is a miss too.
 - **(b) The visions.** Each line of "How the owner wants it to work" the
-  change touches: held or broken, and what in the change shows it.
+  change touches, read in full (`.claude/rules/app-vision.md`,
+  `docs/WORKFLOW.md`): held or broken, and what in the change shows it.
 - **(c) Other systems.** What else reads or writes what changed (grep its
   names; the row in `docs/RIPPLES.md`), and the other open PRs that touch
   the same files or the same place a student sees. The checks must have

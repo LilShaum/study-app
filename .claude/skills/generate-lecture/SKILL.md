@@ -12,6 +12,8 @@ it for the millionth fucking time"). On 2026-12-20 he asked for one skill
 for the whole loop: make it, find what is wrong, fix it, prove it, deliver
 once. This is that loop. The rubric is `docs/rubric.md`; the check before
 delivery is the `course-file-check` skill; the app walk is `app-check`.
+What he wants from a lecture, in his words, is `.claude/rules/app-vision.md`:
+read it first.
 
 ## Never in the repo, never a copy of the prompt
 
