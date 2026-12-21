@@ -16,7 +16,8 @@ turn that changed files back once if the list is missing.
 ## Never put course content in this repo
 
 The repo is public. A student's courses and lecture material are theirs and
-must never be committed, pushed, or saved inside this folder.
+must never be committed, pushed, or saved inside this folder (CI fails a
+tracked course file or slide deck: `scripts/pr-rules.mjs`).
 
 - If you are asked to **generate a course** (turn slides or notes into a
   `.study.json`), follow `prompts/generator.md` (with its `<!-- no studies
@@ -258,7 +259,7 @@ this is the intent it serves.
   retro): a default, wording, threshold or reading of an ask he did not
   choose is one line under "Decisions I made on my own", at the bottom of
   the PR and of the reply, so nothing he would have chosen differently
-  slips past him.
+  slips past him. CI fails a PR without the list (`scripts/pr-rules.mjs`).
 - **Everything passes the gate** (2026-12-20, his words on a call:
   "everything needs to be overseen by some main manager or someone that
   their job is just to make sure that everything is in line with visions of
@@ -392,13 +393,21 @@ read `docs/proposals/part4-brief.md` and do that stage.
   with `?raw`). It is not instructions for coding here; edit it only when the
   task is to change that prompt.
 - Checks: `npm run build` (the same `tsc -b` CI runs, which also covers `sim/`;
-  `npx tsc --noEmit -p .` does not), `npx eslint src`, `npx vitest run`.
+  `npx tsc --noEmit -p .` does not), `npx eslint .`, `npx vitest run`.
+- **A rule that keeps being broken becomes a check** (2026-12-21, from
+  Lauren Tan's "All Code Is Slop", which the owner sent): a rule about how a
+  change is made and handed over gets a lint rule, test or CI step that
+  fails, then the prose here shrinks to a pointer that keeps his reason. A
+  fault in the app still gets its structural fix, not a check (his Dec 11
+  rule, CHECKLIST 16). So far: `scripts/pr-rules.mjs`, `ui-dashes.mjs --check`, and a
+  lint skip must say why (`-- reason`, `eslint.config.js`).
 - The study simulator (`.claude/skills/simulate`) is for anything that
   changes scheduling, Review, Learn or the memory model.
 - A change a student would notice (how the app teaches, what the prompt
   makes, a new way to study, a screen that works differently) gets one
   plain line in `src/lib/data/whatsNew.ts` in the commit that ships it: Help's
-  What's new (2026-11-10).
+  What's new (2026-11-10). A PR that changes a screen without one says why
+  in its description ("What's new: none, because …"), or CI fails it.
 
 ## How to work here
 
@@ -438,8 +447,10 @@ living documents are EXPECTATIONS (the goals), this file's vision lines,
 LESSONS, ASKS and its page, the rubric, the simulator's baseline and its
 skill, any grading or run brief, HANDOFF, README and RIPPLES. The thread
 "Track every Arborous ask to an owner" keeps them current:
-- every PR that changes an area updates its documents in the same PR (its
-  row in `docs/RIPPLES.md`; the gatekeeper checks it);
+- every PR that changes an area updates its documents in the same PR, or
+  says in its description why one needs nothing: CI fails it otherwise
+  (`scripts/pr-rules.mjs`, from the list in `scripts/lib/livingDocs.mjs`),
+  and the gatekeeper reads every such "because";
 - a regular sweep runs `node scripts/freshness.mjs`, which dates each
   document against the changes since to what it describes, and fixes what
   drifted;

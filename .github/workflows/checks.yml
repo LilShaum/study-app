@@ -29,6 +29,13 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # The owner's rules that kept being broken, as checks: no course content
+      # in this public repo, no habit em dashes in student copy.
+      - name: Repo rules
+        run: |
+          node scripts/pr-rules.mjs
+          node scripts/ui-dashes.mjs --check
+
       - name: Test
         run: npm test
 

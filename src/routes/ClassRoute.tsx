@@ -83,8 +83,7 @@ export function ClassRoute() {
         pace,
         (id) => studiedToday(id, now),
       ),
-    // `total` is read through plannedMinutes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `total` is read through plannedMinutes.
     [lectures, allProgress, now, total, pace],
   );
   const [editing, setEditing] = useState<ClassExamView | 'new' | null>(null);

@@ -72,8 +72,7 @@ export function TraceView({
   useEffect(() => {
     if (!asking || !done) return;
     onDone?.(ts.every((t) => picked.has(t) === through.has(t)));
-    // Marked once, when the signal has finished spreading.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Marked once, when the signal has finished spreading.
   }, [done]);
 
   // Once sent: where each lost start's signal ran before a cut stopped it, and where the others ran.

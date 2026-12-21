@@ -27,8 +27,7 @@ export function useExamOutlooks(now: number): ExamOutlook[] {
     const day = total ?? Object.keys(courses).reduce((n, id) => (skip(id) ? n : n + plannedMinutes(id, now)), 0);
     return examOutlooks(courses, progress, now, (id) => plannedMinutes(id, now), Math.round(day), skip, measuredPace(logs));
   },
-    // `byCourse` is read through plannedMinutes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `byCourse` is read through plannedMinutes.
     [courses, progress, now, total, byCourse, away, logs],
   );
 }

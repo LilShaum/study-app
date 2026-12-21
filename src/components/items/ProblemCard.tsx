@@ -95,8 +95,7 @@ export function ProblemCard({
   // where the keyboard would cover the problem before it is read.
   useEffect(() => {
     if (keyboardEnabled && !answered && kind !== 'self' && window.matchMedia?.('(pointer: fine)').matches) inputRef.current?.focus();
-    // Only on coming into view: a card gone back to (Prev) keeps its answer.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only on coming into view: a card gone back to (Prev) keeps its answer.
   }, [keyboardEnabled, kind]);
 
   // Once checked, focus leaves the answer line, so Enter again moves on (see RecallCard).

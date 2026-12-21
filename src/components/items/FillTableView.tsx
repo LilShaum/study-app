@@ -42,7 +42,7 @@ export function FillTableView({
   // Typed row by row: a row of words is written, a row of sentences is still placed from its values.
   const typedRows = useMemo(() => new Set(wantTyped ? rows.filter((r) => typeable(diagram, fillCells(diagram, [r]))) : []), [wantTyped, diagram, rows]);
   const isTyped = (cell: string) => typedRows.has(Number(cell.split(':')[0]));
-  const toPlace = useMemo(() => cells.filter((c) => !isTyped(c)), [cells, typedRows]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toPlace = useMemo(() => cells.filter((c) => !typedRows.has(Number(c.split(':')[0]))), [cells, typedRows]);
   const toWrite = cells.filter(isTyped);
   const [tray] = useState(() => shuffle(toPlace));
   const [placed, setPlaced] = useState<Record<string, string>>({});

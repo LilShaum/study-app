@@ -75,8 +75,7 @@ export function RecallCard({
   // Not once answered: a card gone back to (Prev) is shown as it was left.
   useEffect(() => {
     if (keyboardEnabled && !verdict) inputRef.current?.focus();
-    // Only on coming into view, not on grading (the effect below moves focus then).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only on coming into view, not on grading (the effect below moves focus then).
   }, [keyboardEnabled]);
 
   // Once graded, focus leaves the answer line, which puts a phone's keyboard

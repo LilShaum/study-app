@@ -770,8 +770,7 @@ export function CourseTree({
       fill: 'backwards',
     });
     return () => reveal.cancel();
-    // Once, as the page opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Once, as the page opens.
   }, []);
 
   useEffect(() => {
@@ -795,8 +794,7 @@ export function CourseTree({
       }
     }
     return () => timers.forEach((t) => window.clearTimeout(t));
-    // Once, as the page opens: the arrival is decided at mount and kept.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Once, as the page opens: the arrival is decided at mount and kept.
   }, []);
 
   /*

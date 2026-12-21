@@ -19,6 +19,21 @@ enforced.
 
 ---
 
+### 2026-12-21 · Rule: a rule that keeps being broken becomes a check
+- **What happened:** the decisions list, What's new, the prompt changelog,
+  updating the documents a change describes and copy without habit em
+  dashes were all written rules, some several times over, and each was
+  still skipped (PR 94 merged with no decisions list; the keeper's documents
+  drifted for weeks). Lint skips had piled up to 31, most with no reason.
+- **Why:** a sentence in a long file is read when someone remembers it. The
+  owner sent Lauren Tan's talk "All Code Is Slop": when an agent keeps making
+  a mistake, change the tooling so it can't.
+- **Enforced by:** `scripts/pr-rules.mjs` (CI, on every PR and every edit
+  of its description), `node scripts/ui-dashes.mjs --check` (CI), the
+  `local/disable-needs-reason` lint rule and unused skips as errors
+  (`eslint.config.js`); tests in `src/lib/checks/prRules.test.ts` and
+  `lintRules.test.ts` show each one fails on the change it is for.
+
 ### 2026-12-20 · Rule: a check opens a screen the way a student does, by tapping
 - **What happened:** the Flashcards deck he approved on Dec 6 could only be
   reached by typing its address: every Flashcards button opened a plain

@@ -1,0 +1,34 @@
+name: PR rules
+
+# The owner's rules for a pull request that kept being broken, checked on
+# the description and the changed files (scripts/pr-rules.mjs says each rule
+# and where it came from). Runs again when the description is edited, so a
+# missing "Decisions I made on my own" list is fixed by editing the PR.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-rules-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The owner's rules for this change
+        env:
+          # Passed through the environment, never pasted into the script,
+          # so nothing in a description can run as a command.
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.md"
+          node scripts/pr-rules.mjs --base "$BASE" --body-file "$RUNNER_TEMP/body.md"

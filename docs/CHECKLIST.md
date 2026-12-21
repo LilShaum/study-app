@@ -72,7 +72,7 @@ Each line is the owner's rule, with where it came from.
 16. Elegant, not bolted on: how a thing works should be clear from how it
     looks, feels, where it sits and how it is presented, adding to the
     premium feel. Never an abrasive always-there button with unclear,
-    "artsy" explainer text full of em dashes. For any fix, find the root
+    "artsy" explainer text full of em dashes (CI: `ui-dashes.mjs --check`). For any fix, find the root
     cause and the cleanest structural change, not another rule or check.
     (2026-12-11)
 

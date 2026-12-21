@@ -45,7 +45,7 @@ export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; ti
   const span = 4;
   const sx = (z: number) => PAD_X + ((z + span) / (2 * span)) * (W - 2 * PAD_X);
   const peak = Math.max(normalPdf(0), pdf(0));
-  const sy = (y: number) => BASE - (y / peak) * (BASE - TOP);
+  const sy = useCallback((y: number) => BASE - (y / peak) * (BASE - TOP), [peak]);
   const zFromPx = (px: number) => Math.max(-span, Math.min(span, ((px - PAD_X) / (W - 2 * PAD_X)) * 2 * span - span));
 
   const path = useCallback(
@@ -58,8 +58,7 @@ export function CurveView({ diagram, title, still }: { diagram: CurveDiagram; ti
       }
       return close ? `${d}L${sx(to).toFixed(1)},${BASE}L${sx(from).toFixed(1)},${BASE}Z` : d;
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pdf, peak],
+    [sy],
   );
 
   const [a, b] = [toStd(at[0]), toStd(at[1])];
