@@ -282,7 +282,7 @@ function PartButton({ part, state, still, onTap }: { part: DiagramPart; state: P
     // A label on a plate: the words, ruled once underneath, as a herbarium
     // sheet names its parts (the owner's pick, 2026-11-29; outlined boxes
     // read as a stock flowchart).
-    'max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug ' +
+    'min-w-0 max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug hyphens-auto ' +
     'transition-[color,border-color,opacity,box-shadow] duration-150 motion-reduce:transition-none ' +
     // Still, nothing can be tapped, so nothing is blue.
     (still && state === 'rest' ? 'border-border-strong text-text' : PART_CLASS[state]);
@@ -352,9 +352,39 @@ export function Measured({
   const byId = useMemo(() => new Map(parts.map((p) => [p.id, p])), [parts]);
   const hasRail = backLinks.size > 0;
 
+  // A row whose words are too long for the screen ("Procarboxypeptidase"
+  // three across, 12-20) sets them smaller, and only if that is not enough
+  // breaks the longest word: never off the edge.
+  const [tight, setTight] = useState<Record<number, 1 | 2>>({});
+  // The window width the smaller rows were found at: a wider window (a phone
+  // turned, a window grown) or the book face arriving lets them try full size again.
+  const tightFor = useRef(0);
+  const fontsIn = useRef(false);
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el) return;
+    if (typeof window !== 'undefined' && window.innerWidth !== tightFor.current) {
+      const wider = window.innerWidth > tightFor.current;
+      tightFor.current = window.innerWidth;
+      if (wider) setTight((t) => (Object.keys(t).length ? {} : t));
+    }
+    const over: number[] = [];
+    el.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+      if (row.scrollWidth > row.clientWidth + 1) over.push(Number(row.dataset.row));
+    });
+    // Next frame, so a row set smaller is measured again once it has redrawn.
+    if (over.length) {
+      requestAnimationFrame(() =>
+        setTight((t) => {
+          const grow = over.filter((r) => (t[r] ?? 0) < 2);
+          // Already as small as it goes: the same state, so nothing redraws in a loop.
+          if (!grow.length) return t;
+          const next = { ...t };
+          for (const r of grow) next[r] = ((next[r] ?? 0) + 1) as 1 | 2;
+          return next;
+        }),
+      );
+    }
     const next: Record<string, Box> = {};
     el.querySelectorAll<HTMLElement>('[data-part]').forEach((node) => {
       const id = node.dataset.part!;
@@ -373,9 +403,15 @@ export function Measured({
     const ro = new ResizeObserver(() => measure());
     ro.observe(el);
     // Fraunces arriving late changes every label's width.
-    void document.fonts?.ready.then(() => measure());
+    // Once only: rows set smaller before it came are measured afresh.
+    void document.fonts?.ready.then(() => {
+      if (fontsIn.current) return measure();
+      fontsIn.current = true;
+      setTight((t) => (Object.keys(t).length ? {} : t));
+      measure();
+    });
     return () => ro.disconnect();
-  }, [measure, parts, ring, version]);
+  }, [measure, parts, ring, version, tight]);
 
   // A ring's radius follows the width it is given, so once the width is
   // known the parts move and must be measured again where they landed.
@@ -507,7 +543,16 @@ export function Measured({
           {slots.map((row, r) => (
             // One row never wraps: a second line would put parts under parts
             // and send the arrows through them. The parts narrow instead.
-            <div key={r} className={'flex flex-nowrap items-center justify-center ' + (sided ? 'gap-x-8' : 'gap-x-3')}>
+            <div
+              key={r}
+              data-row={r}
+              className={
+                'flex flex-nowrap items-center justify-center ' +
+                (sided ? 'gap-x-8' : tight[r] ? 'gap-x-1.5' : 'gap-x-3') +
+                (tight[r] ? ' [&_[data-part]]:text-xs' : '') +
+                (tight[r] === 2 ? ' [&_[data-part]]:[overflow-wrap:anywhere]' : '')
+              }
+            >
               {row.map((id) =>
                 isWaypoint(id) ? (
                   // Room for a line passing through this row on its way down.

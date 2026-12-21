@@ -301,16 +301,16 @@ quoted, and the generator's own `explain` rules word for word
 writes from the slides; elsewhere from the quoted passages. The reply is
 explanations, merged into their sections like any fragment, with what the
 lecture and each section build to where they do not say yet (never over
-what one already says), and, with Diagrams chosen and the slides in the
-chat, notes on the figures the lecture has none of.
+what one already says). It asks for no figures (2026-12-20): those come
+from the lecture's own reply and its key figures (Figures, below).
 
 **Working means.** One to three per section where its questions turn on a
 mechanism, a cause, a comparison or a reason; none for a section of plain
 terms; nothing the slides do not support, and anything from outside them
-labelled. The lecture's questions and scores are untouched. A figure note
-it adds (only on a lecture made with Diagrams) is a figure like any other,
-so a figure to know brings the app's own questions on it (2026-12-20:
-before, the dialog dropped these notes though the prompt asked for them).
+labelled. The lecture's questions and scores are untouched. Only
+explanations are kept: a figure or question in the reply is left out and
+counted (2026-12-20; for a few hours that day figure notes were kept, until
+figures moved to the key-figures reply).
 
 ### Figures (the figure pass)
 
@@ -321,7 +321,29 @@ teach a student who missed the lecture and then test them, never "see
 slide N" (owner 2026-12-14; option C picked 2026-12-17,
 `docs/proposals/figure-scenes.md`).
 
-**How it works.** The Figures tab of Add to lecture copies a short prompt
+**Where it is** (the owner's pick of 2026-12-20, "Test it, then build";
+`docs/proposals/figure-system.md`): a lecture is one chat, two replies. The
+first reply is the lecture, its figures drawn as the main prompt draws them
+(the most illustrative only, the rest pointing to the slide). Made with
+diagrams, the New lecture sheet then stays open for the second reply, in
+the same chat that still has the slides: "Its key figures", one Copy and one
+upload, and "Study now" (or closing the sheet) leaves it (the lecture is
+saved already); the AI's notes on the lecture are a line in that sheet,
+never a toast over it. Skipped, the lecture waits (`figures_waiting`): its
+check lists them under "Still to come" (not "To fix": nothing is wrong with
+the lecture) and **Finish this lecture**, the action that also sends what
+the check found, offers them first. Where a student looks for figures, the
+Diagrams row and the Diagrams page say **Draw the key ones so they move**,
+opening the same step (the fresh-eyes test of 2026-12-21: nobody found it
+under the check alone). Both places show the result the same way ("6
+figures that move", how many in place of still ones) and the same button,
+Add the figures. A lecture made before
+this offers them there too, never first and never as a gap in its check.
+Once they come back the lecture is stamped `figures_drawn` and nothing
+asks again. There is no Figures tab, and Add
+explanations draws no figures: figures come from those two replies only.
+
+**How it works.** The second reply copies a short prompt
 (lib/prompts/buildFiguresPrompt, its rules in `prompts/figures.md` plus
 the generator's `graphic` rules): each section by id with its slide range,
 its terms and the figures it has, by id. Pasted into the chat that wrote
@@ -366,6 +388,13 @@ read (`asks-ahead`, matched by `lib/checks/askedBeforeTaught.ts`, 2026-12-20: th
 Respiration example; minor, since only whoever made the file can move them; the same
 rule in `scripts/audit-course.mjs`). Fix turns the findings into
 a prompt for the same chat, which judges each one against the notes.
+The check's button is **Finish this lecture** (2026-12-20, was "Send these
+to your AI to fix"): it also offers the key figures while they have not
+come back, first when the lecture was made in New lecture with figures and
+the second reply was skipped, when the check also lists "key figures to
+draw". A lecture made before the second reply existed is never told it
+lacks them (its student may no longer have the chat); Finish this lecture
+still offers them.
 
 Against the lecture's own plan (`lib/checks/ideaPlan.ts`, a file with
 `ideas` only): a key idea asked by fewer than three cards or one kind
@@ -381,6 +410,17 @@ corrections (`lib/checks/slideWording.ts`, first only in
 `scripts/audit-course.mjs`): "page N" in a lecture made from slides,
 "the left/right graph", and a written card pointing at a figure "above";
 Fix repairs each.
+
+Before a lecture made here is handed over, `scripts/audit-course.mjs` also
+fails it (2026-12-21, his worry that the hard-question rules were in the
+prompt and ignored) for a hard question resting on one passage, whether or not
+the file has a plan; fewer than one multiple choice in four hard (16 or more
+questions); the right answer longest in over a third of the hard ones (over
+half when there are fewer than eight); a wrong option with no reason; and,
+given five or more of the student's past questions (`--examples`), their forms
+used less than half as often. Two things it only lists for a person to read:
+a hard question whose second passage looks unused, and a right option that
+alone repeats the slides' wording.
 
 Every slide accounted for (`lib/checks/sourceCoverage.ts`, docs/proposals/trust.md):
 the file says how many slides there are (`metadata.source_pages`) and which
@@ -491,18 +531,29 @@ Where things travel between places (a scene, lib/figures/scene, planned in
 with boxes kept for chains of cause and cycles), places sit on a grid of at
 most 6 by 6 and the things in them move one step at a time, several at
 once where the slides say they do: Start, Next step, Back, each step's
-note, the point at the end. A thing is a named chip or a dot with a legend;
+note, the point at the end. A step's words change the moment it starts, and
+Next step tapped while things still move lands them and plays the next
+(2026-12-20: taps mid-move were ignored). Each place is sized for
+everything that ever rests in it, and each thing keeps its own spot there,
+so nothing sits on a name or slides into a gap another left (seeming to
+turn into it); a path's name may break onto two lines. A thing is a named chip or a dot with a legend;
 each step draws the whole way each thing went (through a named gate where
 the move says `via`, never straight across); arrows saying one way are
 drawn only where the steps make it true; a path's name never sits on a
 line or an outline. A helper the steps name can be blocked while learning
-(What if … is blocked?): the run starts again, the steps it holds up are
+(What if … is blocked?): the run starts again and plays its first step at
+once, the steps it holds up are
 struck through and say why, and the file's `blocked` words close it. Asked,
 the app writes the questions itself: where the focus thing goes next (not
 on the first step, never a cue that names the answer), where it goes while
 something else moves, and, for a helper the steps name, which steps still
 go when it is blocked (a speeder slows its steps to a trickle, a needed one
-stops them, and what waited on them waits too). The student taps a place
+stops them, and what waited on them waits too, but only what has no other
+source: things that cross through the same carrier go together or not at
+all, anything else carries on with what arrived, and something is made
+from whatever of its sources is there; 2026-12-21, after blocking salivary
+amylase slowed all carbohydrate digestion, where the slides say pancreatic
+amylase does most of it). The student taps a place
 on the figure or ticks steps, then watches it play, each step's verdict
 landing as the run reaches it; a wrong place gets why it is not there
 (where it goes another time, or what passes through it on this step). The practice test leaves these out, since it marks at
@@ -1702,7 +1753,10 @@ project files (work-with-you-2026-12-20/goals-check.md).
   that says so (2026-12-20, a check of every lecture's figures found 6px
   words on a phone). A figure marked to know that
   no question uses (the app asks nothing on a straight chain by itself) is
-  reported too (`figure-unasked`), so it is not only ever seen.
+  reported too (`figure-unasked`), so it is not only ever seen. One left on
+  its slide, with no drawing, cannot be set above a question, so a question
+  from the same slide counts for it (2026-12-21: it was reported as never
+  asked while its slide's questions asked about it).
 - **Help**: the answer to what a student wonders while studying, short,
   found without reading the rest.
 - **The first run**: from opening the app for the first time to studying a

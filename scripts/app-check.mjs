@@ -137,6 +137,15 @@ async function tap(p, names = FORWARD, scope = 'main') {
     await options.nth(Math.min(1, n - 1)).click();
     await p.waitForTimeout(150);
   }
+  // A moving figure that asks "where does it go?" is answered by tapping a
+  // place on it (SceneView), not an option.
+  const places = p.locator('main svg [data-place][role=button]').filter({ visible: true });
+  const m = n ? 0 : await places.count();
+  if (m) {
+    const label = await places.nth(Math.min(1, m - 1)).getAttribute('aria-label');
+    await places.nth(Math.min(1, m - 1)).click();
+    return `place ${label}`;
+  }
   for (const name of names) {
     for (const role of ['button', 'link']) {
       const el = p.locator(scope).getByRole(role, { name }).filter({ visible: true }).first();
@@ -263,6 +272,27 @@ for (const size of SIZES) {
         const problems = [...errors, ...(await plate.evaluate((el) =>
           [...[...el.querySelectorAll('svg')].flatMap((svg) => window.__labelOverlaps(svg)), ...window.__figureFaults(el)]))];
         errors = [];
+        // A moving figure is checked at every step, not only at rest: its things
+        // land on names mid-way (300 mOsm over "Proximal tubule", 12-20). Steps
+        // play at once with reduced motion; a step with a fault gets its own shot.
+        const start = plate.getByRole('button', { name: /^Start$/ });
+        if (await start.count()) {
+          await p.emulateMedia({ reducedMotion: 'reduce' });
+          await start.click();
+          for (let k = 1; k <= 30; k++) {
+            await p.waitForTimeout(350);
+            const at = await plate.evaluate((el) => [...el.querySelectorAll('svg')].flatMap((svg) => window.__labelOverlaps(svg)));
+            if (at.length) {
+              const shot = `${size}-${theme}-figure-${String(i + 1).padStart(2, '0')}-step-${k}.png`;
+              await plate.screenshot({ path: path.join(OUT, shot) });
+              problems.push(...at.map((x) => `step ${k} (${shot}): ${x}`));
+            }
+            const more = plate.getByRole('button', { name: /^Next step$/ });
+            if (!(await more.count())) break;
+            await more.click();
+          }
+          await p.emulateMedia({ reducedMotion: null });
+        }
         rows.push({ size, theme, name: `figure ${i + 1}`, file, note: title, problems, figure: true });
         process.stdout.write(`  ${file}${problems.length ? `  ⚠ ${problems.length}` : ''}\n`);
         if (!(await next.count()) || (await next.isDisabled())) break;
