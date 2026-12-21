@@ -61,6 +61,7 @@ describe('the figure pass prompt', () => {
     expect(p).not.toContain('even where these rules ask');
     expect(p).toMatch(/Write no questions in\s+this reply/);
     // Only that sentence goes: the rest of the graphic rules stay.
+    expect(FIGURE_PASS_GRAPHIC_SPEC.length).toBeLessThan(GRAPHIC_SPEC.length);
     expect(GRAPHIC_SPEC.length - FIGURE_PASS_GRAPHIC_SPEC.length).toBeLessThan(200);
     expect(p).toContain('`phases`.');
   });
