@@ -132,6 +132,8 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 - `StallView.tsx`: One step of a chain or ring never happens: where does it get stuck?
 - `TraceView.tsx`: Send something through a pathway and cut parts of it, to see where it stops (lib/figures/trace).
 - `TreeView.tsx`: A tree set down the page instead of across it, since a tree spreads sideways faster than a phone is wide (eight ends in three questions).
+- `useDock.ts`: Room for the page's own bar at the top.
+- `useHeldNotes.ts`: A figure that opens with a question of its own ("What happens to the curve when pH falls?") was printed under a passage that answers it.
 
 ## src/components/session/
 
