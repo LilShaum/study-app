@@ -251,6 +251,8 @@ describe('audit-course.mjs — the hard-question rules', () => {
   it('accepts two passages quoted from one slide', () => {
     const r = audit(lecture('one-slide', (q) => Object.assign(q[2], { source_page: 'slide 9' })));
     expect(r.out).toMatch(/✓ every hard MCQ quotes two passages/);
+    const beside = audit(lecture('beside', (q) => Object.assign(q[2], { source_page: 'slide 9', source_excerpt: 'Figure: … Stomata … (Part 2, slide 2) Humid air weakens the pull' })));
+    expect(beside.out).toMatch(/✓ every hard MCQ quotes two passages/);
   });
 
   it('lists, without failing, a second passage the question never uses', () => {
@@ -276,19 +278,27 @@ describe('audit-course.mjs — the hard-question rules', () => {
     expect(r.code).toBe(1);
   });
 
-  it('fails a hard question only its right option words like the slide', () => {
-    const quote = 'Lignin stiffens vessel walls against collapse … Tension pulls narrow vessels inward';
-    const options = ['Lignin stiffens vessel walls against collapse', 'It would burst outward at once', 'It would fill up with sugar', 'It would change into bark'];
-    const r = audit(lecture('echo', (q) => Object.assign(q[0], { source_excerpt: quote, options })));
-    expect(r.out).toMatch(/✗ no hard MCQ whose right option alone repeats the slides' wording — h0$/m);
-    // The same question passes once a wrong option is built from another slide.
-    const built = audit(
-      lecture('echo-built', (q) => {
-        Object.assign(q[0], { source_excerpt: quote, options: [options[0], 'Suberin seals endodermis cells from outside', ...options.slice(2)] });
-        q[9].source_excerpt = 'Suberin seals endodermis cells';
+  it('fails two slide numbers with one quote, and two scraps from one slide', () => {
+    const r = audit(
+      lecture('one-quote', (q) => {
+        Object.assign(q[0], { source_page: 'Part 1, slides 3–4', source_excerpt: 'Humid air weakens the pull' });
+        Object.assign(q[1], { source_page: 'slide 3', source_excerpt: 'Humid air … weak pull' });
       }),
     );
-    expect(built.out).toMatch(/✓ no hard MCQ whose right option alone/);
+    expect(r.out).toMatch(/✗ every hard MCQ quotes two passages.*: h0, h1$/m);
+  });
+
+  it('counts the longest-option tell in a small lecture too', () => {
+    const long = (q: ItemJson[], n: number) => q.slice(0, n).forEach((x) => (x.options = ['Its stomata reopen and uptake slows because the pull has weakened', ...x.options!.slice(1)]));
+    expect(audit(lecture('small-3', (q) => long(q, 3))).out).toMatch(/✗ right answer is the longest option in 3\/4 hard/);
+    expect(audit(lecture('small-2', (q) => long(q, 2))).out).toMatch(/✓ right answer is the longest option in 2\/4 hard/);
+  });
+
+  it('lists a question only its right option words like the slide, without failing', () => {
+    const quote = 'Lignin stiffens vessel walls against collapse … Tension pulls narrow vessels inward';
+    const options = ['Lignin stiffens vessel walls against collapse', 'It would burst outward at once', 'It would fill up with sugar', 'It would change into bark'];
+    const r = audit(lecture('echo', (q) => Object.assign(q[0], { source_excerpt: quote, options, question: 'A vessel under strain keeps its shape. Why?' })));
+    expect(r.out).toMatch(/! no MCQ whose right option alone repeats the slides' wording.*h0$/m);
   });
 
   it('fails an empty or diagnosing note and a stem about the lecture', () => {
@@ -318,21 +328,26 @@ describe('audit-course.mjs — the hard-question rules', () => {
     expect(some.out).toMatch(/✓ a blank to fill: 5\//);
   });
 
+  it('reads lettered options that wrap, answer lines and other numbering, and counts NOT the same on both sides', () => {
+    const examples = path.join(tmpDir, 'lettered.txt');
+    const block = (n: number) => `Q${n}. Which of these is not part of a leaf?\r\na) Stomata\r\nb) Xylem that runs\r\nthrough the vein\r\nc) Bark\r\nd) Mesophyll\r\nAnswer: C\r\n`;
+    fs.writeFileSync(examples, [1, 2, 3, 4, 5].map(block).join('\r\n'));
+    const aside = lecture('aside', (q) => q.forEach((x, n) => (x.question = `Which is it when shoot ${n}, which does not wilt, grows?`)));
+    const r = audit(aside, '--examples', examples);
+    expect(r.out).toMatch(/✗ NOT or EXCEPT: 0\/\d+ \(0%\) against 5\/5/);
+    expect(r.out).not.toMatch(/five options:/);
+    const asked = lecture('asked', (q) => q.forEach((x, n) => (x.question = `${n}: which of these does NOT follow?`)));
+    expect(audit(asked, '--examples', examples).out).toMatch(/✓ NOT or EXCEPT: 16\//);
+  });
+
+  it('refuses --examples with no file', () => {
+    expect(audit(CLEAN, '--examples').code).toBe(2);
+  });
+
   it('says so when it cannot read the examples', () => {
     const file = path.join(tmpDir, 'prose.txt');
     fs.writeFileSync(file, 'The exam is mostly about leaves.');
     const r = audit(lecture('prose'), '--examples', file);
     expect(r.out).toMatch(/✗ --examples: found 0 multiple-choice questions/);
-  });
-
-  it('does not fail a figure the app draws for having no svg', () => {
-    const file = mutated('drawn', (c) => {
-      c.sections[0].items.push({ id: 'g_drawn', type: 'graphic', title: 'Path', diagram: { kind: 'flow' }, source_excerpt: 'Osmosis is the net movement of water across a semipermeable membrane' });
-      c.metadata.total_items += 1;
-      delete c.metadata.item_counts;
-    });
-    const r = audit(file, SOURCE);
-    expect(r.out).not.toMatch(/g_drawn/);
-    expect(r.code).toBe(0);
   });
 });

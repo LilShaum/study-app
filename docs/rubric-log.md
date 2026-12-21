@@ -13,10 +13,10 @@ reader's judgement: no, when one of its passages alone answers it.
 | | PSYC slice, Dec 13 prompt | Respiration, live prompt | Digestion, live prompt | Respiration, rebuild draft | Digestion, rebuild draft | Digestion, finals file (no plan) |
 |---|---|---|---|---|---|---|
 | Hard / MCQs | 13 / 52 | 17 / 66 | 25 / 96 | 24 / 97 | 21 / 82 | 22 / 86 |
-| Two passages quoted | 10 | 17 | 25 | 24 | 21 | 13 |
+| Two passages quoted | 10 | 17 | 25 | 24 | 21 | 14 |
 | Joined, read by eye | 10 | 15 | 20 | 18 | 17 | 11 |
 | Right answer the longest | 0 | 0 | 0 | 0 | 0 | 0 |
-| Right option alone in the slides' words | 0 | 0 | 1 | 0 | 0 | 1 |
+| Listed: right option may be alone in the slides' words | 0 | 0 | 1 | 0 | 0 | 1 |
 
 Hard is 25 or 26% in all six, the prompt's floor to the question. With Test
 1 pasted, the PSYC slice used its forms at 15 to 40% of the test's rate

@@ -34,7 +34,7 @@ const consumed = new Set([termsFlag, examplesFlag].filter((n) => n !== -1).flatM
 const positional = argv.filter((a, i) => !consumed.has(i) && !a.startsWith('--'));
 const [coursePath, sourcePath] = positional;
 
-if (!coursePath) {
+if (!coursePath || (examplesFlag !== -1 && !examplesPath)) {
   console.error('usage: node scripts/audit-course.mjs <course.study.json> [source.txt] [--terms terms.txt] [--examples questions.txt]');
   process.exit(2);
 }
@@ -298,10 +298,7 @@ if (definitions.length) {
 }
 
 /* ---- diagrams ---- */
-// A figure given as a `diagram` is drawn by the app and has no svg to check;
-// failing those for a missing viewBox gave every real lecture 8 to 21 false
-// hard failures, so the exit code meant nothing (2026-12-21).
-for (const g of items.filter((i) => i.type === 'graphic' && i.svg)) {
+for (const g of items.filter((i) => i.type === 'graphic')) {
   const svg = String(g.svg ?? '');
   check(!/<script|\son[a-z]+\s*=|<foreignObject|href\s*=\s*["']?\s*(https?:|javascript:)/i.test(svg), `${g.id}: no script, event handlers or external refs in svg`);
   check(/viewBox/i.test(svg), `${g.id}: svg has a viewBox`);
@@ -424,7 +421,7 @@ check(!(mcqs.length >= 16 && share > 0.35), `right answer is the longest option 
 
 /* ---- hard questions (the rules that came from his PSYC test 1) ----
    The prompt has said all of this since 2026-12-13 and files still broke it
-   (2026-12-21: 9 of 22 hard questions in one finished lecture rested on one
+   (2026-12-21: 8 of 22 hard questions in one finished lecture rested on one
    passage), so it is checked here with or without a plan in the file. What a
    script cannot see, whether two quoted passages are really joined, is listed
    for a person to read. */
@@ -444,16 +441,24 @@ const placesOf = (page) => {
   }
   return out;
 };
-const onePlace = hard.filter((m) => placesOf(m.source_page).size < 2 && !(quotes(m).length > 1 && String(m.source_excerpt).length > 80)).map((m) => m.id);
+// Two quotes, always; from one slide, each must say something of its own.
+const twoPassages = (m) => {
+  const q = quotes(m);
+  // Some files name the second slide beside its quote: "… (Part 2, slide 2) …".
+  const beside = [...String(m.source_excerpt ?? '').matchAll(/\(((?:part|slide|page)[^)]*\d)\)/gi)].map(([, at]) => at);
+  return q.length > 1 && (placesOf([m.source_page, ...beside].join('; ')).size > 1 || q.filter((t) => norm(t).split(' ').length >= 4).length > 1);
+};
+const onePlace = hard.filter((m) => !twoPassages(m)).map((m) => m.id);
 check(onePlace.length === 0, `every hard MCQ quotes two passages (${hard.length} hard)${onePlace.length ? ` — ${onePlace.length} rest on one: build the join or mark it medium: ${onePlace.join(', ')}` : ''}`);
 if (live.length >= 16) check(hard.length >= live.length * 0.25 - 0.5, `at least one MCQ in four is hard (${hard.length}/${live.length})`);
 
 const strictlyLongest = (m) => m.options.every((o, k) => k === m.correct_index || String(o).length < String(m.options[m.correct_index]).length);
 const hardLongest = hard.filter(strictlyLongest).map((m) => m.id);
-if (hard.length >= 8) {
+if (hard.length >= 4) {
   // Counted apart from the whole lecture, which hid it: a 2026-12-17 draft had
   // the right answer longest on 17 of its 23 hard questions.
-  const over = hardLongest.length > hard.length * 0.35;
+  // Under eight, one or two is chance: three, and more than half.
+  const over = hard.length >= 8 ? hardLongest.length > hard.length * 0.35 : hardLongest.length >= 3 && hardLongest.length > hard.length / 2;
   check(!over, `right answer is the longest option in ${hardLongest.length}/${hard.length} hard MCQs${over ? ` — make a wrong chain as long: ${hardLongest.join(', ')}` : ''}`);
 }
 
@@ -471,17 +476,17 @@ const echoing = live.filter((m) => {
   if (right < 3) return false;
   return opts.every((o, k) => k === m.correct_index || slides.every((s) => right >= shared(s, o) + 3));
 });
-const hardEcho = echoing.filter((m) => m.difficulty === 'hard').map((m) => m.id);
-const otherEcho = echoing.filter((m) => m.difficulty !== 'hard').map((m) => m.id);
-check(hardEcho.length === 0, `no hard MCQ whose right option alone repeats the slides' wording${hardEcho.length ? ` — ${hardEcho.join(', ')}` : ''}`);
-check(otherEcho.length === 0, `no other MCQ whose right option alone repeats the slides' wording${otherEcho.length ? ` — ${otherEcho.join(', ')}` : ''}`, warn);
+// Listed, not failed: a wrong option joined from two slides' words is hard to
+// tell from an invented one (a fresh reviewer, 2026-12-21). Hard ones first.
+const echoIds = [...echoing].sort((a, b) => Number(b.difficulty === 'hard') - Number(a.difficulty === 'hard')).map((m) => m.id);
+check(echoIds.length === 0, `no MCQ whose right option alone repeats the slides' wording${echoIds.length ? ` — read, hard ones first: ${echoIds.join(', ')}` : ''}`, warn);
 
 const wrongReasons = (m) => (Array.isArray(m.distractor_rationale) ? m.distractor_rationale : []).filter((_, k) => k !== m.correct_index).map((r) => String(r ?? '').trim());
 const noReason = live.filter((m) => wrongReasons(m).some((r) => !r)).map((m) => m.id);
 check(noReason.length === 0, `every wrong option says why it is wrong${noReason.length ? ` — empty in: ${noReason.join(', ')}` : ''}`);
 const diagnosing = live.filter((m) => wrongReasons(m).some((r) => /\b(picked|chosen) by\b.{0,30}\b(students?|someone|anyone)\b/i.test(r))).map((m) => m.id);
 check(diagnosing.length === 0, `wrong-option notes teach, never "picked by a student who…"${diagnosing.length ? ` — ${diagnosing.join(', ')}` : ''}`);
-const cued = live.filter((m) => /\b(the|this|your) (lecture|notes|slides?) (say|state|list|show|predict|describe|give|mention)s?\b|\b(do|does|did) (the|this|your) (lecture|notes|slides?)\b|\baccording to (the|this|your) (lecture|notes|slides?)\b|\b(listed|given|shown) (in|on) (the|this|your) (lecture|notes|slides?)\b/i.test(m.question ?? '')).map((m) => m.id);
+const cued = live.filter((m) => /\b(the|this|your) (lecture|notes|slides) (say|state|list|show|predict|describe|give|mention)s?\b|\b(do|does|did) (the|this|your) (lecture|notes|slides?)\b|\baccording to (the|this|your) (lecture|notes|slides?)\b|\b(listed|given|shown) (in|on) (the|this|your) (lecture|notes|slides?)\b/i.test(m.question ?? '')).map((m) => m.id);
 check(cued.length === 0, `no stem asks about the lecture or slides instead of the subject${cued.length ? ` — ${cued.join(', ')}` : ''}`);
 
 // A second quote that shares nothing with the question or its answer was
@@ -505,22 +510,32 @@ check(stapled.length === 0, `every hard MCQ uses both its passages${stapled.leng
    the forms are read off whatever questions the student gave. */
 const FORMS = {
   'a blank to fill': (q) => /_{2,}/.test(q.stem),
-  'NOT or EXCEPT': (q) => /\b(NOT|EXCEPT)\b/.test(q.stem) || (q.example && /\b(which|what)\b.*\b(not|cannot|except)\b/i.test(q.stem)),
-  'a None or All option': (q) => q.options.some((o) => /^\W*(?:[a-e][.)]\s*)?(none|all) of the (above|other options)\b/i.test(o)),
+  'NOT or EXCEPT': (q) => /\b(NOT|EXCEPT)\b/.test(q.stem) || /^[^,?]*\b(which|what)\b[^,?]*\b(not|cannot|except)\b/i.test(q.stem),
+  'a None or All option': (q) => q.options.some((o) => /^\W*(?:[a-e][.)]\s*)?(none|all) of (the (above|other options)|these)\b/i.test(o)),
   'five options': (q) => q.options.length === 5,
 };
 const NONE_ALL = FORMS['a None or All option'];
 const made = live.map((m) => ({ stem: String(m.question ?? ''), options: m.options.map(String), right: m.correct_index }));
 const readExamples = (text) => {
+  const lines = text.split('\n').map((l) => l.trim()).filter((l) => l && !/^(answers?|correct answer|key)\b\s*[:=]|^page \d+/i.test(l));
+  const LETTER = /^\(?[a-f][.):]\s+/i;
   const blocks = [];
-  for (const line of text.split('\n').map((l) => l.trim()).filter(Boolean)) {
-    const start = line.match(/^\d+[.)]\s*(.+)/);
-    if (start) blocks.push({ stem: start[1], options: [], example: true });
-    else blocks.at(-1)?.options.push(line);
+  for (const line of lines) {
+    const start = line.match(/^(?:Q|Question)?\s*\d+\s*[.):]\s*(.+)/i);
+    if (start) blocks.push([start[1]]);
+    else blocks.at(-1)?.push(line);
   }
   // A written question's answer key is lines too, with their marks: "(.5)", "(1)".
   const marked = /\(\s*\d*\.?\d+\s*(marks?|points?)?\)\s*$/i;
-  return blocks.filter((b) => b.options.length >= 3 && b.options.length <= 6 && ![b.stem, ...b.options].some((l) => marked.test(l)));
+  return blocks
+    .map(([stem, ...rest]) => {
+      if (rest.filter((l) => LETTER.test(l)).length < 3) return { stem, options: rest };
+      // Lettered: a line with no letter carries on the one before it.
+      const joined = [stem];
+      for (const l of rest) if (LETTER.test(l)) joined.push(l.replace(LETTER, '')); else joined[joined.length - 1] += ` ${l}`;
+      return { stem: joined[0], options: joined.slice(1) };
+    })
+    .filter((b) => b.options.length >= 3 && b.options.length <= 6 && !b.options.some((l) => marked.test(l)));
 };
 const examples = examplesPath ? readExamples(fs.readFileSync(examplesPath, 'utf8')) : [];
 if (examplesPath && examples.length < 5) {
