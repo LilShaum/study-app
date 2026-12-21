@@ -38,13 +38,18 @@ asks must not carry into later builds by accident). Unmarked asks are
 lasting: a rule or a feature later work keeps. A one-off is a single task,
 or tied to one course, exam or moment, and says why; later builds do not
 inherit it. Where it could be either, the entry says so and quotes him.
-Counts today: 49 lasting, 17 one-off, 3 unsure.
+Counts today: 50 lasting, 22 one-off, 3 unsure.
 Done asks that were one-off (marked on the page): A40, A48, A50, A54, A55, A56.
 
 ### Being worked on
 
 - **A67 · Every change checked against your asks, the visions, other systems and past decisions** (Dec 20 call.) A gatekeeper thread checks every PR before it merges. Owner: "Check every change against your asks".
 - **A69 · Your classes first: tap a class to see its lectures, no dropdowns** (Dec 20 call: "I think it should be like your classes, right? And I don't like how you can drop them down to see the lectures. I think you should have to tap it, to go to the class, to see the lectures"; "just removing the drop down isn't enough, and there needs to be some sort of like UI UX kind of change here in general.") Being designed: options as screenshots to you before anything is built (a tree view per class is one idea he floated, not the spec). Owner: "Rework home page and study plan".
+- **A70 · Audit the instruction files, trim CLAUDE.md, a REVIEW.md at the repo's root** (Dec 21, from your Duet chat.) PR 110, with the gatekeeper. Owner: "Audit and trim Claude's rules files". _One-off: a one-time audit; the trimmed rules it leaves are what last._
+- **A71 · Judge every diagram kind and fix the weakest** (Dec 21, from your Duet chat.) Running. Owner: "Judge and fix every diagram kind".
+- **A72 · Check a BIOL 365 lecture file against its slides** (Dec 21, from your Duet chat.) Reported; PR 108 not ready yet. Owner: "Check a BIOL 365 file against slides". _One-off: one file of one course; what it teaches about checking files against slides goes into the checks._
+- **A73 · Test the teaching-figures skill on 3 figures** (Dec 21, from your Duet chat.) Running. Owner: "Test the figure skill on 3 figures". _One-off: a test run; the skill it tests is what lasts._
+- **A74 · Prove the hard-question rules (first written from the PSYC set) reach generated lectures** (Dec 21, from your Duet chat.) Running. Owner: "Prove hard-question rules reach generated lectures". _One-off: a proof run; the rules themselves are general and last._
 - **A1 · Figures as a framework: the whole rethink** (You called figures "~10% of what I want" (Dec 7); top priority since Dec 4.) Live so far: moving figures (PR 75), the Figures step (76, 77), pushes, cuts and loops (70, 87 to 89), tables in order (90). Next, planned: energy profiles, sort into bins, choose the next step, and organic chemistry polish before January. Owner: "Make figures teach hard concepts well".
 - **A2 · Figure labels on top of each other** (Dec 6, again Dec 14 ("never double checked").) PR 70 rebuilt how labels are placed (Dec 17); PRs 80 and 84 fixed the overlaps found by running the check on all 44 lecture files (Dec 20), and hand-drawn figures can no longer shrink to unreadable text. The check now runs on every lecture whenever figure layout changes. Owner: "Make figures teach hard concepts well".
 - **A3 · Keep the figure notes "Add explanations" asks for** (Roadmap question 3.) Found the app was dropping them. Fixed in PR 79 (open, being reviewed before merge). Owner: "Improve how we work with you".
@@ -60,7 +65,7 @@ Done asks that were one-off (marked on the page): A40, A48, A50, A54, A55, A56.
 
 ### No owner yet
 
-
+- **A75 · Job C: the generator prompt against the app's shell, and whether making lectures moves to Opus 5.6** (Dec 21, from your Duet chat.) Not started: waits for the diagram job. Owner: none yet. _One-off: a one-time comparison and model choice._
 
 ## Waiting on the owner (do not start)
 
