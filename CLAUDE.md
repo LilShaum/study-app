@@ -51,12 +51,13 @@ changing it, and treat a gap as work worth proposing.
 - **Every way to study has one clear use** (2026-10-21). **Today:** open it
   anywhere and study a bit; the reason to come back is what is fading, never
   streaks or guilt. **Learn:** the lecture the way the teacher gave it,
-  beside the slides. **Learn's order in a step:** Read, Recall, Apply, and
+  beside the slides; no drastic changes to how it teaches. **Learn's order in a step:** Read, Recall, Apply, and
   never read then name straight away (2026-10-26). **Continuous adaptive
   quiz:** questions that keep coming, misses first, marked as you go
   (2026-11-22). **Practice:** mixed lectures, tick what you want, marked as
   you go (2026-11-03). **Practice test and written questions:** rehearses the
-  exam and marks at the end; written answers only when chosen.
+  exam and marks at the end; what was missed comes back first in the next
+  test ("Remember, ADAPTIVE"); written answers only when chosen.
 - **The adaptive quiz is held to covering the lecture** (2026-12-20) by
   `adaptiveCoverage.test.ts`; moving its floors needs a reason.
 - **Making a lecture:** the student gets only the kinds ticked, in a few
@@ -71,7 +72,8 @@ changing it, and treat a gap as work worth proposing.
   follows the kind of question that class's exam asks (2026-10-20).
 - **What he has had to correct again and again** in course files
   (2026-12-14), checked after a file is made, never only promised: the
-  course's own terms; slide numbers, never PDF page numbers; stems, titles
+  slide's own term, not the most technical one, and a plain gloss beside it
+  but never in its place; slide numbers, never PDF page numbers; stems, titles
   and notes that never give the figure away; no labels on top of each other;
   hard because of the thinking, never the wording; no figure worse than the
   biology ones already drawn.
@@ -79,7 +81,8 @@ changing it, and treat a gap as work worth proposing.
   that class's files, never the app's defaults.
 - **Interactive figures are a general framework**, never built for his one
   example (2026-11-29). **Which figures are drawn** (2026-12-07): the ones
-  many concepts rest on; the rest point to the slide.
+  many concepts rest on, and only where the app draws them well; the rest
+  point to the slide.
 - **Interaction craft** (2026-12-06) and **Motion is realistic, not step by
   step** (2026-11-25): the `interface-craft` skill.
 - **How the owner studies:** reads the slides, then answers from memory,
@@ -121,9 +124,11 @@ changing it, and treat a gap as work worth proposing.
   run the checks. **Anything a student sees or feels is built by the session
   itself, never an agent** (2026-11-25).
 - **Models** (2026-11-04): name the model of every agent, never let it
-  inherit. Sonnet for exact specs, searches and mechanical edits; Opus for
-  planning, judging and anything a student reads; courses on Opus at high
-  effort. Fable only for the grading session, as a fresh session. Check this
+  inherit. Sonnet 5.5 for exact specs, searches and mechanical edits; Opus
+  5.5 for planning, judging and anything a student reads; courses on Opus at
+  high effort or more. Fable 5.2 only for the grading session, fresh, at
+  high, never max. A fault seen only on a smaller model is never patched
+  with more rules. Check this
   session's own model fits before the first message. **Spend
   check** (2026-12-20): before any Fable, multi-thread or unusually
   high-effort run, one "For Duet:" question with what the full entry lists.

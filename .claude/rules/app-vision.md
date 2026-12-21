@@ -4,6 +4,8 @@ paths:
   - "prompts/**"
   - "docs/proposals/**"
   - "docs/EXPECTATIONS.md"
+  - "docs/FEEDBACK.md"
+  - ".claude/skills/**"
 ---
 
 # The app the owner has in mind, in full
