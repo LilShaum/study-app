@@ -300,10 +300,11 @@ if (definitions.length) {
 for (const g of items.filter((i) => i.type === 'graphic')) {
   const svg = String(g.svg ?? '').trim();
   if (!svg) {
-    // A kind and something in it, so an empty diagram does not pass as a
+    // A kind and something in it (a curve is only a name and numbers), so an
+    // empty diagram does not pass as a
     // drawing. Whether the app can draw it is the lecture check's
     // (`diagram-undrawable`), which has the app's own parser.
-    const drawn = typeof g.diagram?.kind === 'string' && Object.values(g.diagram).some((v) => v && typeof v === 'object' && Object.keys(v).length > 0);
+    const drawn = g.diagram?.kind === 'curve' ? !!g.diagram.dist : typeof g.diagram?.kind === 'string' && Object.values(g.diagram).some((v) => v && typeof v === 'object' && Object.keys(v).length > 0);
     check(drawn || !!String(g.where ?? '').trim(), `${g.id}: has a diagram, a place on the slides (where) or an svg to show`);
     continue;
   }
@@ -349,10 +350,9 @@ const hits = (re) => units.filter((u) => re.test(textOf(u))).map((u) => u.id ?? 
 const pageRefs = hits(/\b(page|pp?\.|pg\.?)\s*\d+/i);
 check(pageRefs.length === 0, `no PDF "page N" in student text (cite slides)${pageRefs.length ? ` — ${pageRefs.join(', ')}` : ''}`);
 // The passage shown under each card: a "(Part 2, page 7)" there was put in by
-// whoever made the file, not by the slide, and in a slide deck it points nowhere
+// whoever made the file, not by the slide, and on a card from a slide it points nowhere
 // (6 cards of a file whose other references had all been turned into slides).
-const slideDeck = items.some((i) => /\bslides?\s*\d/i.test(String(i.source_page ?? '')));
-const pagedPassages = slideDeck ? items.filter((i) => /\((?:part\s*\d+,\s*)?page\s*\d+\)/i.test(String(i.source_excerpt ?? ''))).map((i) => i.id) : [];
+const pagedPassages = items.filter((i) => /\bslides?\s*\d/i.test(String(i.source_page ?? '')) && /\((?:part\s*\d+,\s*)?page\s*\d+\)/i.test(String(i.source_excerpt ?? ''))).map((i) => i.id);
 check(pagedPassages.length === 0, `passages under the cards point to slides, not PDF pages${pagedPassages.length ? ` — ${pagedPassages.join(', ')}` : ''}`);
 // The app prints source_page under each item ("From your notes, page N"). A
 // manual's or printed notes' page is real; a page of a slide-deck PDF is not.

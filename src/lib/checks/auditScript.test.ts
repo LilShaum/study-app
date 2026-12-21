@@ -217,6 +217,7 @@ describe('audit-course.mjs — figures the app draws or points to', () => {
   it('asks no svg of a figure drawn from its diagram, or one that points at the slide', () => {
     for (const out of [
       withGraphic('g-diagram', { diagram: { kind: 'mechanism', nodes: [{ id: 'a', label: 'Trypsin' }], links: [] } }),
+      withGraphic('g-curve', { diagram: { kind: 'curve', dist: 'normal', shade: 'right', at: 1.64 } }),
       withGraphic('g-where', { where: 'Part 1, slide 3' }),
     ]) {
       expect(out).not.toMatch(/[✗!] g_x:/);
@@ -241,6 +242,15 @@ describe('audit-course.mjs — PDF pages in the passage under a card', () => {
 
   it('fails a page the file maker put in, for a slide deck', () => {
     expect(passage('p-deck', 'Part 2, slide 3', 'Lipase (Part 1, page 7) splits fats')).toMatch(/✗ passages under the cards point to slides/);
+  });
+
+  it("leaves a textbook card's page alone in a lecture that also has slides", () => {
+    const file = mutated('p-mixed', (c) => {
+      const all = c.sections.flatMap((s) => s.items);
+      for (const i of all) i.source_page = 'slide 3';
+      Object.assign(all[0], { source_page: 'page 7', source_excerpt: 'Lipase (page 7) splits fats' });
+    });
+    expect(audit(file).out).toMatch(/✓ passages under the cards/);
   });
 
   it("leaves a book's page, and a slide's own reference to one, alone", () => {
