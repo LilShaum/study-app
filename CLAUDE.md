@@ -395,9 +395,11 @@ read `docs/proposals/part4-brief.md` and do that stage.
 - Checks: `npm run build` (the same `tsc -b` CI runs, which also covers `sim/`;
   `npx tsc --noEmit -p .` does not), `npx eslint .`, `npx vitest run`.
 - **A rule that keeps being broken becomes a check** (2026-12-21, from
-  Lauren Tan's "All Code Is Slop", which the owner sent): a lint rule, test
-  or CI step that fails, then the prose here shrinks to a pointer that keeps
-  his reason. So far: `scripts/pr-rules.mjs`, `ui-dashes.mjs --check`, and a
+  Lauren Tan's "All Code Is Slop", which the owner sent): a rule about how a
+  change is made and handed over gets a lint rule, test or CI step that
+  fails, then the prose here shrinks to a pointer that keeps his reason. A
+  fault in the app still gets its structural fix, not a check (his Dec 11
+  rule, CHECKLIST 16). So far: `scripts/pr-rules.mjs`, `ui-dashes.mjs --check`, and a
   lint skip must say why (`-- reason`, `eslint.config.js`).
 - The study simulator (`.claude/skills/simulate`) is for anything that
   changes scheduling, Review, Learn or the memory model.
@@ -447,7 +449,8 @@ skill, any grading or run brief, HANDOFF, README and RIPPLES. The thread
 "Track every Arborous ask to an owner" keeps them current:
 - every PR that changes an area updates its documents in the same PR, or
   says in its description why one needs nothing: CI fails it otherwise
-  (`scripts/pr-rules.mjs`, from the list in `scripts/lib/livingDocs.mjs`);
+  (`scripts/pr-rules.mjs`, from the list in `scripts/lib/livingDocs.mjs`),
+  and the gatekeeper reads every such "because";
 - a regular sweep runs `node scripts/freshness.mjs`, which dates each
   document against the changes since to what it describes, and fixes what
   drifted;
