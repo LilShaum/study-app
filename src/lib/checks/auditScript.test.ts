@@ -47,7 +47,7 @@ afterAll(() => {
 
 /** The parts of a course file the tests below change. */
 type ItemJson = Record<string, unknown> & { id?: string; type?: string; options?: string[]; distractor_rationale?: string[]; correct_index?: number };
-type CourseJson = { metadata: { total_items: number; inventory: { terms: string[] } }; sections: { items: ItemJson[] }[] };
+type CourseJson = { metadata: { total_items: number; item_counts?: Record<string, number>; inventory: { terms: string[] } }; sections: { items: ItemJson[] }[] };
 
 function mutated(name: string, mutate: (course: CourseJson) => void): string {
   const course = JSON.parse(fs.readFileSync(CLEAN, 'utf8'));
@@ -201,6 +201,138 @@ describe('audit-course.mjs — the false positives it used to produce', () => {
   it('runs without a source file, warning instead of crashing', () => {
     const r = audit(CLEAN);
     expect(r.out).toMatch(/no source file given/);
+    expect(r.code).toBe(0);
+  });
+});
+
+describe('audit-course.mjs — the hard-question rules', () => {
+  /** A question that keeps every rule; `over` breaks one. Made up. */
+  const question = (id: string, over: ItemJson = {}): ItemJson => ({
+    id,
+    type: 'mcq',
+    question: `Case ${id}: a wilting shoot is moved into humid air. What follows?`,
+    options: ['Its stomata reopen and uptake slows', 'Its stomata close and uptake doubles', 'Its roots begin exporting sugar upward', 'Its phloem reverses and drains the leaves'],
+    correct_index: 0,
+    explanation: 'Humid air weakens the pull.',
+    distractor_rationale: ['', 'Closing slows uptake.', 'Roots receive sugar.', 'Phloem does not drain leaves.'],
+    difficulty: 'medium',
+    source_page: 'Part 1, slide 3',
+    source_excerpt: 'Humid air weakens the pull on the water column in a shoot',
+    ...over,
+  });
+  const joined: ItemJson = {
+    difficulty: 'hard',
+    source_page: 'Part 1, slide 3; Part 2, slide 3',
+    source_excerpt: 'Humid air weakens the pull on the water column … Stomata reopen when a wilting shoot recovers',
+  };
+  /** Sixteen questions, four of them hard, then whatever the test changes. */
+  const lecture = (name: string, change: (qs: ItemJson[]) => void = () => {}) =>
+    mutated(name, (c) => {
+      const qs = Array.from({ length: 16 }, (_, n) => question(`h${n}`, n < 4 ? joined : {}));
+      change(qs);
+      c.sections[0].items.push(...qs);
+      c.metadata.total_items += qs.length;
+      delete c.metadata.item_counts;
+    });
+
+  it('passes a lecture that keeps them', () => {
+    const r = audit(lecture('hard-ok'));
+    expect(r.out).toMatch(/✓ every hard MCQ quotes two passages \(4 hard\)/);
+    expect(r.out).toMatch(/✓ every hard MCQ uses both its passages/);
+    expect(r.code).toBe(0);
+  });
+
+  it('fails a hard question resting on one passage, with no plan in the file', () => {
+    const r = audit(lecture('one-place', (q) => Object.assign(q[2], { source_page: 'Part 2, slide 9', source_excerpt: 'Stomata reopen when a shoot recovers' })));
+    expect(r.out).toMatch(/✗ every hard MCQ quotes two passages.*1 rest on one.*: h2$/m);
+    expect(r.code).toBe(1);
+  });
+
+  it('accepts two passages quoted from one slide', () => {
+    const r = audit(lecture('one-slide', (q) => Object.assign(q[2], { source_page: 'slide 9' })));
+    expect(r.out).toMatch(/✓ every hard MCQ quotes two passages/);
+  });
+
+  it('lists, without failing, a second passage the question never uses', () => {
+    const r = audit(lecture('stapled', (q) => Object.assign(q[1], { source_excerpt: 'Humid air weakens the pull on the water column of a wilting shoot whose stomata reopen … Lignin is a rigid polymer of phenols' })));
+    expect(r.out).toMatch(/! every hard MCQ uses both its passages.*h1$/m);
+    expect(r.code).toBe(0);
+  });
+
+  it('fails a lecture with too few hard questions', () => {
+    const r = audit(lecture('few-hard', (q) => [1, 2, 3].forEach((n) => (q[n].difficulty = 'medium'))));
+    expect(r.out).toMatch(/✗ at least one MCQ in four is hard/);
+    expect(r.code).toBe(1);
+  });
+
+  it('counts the longest-option tell among the hard questions alone', () => {
+    const r = audit(
+      lecture('hard-longest', (q) => {
+        for (let n = 0; n < 8; n++) Object.assign(q[n], joined);
+        for (let n = 0; n < 3; n++) q[n].options = ['Its stomata reopen and uptake slows because the pull has weakened', ...q[n].options!.slice(1)];
+      }),
+    );
+    expect(r.out).toMatch(/✗ right answer is the longest option in 3\/8 hard MCQs.*h0, h1, h2/);
+    expect(r.code).toBe(1);
+  });
+
+  it('fails a hard question only its right option words like the slide', () => {
+    const quote = 'Lignin stiffens vessel walls against collapse … Tension pulls narrow vessels inward';
+    const options = ['Lignin stiffens vessel walls against collapse', 'It would burst outward at once', 'It would fill up with sugar', 'It would change into bark'];
+    const r = audit(lecture('echo', (q) => Object.assign(q[0], { source_excerpt: quote, options })));
+    expect(r.out).toMatch(/✗ no hard MCQ whose right option alone repeats the slides' wording — h0$/m);
+    // The same question passes once a wrong option is built from another slide.
+    const built = audit(
+      lecture('echo-built', (q) => {
+        Object.assign(q[0], { source_excerpt: quote, options: [options[0], 'Suberin seals endodermis cells from outside', ...options.slice(2)] });
+        q[9].source_excerpt = 'Suberin seals endodermis cells';
+      }),
+    );
+    expect(built.out).toMatch(/✓ no hard MCQ whose right option alone/);
+  });
+
+  it('fails an empty or diagnosing note and a stem about the lecture', () => {
+    const r = audit(
+      lecture('notes', (q) => {
+        q[5].distractor_rationale = ['', '', 'Roots receive sugar.', 'Phloem does not drain leaves.'];
+        q[6].distractor_rationale = ['', 'Picked by a student who mixes up the two.', 'Roots receive sugar.', 'No.'];
+        q[7].question = 'What does the lecture predict for a wilting shoot?';
+      }),
+    );
+    expect(r.out).toMatch(/✗ every wrong option says why it is wrong — empty in: h5$/m);
+    expect(r.out).toMatch(/✗ wrong-option notes teach.* — h6$/m);
+    expect(r.out).toMatch(/✗ no stem asks about the lecture.* — h7$/m);
+  });
+
+  it('holds the lecture to the forms of the student’s example questions', () => {
+    const examples = path.join(tmpDir, 'examples.txt');
+    const lines = Array.from({ length: 6 }, (_, n) => `${n + 1}. ${n < 3 ? 'Water leaves through the ____.' : 'Which of these does this?'}\nStomata\nXylem\nPhloem\nRoots`);
+    // A written question's marked answer key is not a multiple-choice question.
+    lines.push('1. Describe one study of wilting.\nWhat was varied (1)\nWhat was found (.5)\nWhat it shows (1)');
+    fs.writeFileSync(examples, lines.join('\n\n'));
+    const none = audit(lecture('no-blanks'), '--examples', examples);
+    expect(none.out).toMatch(/✗ a blank to fill: 0\/\d+ \(0%\) against 3\/6 \(50%\)/);
+    expect(none.out).not.toMatch(/five options:/);
+    expect(none.code).toBe(1);
+    const some = audit(lecture('blanks', (q) => [4, 5, 6, 7, 8].forEach((n) => (q[n].question = `${n}: water leaves through the ____.`))), '--examples', examples);
+    expect(some.out).toMatch(/✓ a blank to fill: 5\//);
+  });
+
+  it('says so when it cannot read the examples', () => {
+    const file = path.join(tmpDir, 'prose.txt');
+    fs.writeFileSync(file, 'The exam is mostly about leaves.');
+    const r = audit(lecture('prose'), '--examples', file);
+    expect(r.out).toMatch(/✗ --examples: found 0 multiple-choice questions/);
+  });
+
+  it('does not fail a figure the app draws for having no svg', () => {
+    const file = mutated('drawn', (c) => {
+      c.sections[0].items.push({ id: 'g_drawn', type: 'graphic', title: 'Path', diagram: { kind: 'flow' }, source_excerpt: 'Osmosis is the net movement of water across a semipermeable membrane' });
+      c.metadata.total_items += 1;
+      delete c.metadata.item_counts;
+    });
+    const r = audit(file, SOURCE);
+    expect(r.out).not.toMatch(/g_drawn/);
     expect(r.code).toBe(0);
   });
 });

@@ -382,6 +382,15 @@ corrections (`lib/checks/slideWording.ts`, first only in
 "the left/right graph", and a written card pointing at a figure "above";
 Fix repairs each.
 
+Before a lecture made here is handed over, `scripts/audit-course.mjs` also
+fails it (2026-12-21, his worry that the hard-question rules were in the
+prompt and ignored) for a hard question resting on one passage, whether or not
+the file has a plan; fewer than one multiple choice in four hard; the right
+answer longest in over a third of the hard ones; a hard question whose right
+option alone repeats the slides' wording; a wrong option with no reason; and,
+given the student's past questions (`--examples`), their forms used less than
+half as often. Whether two passages are really joined is read by a person.
+
 Every slide accounted for (`lib/checks/sourceCoverage.ts`, docs/proposals/trust.md):
 the file says how many slides there are (`metadata.source_pages`) and which
 teach nothing, with why; the sections' ranges, each item's `source_page`
