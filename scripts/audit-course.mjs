@@ -300,11 +300,10 @@ if (definitions.length) {
 for (const g of items.filter((i) => i.type === 'graphic')) {
   const svg = String(g.svg ?? '').trim();
   if (!svg) {
-    // A kind and something in it (a curve is only a name and numbers), so an
-    // empty diagram does not pass as a
-    // drawing. Whether the app can draw it is the lecture check's
+    // A kind and something in it, so an empty diagram does not pass as a
+    // drawing; a curve needs neither, the app draws the normal one. Whether the app can draw it is the lecture check's
     // (`diagram-undrawable`), which has the app's own parser.
-    const drawn = g.diagram?.kind === 'curve' ? !!g.diagram.dist : typeof g.diagram?.kind === 'string' && Object.values(g.diagram).some((v) => v && typeof v === 'object' && Object.keys(v).length > 0);
+    const drawn = g.diagram?.kind === 'curve' || (typeof g.diagram?.kind === 'string' && Object.values(g.diagram).some((v) => v && typeof v === 'object' && Object.keys(v).length > 0));
     check(drawn || !!String(g.where ?? '').trim(), `${g.id}: has a diagram, a place on the slides (where) or an svg to show`);
     continue;
   }

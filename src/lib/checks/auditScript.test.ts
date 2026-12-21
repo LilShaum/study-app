@@ -217,7 +217,7 @@ describe('audit-course.mjs — figures the app draws or points to', () => {
   it('asks no svg of a figure drawn from its diagram, or one that points at the slide', () => {
     for (const out of [
       withGraphic('g-diagram', { diagram: { kind: 'mechanism', nodes: [{ id: 'a', label: 'Trypsin' }], links: [] } }),
-      withGraphic('g-curve', { diagram: { kind: 'curve', dist: 'normal', shade: 'right', at: 1.64 } }),
+      withGraphic('g-curve', { diagram: { kind: 'curve', shade: 'right', at: 1.64 } }),
       withGraphic('g-where', { where: 'Part 1, slide 3' }),
     ]) {
       expect(out).not.toMatch(/[✗!] g_x:/);
