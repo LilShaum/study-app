@@ -1753,7 +1753,10 @@ project files (work-with-you-2026-12-20/goals-check.md).
   that says so (2026-12-20, a check of every lecture's figures found 6px
   words on a phone). A figure marked to know that
   no question uses (the app asks nothing on a straight chain by itself) is
-  reported too (`figure-unasked`), so it is not only ever seen.
+  reported too (`figure-unasked`), so it is not only ever seen. One left on
+  its slide, with no drawing, cannot be set above a question, so a question
+  from the same slide counts for it (2026-12-21: it was reported as never
+  asked while its slide's questions asked about it).
 - **Help**: the answer to what a student wonders while studying, short,
   found without reading the rest.
 - **The first run**: from opening the app for the first time to studying a

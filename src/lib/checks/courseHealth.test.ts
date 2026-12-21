@@ -139,6 +139,30 @@ describe('analyseCourseHealth — structural problems', () => {
     expect(find(analyseCourseHealth(course([picture, mcq('q1', 'A?')])), 'figure-unasked')).toBeUndefined();
   });
 
+  it('counts a question from the same slide for a figure left on its slide, never for one the app draws', () => {
+    const chain = { kind: 'flow', parts: ['Root', 'Stem', 'Leaf', 'Bud'].map((label) => ({ id: label.toLowerCase(), label })), links: [{ from: 'root', to: 'stem' }, { from: 'stem', to: 'leaf' }, { from: 'leaf', to: 'bud' }] };
+    const pointer = { id: 'g1', type: 'graphic', title: 'Made-up kiln', purpose: 'know', where: 'the kiln', source_page: 'Part 1, slide 6' } as unknown as StudyItem;
+    const flagged = (g: StudyItem, page?: string) => !!find(analyseCourseHealth(course([g, mcq('q1', 'A?', { source_page: page })])), 'figure-unasked');
+    expect(flagged(pointer, 'Part 1, slides 5–6')).toBe(false);
+    expect(flagged(pointer, 'Part 2, slide 6')).toBe(true);
+    expect(flagged(pointer, 'Part 1, slide 7')).toBe(true);
+    expect(flagged(pointer)).toBe(true);
+    expect(flagged({ ...pointer, diagram: chain } as unknown as StudyItem, 'Part 1, slide 6')).toBe(true);
+    // Another file's slide 6, or page 6, is not this one's.
+    const at = (source_page: string) => ({ ...pointer, source_page }) as unknown as StudyItem;
+    expect(flagged(at('Set 19 notes, slide 6'), 'Set 20 notes, slide 6')).toBe(true);
+    expect(flagged(at('Set 19 notes, slide 6'), 'Set 19 notes, slides 5–6')).toBe(false);
+    expect(flagged(at('Part A, slide 6'), 'Part B, slide 6')).toBe(true);
+    expect(flagged(at('slide 6'), 'page 6')).toBe(true);
+    // The slide named only in `where`, and a question the student set aside.
+    expect(flagged({ ...pointer, source_page: undefined, where: 'slide 6, the kiln' } as unknown as StudyItem, 'slide 6')).toBe(false);
+    const aside = mcq('q1', 'A?', { source_page: 'Part 1, slide 6', set_aside: { reason: 'wrong', at: 1 } });
+    expect(find(analyseCourseHealth(course([pointer, aside])), 'figure-unasked')).toBeDefined();
+    // The other finding about figures agrees.
+    expect(find(analyseCourseHealth(course([pointer, mcq('q1', 'A?', { source_page: 'Part 1, slide 6' })])), 'untested-figures')).toBeUndefined();
+    expect(find(analyseCourseHealth(course([pointer, mcq('q1', 'A?')])), 'untested-figures')).toBeDefined();
+  });
+
   it('reports a clean course as clean', () => {
     const h = analyseCourseHealth(course([mcq('q1', 'A?'), mcq('q2', 'B?')]));
     expect(h.findings).toHaveLength(0);
