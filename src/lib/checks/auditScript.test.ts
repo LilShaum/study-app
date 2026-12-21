@@ -239,8 +239,8 @@ describe('audit-course.mjs — PDF pages in the passage under a card', () => {
       }),
     ).out;
 
-  it('warns on a page the file maker put in, for a slide deck', () => {
-    expect(passage('p-deck', 'Part 2, slide 3', 'Lipase (Part 1, page 7) splits fats')).toMatch(/! passages under the cards point to slides/);
+  it('fails a page the file maker put in, for a slide deck', () => {
+    expect(passage('p-deck', 'Part 2, slide 3', 'Lipase (Part 1, page 7) splits fats')).toMatch(/✗ passages under the cards point to slides/);
   });
 
   it("leaves a book's page, and a slide's own reference to one, alone", () => {

@@ -353,7 +353,7 @@ check(pageRefs.length === 0, `no PDF "page N" in student text (cite slides)${pag
 // (6 cards of a file whose other references had all been turned into slides).
 const slideDeck = items.some((i) => /\bslides?\s*\d/i.test(String(i.source_page ?? '')));
 const pagedPassages = slideDeck ? items.filter((i) => /\((?:part\s*\d+,\s*)?page\s*\d+\)/i.test(String(i.source_excerpt ?? ''))).map((i) => i.id) : [];
-check(pagedPassages.length === 0, `passages under the cards point to slides, not PDF pages${pagedPassages.length ? ` — ${pagedPassages.join(', ')}` : ''}`, warn);
+check(pagedPassages.length === 0, `passages under the cards point to slides, not PDF pages${pagedPassages.length ? ` — ${pagedPassages.join(', ')}` : ''}`);
 // The app prints source_page under each item ("From your notes, page N"). A
 // manual's or printed notes' page is real; a page of a slide-deck PDF is not.
 const pagedSources = items.filter((i) => /\b(page|pp?\.|pg\.?)\s*\d+/i.test(String(i.source_page ?? ''))).length;
