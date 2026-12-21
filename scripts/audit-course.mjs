@@ -527,7 +527,7 @@ check(stapled.length === 0, `every hard MCQ uses both its passages${stapled.leng
    the examples themselves can show whether the lecture used them. Any class:
    the forms are read off whatever questions the student gave. */
 // "What happens when insulin is not released?" asks nothing negative.
-const quietNot = (q) => !/\b(NOT|EXCEPT)\b/.test(q.stem) && /^[^,?]*\b(which|what)\b(?:(?!\b(?:when|if|that|who|because|while|after|before|where|once|unless)\b)[^,?])*\b(not|cannot|except)\b/i.test(q.stem);
+const quietNot = (q) => !/\b(NOT|EXCEPT)\b/.test(q.stem) && /^[^,?]*\b(which|what)\b(?:(?!\b(?:but|when|if|that|who|because|while|after|before|where|once|unless)\b)[^,?])*\b(not|cannot|except)\b/i.test(q.stem);
 const FORMS = {
   'a blank to fill': (q) => /_{2,}/.test(q.stem),
   'NOT or EXCEPT': (q) => /\b(NOT|EXCEPT)\b/.test(q.stem) || quietNot(q),
