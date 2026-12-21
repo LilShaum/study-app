@@ -149,7 +149,7 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
             <div className="mt-1.5 flex flex-wrap gap-2">
               {left.map((id) => (
                 <button key={id} type="button" onClick={() => tapName(id)} className="piece">
-                  <RichText text={byId.get(id)?.label} />
+                  <span><RichText text={byId.get(id)?.label} /></span>
                 </button>
               ))}
             </div>
@@ -170,7 +170,7 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
                   {...drag.source(id, byId.get(id)?.label ?? '')}
                   className={'piece touch-none ' + (drag.dragging === id ? 'opacity-30' : '')}
                 >
-                  <RichText text={byId.get(id)?.label} />
+                  <span><RichText text={byId.get(id)?.label} /></span>
                 </button>
               </li>
             ))}

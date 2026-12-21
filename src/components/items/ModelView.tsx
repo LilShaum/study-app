@@ -386,7 +386,7 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
             s.label ? (
               <span key={i}>
                 <span className={'mr-1.5 inline-block w-5 border-t align-middle ' + (s.dash ? 'border-dashed border-text-2' : 'border-text')} />
-                <RichText text={s.label} />
+                <span><RichText text={s.label} /></span>
               </span>
             ) : null,
           )}

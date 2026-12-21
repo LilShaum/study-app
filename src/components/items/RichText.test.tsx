@@ -40,7 +40,9 @@ describe('RichText', () => {
     expect(html('CO_2 and H_2O')).toBe('<p>CO<sub>2</sub> and H<sub>2</sub>O</p>');
     expect(html('C_6H_12O_6')).toBe('<p>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></p>');
     expect(html('t_1/2, V_max, Na_v1.5')).toBe('<p>t<sub>1/2</sub>, V<sub>max</sub>, Na<sub>v1.5</sub></p>');
-    for (const same of ['x_train and y_test', 'the p_value', 'https://a.org/x_y', 'snake_case_2']) expect(html(same)).toBe(`<p>${same}</p>`);
+    expect(html('k_cat, μ_max, x_ijk')).toBe('<p>k<sub>cat</sub>, μ<sub>max</sub>, x<sub>ijk</sub></p>');
+    expect(html('5-HT_2A, K_2P, N_2O')).toBe('<p>5-HT<sub>2A</sub>, K<sub>2P</sub>, N<sub>2</sub>O</p>');
+    for (const same of ['DNA_1', 'COVID_19', 'IMG_2041.png', 'x_train and y_test', 'the p_value', 'https://a.org/x_y', 'snake_case_2']) expect(html(same)).toBe(`<p>${same}</p>`);
   });
 
   it('sets a symbol inside a drawing without HTML in the SVG', () => {

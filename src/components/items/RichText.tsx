@@ -13,12 +13,17 @@ const INLINE = /`([^`\n]+)`/g;
  * under it (`r_m`, `K_ATP`, `V_max`, `Na_v1.5`). A name out of code
  * (`rate_const`, `x_train`, `p_value`) and an address are left alone.
  */
+const ELEMENT = '(?:Na|Ca|Cl|Mg|Mn|Fe|Cu|Zn|Li|Al|Si|Br|Ag|H|C|N|O|S|P|K|F|I|B)';
+/** What is commonly set below a lowercase letter, beside one or two letters or indices: `k_cat`, not `x_train`. */
+const BELOW = '(?:max|min|cat|obs|diff|pooled|crit|eff|eq|out|net|tot|total|rest|init|final|half|[a-z][a-z0-9]?|[ijkmn]{3}|[A-Z][A-Za-z0-9]{0,7})';
 const SYMBOL = new RegExp(
   [
-    String.raw`(?<![a-z_]{2}|_)([A-Z][a-z]?|[)\]])_(\d+(?:/\d+)?)(?![\d_])`,
-    String.raw`(?<!\w)([a-zΑ-Ωα-ω])_(\d+(?:/\d+)?)(?!\w)`,
+    // A formula, or a numbered receptor or channel: CO_2, C_6H_12O_6, 5-HT_2A, K_2P.
+    String.raw`(?<![A-Za-z_])(${ELEMENT}+|FEV|HT|[A-Z]|[)\]])_(\d+(?:/\d+)?(?:[A-DP](?!\w))?)(?![\d_])`,
+    String.raw`(?<!\w)([a-zΑ-Ωα-ωµ])_(\d+(?:/\d+|[A-Za-z])?)(?!\w)`,
     String.raw`(?<!\w)([A-ZΑ-Ω]|Na|Ca|Cl)_([A-Za-z][A-Za-z0-9]{0,7}(?:\.\d+)?)(?!\w)`,
-    String.raw`(?<!\w)([a-zα-ω])_([A-Z][A-Za-z0-9]{0,7}|[a-z][a-z0-9]?)(?!\w)`,
+    String.raw`(?<!\w)([Α-Ωα-ωµ])_([A-Za-z][A-Za-z0-9]{0,7})(?!\w)`,
+    String.raw`(?<!\w)([a-z])_(${BELOW})(?!\w)`,
   ].join('|'),
   'g',
 );
