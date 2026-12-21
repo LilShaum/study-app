@@ -526,10 +526,11 @@ check(stapled.length === 0, `every hard MCQ uses both its passages${stapled.leng
    The prompt lists them (Pass 2) but the list never reaches the file, so only
    the examples themselves can show whether the lecture used them. Any class:
    the forms are read off whatever questions the student gave. */
+// "What happens when insulin is not released?" asks nothing negative.
+const quietNot = (q) => !/\b(NOT|EXCEPT)\b/.test(q.stem) && /^[^,?]*\b(which|what)\b(?:(?!\b(?:when|if|that|who|because|while|after|before|where|once|unless)\b)[^,?])*\b(not|cannot|except)\b/i.test(q.stem);
 const FORMS = {
   'a blank to fill': (q) => /_{2,}/.test(q.stem),
-  // "What happens when insulin is not released?" asks nothing negative.
-  'NOT or EXCEPT': (q) => /\b(NOT|EXCEPT)\b/.test(q.stem) || /^[^,?]*\b(which|what)\b(?:(?!\b(?:when|if|that|who|because|while|after|before|where|once|unless)\b)[^,?])*\b(not|cannot|except)\b/i.test(q.stem),
+  'NOT or EXCEPT': (q) => /\b(NOT|EXCEPT)\b/.test(q.stem) || quietNot(q),
   'a None or All option': (q) => q.options.some((o) => /^\W*(?:[a-e][.)]\s*)?(none|all) of (the (above|other options)|these)\b/i.test(o)),
   'five options': (q) => q.options.length === 5,
 };
@@ -560,6 +561,8 @@ const readExamples = (text) => {
     })
     .filter((b) => b.options.length >= 3 && b.options.length <= 6 && !b.options.some((l) => marked.test(l)));
 };
+const hidden = live.filter((m) => quietNot({ stem: String(m.question ?? '') })).map((m) => m.id);
+check(hidden.length === 0, `a negative question says NOT or EXCEPT in capitals${hidden.length ? ` — easy to misread: ${hidden.join(', ')}` : ''}`, warn);
 const examples = examplesPath ? readExamples(fs.readFileSync(examplesPath, 'utf8')) : [];
 if (examplesPath && examples.length < 5) {
   fail.push(`--examples: found ${examples.length} multiple-choice questions, too few to compare (number each question, one option a line)`);
@@ -567,7 +570,8 @@ if (examplesPath && examples.length < 5) {
   for (const [name, is] of Object.entries(FORMS)) {
     const theirs = examples.filter(is).length;
     if (theirs < 2) continue;
-    const ours = made.filter(is).length;
+    // A test may write "not" small; a lecture may not, so it earns nothing here.
+    const ours = made.filter((q) => is(q) && !(name === 'NOT or EXCEPT' && quietNot(q))).length;
     const pct = (n, of) => `${Math.round((100 * n) / of)}%`;
     // Half their rate: the harder joined questions come on top (the prompt).
     check(ours / made.length >= theirs / examples.length / 2, `${name}: ${ours}/${made.length} (${pct(ours, made.length)}) against ${theirs}/${examples.length} (${pct(theirs, examples.length)}) in the student's examples; at least half their rate`);

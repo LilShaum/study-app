@@ -328,7 +328,7 @@ describe('audit-course.mjs — the hard-question rules', () => {
     expect(some.out).toMatch(/✓ a blank to fill: 5\//);
   });
 
-  it('reads lettered options that wrap, answer lines and other numbering, and counts NOT the same on both sides', () => {
+  it('reads lettered options that wrap, answer lines and other numbering, and tells a negative question from an aside', () => {
     const examples = path.join(tmpDir, 'lettered.txt');
     const block = (n: number) => `Q${n}. Which of these is not part of a leaf?\r\na) Stomata\r\nb) Xylem that runs\r\nthrough the vein\r\nc) Bark\r\nd) Mesophyll\r\nAnswer: C\r\n`;
     fs.writeFileSync(examples, [1, 2, 3, 4, 5].map(block).join('\r\n'));
@@ -338,6 +338,10 @@ describe('audit-course.mjs — the hard-question rules', () => {
     expect(r.out).not.toMatch(/five options:/);
     const asked = lecture('asked', (q) => q.forEach((x, n) => (x.question = `${n}: which of these does NOT follow?`)));
     expect(audit(asked, '--examples', examples).out).toMatch(/✓ NOT or EXCEPT: 16\//);
+    // A small "not" is the hidden one he banned: listed, and never counted toward the form.
+    const small = audit(lecture('small', (q) => q.forEach((x, n) => (x.question = `${n}: which of these does not follow?`))), '--examples', examples);
+    expect(small.out).toMatch(/✗ NOT or EXCEPT: 0\//);
+    expect(small.out).toMatch(/! a negative question says NOT or EXCEPT in capitals.*h0, h1/);
   });
 
   it('reads options that are numbers, a stem on two lines, and "Correct: B", without inventing a fifth option', () => {
@@ -352,7 +356,7 @@ describe('audit-course.mjs — the hard-question rules', () => {
   it('does not count a condition as a negative question', () => {
     const examples = path.join(tmpDir, 'condition.txt');
     fs.writeFileSync(examples, [1, 2, 3, 4, 5].map((n) => `${n}. What happens when insulin is not released?\nfoo\nbar\nbaz\nqux`).join('\n\n'));
-    expect(audit(lecture('condition'), '--examples', examples).out).not.toMatch(/NOT or EXCEPT/);
+    expect(audit(lecture('condition'), '--examples', examples).out).not.toMatch(/NOT or EXCEPT:/);
   });
 
   it('accepts quotes joined by an ellipsis with no space, and a slide under a microscope', () => {
