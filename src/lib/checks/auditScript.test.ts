@@ -45,7 +45,11 @@ afterAll(() => {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 
-function mutated(name: string, mutate: (course: Record<string, never>) => void): string {
+/** The parts of a course file the tests below change. */
+type ItemJson = Record<string, unknown> & { id?: string; type?: string; options?: string[]; distractor_rationale?: string[]; correct_index?: number };
+type CourseJson = { metadata: { total_items: number; inventory: { terms: string[] } }; sections: { items: ItemJson[] }[] };
+
+function mutated(name: string, mutate: (course: CourseJson) => void): string {
   const course = JSON.parse(fs.readFileSync(CLEAN, 'utf8'));
   mutate(course);
   const file = path.join(tmpDir, `${name}.study.json`);
@@ -81,8 +85,7 @@ describe('audit-course.mjs — a good course passes', () => {
 describe('audit-course.mjs — real defects are caught', () => {
   it('catches a fabricated excerpt', () => {
     const file = mutated('fabricated', (c) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c as any).sections[0].items[0].source_excerpt =
+      c.sections[0].items[0].source_excerpt =
         'Osmosis is driven by a sodium-potassium pump consuming four ATP per cycle.';
     });
     const r = audit(file, SOURCE);
@@ -92,19 +95,18 @@ describe('audit-course.mjs — real defects are caught', () => {
   });
 
   it('accepts a five-option question, which the prompt allows, and still catches three', () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const mcqOf = (c: any) => c.sections.flatMap((s: any) => s.items).find((i: any) => i.type === 'mcq');
+    const mcqOf = (c: CourseJson) => c.sections.flatMap((s) => s.items).find((i) => i.type === 'mcq')!;
     const five = mutated('five', (c) => {
       const m = mcqOf(c);
-      m.options = [...m.options, 'None of the other options'];
-      m.distractor_rationale = [...m.distractor_rationale, 'One listed option is fully right.'];
+      m.options = [...m.options!, 'None of the other options'];
+      m.distractor_rationale = [...m.distractor_rationale!, 'One listed option is fully right.'];
     });
     expect(audit(five, SOURCE).out).toMatch(/✓ every MCQ has 4 or 5 options/);
     const three = mutated('three', (c) => {
       const m = mcqOf(c);
-      m.options = m.options.slice(0, 3);
-      m.distractor_rationale = m.distractor_rationale.slice(0, 3);
-      m.correct_index = Math.min(m.correct_index, 2);
+      m.options = m.options!.slice(0, 3);
+      m.distractor_rationale = m.distractor_rationale!.slice(0, 3);
+      m.correct_index = Math.min(m.correct_index!, 2);
     });
     const r = audit(three, SOURCE);
     expect(r.out).toMatch(/✗ every MCQ has 4 or 5 options/);
@@ -113,8 +115,7 @@ describe('audit-course.mjs — real defects are caught', () => {
 
   it('catches a duplicated item id', () => {
     const file = mutated('dupid', (c) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c as any).sections[0].items[1].id = 'd1';
+      c.sections[0].items[1].id = 'd1';
     });
     const r = audit(file, SOURCE);
     expect(r.out).toMatch(/repeated: d1/);
@@ -123,8 +124,7 @@ describe('audit-course.mjs — real defects are caught', () => {
 
   it('catches a misaligned distractor_rationale', () => {
     const file = mutated('rationale', (c) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c as any).sections[0].items[3].distractor_rationale = ['', 'only one'];
+      c.sections[0].items[3].distractor_rationale = ['', 'only one'];
     });
     const r = audit(file, SOURCE);
     expect(r.out).toMatch(/distractor_rationale is index-aligned/);
@@ -133,8 +133,7 @@ describe('audit-course.mjs — real defects are caught', () => {
 
   it('catches an inflated total_items', () => {
     const file = mutated('total', (c) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c as any).metadata.total_items = 999;
+      c.metadata.total_items = 999;
     });
     const r = audit(file, SOURCE);
     expect(r.out).toMatch(/metadata\.total_items \(999\)/);
@@ -143,8 +142,7 @@ describe('audit-course.mjs — real defects are caught', () => {
 
   it('catches a term the course declared but never defined', () => {
     const file = mutated('inventory', (c) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c as any).metadata.inventory.terms.push('facilitated diffusion');
+      c.metadata.inventory.terms.push('facilitated diffusion');
     });
     const r = audit(file, SOURCE);
     expect(r.out).toMatch(/uncovered: facilitated diffusion/);
@@ -153,8 +151,7 @@ describe('audit-course.mjs — real defects are caught', () => {
 
   it('catches an SVG carrying script', () => {
     const file = mutated('svg', (c) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c as any).sections[0].items.push({
+      c.sections[0].items.push({
         id: 'g1',
         type: 'graphic',
         title: 'Bad',
@@ -172,8 +169,7 @@ describe('audit-course.mjs — real defects are caught', () => {
 describe('audit-course.mjs — the false positives it used to produce', () => {
   it('does not mistake stroke-width for a fixed canvas size', () => {
     const file = mutated('strokewidth', (c) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c as any).sections[0].items.push({
+      c.sections[0].items.push({
         id: 'g_ok',
         type: 'graphic',
         title: 'Fine',
@@ -189,8 +185,7 @@ describe('audit-course.mjs — the false positives it used to produce', () => {
 
   it('still flags a genuinely fixed-size SVG', () => {
     const file = mutated('fixedsize', (c) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c as any).sections[0].items.push({
+      c.sections[0].items.push({
         id: 'g_fixed',
         type: 'graphic',
         title: 'Fixed',

@@ -36,9 +36,11 @@ export function Setup({
   const placeOf = (q: TestQuestion) => (byLecture ? q.courseId : q.sectionId);
   const places = useMemo(() => {
     const seen = new Map<string, string>();
-    for (const q of all) if (!seen.has(placeOf(q))) seen.set(placeOf(q), byLecture ? q.lecture : q.section);
+    for (const q of all) {
+      const at = byLecture ? q.courseId : q.sectionId;
+      if (!seen.has(at)) seen.set(at, byLecture ? q.lecture : q.section);
+    }
     return [...seen];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [all, byLecture]);
   const [off, setOff] = useState<string[]>([]);
   const pool = all.filter((q) => kinds.includes(kindOfQuestion(q)) && !off.includes(placeOf(q)));

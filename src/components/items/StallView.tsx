@@ -49,8 +49,7 @@ export function StallView({ diagram, title, link: linkId, onDone }: { diagram: F
 
   useEffect(() => {
     if (done && link) onDone?.(picked === link.from);
-    // Marked once, when the run has reached the block.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Marked once, when the run has reached the block.
   }, [done]);
 
   if (!link) return null;

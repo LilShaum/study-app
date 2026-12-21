@@ -98,8 +98,7 @@ export function PushView({
   useEffect(() => {
     if (!asking || !done) return;
     onDone?.(ask.every(right));
-    // Marked once, when the change has finished spreading.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Marked once, when the change has finished spreading.
   }, [done]);
 
   const start = (from: string, dir: Sign) => {

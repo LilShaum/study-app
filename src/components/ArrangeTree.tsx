@@ -18,7 +18,7 @@
  * under a finger, and the motion is transforms. Rows slide apart as the
  * dragged one passes, the way cards slide on a table.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Course } from '@/schema/course';
 import type { Group } from '@/lib/library/arrange';
 import { placeLecture, setClassOrder } from '@/lib/library/arrange';
@@ -107,7 +107,7 @@ export function ArrangeTree({
   open?: ReadonlySet<string>;
   onToggle?: (code: string) => void;
 }) {
-  const rows = rowsOf(groups, headings, open);
+  const rows = useMemo(() => rowsOf(groups, headings, open), [groups, headings, open]);
   const listRef = useRef<HTMLUListElement>(null);
   const [drag, setDragState] = useState<Drag | null>(null);
   const dragRef = useRef<Drag | null>(null);
@@ -152,9 +152,7 @@ export function ArrangeTree({
       }
       setDrag({ ...d, dy, to });
     },
-    // rows is rebuilt each render from groups; track reads the latest through the closure below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [headings, groups, open],
+    [rows, headings],
   );
 
   const drop = useCallback(() => {
@@ -197,8 +195,7 @@ export function ArrangeTree({
       codes.splice(d.to, 0, moved);
       setClassOrder(codes);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, headings, open]);
+  }, [rows, groups, headings]);
 
   /** Starts dragging row `index`, with the press at clientY over it (or jumped under it). */
   const begin = (index: number, clientY: number, origin: EventTarget, pointerId: number | null, jump = false) => {
@@ -229,16 +226,17 @@ export function ArrangeTree({
     if (!pickUp || picked.current) return;
     picked.current = true;
     const index = rows.findIndex((r) => r.key === pickUp.key);
-    // It measures the rows just laid out, so it runs after layout, once.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- It measures the rows just laid out, so it runs after layout, once.
     if (index >= 0) begin(index, pickUp.held.clientY, pickUp.held.origin, pickUp.held.pointerId, true);
     onPicked?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per hold handed over (pickUp); begin, rows and onPicked are read as they stand then
   }, [pickUp]);
 
   // Near the top or foot of the screen the page scrolls along with the drag.
+  // Restarted when a drag starts or ends, not on every move of it.
+  const dragging = drag !== null;
   useEffect(() => {
-    if (!drag) return;
+    if (!dragging) return;
     let frame = 0;
     const step = () => {
       const y = lastY.current;
@@ -252,7 +250,7 @@ export function ArrangeTree({
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [drag !== null, track]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dragging, track]);
 
   /** Where a row sits while others are dragged past it. */
   const offset = (i: number): number => {

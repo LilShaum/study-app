@@ -21,6 +21,8 @@ npm run sim        # the study simulator against sim/baseline.json
 node scripts/app-check.mjs --course <file>   # the real-app check
 node scripts/audit-course.mjs <file>         # the course-file check
 node scripts/freshness.mjs   # how current each living doc is
+node scripts/pr-rules.mjs    # the owner's rules for a change, as CI runs them
+node scripts/ui-dashes.mjs --check   # habit em dashes in student copy
 node scripts/gate-history.mjs --pr <n>   # what a change undoes, and why it was there
 ```
 

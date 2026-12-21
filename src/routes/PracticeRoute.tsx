@@ -191,13 +191,16 @@ function PracticePage() {
     }
   }, [scope, kinds, which, order, soon, where, study]);
 
-  const choice: PracticeChoice = {
-    kinds,
-    // The quiz draws on every card in scope, in its own order.
-    ...(adaptive ? { which: ALL_WHICH, order: 'mixed' as const } : { which, order }),
-    ...(where ? { where } : {}),
-    ...(study ? { study } : {}),
-  };
+  const choice: PracticeChoice = useMemo(
+    () => ({
+      kinds,
+      // The quiz draws on every card in scope, in its own order.
+      ...(adaptive ? { which: ALL_WHICH, order: 'mixed' as const } : { which, order }),
+      ...(where ? { where } : {}),
+      ...(study ? { study } : {}),
+    }),
+    [kinds, which, order, where, study, adaptive],
+  );
 
   // Per lecture: the sitting as chosen, and the same with each row's own
   // choice opened up, so every tick can say how many cards it holds.
@@ -222,9 +225,7 @@ function PracticePage() {
       for (const i of anyWhere) bySection.set(i._sectionId, (bySection.get(i._sectionId) ?? 0) + 1);
       return { lid, n: chosen.length, byKind, byWhich, bySection };
     });
-    // The choice's parts are what it depends on; `choice` itself is new each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lectures, byCourse, now, kinds, which, where, study, adaptive]);
+  }, [lectures, byCourse, now, choice]);
 
   const test = useMemo(() => {
     const scopes = lectures.map(([courseId, c]) => ({ courseId, course: c, covers: 'all' as const }));

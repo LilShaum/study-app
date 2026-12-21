@@ -14,7 +14,9 @@ part 3, the last word before the merge.
   ambiguous ask. One line each, with the reason, at the bottom of the PR
   description under "Decisions I made on my own", and the same list at
   the bottom of the reply to the owner (CLAUDE.md, "The end of every
-  reply"). None is a valid answer only when it is true.
+  reply"). None is a valid answer only when it is true. CI fails a PR
+  without the list (`scripts/pr-rules.mjs`, which also holds the What's
+  new, prompt changelog and living-document rules below).
 - **Proof, not claims.** What was run (build, lint, tests, `app-check` on
   a real lecture at phone size in light and dark), what it found and what
   was done about each finding, and what was not checked.

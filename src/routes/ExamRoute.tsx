@@ -51,8 +51,7 @@ export function ExamRoute() {
             (id) => studiedToday(id, now),
           )
         : [],
-    // `total` is read through plannedMinutes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `total` is read through plannedMinutes.
     [ids, courses, progress, now, total, logs],
   );
 

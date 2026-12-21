@@ -250,8 +250,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   const adaptivePool = useSessionStore((s) => s.adaptivePool);
   const cover = useMemo(
     () => (mode === 'adaptive' ? adaptiveCoverage() : null),
-    // Recomputed after every answer (and Not sure, and a card set aside).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Recomputed after every answer (and Not sure, and a card set aside).
     [sessionResults, sessionUnsure, adaptivePool, mode],
   );
   // Subscribed, so the step line's switch follows the section's choice.

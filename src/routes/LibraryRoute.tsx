@@ -101,8 +101,7 @@ export function LibraryRoute() {
       new Map(
         todayAcrossCourses(Object.fromEntries(ids.map((id) => [id, courses[id]])), allProgress, now, (id) => plannedMinutes(id, now), pace, (id) => studiedToday(id, now)).map((t) => [t.id, t.review]),
       ),
-    // `total` is read through plannedMinutes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `total` is read through plannedMinutes.
     [ids, courses, allProgress, now, total, pace],
   );
   const suggestions = useMemo(
@@ -128,8 +127,7 @@ export function LibraryRoute() {
   const [creating, setCreating] = useState(false);
   useEffect(() => {
     if (params.get('new') !== '1') return;
-    // The library may already be under the first run, so the param is read as it arrives.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- The library may already be under the first run, so the param is read as it arrives.
     setCreating(true);
     const rest = new URLSearchParams(params);
     rest.delete('new');

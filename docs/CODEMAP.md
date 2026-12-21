@@ -397,6 +397,7 @@ Command-line tools: screenshots, icons, course audit, this map.
 - `gate-history.mjs`: What a change undoes, and why it was there (docs/REVIEW.md, part 3, check d).
 - `make-icons-set.mjs`: Draws the icon set and writes src/components/iconPaths.ts.
 - `make-icons.mjs`: Draws the app icon and writes public/icons/* and the header mark's path data (src/lib/tree/sprigMark.ts).
+- `pr-rules.mjs`: The owner's rules for a pull request that kept being broken, as a check that fails instead of a sentence that is skipped.
 - `preview.mjs`: Builds a preview of the current branch that the owner can try on their own phone before anything is merged, as a private claude.ai artifact.
 - `screenshots.mjs`: Screenshots every route, in the states a real person meets.
 - `ui-dashes.mjs`: Lists em dashes in text a student sees: string literals and JSX text under src/, not comments.

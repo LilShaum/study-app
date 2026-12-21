@@ -4,8 +4,38 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
+/**
+ * A lint skip must say why (`// eslint-disable-next-line rule -- reason`).
+ * A bare skip hides a real fault as easily as a false alarm, and the next
+ * session cannot tell which it was, so it keeps the skip and copies it
+ * (2026-12-21: rules that kept being broken became checks, after Lauren
+ * Tan's "All Code Is Slop": change the tooling, not the instructions).
+ */
+const local = {
+  rules: {
+    'disable-needs-reason': {
+      meta: { type: 'suggestion', messages: { bare: 'Say why this lint rule is skipped: add " -- <reason>" to the comment.' } },
+      create(context) {
+        return {
+          Program() {
+            for (const c of context.sourceCode.getAllComments()) {
+              const text = c.value.trim();
+              if (!/^eslint-disable(-next-line|-line)?\b/.test(text)) continue;
+              const reason = text.split(/\s--\s/)[1];
+              if (!reason || reason.trim().length < 8) context.report({ loc: c.loc, messageId: 'bare' });
+            }
+          },
+        };
+      },
+    },
+  },
+};
+
 export default tseslint.config(
   { ignores: ['dist', 'dev-dist', 'node_modules', 'coverage'] },
+
+  // A skip that no longer skips anything is an error, so the list only shrinks.
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
 
   // Application + test sources.
   {
@@ -18,9 +48,12 @@ export default tseslint.config(
     plugins: {
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
+      local,
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+
+      'local/disable-needs-reason': 'error',
 
       // Fast Refresh only works when a module exports components and nothing
       // else. Constant exports (TYPE_LABELS, MODES, …) are fine and common
