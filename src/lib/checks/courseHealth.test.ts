@@ -139,6 +139,17 @@ describe('analyseCourseHealth — structural problems', () => {
     expect(find(analyseCourseHealth(course([picture, mcq('q1', 'A?')])), 'figure-unasked')).toBeUndefined();
   });
 
+  it('counts a question from the same slide for a figure left on its slide, never for one the app draws', () => {
+    const chain = { kind: 'flow', parts: ['Root', 'Stem', 'Leaf', 'Bud'].map((label) => ({ id: label.toLowerCase(), label })), links: [{ from: 'root', to: 'stem' }, { from: 'stem', to: 'leaf' }, { from: 'leaf', to: 'bud' }] };
+    const pointer = { id: 'g1', type: 'graphic', title: 'Made-up kiln', purpose: 'know', where: 'the kiln', source_page: 'Part 1, slide 6' } as unknown as StudyItem;
+    const flagged = (g: StudyItem, page?: string) => !!find(analyseCourseHealth(course([g, mcq('q1', 'A?', { source_page: page })])), 'figure-unasked');
+    expect(flagged(pointer, 'Part 1, slides 5–6')).toBe(false);
+    expect(flagged(pointer, 'Part 2, slide 6')).toBe(true);
+    expect(flagged(pointer, 'Part 1, slide 7')).toBe(true);
+    expect(flagged(pointer)).toBe(true);
+    expect(flagged({ ...pointer, diagram: chain } as unknown as StudyItem, 'Part 1, slide 6')).toBe(true);
+  });
+
   it('reports a clean course as clean', () => {
     const h = analyseCourseHealth(course([mcq('q1', 'A?'), mcq('q2', 'B?')]));
     expect(h.findings).toHaveLength(0);

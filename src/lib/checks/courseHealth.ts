@@ -15,7 +15,7 @@ import { answerPoints, isListOfNames } from '../grading/answerPoints';
 import { givesAway, restatesDefinition, sameFact, sameName, type Asked } from './contentChecks';
 import { acceptedForms, normalise } from '../grading/typedAnswer';
 import { sectionDensity } from './sectionDensity';
-import { sourceCoverage } from './sourceCoverage';
+import { placesIn, sourceCoverage } from './sourceCoverage';
 import { kindsOf } from '../prompts/makeKinds';
 import { answerReached } from '../grading/problemAnswer';
 import { multiKey, multiReasons } from '../grading/multiKey';
@@ -433,9 +433,19 @@ export function analyseCourseHealth(course: Course): CourseHealth {
   // none by design, so it needs questions written with `on_figure`. A
   // pathway with seven steps and none was found on a phone check
   // (2026-12-11): the student met it only as a picture.
+  //
+  // A figure left on its slide has nothing to set above a question
+  // (lib/figures/questions, withItsFigure), so a question from the same slide
+  // counts for it. Without that, 21 of the 23 such figures reported in five
+  // new lectures were asked about already, and Add questions was offered for
+  // nothing (2026-12-21).
+  const askedSlides = new Set(
+    items.filter((i) => !i.set_aside && (i.type === 'mcq' || i.type === 'multi' || i.type === 'flashcard' || i.type === 'problem')).flatMap((i) => placesIn(i.source_page).map((p) => `${p.key}#${p.n}`)),
+  );
+  const askedFromSlide = (g: Extract<StudyItem, { type: 'graphic' }>) => !normalizeDiagram(g.diagram) && placesIn(g.source_page).some((p) => askedSlides.has(`${p.key}#${p.n}`));
   const onFigure = new Set(items.flatMap((i) => ('on_figure' in i && typeof i.on_figure === 'string' ? [i.on_figure] : [])));
   const unasked = questions
-    ? items.filter((i): i is Extract<StudyItem, { type: 'graphic' }> => i.type === 'graphic' && i.purpose === 'know' && !i.set_aside && !onFigure.has(i.id) && figureQuestions(i).length === 0)
+    ? items.filter((i): i is Extract<StudyItem, { type: 'graphic' }> => i.type === 'graphic' && i.purpose === 'know' && !i.set_aside && !onFigure.has(i.id) && figureQuestions(i).length === 0 && !askedFromSlide(i))
     : [];
   if (unasked.length) {
     findings.push({
