@@ -291,7 +291,7 @@ function PartButton({ part, state, still, onTap }: { part: DiagramPart; state: P
     // A label on a plate: the words, ruled once underneath, as a herbarium
     // sheet names its parts (the owner's pick, 2026-11-29; outlined boxes
     // read as a stock flowchart).
-    'min-w-0 max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug hyphens-auto ' +
+    'min-w-0 max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug ' +
     'transition-[color,border-color,opacity,box-shadow] duration-150 motion-reduce:transition-none ' +
     // Still, nothing can be tapped, so nothing is blue.
     (still && state === 'rest' ? 'border-border-strong text-text' : PART_CLASS[state]);
@@ -391,7 +391,10 @@ export function Measured({
     }
     const over: number[] = [];
     el.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
-      if (row.scrollWidth > row.clientWidth + 1) over.push(Number(row.dataset.row));
+      // A name is squeezed before its row spills over, so each name is asked too:
+      // "Chymotrypsinogen" ran into the name beside it in a row that just fitted (2026-12-21).
+      const squeezed = [...row.querySelectorAll<HTMLElement>('[data-part]')].some((n) => n.scrollWidth > n.clientWidth + 1);
+      if (squeezed || row.scrollWidth > row.clientWidth + 1) over.push(Number(row.dataset.row));
     });
     // Next frame, so a row set smaller is measured again once it has redrawn.
     if (over.length) {
@@ -571,7 +574,7 @@ export function Measured({
                 'flex flex-nowrap items-center justify-center ' +
                 (sided ? 'gap-x-8' : tight[r] ? 'gap-x-1.5' : 'gap-x-3') +
                 (tight[r] ? ' [&_[data-part]]:text-xs' : '') +
-                (tight[r] === 2 ? ' [&_[data-part]]:[overflow-wrap:anywhere]' : '')
+                (tight[r] === 2 ? ' [&_[data-part]]:hyphens-auto [&_[data-part]]:[overflow-wrap:anywhere]' : '')
               }
             >
               {row.map((id) =>
