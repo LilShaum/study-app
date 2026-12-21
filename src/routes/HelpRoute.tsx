@@ -125,6 +125,13 @@ const SECTIONS: HelpSection[] = [
             New lecture.
           </li>
           <li>Check the preview, then add the lecture.</li>
+          <li>
+            If it was made with diagrams, the sheet stays open for its key figures: copy a second prompt
+            into the same chat, which still has your slides, and upload what it makes. It draws the few
+            figures the lecture rests on so they move (what travels where, a loop, a pathway), redrawing
+            any it already has in place. The lecture is saved already, so <strong>Study now</strong> skips
+            this; <strong>Draw the key ones so they move</strong>, under Diagrams, offers it later.
+          </li>
         </ol>
         <p className="mt-2">
           If someone gives you a <span className="font-mono">.study.json</span> file, use{' '}
@@ -311,13 +318,12 @@ const SECTIONS: HelpSection[] = [
             wrote the lecture, so it writes from your notes.
           </li>
           <li>
-            <strong>Figures</strong> draws the three to six figures a lecture builds on most, so you can
-            step through them and be asked on them; a figure the lecture already has is redrawn in
-            place. Paste it into the chat that wrote the lecture: a figure is drawn from its slide.
-          </li>
-          <li>
-            <strong>Send these to your AI to fix</strong>, in the lecture check, asks the AI to fix
-            what the check found.
+            <strong>Finish this lecture</strong>, in the lecture check, asks the AI to fix what the
+            check found. While a lecture&rsquo;s key figures were never drawn, it offers them too (first
+            if you skipped them when making it): the few figures the lecture rests on, drawn so you can
+            step through them and be asked on them. Paste it into the chat that wrote the lecture: a
+            figure is drawn from its slide. Diagrams offers the same, as <strong>Draw the key ones so
+            they move</strong>.
           </li>
           <li>
             <strong>Even out the answers</strong>, in the lecture check when the right answer is
@@ -411,7 +417,7 @@ const SECTIONS: HelpSection[] = [
         </p>
         <p className="mt-2">
           A red cross means something is broken, such as a question that cannot be marked. Tap the
-          line for details. <strong>Send these to your AI to fix</strong> gives you a prompt for the
+          line for details. <strong>Finish this lecture</strong> gives you a prompt for the
           chat that made the lecture. What comes back fixes those items without replacing your
           lecture or your scores.
         </p>

@@ -8,6 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import type { Course } from '@/schema/course';
 import { parseCourse } from '@/schema/parseCourse';
 import { buildNewCoursePrompt } from '@/lib/prompts/buildNewCoursePrompt';
+import { buildFiguresPrompt } from '@/lib/prompts/buildFiguresPrompt';
+import { figuresAddedSay, markFiguresDrawn, readFiguresReply } from '@/lib/prompts/figuresReply';
 import { useCoursesStore } from '@/store/courses';
 import { persisted } from '@/lib/data/safeStorage';
 import { toast } from '@/store/toast';
@@ -19,7 +21,8 @@ import { PromptBody, PromptStep, Row, Rows } from './PromptStep';
 import { Sheet } from './Sheet';
 import { ALL_KINDS, storedKinds, type MakeKind } from '@/lib/prompts/makeKinds';
 import { cutMessage, readReply } from '@/lib/prompts/readReply';
-import { toastNotesFromAI } from '@/lib/lecture/notesFromAI';
+import { notesFromAI, toastNotesFromAI } from '@/lib/lecture/notesFromAI';
+import { KeyFiguresPreview } from './KeyFiguresPreview';
 import { plural } from '@/lib/ui/plural';
 
 const STORAGE_FULL =
@@ -62,6 +65,12 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
   const [ticked, setKinds] = useState<MakeKind[]>(ALL_KINDS);
   const kinds = aiChooses ? ALL_KINDS : ticked;
   const [copied, setCopied] = useState(false);
+  // The second reply (docs/proposals/figure-system.md): once the lecture is
+  // in, the same chat, which still has the slides, draws its key figures.
+  const [made, setMade] = useState<{ id: string; title: string; course: Course } | null>(null);
+  const [reply, setReply] = useState('');
+  const mergeIntoCourse = useCoursesStore((s) => s.mergeIntoCourse);
+  const updateCourse = useCoursesStore((s) => s.updateCourse);
   const lectures = useCoursesStore((s) => s.courses);
   // In a class, the lecture added last is the likeliest one this deck follows.
   const [after, setAfter] = useState(() => {
@@ -107,8 +116,7 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
 
   const course = result && 'course' in result ? result.course : null;
 
-  const copyPrompt = async () => {
-    const prompt = buildNewCoursePrompt(notes, after ? lectures[after] : undefined, studies, kinds, moreContext);
+  const copyText = async (prompt: string) => {
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied(true);
@@ -129,6 +137,7 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
       }
     }
   };
+  const copyPrompt = () => copyText(buildNewCoursePrompt(notes, after ? lectures[after] : undefined, studies, kinds, moreContext));
 
   const openCourse = (id: string, title: string, saved: boolean, notesCourse?: Course) => {
     // Never announce a save that didn't happen — see safeStorage.persisted.
@@ -153,10 +162,42 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
         ...(notes.trim() ? { student_notes: notes.trim() } : {}),
         // What it was made with, so Add material, More practice and Fix keep to it.
         ...(storedKinds(kinds) ? { make: storedKinds(kinds) } : {}),
+        // Waits for its key figures (the second reply) until they come back.
+        // Only lectures made here wait: an older lecture is never told it lacks them.
+        ...(kinds.includes('graphic') ? { figures_waiting: true } : {}),
       },
     };
     const { result: id, ok } = persisted(() => addCourse(placed));
+    // Made with figures: the dialog stays for the second reply. "Study now" leaves it.
+    // Its success is said in the sheet, not a toast over the next step; the AI's notes wait until it closes.
+    if (ok && kinds.includes('graphic')) {
+      setCopied(false);
+      setMade({ id, title: course.metadata.title || 'Lecture', course });
+      return;
+    }
     openCourse(id, course.metadata.title, ok, course);
+  };
+
+  const stored = made ? lectures[made.id] : undefined;
+  const figures = useMemo(() => (stored && reply.trim() ? readFiguresReply(stored, reply) : null), [stored, reply]);
+  // The AI's notes are a line in the sheet, not a toast over the next screen
+  // (the fresh-eyes test, 2026-12-21: it covered the buttons it rose over).
+  const studyNow = (about = false) => {
+    if (!made) return;
+    onClose();
+    navigate(`/study/${made.id}${about ? '?about=1' : ''}`);
+  };
+  const aiNotes = made ? notesFromAI(made.course).length : 0;
+  const addFigures = () => {
+    if (!made || !figures || 'error' in figures) return;
+    const { ok } = persisted(() => {
+      mergeIntoCourse(made.id, figures.plan);
+      const latest = useCoursesStore.getState().courses[made.id];
+      if (latest) updateCourse(made.id, markFiguresDrawn(latest));
+    });
+    studyNow();
+    if (ok) toast(figuresAddedSay(figures.redrawn + figures.added, made.title), { type: 'success' });
+    else toast(STORAGE_FULL, { type: 'error', duration: 12000 });
   };
 
   // The file's text goes through the same reader as a copied reply did
@@ -185,6 +226,78 @@ export function NewCourseDialog({ onClose, classCode }: NewCourseDialogProps) {
       {copied ? 'Prompt copied' : 'Copy the prompt'}
     </button>
   );
+
+  if (made && stored) {
+    return (
+      <Sheet label={`The key figures of ${made.title}`} title="Its key figures" onClose={() => studyNow()} width="2xl">
+        <p role="status" className="flex items-baseline gap-2 px-5 pt-4 text-sm text-text-2">
+          <span className="self-center text-success">
+            <Icon name="check-circle" size={15} />
+          </span>
+          <span>
+            <span className="text-text">{made.title}</span> is in your library, ready to study now.
+            {aiNotes > 0 && (
+              <>
+                {' '}
+                The AI left {aiNotes === 1 ? 'a note' : `${aiNotes} notes`} on what it left out and what to check:{' '}
+                <button type="button" onClick={() => studyNow(true)} className="press">
+                  read {aiNotes === 1 ? 'it' : 'them'}
+                </button>
+                .
+              </>
+            )}
+          </span>
+        </p>
+        <PromptBody
+          left={
+            <PromptStep n={4} title="For its key figures, give the same chat this second prompt">
+              <button type="button" onClick={() => void copyText(buildFiguresPrompt(stored))} className="press">
+                <Icon name={copied ? 'check-circle' : 'clipboard'} size={14} />
+                {copied ? 'Prompt copied' : 'Copy the prompt'}
+              </button>
+              <p className="mt-2 text-sm text-text-2">
+                It draws the figures the lecture rests on so they move: what travels where, a loop, a pathway. That chat still has your slides.
+              </p>
+            </PromptStep>
+          }
+          right={
+            <>
+              <PromptStep n={5} title="Bring back the file it makes">
+                <label className="press tap-safe inline-flex cursor-pointer">
+                  <Icon name="upload" size={13} />
+                  Upload the file
+                  <input
+                    type="file"
+                    accept=".json,.study.json"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (file) setReply(await file.text());
+                    }}
+                  />
+                </label>
+              </PromptStep>
+              {figures && 'error' in figures && (
+                <div role="alert" className="whitespace-pre-wrap border-l-2 border-error py-2 pl-3 text-sm text-error">
+                  {figures.error}
+                </div>
+              )}
+              {figures && 'plan' in figures && <KeyFiguresPreview redrawn={figures.redrawn} added={figures.added} cut={figures.cut} note={figures.note} />}
+            </>
+          }
+        />
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
+          <button type="button" onClick={() => studyNow()} className="press">
+            Study now
+          </button>
+          <button type="button" onClick={addFigures} disabled={!figures || 'error' in figures} className="press press-ink">
+            Add the figures
+          </button>
+        </div>
+      </Sheet>
+    );
+  }
 
   return (
     <Sheet

@@ -46,6 +46,19 @@ afterEach(() => {
 });
 
 describe('DiagramsRoute', () => {
+  it('offers to draw the key figures so they move, where a student looks for figures, until they are in', () => {
+    useCoursesStore.setState({ courses: { cell_biology: course } });
+    renderDiagrams();
+    fireEvent.click(screen.getByRole('button', { name: 'Draw the key ones so they move' }));
+    // Finish this lecture, open on the key figures.
+    expect(screen.getByRole('radio', { name: 'The key figures' }).getAttribute('aria-checked')).toBe('true');
+    cleanup();
+    const drawn = { ...course, metadata: { ...course.metadata, figures_drawn: '2026-12-21' } } as Course;
+    useCoursesStore.setState({ courses: { cell_biology: drawn } });
+    renderDiagrams();
+    expect(screen.queryByRole('button', { name: 'Draw the key ones so they move' })).toBeNull();
+  });
+
   it('collects every diagram in the course, in section order', () => {
     useCoursesStore.setState({ courses: { cell_biology: course } });
     renderDiagrams();
