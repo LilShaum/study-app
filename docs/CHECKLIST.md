@@ -48,8 +48,9 @@ Each line is the owner's rule, with where it came from.
 6. If the ask could mean two things, ask one short question first.
 7. The owner's examples paint the picture; they are almost never the spec.
    Build for the goal behind them and go beyond, never exactly the example.
-   (2026-12-11: "my examples are not instructions on what to do";
-   FEEDBACK, 2026-11-29: diagrams made "specifically for stats")
+   The fix, the check and the count cover every case the reason behind the
+   example covers. (2026-12-11: "my examples are not instructions on what to
+   do"; WORKFLOW, "His feedback becomes a general rule", 2026-12-21)
 8. A big ask gets a change a returning student notices at a glance. An ask
    made before gets a new approach. (FEEDBACK, 2026-11-27; `scope-check`)
 9. A correction never becomes a blanket rule; weigh each case.
@@ -66,7 +67,7 @@ Each line is the owner's rule, with where it came from.
 13. Phone first: 390 px wide, light and dark, zoomed, scrolled to the
    bottom, several taps in a row. (FEEDBACK, 2026-11-25)
 14. Judged by a fresh reviewer who saw only the screenshots, as a student
-    with ADHD and 15 minutes. (FEEDBACK, 2026-11-27; `taste-review`)
+    with a real limit: short on time, tired, or easily distracted. (FEEDBACK, 2026-11-27; `taste-review`)
 15. One look across the app: no screen reads as a different app.
     (FEEDBACK, 2026-12-06: round answers "look out of place")
 16. Elegant, not bolted on: how a thing works should be clear from how it
@@ -82,8 +83,8 @@ Each line is the owner's rule, with where it came from.
     useful even to a student who missed the lecture. (CLAUDE.md, 2026-10-26)
 18. An interactive diagram illustrates a concept that is hard the first
     time, then tests it. Playing with it changes what the student
-    understands (damage it, watch it fail). Not "move dots to match the
-    bar". (2026-12-11; FEEDBACK, 2026-11-29)
+    understands: they change something and see what follows from it. A task
+    that only copies a value or a position teaches nothing. (2026-12-11; FEEDBACK, 2026-11-29)
 19. Diagrams work in any course: tried on at least three subjects, one with
     no maths. (FEEDBACK, 2026-11-29)
 20. For lectures, work out why each slide is there. Never skip a slide
@@ -102,8 +103,9 @@ Each line is the owner's rule, with where it came from.
     and look at every screenshot before sending. (FEEDBACK, 2026-12-06)
 25. A change is not done until what relates to it changes too: the prompt,
     Help, EXPECTATIONS, tests (`docs/RIPPLES.md`). (CLAUDE.md, 2026-11-22)
-26. The main session builds anything a student sees; helper agents only do
-    scripts, data and tests. (FEEDBACK, 2026-11-25)
+26. The main session builds anything a student sees in the app; helper agents
+    only do scripts, data and tests. (FEEDBACK, 2026-11-25) They may also
+    write course files, checked afterwards. (WORKFLOW, 2026-12-21)
 
 ### Recording what the owner asks
 
@@ -116,7 +118,8 @@ Each line is the owner's rule, with where it came from.
 Run it before saying anything is done.
 
 1. Reread the owner's words for the ask and list each expectation.
-2. Run the checks: `npm run build`, `npx eslint src`, `npx vitest run`.
+2. Run the checks: `npm run build`, `npm run lint`, `npm test` (CI also runs
+   `npm run knip` and checks `npm run codemap` is current).
 3. In the app: `node scripts/app-check.mjs` (the `app-check` skill: every
    way to study on a phone, light and dark, every figure), and
    `node scripts/compare-shots.mjs <before> <after>` for before and after.
