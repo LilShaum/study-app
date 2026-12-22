@@ -78,7 +78,8 @@ the figures.
    with the slides open. Write every 0 down with its item id and what the
    slide says.
 4. Read what no script catches: a stem a student cannot answer cold, a
-   wrong option nobody who studied would pick, a key idea missing. The
+   wrong option nobody who studied would pick, a key idea missing, any of
+   the course's terms reworded (`course-file-check` step 4). The
    lecture check cannot read meaning; you can.
 
 ## 4. Fix it the way a student would
@@ -118,8 +119,10 @@ If the raw file had faults, say what Fix changed.
 - A fault that survived Fix becomes a prompt change only by
   `docs/rubric.md` §4 (general, smallest, where the rule already lives), and
   a rule that did not hold in the prompt gets a check in
-  `src/lib/checks/` that Fix acts on ("one way" for "unidirectional" held
-  through three runs of wording and went only with a check, 2026-12-20).
+  `src/lib/checks/` that Fix acts on (2026-12-20: a fault outlived three
+  rewordings of its prompt rule and went only with a check). The change and
+  the check are for the kind of fault, measured on every case in the file,
+  never for the one card or term where it was noticed (2026-12-21).
 - A before-and-after test reruns the same notes on both prompts (the old one
   built from main, the new from the branch), each in a fresh agent, and
   compares them with `LT=check FILES=old,new`.

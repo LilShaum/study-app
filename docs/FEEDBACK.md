@@ -11,6 +11,20 @@ The entries before 2026-11-25 (late) were written afterwards, from the
 conversation, as the first examples of the habits this file is meant to
 stop.
 
+### 2026-12-21 · An example taken for the whole problem (on a call, upset)
+**Their words:** an example only shows "what my brain is at"; rewording important terms "removes the user from making that connection of those new concepts to that term"; making it the one fix "shitified it".
+**Question or instruction:** instruction, to every session and thread.
+**What went wrong:** they named one reworded course term. The prompt rule, the file check, the count and the briefs to other AIs were all built on that term (habit: took their example for the whole of the problem).
+**Root cause, and why it matters:** nothing in how feedback is taken in asked for the cause before the fix, so the case that was easiest to act on and to count became the rule. The students' loss is every other place the same fault still happens, and an AI given one specific example copies it and misses the rule.
+**General rule:** find why it went wrong and why that matters, write the rule without the example, fix and measure every case it covers / tried on: see the PR for the runs / leaves alone: a fault with one place it can happen, which is just fixed.
+**What they are asking:** the rules, skills and prompts swept for rules that are really one of their examples, each replaced by the rule behind it with their reason kept, and the same way of working from now on.
+**Expectations, broken down:**
+- *general*: holds in a subject they never mentioned / checked by fresh sessions given feedback from other subjects and screens / not: the same rule with a second example added.
+- *root cause*: the cause and its reason come before the fix in every entry here / checked by the two new lines in the entry format / not: "Claude reworded a term".
+- *illustrations only*: an example is marked and sits under its rule / checked by reading each rule with the example taken out / not: deleting every example, which loses where a bug was seen.
+**Rules and ripples:** WORKFLOW and CLAUDE.md "His feedback becomes a general rule, from its root cause"; `owner-feedback` steps 3 and 6; REVIEW.md; CHECKLIST 7, 14, 18; app-vision "What he has had to correct again and again"; `course-file-check`, `generate-lecture`, `app-check`; LESSONS titles. The generator prompt and the check of its output are the prompt's own PR.
+**Status:** built, waiting to merge.
+
 ### 2026-12-11 · Orgo 2 mechanisms: "needs A LOT of polishing"
 **Their words:** ochem mechanisms are a priority (Orgo 2, the MCAT) and the mechanism figures "need A LOT of polishing"; later, through the main chat: build it, starting with the app laying out the molecules so they stop looking janky, checked in pictures on real mechanism content.
 **Question or instruction:** instruction.

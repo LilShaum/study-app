@@ -146,6 +146,22 @@ when every session needs it. How the app itself should be is in
 `.claude/rules/app-vision.md`.
 
 - **Thinking out loud is feedback, never the spec** (2026-12-06: "when I brain storm with you or think things through or give you questions or issues that would arise given a certain path, its not instructions, its me giving you my feedback and concerns and for you to go back to the drawing board with them"). A scenario they walk through ("what happens on the third miss in Learn?") is a problem with that path: answer it and redesign, and never build the scenario. An example stands for the common thread behind it. When unsure which they mean, ask with a decision card before building.
+- **His feedback becomes a general rule, from its root cause** (2026-12-21,
+  upset, on a call: an example only shows "what my brain is at", rough; making
+  it the fix "shitified it"). He had named one reworded term to show that
+  important terms lose their link to the idea when they are reworded. Claude
+  wrote, fixed and counted that one term, in the prompt, in a check and in the
+  briefs, so every other term was left alone. So, for every session and every
+  thread it starts: name what went wrong and why it matters to a student;
+  write the rule so it holds without his example in it; try it on cases he
+  never named; fix and measure every case it covers. His example is never the
+  rule, the check, the list of options or the brief to another AI, because a
+  specific example confuses the AI that reads it: it copies the case and
+  misses the rule. It may stay under the general rule, marked as an
+  illustration, as may a note of where a fault was seen. This is not a
+  licence to widen a named fault into a blanket rule (CHECKLIST 9): the rule
+  reaches as far as his reason does and no further. Steps: the
+  `owner-feedback` skill.
 - **A question gets a real answer** (2026-12-13, "make this shit a permenant
   rule everywhere"): when the owner asks why, give the genuine reasoning;
   never fold, apologise and switch to the opposite because they seem to

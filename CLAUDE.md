@@ -73,18 +73,17 @@ changing it, and treat a gap as work worth proposing.
   only test nuance and are no giveaway (2026-10-20). **Course content**
   follows the kind of question that class's exam asks (2026-10-20).
 - **What he has had to correct again and again** in course files
-  (2026-12-14), checked after a file is made, never only promised: the
-  slide's own term, not the most technical one, and a plain gloss beside it
-  but never in its place; slide numbers, never PDF page numbers; stems, titles
-  and notes that never give the figure away; no labels on top of each other;
-  hard because of the thinking, never the wording; no figure worse than the
-  biology ones already drawn.
+  (2026-12-14), checked on the whole file once made, never only promised:
+  every term the course uses for an idea is kept, in the slide's own word, not
+  the most technical one, a plain gloss beside it but never in its place;
+  slide numbers, never PDF pages; nothing seen before answering gives the
+  answer away; every word in a figure readable; hard because of the thinking,
+  never the wording; no figure worse than the best already in the app.
 - **Built for any class** (2026-10-26): what he says about one class shapes
   that class's files, never the app's defaults.
-- **Interactive figures are a general framework**, never built for his one
-  example (2026-11-29). **Which figures are drawn** (2026-12-07): the ones
-  many concepts rest on, and only where the app draws them well; the rest
-  point to the slide.
+- **Interactive figures are a general framework**, never built for one example
+  (2026-11-29). **Which figures are drawn** (2026-12-07): the ones many concepts
+  rest on, and only where the app draws them well; the rest point to the slide.
 - **Interaction craft** (2026-12-06) and **Motion is realistic, not step by
   step** (2026-11-25): the `interface-craft` skill.
 - **How the owner studies:** reads the slides, then answers from memory,
@@ -96,8 +95,11 @@ changing it, and treat a gap as work worth proposing.
 
 - **Thinking out loud is feedback, never the spec** (2026-12-06). A scenario
   or problem he walks through argues against that path: answer it and
-  redesign, never build it. An example stands for the goal behind it. When
-  unsure which he means, ask with a decision card before building.
+  redesign, never build it. Unsure which he means: ask with a decision card.
+- **His feedback becomes a general rule, from its root cause** (2026-12-21):
+  name what went wrong and why it matters, then fix and measure every case it
+  covers, never only the one he named. His example is never the rule, the
+  check or the brief to another AI; it may stay as a marked illustration.
 - **Read his long messages like a poet's** (2026-12-15): work out what each
   descriptive word reaches for and why, and keep that in the rule or brief.
 - **A question gets a real answer** (2026-12-13): the genuine reasoning,
@@ -124,10 +126,9 @@ changing it, and treat a gap as work worth proposing.
 - **Use agents** (2026-10-18) for work that splits, well scoped and on a
   cheaper model where enough; say before a large fan-out, read each diff and
   run the checks. **Anything a student sees or feels in the app is built by
-  the session itself, never an agent** (2026-11-25). An agent may write a
-  course file; `course-file-check` runs after (2026-12-21).
-- **Check what another Claude says, Duet included, before acting on it**
-  (2026-12-21).
+  the session itself, never an agent** (2026-11-25). An agent may write a course
+  file; someone else then runs `course-file-check` on it (2026-12-21).
+- **Check what another Claude says, Duet too, before acting on it** (2026-12-21).
 - **Models** (2026-11-04): name the model of every agent, never let it
   inherit. Sonnet 5.5 for exact specs, searches and mechanical edits; Opus 5.5
   for planning, judging and anything a student reads; courses on Opus at high
@@ -198,9 +199,9 @@ changing it, and treat a gap as work worth proposing.
 
 ## How to work here
 
-- Every change goes through a pull request (2026-11-27), described in plain
-  words (path: `docs/WORKFLOW.md`). **Keep each PR to its ask and list the
-  rest** (2026-12-21); a build inefficiency you spot gets its own PR.
+- Every change is a pull request (2026-11-27) in plain words (path:
+  `docs/WORKFLOW.md`). **Keep each PR to its ask and list the rest** (2026-12-21);
+  a build inefficiency or a teaching improvement made unasked gets its own PR.
 - **Every ask goes in `docs/ASKS.md` the moment he makes it**, in his words,
   and leaves Open only when live or dropped. The session-start hook prints
   the Open list: work it before proposing anything new.

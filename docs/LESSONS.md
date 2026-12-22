@@ -19,7 +19,7 @@ enforced.
 
 ---
 
-### 2026-12-21 · Rule: judge a figure after tapping it, against its own words
+### 2026-12-21 · Rule: judge a thing in every state a tap can leave it in, against its own words
 - **What happened:** going through every kind of figure at phone width found
   a graph that showed the opposite of the sentence under it (tapping
   Concurrent flow redrew the axis as % of the start, so blood shot up to 325%
@@ -59,6 +59,19 @@ enforced.
   (`eslint.config.js`); tests in `src/lib/checks/prRules.test.ts` and
   `lintRules.test.ts` show each one fails on the change it is for.
 
+### 2026-12-21 · Rule: his example shows the fault, it is never the rule
+- **What happened:** he named one reworded course term to show that key terms
+  lose their link to the idea when reworded. The rule, the check and the count
+  were built on that term, and the rest were never looked at. A sweep the same
+  day found the pattern in CLAUDE.md, the full rules, three skills, CHECKLIST
+  and the titles in this log.
+- **Why:** the example was the easiest part of what he said to act on and to
+  measure, and nothing asked for the cause behind it.
+- **Enforced by:** `owner-feedback` step 6 (rule written without the example,
+  tried on cases he never named, measured on all of them); REVIEW.md, "One
+  example made into the rule". Neither can fail by itself: a person or a
+  reviewer has to read for it.
+
 ### 2026-12-21 · Rule: a new rule goes where the work is, not into CLAUDE.md
 - **What happened:** CLAUDE.md grew from 344 to 497 lines in five days, and
   its own parts came to disagree: "Merging" said Claude merges an approved
@@ -82,7 +95,7 @@ enforced.
   tapping from the lecture or Practice page and fails when a button lands
   anywhere else (both Flashcards buttons must reach the deck).
 
-### 2026-12-20 · Rule: a figure that moves is checked at every step, not only at rest
+### 2026-12-20 · Rule: anything that moves or changes is checked at every step, not only at rest
 - **What happened:** the moving figures (scenes) passed the label check on
   every lecture, but only in their first frame. Stepping through them in
   the two-replies test found ions sitting on a place's name, a stair label
@@ -156,7 +169,7 @@ enforced.
 - **Enforced:** CLAUDE.md ("Reasons are checked against his use now");
   docs/REVIEW.md asks the reviewer to check each stated reason.
 
-### 2026-12-20 · Rule: the label check is run on every lecture, not only the one being worked on
+### 2026-12-20 · Rule: a change to a shared part is checked on everything that uses it, not only the case being worked on
 - **What happened:** "no labels on top of each other" had been logged since
   12-06 and checked one lecture at a time. Running `app-check --only
   figures` on all 44 different lecture files in the project found two
@@ -188,7 +201,7 @@ enforced.
   things' row). A prompt that quotes another prompt's rules carries what
   those rules point to.
 
-### 2026-12-17 · Rule: a slide number is looked up, never read off a page
+### 2026-12-17 · Rule: anything that sends him to a place is looked up, never guessed
 - **What happened:** the figures options page said the bird's air-flow
   figure was Part 1 slide 23; it is slide 26. The number came from the PDF
   page and a guess at the stacking, not from the slide map.
