@@ -12,6 +12,8 @@ type Saved = { data: unknown; updated_at: string };
 const db: { state: Saved | null; rows: Map<string, Saved> } = { state: null, rows: new Map() };
 const calls = { downloads: 0, uploads: 0, rowsUp: [] as string[][], rowsDown: [] as string[] };
 let clock = 0;
+/** Run once, as another device's rows come down: what the student does meanwhile. */
+let meanwhile: (() => void) | null = null;
 const tick = () => new Date(Date.UTC(2026, 11, 17) + ++clock * 1000).toISOString();
 
 class Query {
@@ -58,7 +60,11 @@ class Query {
       return Promise.resolve(done({ data: out, error: null }));
     }
     const found = [...db.rows].filter(([id, r]) => this.filters.every((f) => f(id, r)));
-    if (this.cols.includes('data')) calls.rowsDown.push(...found.map(([id]) => id));
+    if (this.cols.includes('data')) {
+      calls.rowsDown.push(...found.map(([id]) => id));
+      meanwhile?.();
+      meanwhile = null;
+    }
     return Promise.resolve(done({ data: found.map(([id, r]) => ({ lecture_id: id, updated_at: r.updated_at, ...(this.cols.includes('data') ? { data: r.data } : {}) })), error: null }));
   }
 }
@@ -128,6 +134,21 @@ describe('syncNow', () => {
     // A course arriving by sync is not a local edit, and is not sent back.
     expect(useSyncMetaStore.getState().editedAt.c).toBe(at);
     expect(calls.rowsUp.flat()).not.toContain('c');
+  });
+
+  it('keeps an answer given while the sync is running', async () => {
+    const { syncNow } = await import('./cloud');
+    const { useCoursesStore } = await import('@/store/courses');
+    const { useProgressStore } = await import('@/store/progress');
+    useCoursesStore.setState({ courses: { a: course('A') } });
+    await syncNow();
+    await saveElsewhere('b', { course: course('B'), editedAt: 5 });
+    meanwhile = () => useProgressStore.getState().recordResult('a', 'q1', true);
+    await syncNow();
+    expect(Object.keys(useCoursesStore.getState().courses).sort()).toEqual(['a', 'b']);
+    expect(useProgressStore.getState().byCourse.a?.q1?.got).toBe(1);
+    expect((await rowIn('a')) as { progress?: Record<string, unknown> }).toMatchObject({ progress: { q1: { got: 1 } } });
+    useProgressStore.setState({ byCourse: {} });
   });
 
   it('removes a lecture another device deleted', async () => {

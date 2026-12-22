@@ -336,7 +336,7 @@ Keeping and moving data: storage, backup, sync and share links, push, the app ve
 
 - `answerLog.ts`: Every answer, kept whole: the grading report's rework 5, "the answers are the truth" (docs/proposals/grade-2026-11-16.md).
 - `appUpdate.ts`: The commit this copy of the app was built from, short, for Help ("dev" locally).
-- `autoSync.ts`: Leaving the app more often than this does not sync again.
+- `autoSync.ts`: With nothing new here, looking away and back more often than this does not sync again.
 - `backup.ts`: Everything this device has saved, as one file, and the way back in.
 - `basePath.ts`: The path this app is served from.
 - `byCourseStorage.ts`: Storage for a store kept by lecture (`byCourse`: progress, the study log), one key per lecture, and only a lecture that changed is written.
