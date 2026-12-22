@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Course } from '@/schema/course';
-import { buildFiguresPrompt, SCENE_SPEC, WHICH_FIGURES_SPEC } from './buildFiguresPrompt';
+import { buildFiguresPrompt, FIGURE_PASS_GRAPHIC_SPEC, SCENE_SPEC, WHICH_FIGURES_SPEC } from './buildFiguresPrompt';
+import { GRAPHIC_SPEC } from './generatorSpec';
 
 const course = {
   metadata: { title: 'Gas exchange', course_code: 'BIO 1' },
@@ -50,5 +51,18 @@ describe('the figure pass prompt', () => {
     expect(p).toContain('starts with "fig1_"');
     // The generator's own graphic rules ride along, so every other kind is described once.
     expect(p).toContain('"kind": "flow"');
+  });
+
+  it('never asks for questions on a figure and then forbids them', () => {
+    const p = buildFiguresPrompt(course);
+    // The generator's graphic rules ask for questions on each `know` figure; this reply writes none.
+    expect(GRAPHIC_SPEC).toContain('still needs questions');
+    expect(p).not.toContain('still needs questions');
+    expect(p).not.toContain('even where these rules ask');
+    expect(p).toMatch(/Write no questions in\s+this reply/);
+    // Only that sentence goes: the rest of the graphic rules stay.
+    expect(FIGURE_PASS_GRAPHIC_SPEC.length).toBeLessThan(GRAPHIC_SPEC.length);
+    expect(GRAPHIC_SPEC.length - FIGURE_PASS_GRAPHIC_SPEC.length).toBeLessThan(200);
+    expect(p).toContain('`phases`.');
   });
 });

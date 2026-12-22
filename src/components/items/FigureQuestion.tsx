@@ -31,7 +31,7 @@ export function FigureQuestion({ figure, revealed }: { figure: FigureMcq['figure
       : { ...diagram, predict: undefined, outcomes: [] };
     // Answered: the case played, with where it started kept beside it, dashed,
     // since the difference between the two is the lesson.
-    body = <DrawnDiagram key={String(revealed)} diagram={played} title={title} still={!revealed} focus={revealed ? { keepFrom: Object.fromEntries(diagram.inputs.map((i) => [i.id, i.value])) } : undefined} />;
+    body = <DrawnDiagram key={String(revealed)} diagram={played} title={title} still={!revealed} focus={revealed ? { keepFrom: Object.fromEntries(diagram.inputs.map((i) => [i.id, i.value])) } : { hideNotes: true }} />;
   } else if (ask.kind === 'whatif') {
     // Answered: the case drawn on the figure, still. A live figure would list
     // the figure's other what-ifs with their answers, which are the next

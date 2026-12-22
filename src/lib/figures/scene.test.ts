@@ -163,6 +163,42 @@ describe('playing a scene', () => {
     expect(oneWay(read(back)).has('lung')).toBe(false);
   });
 
+  it('a step blocked upstream holds back only what has no other source', () => {
+    // A made-up bakery: the sifter makes a little fine flour at the counter;
+    // the mill grinds the grain, with or without fine flour, into flour; the
+    // oven bakes it. The cart carries along whatever is on the counter, and a
+    // flour and a token go through the till together.
+    const bakery = read({
+      kind: 'scene',
+      grid: [4, 1],
+      places: [
+        { id: 'counter', label: 'Counter', at: [0, 0] },
+        { id: 'mill', label: 'Mill', at: [1, 0] },
+        { id: 'till', label: 'Till', at: [2, 0], shape: 'site' },
+        { id: 'shop', label: 'Shop', at: [3, 0] },
+      ],
+      paths: [{ from: 'counter', to: 'mill' }, { from: 'mill', to: 'till' }, { from: 'till', to: 'shop' }],
+      things: [
+        { id: 'grain', name: 'grain', chip: 'grain' },
+        { id: 'fine', name: 'fine flour', chip: 'fine' },
+        { id: 'flour', name: 'flour', chip: 'flour' },
+        { id: 'token', name: 'the token', chip: 'token' },
+      ],
+      start: { grain: 'counter', token: 'mill' },
+      agents: [{ name: 'The sifter', role: 'speeds' }, { name: 'The miller', role: 'speeds' }],
+      steps: [
+        { name: 'Sifting', by: 'The sifter', makes: [{ from: [], into: ['fine'], at: 'counter' }] },
+        { name: 'The cart', moves: [{ thing: 'grain', to: 'mill' }, { thing: 'fine', to: 'mill' }] },
+        { name: 'Milling', by: 'The miller', makes: [{ from: ['grain', 'fine'], into: ['flour'], at: 'mill' }] },
+        { name: 'Sold', moves: [{ thing: 'flour', to: 'shop', via: 'till' }, { thing: 'token', to: 'shop', via: 'till' }] },
+      ],
+    });
+    // The mill still has grain without the sifter: only sifting slows.
+    expect([...stillGo(bakery, 'The sifter')]).toEqual([1, 2, 3]);
+    // Without the miller there is no flour, and the token never goes through the till alone.
+    expect([...stillGo(bakery, 'The miller')]).toEqual([0, 1]);
+  });
+
   it('runs blocked: what needs the agent, and what needs what it makes, does not happen', () => {
     expect([...stillGo(read(blood), 'Carbonic anhydrase')]).toEqual([0]);
     expect([...stillGo(read(fetch), 'The memory controller')]).toEqual([]);
@@ -297,5 +333,124 @@ describe('a path name and the things in a place', () => {
         expect(hit, `${p.label.text} on the things row of ${q.id}`).toBe(false);
       }
     }
+  });
+});
+
+describe('a place sized for what it holds', () => {
+  // Things climbed onto a place's name when it held more than one row of
+  // them (300 mOsm over "Proximal tubule", the countercurrent multiplier,
+  // 12-20). A made-up warehouse: a narrow dock that fills up, a lying
+  // conveyor too short for its name and its crates, and two rooms one above
+  // the other joined by a named stair.
+  const warehouse = {
+    kind: 'scene',
+    grid: [4, 3],
+    places: [
+      { id: 'dock', label: 'Loading dock (north side)', at: [0, 0], shape: 'box' },
+      { id: 'belt', label: 'Conveyor belt', at: [1, 0], shape: 'tube' },
+      { id: 'up', label: 'Upper store', at: [2, 0], span: [2, 1], shape: 'cell' },
+      { id: 'down', label: 'Lower store', at: [2, 1], span: [2, 1], shape: 'cell' },
+      { id: 'yard', label: 'Yard', at: [0, 2], span: [4, 1], shape: 'zone' },
+    ],
+    paths: [
+      { from: 'dock', to: 'belt' },
+      { from: 'belt', to: 'up' },
+      { from: 'up', to: 'down', label: 'the back staircase' },
+      { from: 'down', to: 'yard' },
+    ],
+    things: ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, name: `crate ${id}`, chip: `Crate ${id.toUpperCase()}` })),
+    start: { a: 'dock', b: 'dock', c: 'dock', d: 'dock', e: 'dock' },
+    steps: [
+      { name: 'Onto the belt', moves: ['a', 'b', 'c'].map((t) => ({ thing: t, to: 'belt' })) },
+      { name: 'Up', moves: ['a', 'b', 'c'].map((t) => ({ thing: t, to: 'up' })) },
+      { name: 'Down', moves: ['a', 'b', 'c', 'd', 'e'].map((t) => ({ thing: t, to: 'down' })) },
+    ],
+  };
+  const s: SceneDiagram = normalizeScene(warehouse)!;
+  const L = layoutScene(s);
+  const nameRect = (id: string): Box => {
+    const l = L.label[id];
+    const w = Math.max(...l.lines.map((line) => textWidth(line, 12.5)));
+    return { x: l.x - w / 2, y: l.y - 11, w, h: (l.lines.length - 1) * 14 + 14 };
+  };
+  const hit = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+  it('keeps every thing off its place’s name, at every step', () => {
+    for (let k = 0; k <= s.steps.length; k++) {
+      const st = stateAt(s, k);
+      for (const p of s.places) {
+        const here = s.things.filter((t) => st.at[t.id] === p.id);
+        if (!here.length) continue;
+        const sl = L.slot[p.id];
+        const pts = seats(L.seat[p.id] ?? L.box[p.id], sl.widths);
+        for (const t of here) {
+          const j = sl.ids.indexOf(t.id);
+          const w = sl.widths[j];
+          expect(hit({ x: pts[j].x - w / 2, y: pts[j].y - 9, w, h: 18 }, nameRect(p.id)), `step ${k}: ${t.id} on "${p.label}"`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('opens a gutter for a named path between two rows, and its name touches neither place', () => {
+    const stair = L.path.find((p) => p.label)!.label!;
+    const lines = stair.lines ?? [stair.text];
+    const w = Math.max(...lines.map((l) => textWidth(l, 11.5)));
+    const r = { x: stair.x - w / 2, y: stair.y - 10, w, h: lines.length * 13 };
+    for (const id of ['up', 'down']) {
+      const b = L.box[id];
+      const inside = r.x >= b.x && r.y >= b.y && r.x + r.w <= b.x + b.w && r.y + r.h <= b.y + b.h;
+      expect(!hit(r, b) || inside, `"${stair.text}" on the edge of ${id}`).toBe(true);
+    }
+  });
+
+  it('keeps a thing in its slot while others leave, so nothing slides into the gap', () => {
+    // Crates a, b, c leave the dock; d and e stay where they were.
+    // Slots are set by who ever rests in a place, not who is there now.
+    expect(L.slot.dock.ids).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(L.slot.belt.ids).toEqual(['a', 'b', 'c']);
+    expect(L.slot.down.ids).toEqual(['a', 'b', 'c', 'd', 'e']);
+  });
+
+  it('grows only the rows that need it', () => {
+    // A cell is 82 high, its box 5 in from each side: the yard holds nothing
+    // and keeps that; the dock holds five crates and grows.
+    expect(L.box.yard.h).toBe(82 - 10);
+    expect(L.box.dock.h).toBeGreaterThan(82 - 10);
+  });
+
+  it('a lying tube with room for its name beside its things grows its row when they stack', () => {
+    const pipe = normalizeScene({
+      kind: 'scene',
+      grid: [3, 2],
+      places: [
+        { id: 'tank', label: 'Tank', at: [0, 0], span: [3, 1], shape: 'zone' },
+        { id: 'pipe', label: 'Pipe', at: [0, 1], span: [3, 1], shape: 'tube' },
+      ],
+      paths: [{ from: 'tank', to: 'pipe' }],
+      things: Array.from({ length: 9 }, (_, i) => ({ id: `t${i}`, name: `drum ${i}`, chip: `Drum ${i + 1}` })),
+      start: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`t${i}`, 'pipe'])),
+      steps: [{ name: 'Up', moves: [{ thing: 't0', to: 'tank' }] }],
+    })!;
+    const P = layoutScene(pipe);
+    const pts = seats(P.seat.pipe ?? P.box.pipe, P.slot.pipe.widths);
+    expect(new Set(pts.map((q) => q.y)).size).toBeGreaterThan(1);
+    // Every drum stays below the tank above it.
+    const tankFoot = P.box.tank.y + P.box.tank.h;
+    for (const q of pts) expect(q.y - 9).toBeGreaterThanOrEqual(tankFoot);
+  });
+});
+
+describe('a helper named mid-sentence', () => {
+  it('keeps an acronym or symbol as written and says "are" for more than one', async () => {
+    const { lowerFirst, isAre } = await import('./scene');
+    expect(lowerFirst('SGLT-1')).toBe('SGLT-1');
+    expect(lowerFirst('Na⁺/K⁺ ATPase')).toBe('Na⁺/K⁺ ATPase');
+    expect(lowerFirst('Carbonic anhydrase')).toBe('carbonic anhydrase');
+    expect(isAre('aquaporins')).toBe('are');
+    expect(isAre('disaccharidases')).toBe('are');
+    expect(isAre('carbonic anhydrase')).toBe('is');
+    expect(isAre('the Na⁺/K⁺ ATPase')).toBe('is');
+    expect(isAre('GLUT-2')).toBe('is');
   });
 });

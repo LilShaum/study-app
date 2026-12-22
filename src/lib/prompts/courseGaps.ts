@@ -7,6 +7,7 @@ import { isAsked } from '../lecture/kinds';
 import { someTextCoversTerm } from '../grading/termMatch';
 import { multiKey } from '../grading/multiKey';
 import { figureQuestions } from '../figures/questions';
+import { askedFromSlide } from '../checks/slideAsked';
 
 export interface SectionGap {
   id: string;
@@ -140,6 +141,7 @@ export function analyseCourseGaps(course: Course): CourseGaps {
    * reception has some redundancy" cannot.
    */
   const TITLE_TOKENS = 4;
+  const fromSlide = askedFromSlide(course);
   const untestedFigures = sections
     .flatMap((s) => s.items.map((item) => ({ item, section: s })))
     .filter((x): x is { item: Extract<StudyItem, { type: 'graphic' }>; section: (typeof sections)[number] } => x.item.type === 'graphic' && !x.item.set_aside)
@@ -149,6 +151,7 @@ export function analyseCourseGaps(course: Course): CourseGaps {
     // its figure: either way the figure is asked about. Moving figures were
     // reported here as never asked (figure step run, 12-18).
     .filter(({ item: g }) => figureQuestions(g).length === 0 && !items.some((i) => 'on_figure' in i && i.on_figure === g.id))
+    .filter(({ item: g }) => !fromSlide(g))
     .filter(({ item: g, section }) => {
       const tags = (g.tags ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean);
       if (tags.length) {

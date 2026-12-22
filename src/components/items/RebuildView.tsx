@@ -1,3 +1,4 @@
+import { RichText } from './RichText';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { markRebuild } from '@/lib/figures/modes';
@@ -73,7 +74,7 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
     if (!isBlank.has(p.id)) {
       return (
         <span key={p.id} data-part={p.id} className={base + ' border-border-strong text-text'}>
-          {p.label}
+          <RichText text={p.label} />
         </span>
       );
     }
@@ -82,9 +83,9 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
       const ok = marks[p.id];
       return (
         <span key={p.id} data-part={p.id} className={base + (ok ? ' border-text text-text' : ' border-dashed border-error text-text')}>
-          {!ok && name && <span className="block text-micro text-text-3 line-through">{name}</span>}
+          {!ok && name && <span className="block text-micro text-text-3 line-through"><RichText text={name} /></span>}
           {ok ? '✓ ' : ''}
-          {p.label}
+          <RichText text={p.label} />
         </span>
       );
     }
@@ -148,7 +149,7 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
             <div className="mt-1.5 flex flex-wrap gap-2">
               {left.map((id) => (
                 <button key={id} type="button" onClick={() => tapName(id)} className="piece">
-                  {byId.get(id)?.label}
+                  <span><RichText text={byId.get(id)?.label} /></span>
                 </button>
               ))}
             </div>
@@ -169,7 +170,7 @@ export function RebuildView({ diagram, title, blanks, onDone }: { diagram: FlowD
                   {...drag.source(id, byId.get(id)?.label ?? '')}
                   className={'piece touch-none ' + (drag.dragging === id ? 'opacity-30' : '')}
                 >
-                  {byId.get(id)?.label}
+                  <span><RichText text={byId.get(id)?.label} /></span>
                 </button>
               </li>
             ))}

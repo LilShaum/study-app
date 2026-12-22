@@ -22,9 +22,9 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-21',
     items: [
       'Home opens on one Start, each exam says what your daily time reaches, and your page shows each class held, all your trees and milestones.',
-      'Lectures made from now on are planned first: each card is written for one of the lecture\'s ideas, and hard questions join two slides.',
+      'Figures: switching cases keeps the graph\'s scale, inputs sit beside what they act on, and a figure that asks you something holds its answer.',
+      'Lectures made from now on are planned first: hard questions join two slides, and a Key ideas deck in Practice recalls each big idea.',
       'The lecture check finds a key idea asked too little, a card on something taught later, everyday words for your slides\' terms, and skipped slides.',
-      'Practice has a Key ideas deck: one card for each big idea of a lecture, to recall all its points (lectures made from now on).',
       'Review asks you to tell two look-alike terms apart once you have met both, before you mix them up.',
     ],
   },
@@ -32,7 +32,7 @@ export const WHATS_NEW: Change[] = [
     date: '2026-12-20',
     items: [
       'The adaptive quiz carries on after a reload, misses kept, until Stop here; Practice and quiz setup have "only" beside each kind.',
-      'Figures: words stay readable; a pathway crossing the midline is on both sides; a pushed loop plays out over time; ordered tables show all together.',
+      'Figures: New lecture asks the same chat for its key figures, which move (or later, from Finish this lecture); loops play out; pathways cross sides.',
       'Flashcards on the lecture and Practice pages open the deck again: Got it takes a card out, Missed it sends it to the back.',
       'A right answer grows a few leaves on its branch, and sync and backups now carry every answer you have given.',
       'Tables come back to fill in: the rows your slides stress, dragged in Learn and written later, with why each differs. For lectures made from now.',
@@ -45,7 +45,7 @@ export const WHATS_NEW: Change[] = [
       'A lecture with no definitions of its own now has a glossary, from the terms its class\'s other lectures define; mixed practice has one too.',
       'Upload takes several lecture files at once, and arranging on a phone keeps folded classes folded, with Done at the foot of the screen.',
       'Figures: things that travel play step by step; cut or push a part, find where a cycle gets stuck; textbook mechanisms; arrows go round names.',
-      'Add to lecture has a Figures tab: it draws the few figures a lecture builds on most, from your slides, to step through and be asked on.',
+      'Figures can be drawn after the lecture: the few a lecture builds on most, from your slides, to step through and be asked on.',
     ],
   },
   {

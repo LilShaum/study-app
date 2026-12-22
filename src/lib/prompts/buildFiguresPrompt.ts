@@ -10,6 +10,13 @@ import { FILE_FALLBACK, handBackFile } from './handBack';
 export const WHICH_FIGURES_SPEC = specSection('## Which figures to draw', FIGURES_SPEC);
 export const SCENE_SPEC = specSection('## Writing a scene', FIGURES_SPEC);
 
+/**
+ * The generator's graphic rules as this reply needs them: without the line
+ * that asks for questions on each figure, since this reply writes none (the
+ * app asks on what it draws). Left in, the prompt asked and then forbade.
+ */
+export const FIGURE_PASS_GRAPHIC_SPEC = GRAPHIC_SPEC.replace(/\s*These do not replace the figure's own items:[\s\S]*?`on_figure`\./, '');
+
 /** How a figure the lecture already has is named to the AI: its id, so a redraw keeps it. */
 function figureLine(i: Extract<StudyItem, { type: 'graphic' }>): string {
   const kind = i.diagram && typeof i.diagram === 'object' && 'kind' in i.diagram ? String((i.diagram as { kind: unknown }).kind) : i.svg ? 'drawn by hand' : 'not drawn, points to the slide';
@@ -81,19 +88,20 @@ ${SCENE_SPEC.replace(/^## .*\n+/, '')}
 
 ════════ THE OTHER KINDS, AND THE GRAPHIC ITEM ════════
 
-${GRAPHIC_SPEC}
+${FIGURE_PASS_GRAPHIC_SPEC}
 
 Where these rules point to Pass 3 or "Writing the narration": a figure's
 \`why\` is one to three sentences on what to look at in the drawing and why
 it matters here, in the slides' words, never what the answer is;
-\`purpose\` is \`"know"\` for every figure you draw now. The other fields:
+\`purpose\` is \`"know"\` for every figure you draw now. Write no questions in
+this reply: the app asks on every figure it draws. The other fields:
 - \`where\` and \`source_page\`: its slide, with the file when there are
   several: \`"Part 2, slide 14"\`. The slide's printed number, or, unnumbered,
   its place counted from the first slide, top to bottom where a page holds
   several. Never the PDF page.
 - \`source_excerpt\`: the slide's own words the figure draws from, quoted.
 - \`difficulty\`: the word \`"easy"\`, \`"medium"\` or \`"hard"\`, never a number.
-- \`tags\`: a few keywords, spelled as the lecture's other items spell them.
+- \`tags\`: a few of its section's terms, listed below, spelled as listed.
 
 ${teacherNotesBlock(notes)}════════ THE LECTURE ════════
 

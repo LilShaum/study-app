@@ -16,6 +16,8 @@ import { canPush } from '@/lib/figures/signs';
 import { PushView } from './PushView';
 import { InteractiveFigure } from './InteractiveFigure';
 import { SceneView } from './SceneView';
+import { RichText } from './RichText';
+import { useDock } from './useDock';
 
 /**
  * A diagram the app draws from the generator's description
@@ -45,12 +47,12 @@ type Box = { x: number; y: number; w: number; h: number };
  */
 export type DiagramFocus = { /** A results chart: data hidden until predicted, then rising in. */ hideData?: boolean; grow?: boolean; /** A results chart: the study it reports, by its citation. */ study?: string; whatIf?: number; at?: number; hidePhases?: boolean; /** The text under a figure (a process's reading, a mechanism step's note) waits for the answer: it can state it. */ hideNotes?: boolean; /** A model: keep the curve at these inputs, dashed, beside the live one. */ keepFrom?: Record<string, number>; /** A table: the answer's column and the rows that pinned it, marked once answered. */ mark?: { col: number; rows: number[] }; /** A table: only these rows, for a question that reads just them, so they sit together on a phone instead of screens apart. */ rows?: number[]; /** A table seen through one of its lenses (lib/figures/amounts): an amount row on a scale, or a pattern against the axis. */ lens?: { view: 'scale'; row: number; mark?: number; yours?: number[] } | { view: 'trend'; row: number; showOdd?: boolean } };
 
-export function DrawnDiagram({ diagram, title, still = false, focus }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus }) {
+export function DrawnDiagram({ diagram, title, still = false, focus, onAsked }: { diagram: Diagram; title: string; still?: boolean; focus?: DiagramFocus; /** The figure's own question has been answered (useHeldNotes). */ onAsked?: () => void }) {
   if (diagram.kind === 'interactive') return <InteractiveFigure diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'scene') return <SceneView diagram={diagram} title={title} still={still} />;
   if (diagram.kind === 'compare') return <CompareLenses diagram={diagram} title={title} still={still} focus={focus} />;
   if (diagram.kind === 'curve') return <CurveView diagram={diagram} title={title} still={still} />;
-  if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} />;
+  if (diagram.kind === 'model') return <ModelView diagram={diagram} title={title} still={still} keepFrom={focus?.keepFrom} hideNotes={focus?.hideNotes} onAsked={onAsked} />;
   if (diagram.kind === 'mechanism') return <MechanismFigure diagram={diagram} title={title} still={still} hideNotes={focus?.hideNotes} />;
   if (diagram.kind === 'results') return <ResultsView diagram={diagram} title={title} still={still} hidden={focus?.hideData} grow={focus?.grow} study={focus?.study} />;
   if (diagram.kind === 'process') return <ProcessView diagram={diagram} title={title} still={still} at={focus?.at} hidePhases={focus?.hidePhases} hideNotes={focus?.hideNotes} />;
@@ -83,6 +85,7 @@ function FlowView({ diagram: given, title, still, whatIf }: { diagram: FlowDiagr
     [diagram, whatIfAt],
   );
   const ring = drawsAsRing(diagram);
+  const root = useRef<HTMLDivElement>(null);
 
   const stepping = step != null;
   const current = stepping ? diagram.parts[step] : selected ? partsById.get(selected) : undefined;
@@ -105,6 +108,10 @@ function FlowView({ diagram: given, title, still, whatIf }: { diagram: FlowDiagr
     return 'rest';
   };
 
+  // What just changed: the part stepped to, or where the what-if breaks it.
+  const changed = effect ? (diagram.parts.find((p) => effect.brokenParts.has(p.id))?.id ?? diagram.links.find((l) => effect.brokenLinks.has(l.id))?.from) : stepping ? current?.id : undefined;
+  const dock = useDock(root, changed, !still && (stepping || !!effect || !!current));
+
   if (tracing || pushing) {
     return (
       <div>
@@ -124,7 +131,7 @@ function FlowView({ diagram: given, title, still, whatIf }: { diagram: FlowDiagr
   }
 
   return (
-    <div data-diagram className="w-full" role="group" aria-label={title}>
+    <div ref={root} data-diagram className="w-full" role="group" aria-label={title}>
       <Measured
         parts={diagram.parts}
         links={diagram.links}
@@ -149,6 +156,7 @@ function FlowView({ diagram: given, title, still, whatIf }: { diagram: FlowDiagr
       )}
       {!still && (
         <>
+          <div data-dock className={dock}>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {stepping ? (
               <>
@@ -218,6 +226,7 @@ function FlowView({ diagram: given, title, still, whatIf }: { diagram: FlowDiagr
               <Note heading={stepping ? `${step + 1}. ${current.label}` : current.label}>{current.note}</Note>
             ) : null}
           </div>
+          </div>
 
           {diagram.what_ifs.length > 0 && (
             <div className="mt-5 border-t border-border pt-3">
@@ -282,29 +291,35 @@ function PartButton({ part, state, still, onTap }: { part: DiagramPart; state: P
     // A label on a plate: the words, ruled once underneath, as a herbarium
     // sheet names its parts (the owner's pick, 2026-11-29; outlined boxes
     // read as a stock flowchart).
-    'max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug ' +
+    'min-w-0 max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug hyphens-auto ' +
     'transition-[color,border-color,opacity,box-shadow] duration-150 motion-reduce:transition-none ' +
     // Still, nothing can be tapped, so nothing is blue.
     (still && state === 'rest' ? 'border-border-strong text-text' : PART_CLASS[state]);
   if (still) {
     return (
       <span data-part={part.id} className={cls}>
-        {bareLabel(part)}
+        <RichText text={bareLabel(part)} />
       </span>
     );
   }
   return (
     <button type="button" data-part={part.id} aria-pressed={state === 'current'} onClick={onTap} className={cls + ' tap-safe'}>
-      {bareLabel(part)}
+      <RichText text={bareLabel(part)} />
     </button>
   );
 }
 
-function Note({ heading, tone, children }: { heading: string; tone?: 'what-if'; children?: ReactNode }) {
+function Note({ heading, tone, children }: { heading: string; tone?: 'what-if'; children?: string }) {
   return (
     <div className={'mt-4 border-l-2 pl-3 ' + (tone === 'what-if' ? 'border-warning' : 'border-border-strong')}>
-      <p className="font-display text-small font-semibold text-text">{heading}</p>
-      {children && <p className="mt-0.5 text-small text-text-2">{children}</p>}
+      <p className="font-display text-small font-semibold text-text">
+        <RichText text={heading} />
+      </p>
+      {children && (
+        <p className="mt-0.5 text-small text-text-2">
+          <RichText text={children} />
+        </p>
+      )}
     </div>
   );
 }
@@ -351,10 +366,46 @@ export function Measured({
   );
   const byId = useMemo(() => new Map(parts.map((p) => [p.id, p])), [parts]);
   const hasRail = backLinks.size > 0;
+  // Three labelled arrows or more between two rows need the room to set their
+  // words: squeezed, the last one landed on the buttons under the figure.
+  const rowGap = useMemo(() => {
+    const into = slots.map((row) => links.filter((l) => l.label && !backLinks.has(l.id) && row.includes(l.to)).length);
+    return 44 + 14 * Math.min(3, Math.max(0, Math.max(0, ...into) - 2));
+  }, [slots, links, backLinks]);
 
+  // A row whose words are too long for the screen ("Procarboxypeptidase"
+  // three across, 12-20) sets them smaller, and only if that is not enough
+  // breaks the longest word: never off the edge.
+  const [tight, setTight] = useState<Record<number, 1 | 2>>({});
+  // The window width the smaller rows were found at: a wider window (a phone
+  // turned, a window grown) or the book face arriving lets them try full size again.
+  const tightFor = useRef(0);
+  const fontsIn = useRef(false);
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el) return;
+    if (typeof window !== 'undefined' && window.innerWidth !== tightFor.current) {
+      const wider = window.innerWidth > tightFor.current;
+      tightFor.current = window.innerWidth;
+      if (wider) setTight((t) => (Object.keys(t).length ? {} : t));
+    }
+    const over: number[] = [];
+    el.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+      if (row.scrollWidth > row.clientWidth + 1) over.push(Number(row.dataset.row));
+    });
+    // Next frame, so a row set smaller is measured again once it has redrawn.
+    if (over.length) {
+      requestAnimationFrame(() =>
+        setTight((t) => {
+          const grow = over.filter((r) => (t[r] ?? 0) < 2);
+          // Already as small as it goes: the same state, so nothing redraws in a loop.
+          if (!grow.length) return t;
+          const next = { ...t };
+          for (const r of grow) next[r] = ((next[r] ?? 0) + 1) as 1 | 2;
+          return next;
+        }),
+      );
+    }
     const next: Record<string, Box> = {};
     el.querySelectorAll<HTMLElement>('[data-part]').forEach((node) => {
       const id = node.dataset.part!;
@@ -373,9 +424,15 @@ export function Measured({
     const ro = new ResizeObserver(() => measure());
     ro.observe(el);
     // Fraunces arriving late changes every label's width.
-    void document.fonts?.ready.then(() => measure());
+    // Once only: rows set smaller before it came are measured afresh.
+    void document.fonts?.ready.then(() => {
+      if (fontsIn.current) return measure();
+      fontsIn.current = true;
+      setTight((t) => (Object.keys(t).length ? {} : t));
+      measure();
+    });
     return () => ro.disconnect();
-  }, [measure, parts, ring, version]);
+  }, [measure, parts, ring, version, tight]);
 
   // A ring's radius follows the width it is given, so once the width is
   // known the parts move and must be measured again where they landed.
@@ -496,7 +553,7 @@ export function Measured({
           </div>
         ))
       ) : (
-        <div className={'flex flex-col gap-y-11 py-1'} style={hasRail ? { paddingRight: 20 + backLinks.size * 9 } : undefined}>
+        <div className="flex flex-col gap-y-11 py-1" style={{ rowGap, ...(hasRail ? { paddingRight: 20 + backLinks.size * 9 } : {}) }}>
           {sided && (
             // Which half is which, once, so each part's name need not say it.
             <div aria-hidden className="-mb-8 flex justify-between px-1 mark text-text-3">
@@ -507,7 +564,16 @@ export function Measured({
           {slots.map((row, r) => (
             // One row never wraps: a second line would put parts under parts
             // and send the arrows through them. The parts narrow instead.
-            <div key={r} className={'flex flex-nowrap items-center justify-center ' + (sided ? 'gap-x-8' : 'gap-x-3')}>
+            <div
+              key={r}
+              data-row={r}
+              className={
+                'flex flex-nowrap items-center justify-center ' +
+                (sided ? 'gap-x-8' : tight[r] ? 'gap-x-1.5' : 'gap-x-3') +
+                (tight[r] ? ' [&_[data-part]]:text-xs' : '') +
+                (tight[r] === 2 ? ' [&_[data-part]]:[overflow-wrap:anywhere]' : '')
+              }
+            >
               {row.map((id) =>
                 isWaypoint(id) ? (
                   // Room for a line passing through this row on its way down.

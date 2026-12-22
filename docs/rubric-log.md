@@ -5,6 +5,25 @@ the date, the prompt's commit, the source's profile, the measured scorecard,
 the judged scores with the ids of every 0, the time and size, and what it
 changed. Numbers and ids only: no lecture content, no slide text.
 
+## 2026-12-21 · Hard questions only: do the PSYC test 1 rules reach the file?
+
+Every hard MCQ read (122, no sample) in six lectures. "Joined" is one
+reader's judgement: no, when one of its passages alone answers it.
+
+| | PSYC slice, Dec 13 prompt | Respiration, live prompt | Digestion, live prompt | Respiration, rebuild draft | Digestion, rebuild draft | Digestion, finals file (no plan) |
+|---|---|---|---|---|---|---|
+| Hard / MCQs | 13 / 52 | 17 / 66 | 25 / 96 | 24 / 97 | 21 / 82 | 22 / 86 |
+| Two passages quoted | 10 | 17 | 25 | 24 | 21 | 14 |
+| Joined, read by eye | 10 | 15 | 20 | 18 | 17 | 11 |
+| Right answer the longest | 0 | 0 | 0 | 0 | 0 | 0 |
+| Listed: right option may be alone in the slides' words | 0 | 0 | 1 | 0 | 0 | 1 |
+
+Hard is 25 or 26% in all six, the prompt's floor to the question. With Test
+1 pasted, the PSYC slice used its forms at 15 to 40% of the test's rate
+(blanks 6 of 52 against 7 of 16; NOT 5 against 4; None or All 3 against 3;
+five options 4 against 8). Changed: `scripts/audit-course.mjs`. The prompt is
+untouched.
+
 ## 2026-12-13 · PSYC Social Cognition pages 1–16: before/after the question-quality changes
 
 Source: the student's own notes (slides with handwriting), pages 1–16 of 45, one slice to save usage. Studies on, study guide and Test 1 key pasted, as on 2026-12-06. Before: the 2026-12-06 raw file (prompt `1e21297`), its items from pages 1–16. After: the PR on `claude/project-thread-17lfox`, Opus 5.5, PDF read as page images, raw reply untouched, 12 min. No OCR in the container this time, so quotes were not looked up word for word.
