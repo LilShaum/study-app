@@ -6,8 +6,8 @@ description: The check every .study.json goes through before it reaches the owne
 # Checking a course file before he gets it
 
 Why this exists (2026-12-15, the BIOL 365 final): files reached the owner
-with flaws he had already logged (PDF page numbers, "S curve" for sigmoid,
-stems that gave away the graph, the right answer always the longest), with
+with flaws he had already logged (wrong slide pointers, reworded course
+terms, answers given away, the right answer always the longest), with
 coverage claimed from a summary ("did u even look at all the screenshots?"),
 and re-delivered about ten times in two hours ("I don't want to import it for
 the millionth time"). Every one of those rules was already in the generator
@@ -74,6 +74,14 @@ up to three questions or tasks of its own (`src/lib/figures/questions.ts`), so
 count them in the time. Only a multiple-choice question with `on_figure` shows
 its figure above it; on a flashcard, written answer or problem the figure is
 not shown, so a stem that leans on it fails.
+
+**Terms are read, not only scanned** (2026-12-21). The script knows a few
+reworded terms; the fault is any of them. List every term the slides define,
+stress or keep using, and read what the cards call each one, in questions,
+options, explanations, recaps, titles and figure labels. A term replaced by
+other words, plain or fancier, is put back (a gloss beside it is fine), because
+rewording it breaks the link between the idea and its term. Report how many
+terms were listed and how many cards reword one.
 
 ## 5. Look at it in the app
 

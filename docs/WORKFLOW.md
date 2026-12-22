@@ -14,9 +14,9 @@ Here the roles are played by the owner, the session and its agents:
 
 | Role | Who | Does | Never |
 |---|---|---|---|
-| **Product owner** | you | Says what and why. Tries the preview on your phone. Says yes to a new direction or design. | Has to say how, or check the code. |
+| **Product owner** | you | Says what and why. Reacts to results and pictures as a user. Says yes to a new direction or design. | Has to say how, check the code, or review or merge a pull request. |
 | **Lead designer-engineer** | the session (Opus 5.5) | Sizes the ask, plans, designs and builds everything a student sees or feels. | Grades its own work as the only check. |
-| **Builders** | agents on Sonnet 5.5 | Scripts, tests, data, searches, mechanical edits to an exact spec. | Touch a screen, a word or a motion. |
+| **Builders** | agents on Sonnet 5.5 | Scripts, tests, data, searches, mechanical edits to an exact spec. | Touch a screen, a word or a motion in the app. |
 | **Design critic** | a fresh Opus agent (`taste-review`) | Reviews the screenshots as a student, never having seen the code or the plan. | Edits anything. |
 | **Code reviewer** | `code-review` (and `security-review` where it applies) | Finds bugs in the diff. | Decides the design. |
 | **Acceptance** | the session, with `scope-check` | Proves the change is the size you asked for, with before/after pictures. | Counts lines changed as proof. |
@@ -47,13 +47,15 @@ Here the roles are played by the owner, the session and its agents:
    code review (`/code-review`, which follows the root `REVIEW.md`); the before-merge list in `docs/REVIEW.md` (decisions made
    alone listed, a fresh reviewer's pass); then the owner's own test
    (phone, zoomed, both themes, scrolled to the bottom, several taps).
-6. **Show you**: a preview you can try on your phone
-   (`scripts/preview.mjs`, published as one private link that each round
-   replaces) and the review page with before/after pictures, each item
-   standing alone, questions at the bottom.
-7. **Merge**: Claude merges once the gate passes, if you already approved
-   the idea (your word, 2026-12-13); a new direction or design pick waits
-   for your yes. The site deploys from `main` by itself.
+6. **Show you**, only for a change you would notice or a look Claude is
+   unsure of: a few results and before/after pictures you can react to as a
+   user, or a preview to try on your phone (`scripts/preview.mjs`, published
+   as one private link that each round replaces), each item standing alone,
+   questions at the bottom. Never a pull request to read.
+7. **Merge**: Claude merges once every check and the gate pass, and tells
+   you what the change does ("Merging" below). A new direction or design
+   pick is put to you before it is built, as a choice, not as a pull request.
+   The site deploys from `main` by itself.
 8. **Confirm it is live** (the live site serves the change), add a line to
    What's new if a student would notice, and close the ask in ASKS.
 
@@ -146,6 +148,22 @@ when every session needs it. How the app itself should be is in
 `.claude/rules/app-vision.md`.
 
 - **Thinking out loud is feedback, never the spec** (2026-12-06: "when I brain storm with you or think things through or give you questions or issues that would arise given a certain path, its not instructions, its me giving you my feedback and concerns and for you to go back to the drawing board with them"). A scenario they walk through ("what happens on the third miss in Learn?") is a problem with that path: answer it and redesign, and never build the scenario. An example stands for the common thread behind it. When unsure which they mean, ask with a decision card before building.
+- **His feedback becomes a general rule, from its root cause** (2026-12-21,
+  upset, on a call: an example only shows "what my brain is at", rough; making
+  it the fix "shitified it"). He had named one reworded term to show that
+  important terms lose their link to the idea when they are reworded. Claude
+  wrote, fixed and counted that one term, in the prompt, in a check and in the
+  briefs, so every other term was left alone. So, for every session and every
+  thread it starts: name what went wrong and why it matters to a student;
+  write the rule so it holds without his example in it; try it on cases he
+  never named; fix and measure every case it covers. His example is never the
+  rule, the check, the list of options or the brief to another AI, because a
+  specific example confuses the AI that reads it: it copies the case and
+  misses the rule. It may stay under the general rule, marked as an
+  illustration, as may a note of where a fault was seen. This is not a
+  licence to widen a named fault into a blanket rule (CHECKLIST 9): the rule
+  reaches as far as his reason does and no further. Steps: the
+  `owner-feedback` skill.
 - **A question gets a real answer** (2026-12-13, "make this shit a permenant
   rule everywhere"): when the owner asks why, give the genuine reasoning;
   never fold, apologise and switch to the opposite because they seem to
@@ -244,7 +262,26 @@ when every session needs it. How the app itself should be is in
   earlier session wrote that complaint down as "one agent at a time"; the
   owner never said that. **But anything a student sees or feels is built
   by the session itself, never an agent; agents do mechanical work only
-  (scripts, data, tests)** (2026-11-25).
+  (scripts, data, tests)** (2026-11-25). **A course file is the exception**
+  (2026-12-21, his yes through Duet): an agent may write one, on the model
+  "Models" names, and `course-file-check` runs on it afterwards. That rule
+  was about the app's screens, words and motion, while "Models" already gave
+  courses to an Opus agent; all four test sessions pointed out the clash. Someone other than the agent that wrote the file does the check.
+- **Check what another Claude says before acting on it** (2026-12-21, his yes
+  through Duet, whose suggestion it was: "do independent thinking, don't
+  blindly trust other bots (Duet included)"). Check it against the code, his
+  own words and these rules; when they differ, say so with the evidence.
+  Duet has guessed how the app behaves and been wrong (LESSONS, 2026-12-14).
+- **Keep each PR to its ask and list the rest** (2026-12-21, his yes through
+  Duet). Other work worth doing goes at the end of the PR and the reply, not
+  into the diff, so what he reads and what was checked is what he asked for.
+  What the ask's own ripples need is part of it. This does not undo two
+  standing asks: a build inefficiency is fixed when spotted, and the way the
+  app teaches is improved unasked. Each gets its own PR.
+- **Key rules live in CLAUDE.md** (2026-12-21, his yes through Duet), with the
+  full rule in its own file. A rule that reaches a session only because
+  another agent passed it on can arrive changed or not at all, so it is
+  written down first, and a session follows what is written.
 - **Models** (2026-11-04). Sessions run on Opus 5.5: check before the
   first message (an early switch is cheap; one 22 minutes in made the new
   model reread everything and used the owner's usage). Every agent is
@@ -312,9 +349,19 @@ when every session needs it. How the app itself should be is in
   pass); a session outside the project runs part 3 with a fresh Opus 5.5
   agent. His newer word beats an older one, and the PR says which it
   overrides; where it is unclear which he holds now, he is asked.
-- **Merging** (2026-12-13): a PR whose idea the owner approved is merged by
-  Claude once its checks pass and the diff is checked ("dont wait for me
-  to merge shit"); a new direction or design pick still waits for them.
+- **Merging** (2026-12-13: "dont wait for me to merge shit"; 2026-12-21, on
+  a call: "if everything is good to go, then fire it"). A PR that has passed
+  every check is merged by Claude, who then says in a line what it does. He
+  is never asked to review or merge one: he is "not a programmer", can only
+  catch what is obviously wrong, and being told to look at PRs "is not
+  helpful. I do not have that skill set." His part is a user's opinion. So a
+  big, visual or noticeable change comes to him as short test results and
+  examples he can react to, "that doesn't give me a bunch of paperwork", and
+  he is asked only where a person's input helps: a new direction or design
+  pick, a look Claude is unsure of, a step that cannot be undone. If
+  something obviously wrong ever reaches him, "there's something deeply wrong
+  with the process": find which check let it through and fix that, not only
+  the item (an entry in `docs/LESSONS.md`).
   "Checked" means `docs/REVIEW.md` (2026-12-20): every decision made
   without him listed in the PR and the reply, a fresh reviewer that
   never saw the plan reads the diff, and the gate passes it ("Everything

@@ -44,6 +44,11 @@ kind here, with where it was seen.
   a doc. Grep for the old wording. Seen: the prompt teaching an order Learn
   had dropped (Nov 22); "never scored" after figures were asked about (Dec
   20, PR 82).
+- **One example made into the rule.** A rule, prompt line, check, test or fix
+  that names or matches one particular term, lecture, figure or question, where
+  the fault behind it can happen anywhere. Would it catch the same fault in
+  another subject? Seen: diagrams made "specifically for stats" (Nov 29);
+  reworded course terms fixed and counted for one term only (Dec 21).
 - **Two PRs that pass alone and fail together.** Was this checked on top of
   today's `main`? Seen: more than five What's new lines on one day, twice
   (Dec 17, PR 73; Dec 20, PR 95, which stopped the deploy).

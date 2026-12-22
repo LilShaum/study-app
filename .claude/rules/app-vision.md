@@ -102,24 +102,36 @@ this is the intent it serves.
   (2026-12-14, most first logged 2026-12-06; each was in the generator
   prompt already and still came out, so each is checked after a file is
   made, never only promised; `course-file-check`, `app-check`,
-  `scripts/audit-course.mjs`):
-  - *The course's own terms* ("refers to the sigmoid as an S curve";
-    "unidirectional ventilation being consistently refered to as 'one
-    way'"). The exam asks in the course's words, so a stand-in teaches a
-    word he will not meet. It is the slide's term, not always the most
-    technical one: his Digestion slide says "one-way gut". A plain gloss
-    may sit beside the term, never in its place.
-  - *Slide numbers, never PDF page numbers*: he follows along in his
-    slides, and a page of stacked slides holds several. Stacked slides read
-    top to bottom, so never "the left graph" for one that sits above.
-  - *Stems never give the figure away*: no question, caption, figure
-    title or note under a figure that states what the question asks ("that
-    massive chunk of irrelevant text under the graphs" answered the graph
-    questions). A question about a figure tests reading it.
-  - *No labels on top of each other* ("never double checked", after
-    being logged on 2026-12-06): checked in the app on every figure in
-    light and dark (`app-check` flags labels that touch or overlap), not
-    assumed from the code.
+  `scripts/audit-course.mjs`). Each line is the general rule; the case that
+  showed it is an illustration, never the list of what to check:
+  - *The course's own terms are kept, all of them.* Any term the course
+    defines, stresses or keeps using for an idea is the word a student reads
+    everywhere: questions, options, explanations, recaps, titles, figure
+    labels. Rewording one "removes the user from making that connection of
+    those new concepts to that term" (2026-12-21), and the exam asks in the
+    course's words. It is the slide's own word, plain or technical, never a
+    more technical one put in its place. A plain gloss may sit beside the
+    term, never replace it. Checked by listing every such term from the
+    slides and reading what the cards call each one, never by searching for
+    swaps seen before. (Illustration only: "unidirectional" written as "one
+    way", "sigmoid" as "S curve"; and the other way round, a slide that
+    itself says "one-way gut" keeps "one-way".)
+  - *Slide numbers, never PDF page numbers, and every pointer true.*
+    Anything that sends him to a place (a number, a side, "above") matches
+    what he has open, because he follows along in his slides and a wrong
+    pointer costs him his place. (Illustration: a PDF page of stacked slides
+    holds several and reads top to bottom, so "the left graph" was wrong for
+    one that sits above.)
+  - *Nothing gives the answer away before he answers*: not the stem, a
+    title, caption, note, label or option, nor the card just before it. A
+    question tests the thinking it names; one about a figure tests reading
+    the figure. (Illustration: "that massive chunk of irrelevant text under
+    the graphs" answered the graph questions.)
+  - *Every word in a figure can be read*, in every state a student can put
+    it in, light and dark, at phone width: no labels on top of each other,
+    none cut off or too small. Seen in the app on every figure (`app-check`),
+    not assumed from the code ("never double checked", after being logged on
+    2026-12-06).
   - *Hard because of the thinking, never the wording*: a hard question
     is built to be hard, by joining ideas, the nuance between two similar
     things, a misconception as the wrong option ("if its that a hard
@@ -128,10 +140,11 @@ this is the intent it serves.
     "not", options that differ by a word, or the right answer always the
     longest make a question harder without teaching anything. Integrated
     questions that join two ideas are wanted, not flaws.
-  - *The figures already drawn for his biology lectures are the floor*
-    (2026-12-07: they are "a decent proof of concept, ~10% of what I
-    want"): no figure ships worse than those (clear, labelled, every value
-    on its scale, true to the slide), and figure work aims well past them.
+  - *The best figures already in the app are the floor, in any subject*
+    (2026-12-07, of the ones drawn for his biology lectures: "a decent
+    proof of concept, ~10% of what I want"): no figure ships worse than
+    those (clear, labelled, every value on its scale, true to the slide),
+    and figure work aims well past them.
 - **Built for any class** (2026-10-26: "Stop making changes that are based
   on specific info. This app is supposed to work for essentially any
   class"). What the owner says about one class (its exam format, its

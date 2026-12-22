@@ -66,7 +66,7 @@ name three steps in.
 Open the sheets with the Read tool and actually look, light and dark:
 
 - **Every figure**: labels readable and apart, nothing cut off at the
-  edge, every value on its scale, the figure as good as the bio figures
+  edge, every value on its scale, the figure as good as the best
   already in the app (his floor: `.claude/rules/app-vision.md`,
   "What he has had to correct again and again"), and no
   caption, title or note that states what the question asks.
