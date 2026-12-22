@@ -113,6 +113,10 @@ const FORWARD = [
   /^Continue\b/, /^Next\b/, /^Missed it/, /^I don.t know$/,
   // A figure task's own way on: sketched, sent, run (the walker stopped at a sketch, 12-20).
   /^Show the real\b/, /^Send$/, /^Run it\b/, /^Run the cycle$/,
+  // Last: a card with nothing else to tap (names to put back on a figure, its
+  // Check off until all are placed) is skipped, as a student can. Which cards
+  // Practice deals is random, so the walk failed about 1 time in 16 (12-22).
+  /^Skip$/,
 ];
 
 /** Taking a walk to the end: the way on, wherever it sits (a test's Next and

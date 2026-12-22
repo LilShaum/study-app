@@ -222,9 +222,8 @@ Load the skill when the work matches; don't wait until halfway through:
 | Any multi-step task, at its start | `working-method` (if the account has it) |
 | Any ask to build, change, improve, audit or redesign, at its start and before calling it done | `scope-check` |
 | Any feedback, correction or expectation from the owner, before replying or building | `owner-feedback` |
-| Anything a student sees or feels, while building it | `arborous-design`, `interface-craft`, `app-making` |
+| Anything a student sees or feels, while building it | `arborous-design`, `interface-craft`, `app-making`; any study figure, `teaching-figures` too |
 | The same, before showing the owner, or when it "feels cheap / slop / unintuitive" | `taste-review` |
-| Any study figure: its drawing, renderer, prompt rules or questions, or "make the diagrams better" | `teaching-figures`, with `arborous-design` |
 | Before saying "done", "fixed", "live", "covered" or "checked" | `app-check`; for any `.study.json`, `course-file-check` too |
 | Scheduling, Review, Learn, Today, the memory model, "will this help students" | `simulate` |
 | Before shipping code; anything with accounts, sync, share links, rendering course diagrams or user input | `code-review`; `security-review` |
