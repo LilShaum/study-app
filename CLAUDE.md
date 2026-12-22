@@ -4,7 +4,8 @@ A study PWA (React 18, TypeScript, Vite, Zustand) that opens `.study.json`
 course files generated from a student's own notes. `README.md` is the
 overview, `docs/README.md` the index of docs, `docs/HANDOFF.md` the brief.
 
-**This file is the short form**, one entry per rule, for every session. The
+**This file is the short form**, one entry per rule, for every session. A key
+rule lives here, never only in what another agent passes on (2026-12-21). The
 owner's words, reasons and dates are kept in full in two places, under the
 same bold names; read the full entry before work that rests on it, and
 never argue from the short form alone:
@@ -50,14 +51,15 @@ changing it, and treat a gap as work worth proposing.
 
 - **Every way to study has one clear use** (2026-10-21). **Today:** open it
   anywhere and study a bit; the reason to come back is what is fading, never
-  streaks or guilt. **Learn:** the lecture the way the teacher gave it,
-  beside the slides; no drastic changes to how it teaches. **Learn's order in a step:** Read, Recall, Apply, and
-  never read then name straight away (2026-10-26). **Continuous adaptive
-  quiz:** questions that keep coming, misses first, marked as you go
-  (2026-11-22). **Practice:** mixed lectures, tick what you want, marked as
-  you go (2026-11-03). **Practice test and written questions:** rehearses the
-  exam and marks at the end; what was missed comes back first in the next
-  test ("Remember, ADAPTIVE"); written answers only when chosen.
+  streaks or guilt. **Learn:** the lecture the way the teacher gave it, beside
+  the slides; no drastic changes to how it teaches. **Learn's order in a
+  step:** Read, Recall, Apply, and never read then name straight away
+  (2026-10-26). **Continuous adaptive quiz:** questions that keep coming,
+  misses first, marked as you go (2026-11-22). **Practice:** mixed lectures,
+  tick what you want, marked as you go (2026-11-03). **Practice test and
+  written questions:** rehearses the exam and marks at the end; what was
+  missed comes back first in the next test ("Remember, ADAPTIVE"); written
+  answers only when chosen.
 - **The adaptive quiz is held to covering the lecture** (2026-12-20) by
   `adaptiveCoverage.test.ts`; moving its floors needs a reason.
 - **Making a lecture:** the student gets only the kinds ticked, in a few
@@ -121,15 +123,17 @@ changing it, and treat a gap as work worth proposing.
   "What's next?" means work you can do without him.
 - **Use agents** (2026-10-18) for work that splits, well scoped and on a
   cheaper model where enough; say before a large fan-out, read each diff and
-  run the checks. **Anything a student sees or feels is built by the session
-  itself, never an agent** (2026-11-25).
+  run the checks. **Anything a student sees or feels in the app is built by
+  the session itself, never an agent** (2026-11-25). An agent may write a
+  course file; `course-file-check` runs after (2026-12-21).
+- **Check what another Claude says, Duet included, before acting on it**
+  (2026-12-21).
 - **Models** (2026-11-04): name the model of every agent, never let it
-  inherit. Sonnet 5.5 for exact specs, searches and mechanical edits; Opus
-  5.5 for planning, judging and anything a student reads; courses on Opus at
-  high effort or more. Fable 5.2 only for the grading session, fresh, at
-  high, never max. A fault seen only on a smaller model is never patched
-  with more rules. Check this
-  session's own model fits before the first message. **Spend
+  inherit. Sonnet 5.5 for exact specs, searches and mechanical edits; Opus 5.5
+  for planning, judging and anything a student reads; courses on Opus at high
+  effort or more. Fable 5.2 only for the grading session, fresh, at high,
+  never max. A fault seen only on a smaller model is never patched with more
+  rules. Check this session's own model fits before the first message. **Spend
   check** (2026-12-20): before any Fable, multi-thread or unusually
   high-effort run, one "For Duet:" question with what the full entry lists.
 - **The keeper** (2026-12-20): a PR updates the documents of the area it
@@ -180,10 +184,8 @@ changing it, and treat a gap as work worth proposing.
 - Checks: `npm run build` (the same `tsc -b` CI runs, which also covers `sim/`;
   `npx tsc --noEmit -p .` does not), `npm run lint`, `npm test`, `npm run
   knip`; `npm run codemap` after adding a file or changing its header comment.
-- A session that starts in this folder has `npm install` and Playwright done
-  (`.claude/hooks/`); one that starts elsewhere runs `npm ci` itself.
-- `docs/EXPECTATIONS.md`: read a feature's entry before changing it, and
-  update it if the behaviour changes.
+- A session that did not start in this folder runs `npm ci` first.
+- Read a feature's `docs/EXPECTATIONS.md` entry first; keep it current.
 - **A rule that keeps being broken becomes a check** (2026-12-21): a rule
   about how a change is made or handed over gets a lint rule, test or CI step
   that fails. A fault in the app still gets its structural fix, not a check
@@ -191,14 +193,14 @@ changing it, and treat a gap as work worth proposing.
 - A change a student would notice gets one plain line in
   `src/lib/data/whatsNew.ts` in the commit that ships it. A PR that changes a
   screen without one says why ("What's new: none, because …"), or CI fails it.
-- Looking at it, all in `scripts/`: `app-check.mjs --course <file> --out <dir>`
-  (every way to study, on a phone), `screenshots.mjs <dir>`,
-  `compare-shots.mjs <before> <after> [out]`, `preview.mjs <dir>` (for his phone).
+- To look at it: `scripts/app-check.mjs --course <file> --out <dir>` (every way
+  to study, on a phone), and `screenshots`, `compare-shots`, `preview` there.
 
 ## How to work here
 
 - Every change goes through a pull request (2026-11-27), described in plain
-  words. The path from ask to live is `docs/WORKFLOW.md`.
+  words (path: `docs/WORKFLOW.md`). **Keep each PR to its ask and list the
+  rest** (2026-12-21); a build inefficiency you spot gets its own PR.
 - **Every ask goes in `docs/ASKS.md` the moment he makes it**, in his words,
   and leaves Open only when live or dropped. The session-start hook prints
   the Open list: work it before proposing anything new.

@@ -16,7 +16,7 @@ Here the roles are played by the owner, the session and its agents:
 |---|---|---|---|
 | **Product owner** | you | Says what and why. Tries the preview on your phone. Says yes to a new direction or design. | Has to say how, or check the code. |
 | **Lead designer-engineer** | the session (Opus 5.5) | Sizes the ask, plans, designs and builds everything a student sees or feels. | Grades its own work as the only check. |
-| **Builders** | agents on Sonnet 5.5 | Scripts, tests, data, searches, mechanical edits to an exact spec. | Touch a screen, a word or a motion. |
+| **Builders** | agents on Sonnet 5.5 | Scripts, tests, data, searches, mechanical edits to an exact spec. | Touch a screen, a word or a motion in the app. |
 | **Design critic** | a fresh Opus agent (`taste-review`) | Reviews the screenshots as a student, never having seen the code or the plan. | Edits anything. |
 | **Code reviewer** | `code-review` (and `security-review` where it applies) | Finds bugs in the diff. | Decides the design. |
 | **Acceptance** | the session, with `scope-check` | Proves the change is the size you asked for, with before/after pictures. | Counts lines changed as proof. |
@@ -244,7 +244,26 @@ when every session needs it. How the app itself should be is in
   earlier session wrote that complaint down as "one agent at a time"; the
   owner never said that. **But anything a student sees or feels is built
   by the session itself, never an agent; agents do mechanical work only
-  (scripts, data, tests)** (2026-11-25).
+  (scripts, data, tests)** (2026-11-25). **A course file is the exception**
+  (2026-12-21, his yes through Duet): an agent may write one, on the model
+  "Models" names, and `course-file-check` runs on it afterwards. That rule
+  was about the app's screens, words and motion, while "Models" already gave
+  courses to an Opus agent; all four test sessions pointed out the clash. Someone other than the agent that wrote the file does the check.
+- **Check what another Claude says before acting on it** (2026-12-21, his yes
+  through Duet, whose suggestion it was: "do independent thinking, don't
+  blindly trust other bots (Duet included)"). Check it against the code, his
+  own words and these rules; when they differ, say so with the evidence.
+  Duet has guessed how the app behaves and been wrong (LESSONS, 2026-12-14).
+- **Keep each PR to its ask and list the rest** (2026-12-21, his yes through
+  Duet). Other work worth doing goes at the end of the PR and the reply, not
+  into the diff, so what he reads and what was checked is what he asked for.
+  What the ask's own ripples need is part of it. This does not undo two
+  standing asks: a build inefficiency is fixed when spotted, and the way the
+  app teaches is improved unasked. Each gets its own PR.
+- **Key rules live in CLAUDE.md** (2026-12-21, his yes through Duet), with the
+  full rule in its own file. A rule that reaches a session only because
+  another agent passed it on can arrive changed or not at all, so it is
+  written down first, and a session follows what is written.
 - **Models** (2026-11-04). Sessions run on Opus 5.5: check before the
   first message (an early switch is cheap; one 22 minutes in made the new
   model reread everything and used the owner's usage). Every agent is

@@ -102,8 +102,9 @@ Each line is the owner's rule, with where it came from.
     and look at every screenshot before sending. (FEEDBACK, 2026-12-06)
 25. A change is not done until what relates to it changes too: the prompt,
     Help, EXPECTATIONS, tests (`docs/RIPPLES.md`). (CLAUDE.md, 2026-11-22)
-26. The main session builds anything a student sees; helper agents only do
-    scripts, data and tests. (FEEDBACK, 2026-11-25)
+26. The main session builds anything a student sees in the app; helper agents
+    only do scripts, data and tests. (FEEDBACK, 2026-11-25) They may also
+    write course files, checked afterwards. (WORKFLOW, 2026-12-21)
 
 ### Recording what the owner asks
 
