@@ -10,6 +10,22 @@ owner's words), and **what it replaced**.
 
 ---
 
+## 2026-12-21 — the figure pass no longer asks for questions it forbids (generator.md unchanged)
+
+- What changed: no change to `generator.md`. `buildFiguresPrompt` quotes
+  the generator's `graphic` rules without the sentence "a figure marked
+  `know` still needs questions that use it … each with `on_figure`", and
+  its own line now says only "Write no questions in this reply: the app
+  asks on every figure it draws" (it used to add "even where these rules
+  ask for questions on a figure").
+- Goal: one instruction, not an instruction and its countermand, so the
+  AI's attention goes to the figures.
+- Why: the prompt-against-app audit of 2026-12-21
+  (`/mnt/project-files/audits/2026-12-21-prompt-handoff/findings.md`,
+  point 1) found the pass pasted a rule and then overrode it.
+  `buildFiguresPrompt.test.ts` fails if the sentence comes back.
+- What it replaced: the countermand added on 2026-12-20.
+
 ## 2026-12-20 — the figure pass becomes the lecture's second reply (generator.md unchanged)
 
 - What changed: no change to `generator.md`. `prompts/figures.md` and
