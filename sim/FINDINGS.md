@@ -10,6 +10,28 @@ it holds under both memory models (`fsrs` and `harsh`).
 
 ---
 
+## 2026-12-22 · The adaptive quiz after Learn: a card missed then put right had vouched for its topic
+
+**Why.** The owner: "shit i got right in the lectures come up". Replayed as
+Learn eight hours ago, then 45 minutes of the quiz, then the exam four hours
+later (two hidden memories, 30 students, his nutrition file). Cards right
+first time were 0 to 1% of the questions. **Cards missed and then put right
+were 54 to 88%**, with up to 59% of the cards still unseen.
+
+**Why it happened.** Such a card counted as known when judging its topic, so
+unseen cards beside it were judged known too. They were known 21 to 37% of
+the time. Now it counts by its share of right answers, and is itself trusted
+at 0.85 of one right first time (0.75 before; it was really 0.78 and 0.92).
+
+| Learn covered | Exam, two traces | Exam, power law | Missed-then-right, share of questions |
+|---|---|---|---|
+| all of it | 79.6 to 79.3 | 83.9 to 83.7 | 98 to 97%, 100 to 99% |
+| 70% | 70.0 to 71.0 | 68.8 to 74.5 | 80 to 43%, 88 to 44% |
+| 40% | 60.3 to 61.6 | 56.5 to 62.8 | 54 to 22%, 59 to 16% |
+
+With everything already met there is nothing to change: those are the cards
+worth asking.
+
 ## 2026-12-22 · The adaptive quiz scores every card instead of counting: far ahead of the old one
 
 **Why.** The owner asked how adaptive the quiz is. Hardly

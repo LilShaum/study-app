@@ -57,6 +57,8 @@ const UNSURE_GUESS = 0.6;
 /** Chance the why shown after an answer sticks: from here at nothing known around it, up by STICKS_MORE at everything. */
 const STICKS = 0.35;
 const STICKS_MORE = 0.3;
+/** Missed and put right by a retry minutes later: this much as likely to be known as one right first time. */
+const PUT_RIGHT = 0.85;
 /** How far a topic known well brings back what has faded in it. */
 const RELEARNS = 0.35;
 /** Wrong and sure of it is a misconception: this much less likely to be put right by reading the why once. */
@@ -345,7 +347,7 @@ function beliefFromRecord(c: Candidate, now: number, clock: number, judge: Judge
   // A miss had its answer shown; put right within the hour is a little better.
   // Faded is not gone: what was once known and sits among things still known comes back easily.
   const kept = retrievability(r, at) ?? 0.5;
-  const held = missed ? judge.sticks(c) : (kept + (1 - kept) * RELEARNS * judge.idea(c)) * (missedThisSitting(r) ? 0.75 : 1);
+  const held = missed ? judge.sticks(c) : (kept + (1 - kept) * RELEARNS * judge.idea(c)) * (missedThisSitting(r) ? PUT_RIGHT : 1);
   return {
     known: clamp(held, 0.05, 0.99),
     at: clock - Math.max(0, now - (r.lastSeen ?? 0)) / 60_000,
@@ -398,7 +400,9 @@ function read(cands: readonly Candidate[], asked: readonly Asked[], now: number)
   const byKey = new Map(cands.map((c) => [c.key, c]));
   const judge = new Judge(cands);
   // What was answered on earlier days, or in Learn an hour ago, already says where the student is weak.
-  for (const c of cands) if (answeredBefore(c)) judge.learn(c, isMissed(c.record) ? 0.15 : 0.95, 0.7);
+  // A card missed and then put right says the topic was not known when it was met: only its own answer was learned.
+  // Counted as known, it made the quiz pass over that topic's unseen cards (the owner, 2026-12-22).
+  for (const c of cands) if (answeredBefore(c)) judge.learn(c, isMissed(c.record) ? 0.15 : (0.95 * c.record!.got) / (c.record!.got + c.record!.missed), 0.7);
   const beliefs = new Map<string, Belief>();
   const slow = slownessOf(asked, byKey);
   let clock = 0;
@@ -444,7 +448,9 @@ function standing(c: Candidate, b: Belief | undefined, now: number): Standing {
     return b.misses > 0 && b.streak < 2 ? 'shaky' : 'solid';
   }
   if (!answeredBefore(c)) return 'new';
-  if (isMissed(c.record) || isDueFor(c.record, now, c.examAt)) return 'shaky';
+  // Missed and put right only by a retry in the same sitting is still to revisit, from the start:
+  // it used to count as known and turn on its own three hours later, when its catch-up fell due.
+  if (isMissed(c.record) || missedThisSitting(c.record) || isDueFor(c.record, now, c.examAt)) return 'shaky';
   return 'solid';
 }
 
@@ -454,6 +460,24 @@ export function coverage(cands: readonly Candidate[], asked: readonly Asked[], n
   const out: Record<Standing, number> = { new: 0, shaky: 0, solid: 0 };
   for (const c of cands) out[standing(c, beliefs.get(c.key), now)]++;
   return out;
+}
+
+/** Why a card is on screen, in the student's words. */
+export type Reason = 'new' | 'missed' | 'put right' | 'unsure' | 'fading' | 'checking';
+
+/**
+ * Why this card, given what was asked before it. A card that comes back with
+ * no word of why looks like a mistake (the owner, 2026-12-22: "shit i got
+ * right in the lectures come up").
+ */
+export function reasonFor(c: Candidate, before: readonly Asked[], now: number): Reason {
+  const here = before.filter((a) => a.key === c.key && a.got != null);
+  const last = here.at(-1);
+  if (last) return !last.got ? 'missed' : last.unsure ? 'unsure' : here.some((a) => !a.got) ? 'put right' : 'checking';
+  if (!answeredBefore(c)) return 'new';
+  if (isMissed(c.record)) return 'missed';
+  if (missedThisSitting(c.record)) return 'put right';
+  return isDueFor(c.record, now, c.examAt) ? 'fading' : 'checking';
 }
 
 /** One part of the scope, a section or a whole lecture, as the quiz sees it now. */

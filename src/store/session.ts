@@ -17,7 +17,7 @@ import { twinsOf } from '@/lib/progress/linkedTerms';
 import { useCoursesStore } from './courses';
 import { onlyStudies } from '@/lib/lecture/studies';
 import { mixLectures } from '@/lib/sessions/mixLectures';
-import { coverage, pickNext, standingByPart, type Asked, type Candidate, type PartStanding, type Standing } from '@/lib/sessions/adaptivePick';
+import { coverage, pickNext, reasonFor, standingByPart, type Asked, type Candidate, type PartStanding, type Reason, type Standing } from '@/lib/sessions/adaptivePick';
 import { tuneIn, useQuizTune } from './quizTune';
 import { dropSitting, keepSitting, keptSitting, sittingScope } from './adaptiveSitting';
 
@@ -850,6 +850,14 @@ export function adaptiveParts(): PartStanding[] {
     courseId: p.courseId ?? here,
     title: p.sectionId == null && p.courseId ? (courses[p.courseId]?.metadata.title ?? p.title) : p.title,
   }));
+}
+
+/** Why the card at `index` was asked, from what came before it. */
+export function adaptiveReason(index: number): Reason | null {
+  const { cands, now } = adaptiveCandidates();
+  const asked = adaptiveAsked();
+  const card = cands.find((c) => c.key === asked[index]?.key);
+  return card ? reasonFor(card, asked.slice(0, index), now) : null;
 }
 
 /** Put the engine's next question at the end of the sitting. False when there is nothing to ask. */

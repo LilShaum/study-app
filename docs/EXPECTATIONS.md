@@ -857,6 +857,11 @@ it fits here, over the time it takes. So:
 - **What is known is left alone** (the owner, 2026-12-15: repeats of what he
   got right were "slowing me down"), unless the right answer looks like luck:
   marked unsure, slow, or right on a topic going badly.
+- **What Learn found counts** (the owner, 2026-12-22). Right first time: left
+  alone. Missed, then put right by a retry: to revisit until right once more,
+  and a sign its topic was not known, so that topic's unseen cards come up
+  too. Each card says why it is there: new, missed, missed before getting it
+  right, not sure, been a while, or a quick check (`reasonFor`).
 - **Key ideas come first**, by way of what they build on. An idea's apply-it
   questions wait until something on it was asked.
 - Cards from one slide are 6 questions apart while others are left (the
