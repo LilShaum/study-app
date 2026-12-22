@@ -58,7 +58,7 @@ the ask itself to `docs/ASKS.md` as usual.
    in life: leaves starting within a moment of the shake and still falling
    while it goes on, measured in the browser, not "start 0.2 s sooner".
 6. **Check against what they already said.** Read the related lines in
-   CLAUDE.md ("How the owner wants it to work") and the earlier entries in
+   CLAUDE.md ("How the owner wants it to work"), their full entries, and the earlier entries in
    `docs/FEEDBACK.md` for the same feature. A new note never cancels an
    older one silently; if they conflict, say so and ask.
 7. **Ripple it.** When the owner explains the reason behind a note, the
@@ -66,7 +66,11 @@ the ask itself to `docs/ASKS.md` as usual.
    in front of you) into the skill that governs that kind of work
    (`arborous-design` for screens and words), so the next screen gets it
    right without being told. A standing rule ("motion is realistic", "review pages
-   hold only what is unseen") becomes a dated line in CLAUDE.md. Then walk
+   hold only what is unseen") is written once, dated, in their words with
+   the reason: in that skill, in `.claude/rules/app-vision.md` (how the app
+   should be) or in `docs/WORKFLOW.md`, "The owner's rules in full" (how
+   work is done). CLAUDE.md gets one short line only if every session needs
+   it. Then walk
    `docs/RIPPLES.md` for anything the feedback touches (Help,
    EXPECTATIONS, the prompts, tests), and the skills that cover the area
    (`arborous-design` for anything a student sees).
@@ -92,6 +96,6 @@ arrives, so nothing depends on memory of the chat.
 **What they are asking:** …
 **Expectations, broken down:**
 - *<word>*: means … / checked by … / not: …
-**Rules and ripples:** CLAUDE.md line added? RIPPLES rows walked?
+**Rules and ripples:** rule written where, and does CLAUDE.md need a line? RIPPLES rows walked?
 **Status:** noted / built (commit) / shown on the review page / confirmed by the owner
 ```

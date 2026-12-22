@@ -59,6 +59,17 @@ enforced.
   (`eslint.config.js`); tests in `src/lib/checks/prRules.test.ts` and
   `lintRules.test.ts` show each one fails on the change it is for.
 
+### 2026-12-21 · Rule: a new rule goes where the work is, not into CLAUDE.md
+- **What happened:** CLAUDE.md grew from 344 to 497 lines in five days, and
+  its own parts came to disagree: "Merging" said Claude merges an approved
+  idea while "Plan first" still said the owner does. Anthropic's guide asks
+  for under 200 lines, because a longer file is followed less well.
+- **Why:** `owner-feedback`, WORKFLOW and CLAUDE.md itself all said to put
+  every correction in CLAUDE.md, so nothing ever went anywhere else.
+- **Enforced by:** `src/lib/checks/rulesFile.test.ts` (CI fails past 230
+  lines). The full entry goes in `docs/WORKFLOW.md`,
+  `.claude/rules/app-vision.md` or a skill; CLAUDE.md gets a line or two.
+
 ### 2026-12-20 · Rule: a check opens a screen the way a student does, by tapping
 - **What happened:** the Flashcards deck he approved on Dec 6 could only be
   reached by typing its address: every Flashcards button opened a plain

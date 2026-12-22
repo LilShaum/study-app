@@ -116,7 +116,8 @@ Each line is the owner's rule, with where it came from.
 Run it before saying anything is done.
 
 1. Reread the owner's words for the ask and list each expectation.
-2. Run the checks: `npm run build`, `npx eslint src`, `npx vitest run`.
+2. Run the checks: `npm run build`, `npm run lint`, `npm test` (CI also runs
+   `npm run knip` and checks `npm run codemap` is current).
 3. In the app: `node scripts/app-check.mjs` (the `app-check` skill: every
    way to study on a phone, light and dark, every figure), and
    `node scripts/compare-shots.mjs <before> <after>` for before and after.

@@ -9,9 +9,11 @@ Where everything else is:
 - `docs/README.md`: every doc, what it is for, current or historical.
 - `docs/CODEMAP.md`: every source file in one line (generated).
 - `docs/ASKS.md`: what the owner has asked for; its Open list is the work.
-- `docs/REVIEW.md`: what every change is checked against before it merges.
+- `docs/REVIEW.md`: what every change is checked against before it merges
+  (the root `REVIEW.md` is only what `/code-review` looks for).
 - `docs/WORKFLOW.md`: how an ask travels from him (or Duet) to a thread, a
-  PR and live, and who checks each step.
+  PR and live, who checks each step, and his rules for the work in full.
+- `.claude/rules/app-vision.md`: how he wants the app to be, in his words.
 - `docs/EXPECTATIONS.md`: what every feature does now, in detail.
 - `docs/FEEDBACK.md`: the owner's feedback, broken down.
 - `docs/proposals/`: plans, each with its reasoning.
@@ -177,7 +179,7 @@ living document is, and `scripts/pr-rules.mjs` (CI) fails a PR that leaves
 one behind, skips the decisions list or What's new, or adds course content.
 
 The finals of 2026-12 taught how a crunch should run (constraints first,
-real estimates, one checked delivery): the three 2026-12-15 lines in
+real estimates, one checked delivery): the 2026-12-15 lines in
 `CLAUDE.md` and the `course-file-check` skill.
 
 ## 7. How to work on it
@@ -188,7 +190,8 @@ real estimates, one checked delivery): the three 2026-12-15 lines in
   do it, and report in a few plain lines what changed and what is next.
   Ask only for decisions that are genuinely theirs (product direction,
   anything that reaches outside the app, anything destructive).
-- They are budget-conscious. Prefer the smallest change that does the job.
+- They are budget-conscious. Size the change to the ask: a named fault gets
+  exactly its fix, a big ask a change a student notices (`scope-check`).
   Well-scoped coding tasks can go to a cheaper subagent with an exact spec;
   read its diff and run the checks before anything ships.
 - Concise replies; say clearly whether you are asking or going ahead.
@@ -218,7 +221,7 @@ The table names the hubs; every file, in one line each, is in
 | Where | What |
 |---|---|
 | `src/schema/course.ts` | The `.study.json` format (source of truth) |
-| `prompts/generator.md` | Generator prompt, imported `?raw` by the five prompt builders in `src/lib/prompts/build*Prompt.ts` (New lecture, Add, Add explanations, Fix, Practise) |
+| `prompts/generator.md` | Generator prompt, imported `?raw` by `src/lib/prompts/generatorSpec.ts` for the prompt builders (`build*Prompt.ts`: New lecture, Add, Add explanations, Figures, Fix, Practise) |
 | `src/lib/prompts/readReply.ts` | Finds the JSON in a pasted reply; salvages a cut-off one |
 | `src/lib/scheduling/memory.ts` | R = exp(−t/S), due below 0.75, a miss due again after 3 h |
 | `src/lib/sessions/buildSessionItems.ts` | Builds every session |
@@ -267,7 +270,7 @@ devices.
   made-up fixtures in `scripts/__fixtures__/`.
 - Never ask for or accept the Supabase secret / service_role key.
 - No model names or IDs in code, comments or commits.
-- Every change goes through a pull request; the owner merges it (2026-11-27:
-  "if you suggest it I am down"). The owner is new to GitHub: write the PR
+- Every change goes through a pull request (2026-11-27: "if you suggest it
+  I am down"), merged as §8 "Ship" says. The owner is new to GitHub: write the PR
   description in plain words, what changes for a student first, and say
   what to look at before merging.
