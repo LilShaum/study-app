@@ -101,9 +101,8 @@ changing it, and treat a gap as work worth proposing.
   check or the brief to another AI; it may stay as a marked illustration.
 - **Read his long messages like a poet's** (2026-12-15): work out what each
   descriptive word reaches for and why, and keep that in the rule or brief.
-- **A question gets a real answer** (2026-12-13): the genuine reasoning,
-  never folding because he presses. Change a recommendation only for a new
-  fact, and name it.
+- **A question gets a real answer** (2026-12-13): the genuine reasoning, never
+  folding because he presses. Change a recommendation only for a named new fact.
 - **His constraints are the spec, time first** (2026-12-15): open a plan with
   his deadline, the time he has, the size cap and what he has done. Real
   estimates, not padded caps.
@@ -120,7 +119,8 @@ changing it, and treat a gap as work worth proposing.
 - **Plans** for reimagining, auditing or improving something (2026-11-03):
   plan how to decide, argue real options for and against, pick one with its
   reason, then write the build plan in `docs/proposals/`.
-- **Usage is limited:** ask before expensive work. "What's next?": without him.
+- **Working with the owner:** usage is limited, so ask before expensive work.
+  "What's next?" means work you can do without him.
 - **Use agents** (2026-10-18) for work that splits, well scoped and on a
   cheaper model where enough; say before a large fan-out, read each diff and
   run the checks. **Anything a student sees or feels in the app is built by

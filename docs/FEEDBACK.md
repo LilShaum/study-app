@@ -11,12 +11,25 @@ The entries before 2026-11-25 (late) were written afterwards, from the
 conversation, as the first examples of the habits this file is meant to
 stop.
 
+### 2026-12-21 · Being asked to review and merge pull requests (on a call)
+**Their words:** "if everything is good to go, then fire it"; they are "not a programmer"; being told to look at PRs and merge them "is not helpful. I do not have that skill set"; if something obviously wrong reaches them, "there's something deeply wrong with the process".
+**Question or instruction:** instruction, standing.
+**What went wrong:** PRs that had passed every check sat waiting for a press or a relayed confirmation (habit: asked them something I could have decided).
+**Root cause, and why it matters:** the last step was given to the one person who cannot judge it. It costs their time and adds no safety, while the thing only they can give, a user's opinion, was not asked for.
+**General rule:** ask a person only for what they are the right judge of, in a form they can judge / tried on: code, a new look, a direction, a step that cannot be undone / leaves alone: design picks and new directions, which stay theirs.
+**What they are asking:** checked work ships and they are told what it does; a change they would notice comes as a few results and pictures to react to; a bad item that reaches them fixes the process.
+**Expectations, broken down:**
+- *digestible*: a few results or pictures and what is asked, readable in a minute / checked by reading the reply as someone who never saw the work / not: a PR link with a summary.
+- *fix the process*: name the check that let it through and change that, logged in LESSONS / not: only fixing the item.
+**Rules and ripples:** WORKFLOW and CLAUDE.md "Merging", WORKFLOW roles and steps 6 and 7, REVIEW.md in docs, HANDOFF §8 and §9.
+**Status:** built, waiting to merge.
+
 ### 2026-12-21 · An example taken for the whole problem (on a call, upset)
 **Their words:** an example only shows "what my brain is at"; rewording important terms "removes the user from making that connection of those new concepts to that term"; making it the one fix "shitified it".
 **Question or instruction:** instruction, to every session and thread.
 **What went wrong:** they named one reworded course term. The prompt rule, the file check, the count and the briefs to other AIs were all built on that term (habit: took their example for the whole of the problem).
 **Root cause, and why it matters:** nothing in how feedback is taken in asked for the cause before the fix, so the case that was easiest to act on and to count became the rule. The students' loss is every other place the same fault still happens, and an AI given one specific example copies it and misses the rule.
-**General rule:** find why it went wrong and why that matters, write the rule without the example, fix and measure every case it covers / tried on: see the PR for the runs / leaves alone: a fault with one place it can happen, which is just fixed.
+**General rule:** find why it went wrong and why that matters, write the rule without the example, fix and measure every case it covers / tried on: an unexplained event in an economics explanation, a control covered on a sideways phone, a typo (one fresh session on the old rules, one on the new; the old one passed the named example to the other AI in its brief, the new one did not) / leaves alone: a fault with one place it can happen, which is just fixed.
 **What they are asking:** the rules, skills and prompts swept for rules that are really one of their examples, each replaced by the rule behind it with their reason kept, and the same way of working from now on.
 **Expectations, broken down:**
 - *general*: holds in a subject they never mentioned / checked by fresh sessions given feedback from other subjects and screens / not: the same rule with a second example added.
