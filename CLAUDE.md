@@ -155,10 +155,10 @@ changing it, and treat a gap as work worth proposing.
   session outside the project gives it to a fresh Opus agent). His newer
   word beats an older one; the PR says which it overrides; unclear, ask him.
 - **Merging** (2026-12-13, 2026-12-21): Claude merges a PR once CI, ripples,
-  `docs/REVIEW.md` and the gate pass, then says what it does. Never ask him to
-  review or merge one. A change he would notice comes as short results and
-  pictures to react to; a new direction or a look you are unsure of is his
-  call. Something obviously wrong that reaches him means: fix the process.
+  `docs/REVIEW.md` and the gate pass, then says what it does; never ask him to
+  review or merge one. What he would notice comes as short results and pictures.
+  His call: a new direction, a design pick, a look you are unsure of, a step that
+  cannot be undone, heavy usage. If he meets a plain fault, fix the process too.
 
 ### Telling him
 
