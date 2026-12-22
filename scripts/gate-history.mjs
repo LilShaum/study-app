@@ -136,7 +136,7 @@ for (const [file, rs] of ranges) {
   }
 }
 
-const docs = ['CLAUDE.md', 'docs/LESSONS.md', 'docs/FEEDBACK.md', 'docs/ASKS.md']
+const docs = ['CLAUDE.md', '.claude/rules/app-vision.md', 'docs/WORKFLOW.md', 'docs/LESSONS.md', 'docs/FEEDBACK.md', 'docs/ASKS.md']
   .filter((f) => existsSync(f))
   .map((f) => [f, readFileSync(f, 'utf8').split('\n')]);
 

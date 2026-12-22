@@ -8,7 +8,7 @@
  * The app already rejects a file that doesn't match the schema, and `npm test`
  * covers the merge and parsing logic. What neither can do is check whether the
  * content is *honest* — whether every source_excerpt really appears in the
- * notes, whether MCQs obey the contract in CLAUDE.md, and whether the metadata
+ * notes, whether MCQs obey the contract in prompts/generator.md, and whether the metadata
  * counts are true. That's what this is for.
  *
  * Pass a source file (plain text — `pdftotext -layout lecture.pdf source.txt`
