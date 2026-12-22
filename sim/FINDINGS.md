@@ -10,7 +10,7 @@ it holds under both memory models (`fsrs` and `harsh`).
 
 ---
 
-## 2026-12-21 · Tell-apart cards wait until every section is started; re-baselined
+## 2026-12-21 · Tell-apart cards wait until every card is met once; re-baselined
 
 **What changed.** A first tell-apart card (PR 93) now comes, in Today and
 Review alike, only once every section of the lecture is started; one
@@ -27,6 +27,12 @@ studied -5), steady-45 +3, steady-30 +2, crammer +2, steady-45 Questions
 first +3 (never studied -6); harsh students flat (±1); the adaptive-only
 scenarios unchanged. That matches a control run with the cards switched
 off entirely, scenario for scenario, so the 12-20 drop is back.
+
+**Two middle options** (same seeds, against this new baseline): a first
+one once every section has one card answered costs steady-30 and steady-45
+3 points (never studied +5, +3); at most one new a day costs 2 to 3 points
+in most scenarios, steady-60 included. Which to keep is the owner's call
+(the card comes late for how he studies; the cost is new cards).
 
 **Assumes.** The model does not credit what telling two terms apart
 teaches, so this measures the cost only. Whether a caught-up student gains

@@ -47,6 +47,18 @@ owner's words), and **what it replaced**.
   so the 12-20 "fixed output budget" reading was wrong. Break check on
   ASTR 201 lecture 7 (not his use, ranked last): 71 items, 7/32 hard, two
   `know` figures without a question (the check flags them).
+- After the gate (2026-12-21): the final run's hard share (13/96) was under
+  the prompt's own one in four, and "one way" for "unidirectional" was back
+  (11). Fixed: a question the cover test demotes stays medium and a hard
+  one is built again from another link; before settling under one in four,
+  the AI walks every `builds_on` again. "In your own words around the
+  course's terms" became "rewording the slide's sentence but never its
+  terms", and two pointers to the course's-own-term rule that the rebuild
+  had dropped (the inventory's terms, a flashcard's front) are back. The
+  graphic shape lists `idea` and its quote first like every other card.
+  Rerun (Respiration G): 236 items, 108 multiple-choice, 24 hard (22%),
+  "one way" 0, echoes 19/108; right answer the longest 33% (14% and 18% in
+  the two runs before: watch it).
 - What it replaced: the 12-17 to 12-20 layout, where quality rules sat in
   three places; "about 60 KB" in the plan was wrong, since the main prompt
   keeps drawing figures (the figures pick of 12-20).

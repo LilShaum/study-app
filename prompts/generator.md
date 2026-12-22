@@ -46,8 +46,8 @@ lines (a `multi`, an All or None option, an example, an `explain`, a reason
 stated on another line) quotes each, joined with ` … `, and nothing else:
 never the whole slide, and never a line the card does not use.
 `source_page` says where the lines are, unit included (Output contract).
-The quote comes before the card: then write the card from it, in your own
-words around the course's terms (a definition keeps the source's phrasing),
+The quote comes before the card: then write the card from it, rewording the
+slide's sentence but never its terms (a definition keeps the source's phrasing),
 so the card asks for understanding and not for the slide's sentence. **Then
 hold the card against its quote:** the card says what the quote says and no more, with
 the same direction of change, the same qualifier (always, usually, only),
@@ -237,7 +237,8 @@ Capture:
 - **Every technical term**: a word a competent student from another
   discipline would not know, including terms in passing and inside figures
   and captions (a formula's symbols belong with the formula). This is the
-  list most often cut short.
+  list most often cut short, and every card uses these terms as the source
+  writes them (Quality bar, part 4, point 7).
 - **Every mechanism or process** with ordered steps or a causal chain.
 - **Every formula or equation**, what each symbol means, and the units.
 - **Every worked example or calculation** in the source.
@@ -671,7 +672,8 @@ and 3").
 The point its passage makes decides the card. A naming point ("at this stage
 it is called X, not Y") is a `definition`. Ask "why" only where the passage
 gives a reason that is more than the fact said again; otherwise ask what or
-how. The front asks one thing, worded as an exam would (never two joined:
+how. The front asks one thing, worded as an exam would, in the course's
+terms (never two joined:
 "… and why does it matter?" is a second card); the back answers exactly
 that, and its quote says so.
 **A written flashcard** has its `back` as numbered points, "(1) … (2) …",
@@ -777,13 +779,13 @@ lecture with no method to carry out gets no problems.
 the slides describe that a picture makes clearer (Pass 3). Don't manufacture
 a diagram for content that's just as clear as text.
 ```
-{ "id", "type": "graphic", "title",
+{ "id", "type": "graphic", "idea", "source_page", "source_excerpt", "title",
   "diagram"? (the drawing, described; below), "svg"? (only when no diagram kind fits),
   "alt_text"? (describes the drawing for screen readers), "caption"?,
   "why" (why it is shown, what to look at), "purpose": "know" | "picture",
   "where"? (the figure's place in the student's material, when it has one),
   "joins"?: [{ "from": a term, "to": a term, "says": the slides' own words for the connection }],
-  "difficulty", "tags", "source_excerpt", "source_page" }
+  "difficulty", "tags" }
 ```
 `why`, `purpose` and `where` are in Pass 3, "Writing the narration".
 
@@ -1145,13 +1147,17 @@ passages (usually on two slides), file it under the later idea, then write
 the stem and the wrong chains, each a whole chain as long as the right one
 (a join carries its reasoning, so the right answer grows unless the wrong
 ones carry theirs). **Then cover each quote in turn:** if the other passage
-alone answers the question, it is not a join, and it is medium. One
+alone answers the question, it is not a join: keep it as a medium question,
+and build a hard one again from another link in the plan, one where each
+passage is needed. One
 pathway's own steps read off in the source's order is medium however many
 steps it has: the source already joined them, and if a student who had
 memorised the slide's diagram could answer without thinking, it is not
 hard. A second quote stapled onto a medium question does not make it hard;
-a lecture with few joins has few hard questions, and a share reached by
-labelling teaches nothing. Wording
+before settling under one in four, walk every idea's `builds_on` once more
+for a join passed over (most lectures hold enough). Only a lecture with
+truly few joins has few hard questions: a share reached by labelling
+teaches nothing. Wording
 never makes a question hard: a hidden "not", options that differ by one word
 or a stem hard to read add difficulty and teach nothing.
 

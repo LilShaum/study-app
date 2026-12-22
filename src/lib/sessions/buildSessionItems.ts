@@ -700,8 +700,8 @@ export function buildSessionItems(
    */
   /**
    * Linked terms to tell apart (lib/sessions/tellApart): once two of a
-   * family are met, and again when due. A first one waits until every
-   * section is started: before that, its minutes came out of new cards
+   * family are met, and again when due. A first one waits until every card
+   * of the lecture has been met once: before that, its minutes came out of new cards
    * (the simulator, 2026-12-21: up to 4 points on the exam, sim/FINDINGS.md).
    */
   const nothingNew = () => !sectionsToLearn(course, progress ?? {}, now).length;

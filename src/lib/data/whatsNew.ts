@@ -25,7 +25,7 @@ export const WHATS_NEW: Change[] = [
       'New lectures are planned first, each card for one idea; hard questions truly join two slides; the passage after an answer is the line that proves it.',
       'The lecture check finds a key idea asked too little, a card on something taught later, everyday words for your slides\' terms, and skipped slides.',
       'Practice has a Key ideas deck: one card for each big idea of a lecture, to recall all its points (lectures made from now on).',
-      'Once every section is started, Today and Review ask you to tell two look-alike terms apart, before you mix them up.',
+      'Once you have met every card of a lecture, Today and Review ask you to tell two look-alike terms apart, before you mix them up.',
     ],
   },
   {

@@ -614,7 +614,8 @@ unidirectional ventilation?" with each term's definition as an option, at
 most 2 new a sitting, then back when due like any card. Linked means names
 ending in the same word, or related terms whose names look alike;
 `lib/sessions/tellApart`, the owner's yes 2026-12-20. A first one waits
-until every section is started, in Today and Review alike: before that its
+until every card of the lecture has been met once, in Today and Review
+alike (not settled: the owner is asked, 2026-12-21): before that its
 minutes came out of new cards, up to 4 points on the simulated exam, and
 the simulator cannot credit what telling terms apart teaches; 2026-12-21,
 sim/FINDINGS.md), then carries on with new material in
