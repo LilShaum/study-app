@@ -13,7 +13,7 @@ A figure in Arborous earns its place when a student understands something from i
 
 ## Where it applies
 
-A lecture file cannot carry a drawing: it names places, steps and amounts, and the app lays them out. So this skill is for work on the app itself, a figure's renderer or one drawn by hand, and for judging what the generator makes. Never paste these rules into the generator prompt: the AI that makes lectures has no way to follow "draw the thing" until the lecture format can hold a drawing.
+A lecture file cannot carry a drawing that moves: its figures name places, steps and amounts and the app lays them out, and its one free drawing (the `svg` fallback) is a still picture with no steps, blocks or figure questions. So this skill is for work on the app itself, a figure's renderer or one drawn by hand, and for judging what the generator makes. Never paste these rules into the generator prompt: the AI that makes lectures has no way to follow "draw the thing, then let it happen" until the lecture format can hold a drawing its steps play in.
 
 Draw few. The owner's rule (2026-12-07, CLAUDE.md "Which figures are drawn"): only the figures many ideas rest on or the slides clearly stress, and only where the app draws them well; the rest point to the slide.
 
