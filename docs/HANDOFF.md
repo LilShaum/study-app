@@ -244,9 +244,8 @@ re-describing a file. A pull request runs all of these
 rewrites the quote style).
 
 **Ship:** commit on the session branch, push, open a pull request; the
-checks run on it. Since 2026-12-13 Claude merges a pull request whose idea
-the owner approved once its checks pass and the diff is checked; a new
-direction or design pick still waits for the owner. GitHub
+checks run on it. Claude merges it once every check and the gate pass, and
+never asks the owner to review or merge one (WORKFLOW, "Merging"). GitHub
 Actions tests and publishes in a couple of minutes after the merge. Confirm by grepping the live JS for a string from the change. The
 PWA may need two reloads to update.
 
@@ -271,6 +270,6 @@ devices.
 - Never ask for or accept the Supabase secret / service_role key.
 - No model names or IDs in code, comments or commits.
 - Every change goes through a pull request (2026-11-27: "if you suggest it
-  I am down"), merged as §8 "Ship" says. The owner is new to GitHub: write the PR
-  description in plain words, what changes for a student first, and say
-  what to look at before merging.
+  I am down"), merged as §8 "Ship" says. Write the description in plain
+  words, what changes for a student first. It is a record; the owner is
+  told what a change does in the reply, not sent to the PR.

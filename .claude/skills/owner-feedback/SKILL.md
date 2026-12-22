@@ -41,7 +41,11 @@ the ask itself to `docs/ASKS.md` as usual.
    decided or shown, removed a feature when told it looked bad, overhauled
    only the newest part of a screen, claimed something done without
    walking the whole flow, a circled area read as "delete this" (a
-   circle only points at what they mean).
+   circle only points at what they mean), took their example for the whole
+   of the problem.
+   **Then the root cause, before any fix:** what let this happen, and why it
+   matters to a student. Use their reason, in their words, if they gave one;
+   if not, give the one you infer and mark it as yours.
 4. **What they are asking, in my own words.** Restate it as I would explain
    it to someone who has not seen the conversation, concrete enough that
    two people would build the same thing from it. If I cannot restate it
@@ -57,13 +61,31 @@ the ask itself to `docs/ASKS.md` as usual.
    Example: "realistic" for the falling leaves meant things overlapping as
    in life: leaves starting within a moment of the shake and still falling
    while it goes on, measured in the browser, not "start 0.2 s sooner".
-6. **Check against what they already said.** Read the related lines in
+6. **Turn it into the general rule** (2026-12-21: an example shows "what my
+   brain is at", and fixing only that one "shitified it"). An example is
+   where they noticed it, not where it ends.
+   - Write the rule from the root cause and its reason, with nothing from
+     their example in it. If it makes no sense once the example is taken
+     out, it is still the example.
+   - Try it on at least three cases they never named, of different kinds
+     (another subject, screen or kind of item, whichever fits), and on one
+     it should leave alone. If it says nothing useful about the first
+     three, it is too narrow; if it catches the last, it is too wide. It
+     reaches as far as their reason does, no further.
+   - Look for every place it is already broken, fix those, and measure on
+     all of them. "The one they named is gone" is not a result.
+   - Never build a check, a prompt line or a brief to another AI from the
+     named case. AIs copy a specific example and miss the rule. It may sit
+     under the general rule, marked "illustration only", when the rule is
+     hard to picture without it.
+   A named fault with one place it can happen (a typo, a wrong number) is
+   just fixed; say that you looked and it stands alone.
+7. **Check against what they already said.** Read the related lines in
    CLAUDE.md ("How the owner wants it to work"), their full entries, and the earlier entries in
    `docs/FEEDBACK.md` for the same feature. A new note never cancels an
    older one silently; if they conflict, say so and ask.
-7. **Ripple it.** When the owner explains the reason behind a note, the
-   reason is the lesson: write it in general terms (not tied to the screen
-   in front of you) into the skill that governs that kind of work
+8. **Ripple it.** Write the general rule from step 6, with its reason, into
+   the skill that governs that kind of work
    (`arborous-design` for screens and words), so the next screen gets it
    right without being told. A standing rule ("motion is realistic", "review pages
    hold only what is unseen") is written once, dated, in their words with
@@ -74,7 +96,7 @@ the ask itself to `docs/ASKS.md` as usual.
    `docs/RIPPLES.md` for anything the feedback touches (Help,
    EXPECTATIONS, the prompts, tests), and the skills that cover the area
    (`arborous-design` for anything a student sees).
-8. **Before saying it is done**, reread the entry: does what was built meet
+9. **Before saying it is done**, reread the entry: does what was built meet
    each broken-down expectation, checked the way step 5 said? Show it so
    the owner can see that, on the review page, item by item.
 
@@ -93,6 +115,8 @@ arrives, so nothing depends on memory of the chat.
 **Their words:** "…"
 **Question or instruction:** …
 **What went wrong:** … (habit: …)
+**Root cause, and why it matters:** …
+**General rule:** … (their example is not in it) / tried on: … / leaves alone: …
 **What they are asking:** …
 **Expectations, broken down:**
 - *<word>*: means … / checked by … / not: …

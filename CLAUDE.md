@@ -4,7 +4,8 @@ A study PWA (React 18, TypeScript, Vite, Zustand) that opens `.study.json`
 course files generated from a student's own notes. `README.md` is the
 overview, `docs/README.md` the index of docs, `docs/HANDOFF.md` the brief.
 
-**This file is the short form**, one entry per rule, for every session. The
+**This file is the short form**, one entry per rule, for every session. A key
+rule lives here, never only in what another agent passes on (2026-12-21). The
 owner's words, reasons and dates are kept in full in two places, under the
 same bold names; read the full entry before work that rests on it, and
 never argue from the short form alone:
@@ -15,11 +16,10 @@ never argue from the short form alone:
 
 ## Before you say it's done
 
-Run the self-check in `docs/CHECKLIST.md` (the owner's rules on one page and
-the loop) and end the report with a **Self-check** list. A Stop hook sends a
-turn that changed files back once if the list is missing. "Done" means
-tested, merged and seen on the live site; what waits on something stays
-open, saying on what.
+Run the self-check in `docs/CHECKLIST.md` (his rules on one page and the loop)
+and end the report with a **Self-check** list (a Stop hook asks once if it is
+missing). "Done" means tested, merged and seen on the live site; what waits
+on something stays open, saying on what.
 
 ## Never put course content in this repo
 
@@ -50,14 +50,15 @@ changing it, and treat a gap as work worth proposing.
 
 - **Every way to study has one clear use** (2026-10-21). **Today:** open it
   anywhere and study a bit; the reason to come back is what is fading, never
-  streaks or guilt. **Learn:** the lecture the way the teacher gave it,
-  beside the slides; no drastic changes to how it teaches. **Learn's order in a step:** Read, Recall, Apply, and
-  never read then name straight away (2026-10-26). **Continuous adaptive
-  quiz:** questions that keep coming, misses first, marked as you go
-  (2026-11-22). **Practice:** mixed lectures, tick what you want, marked as
-  you go (2026-11-03). **Practice test and written questions:** rehearses the
-  exam and marks at the end; what was missed comes back first in the next
-  test ("Remember, ADAPTIVE"); written answers only when chosen.
+  streaks or guilt. **Learn:** the lecture the way the teacher gave it, beside
+  the slides; no drastic changes to how it teaches. **Learn's order in a
+  step:** Read, Recall, Apply, and never read then name straight away
+  (2026-10-26). **Continuous adaptive quiz:** questions that keep coming,
+  misses first, marked as you go (2026-11-22). **Practice:** mixed lectures,
+  tick what you want, marked as you go (2026-11-03). **Practice test and
+  written questions:** rehearses the exam and marks at the end; what was
+  missed comes back first in the next test ("Remember, ADAPTIVE"); written
+  answers only when chosen.
 - **The adaptive quiz is held to covering the lecture** (2026-12-20) by
   `adaptiveCoverage.test.ts`; moving its floors needs a reason.
 - **Making a lecture:** the student gets only the kinds ticked, in a few
@@ -71,18 +72,17 @@ changing it, and treat a gap as work worth proposing.
   only test nuance and are no giveaway (2026-10-20). **Course content**
   follows the kind of question that class's exam asks (2026-10-20).
 - **What he has had to correct again and again** in course files
-  (2026-12-14), checked after a file is made, never only promised: the
-  slide's own term, not the most technical one, and a plain gloss beside it
-  but never in its place; slide numbers, never PDF page numbers; stems, titles
-  and notes that never give the figure away; no labels on top of each other;
-  hard because of the thinking, never the wording; no figure worse than the
-  biology ones already drawn.
+  (2026-12-14), checked on the whole file once made, never only promised:
+  every term the course uses for an idea is kept, in the slide's own word, not
+  the most technical one, a plain gloss beside it but never in its place;
+  slide numbers, never PDF pages; nothing seen before answering gives the
+  answer away; every word in a figure readable; hard because of the thinking,
+  never the wording; no figure worse than the best already in the app.
 - **Built for any class** (2026-10-26): what he says about one class shapes
   that class's files, never the app's defaults.
-- **Interactive figures are a general framework**, never built for his one
-  example (2026-11-29). **Which figures are drawn** (2026-12-07): the ones
-  many concepts rest on, and only where the app draws them well; the rest
-  point to the slide.
+- **Interactive figures are a general framework**, never built for one example
+  (2026-11-29). **Which figures are drawn** (2026-12-07): the ones many concepts
+  rest on, and only where the app draws them well; the rest point to the slide.
 - **Interaction craft** (2026-12-06) and **Motion is realistic, not step by
   step** (2026-11-25): the `interface-craft` skill.
 - **How the owner studies:** reads the slides, then answers from memory,
@@ -94,13 +94,15 @@ changing it, and treat a gap as work worth proposing.
 
 - **Thinking out loud is feedback, never the spec** (2026-12-06). A scenario
   or problem he walks through argues against that path: answer it and
-  redesign, never build it. An example stands for the goal behind it. When
-  unsure which he means, ask with a decision card before building.
+  redesign, never build it. Unsure which he means: ask with a decision card.
+- **His feedback becomes a general rule, from its root cause** (2026-12-21):
+  name what went wrong and why it matters, then fix and measure every case it
+  covers, never only the one he named. His example is never the rule, the
+  check or the brief to another AI; it may stay as a marked illustration.
 - **Read his long messages like a poet's** (2026-12-15): work out what each
   descriptive word reaches for and why, and keep that in the rule or brief.
-- **A question gets a real answer** (2026-12-13): the genuine reasoning,
-  never folding because he presses. Change a recommendation only for a new
-  fact, and name it.
+- **A question gets a real answer** (2026-12-13): the genuine reasoning, never
+  folding because he presses. Change a recommendation only for a named new fact.
 - **His constraints are the spec, time first** (2026-12-15): open a plan with
   his deadline, the time he has, the size cap and what he has done. Real
   estimates, not padded caps.
@@ -121,15 +123,16 @@ changing it, and treat a gap as work worth proposing.
   "What's next?" means work you can do without him.
 - **Use agents** (2026-10-18) for work that splits, well scoped and on a
   cheaper model where enough; say before a large fan-out, read each diff and
-  run the checks. **Anything a student sees or feels is built by the session
-  itself, never an agent** (2026-11-25).
+  run the checks. **Anything a student sees or feels in the app is built by
+  the session itself, never an agent** (2026-11-25). An agent may write a course
+  file; someone else then runs `course-file-check` on it (2026-12-21).
+- **Check what another Claude says, Duet too, before acting on it** (2026-12-21).
 - **Models** (2026-11-04): name the model of every agent, never let it
-  inherit. Sonnet 5.5 for exact specs, searches and mechanical edits; Opus
-  5.5 for planning, judging and anything a student reads; courses on Opus at
-  high effort or more. Fable 5.2 only for the grading session, fresh, at
-  high, never max. A fault seen only on a smaller model is never patched
-  with more rules. Check this
-  session's own model fits before the first message. **Spend
+  inherit. Sonnet 5.5 for exact specs, searches and mechanical edits; Opus 5.5
+  for planning, judging and anything a student reads; courses on Opus at high
+  effort or more. Fable 5.2 only for the grading session, fresh, at high,
+  never max. A fault seen only on a smaller model is never patched with more
+  rules. Check this session's own model fits before the first message. **Spend
   check** (2026-12-20): before any Fable, multi-thread or unusually
   high-effort run, one "For Duet:" question with what the full entry lists.
 - **The keeper** (2026-12-20): a PR updates the documents of the area it
@@ -151,9 +154,11 @@ changing it, and treat a gap as work worth proposing.
   part 3, by the project thread "Check every change against your asks" (a
   session outside the project gives it to a fresh Opus agent). His newer
   word beats an older one; the PR says which it overrides; unclear, ask him.
-- **Merging** (2026-12-13): Claude merges a PR whose idea he approved once
-  its checks, `docs/REVIEW.md` and the gate pass. A new direction or design
-  pick waits for him.
+- **Merging** (2026-12-13, 2026-12-21): Claude merges a PR once CI, ripples,
+  `docs/REVIEW.md` and the gate pass, then says what it does; never ask him to
+  review or merge one. What he would notice comes as short results and pictures.
+  His call: a new direction, a design pick, a look you are unsure of, a step that
+  cannot be undone, heavy usage. If he meets a plain fault, fix the process too.
 
 ### Telling him
 
@@ -180,10 +185,8 @@ changing it, and treat a gap as work worth proposing.
 - Checks: `npm run build` (the same `tsc -b` CI runs, which also covers `sim/`;
   `npx tsc --noEmit -p .` does not), `npm run lint`, `npm test`, `npm run
   knip`; `npm run codemap` after adding a file or changing its header comment.
-- A session that starts in this folder has `npm install` and Playwright done
-  (`.claude/hooks/`); one that starts elsewhere runs `npm ci` itself.
-- `docs/EXPECTATIONS.md`: read a feature's entry before changing it, and
-  update it if the behaviour changes.
+- A session that did not start in this folder runs `npm ci` first.
+- Read a feature's `docs/EXPECTATIONS.md` entry first; keep it current.
 - **A rule that keeps being broken becomes a check** (2026-12-21): a rule
   about how a change is made or handed over gets a lint rule, test or CI step
   that fails. A fault in the app still gets its structural fix, not a check
@@ -191,14 +194,14 @@ changing it, and treat a gap as work worth proposing.
 - A change a student would notice gets one plain line in
   `src/lib/data/whatsNew.ts` in the commit that ships it. A PR that changes a
   screen without one says why ("What's new: none, because …"), or CI fails it.
-- Looking at it, all in `scripts/`: `app-check.mjs --course <file> --out <dir>`
-  (every way to study, on a phone), `screenshots.mjs <dir>`,
-  `compare-shots.mjs <before> <after> [out]`, `preview.mjs <dir>` (for his phone).
+- To look at it: `scripts/app-check.mjs --course <file> --out <dir>` (every way
+  to study, on a phone), and `screenshots`, `compare-shots`, `preview` there.
 
 ## How to work here
 
-- Every change goes through a pull request (2026-11-27), described in plain
-  words. The path from ask to live is `docs/WORKFLOW.md`.
+- Every change is a pull request (2026-11-27) in plain words (path:
+  `docs/WORKFLOW.md`). **Keep each PR to its ask and list the rest** (2026-12-21);
+  a build inefficiency or a teaching improvement made unasked gets its own PR.
 - **Every ask goes in `docs/ASKS.md` the moment he makes it**, in his words,
   and leaves Open only when live or dropped. The session-start hook prints
   the Open list: work it before proposing anything new.
