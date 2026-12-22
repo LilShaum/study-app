@@ -286,25 +286,50 @@ const PART_CLASS: Record<PartState, string> = {
   affected: 'border-warning text-warning',
 };
 
+/** How wide a name's words are drawn. Not scrollWidth: a small name's wider tap area counts in that, and "Magnetic field" was broken in half for it. Words only a screen reader gets (", rises" on a pushed part) are clipped, but would still count. */
+function wordsWidth(node: HTMLElement): number {
+  let [left, right] = [Infinity, -Infinity];
+  const words = document.createRange();
+  if (!words.getBoundingClientRect) return 0; // jsdom has no layout
+  const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    if (texts.currentNode.parentElement?.closest('.sr-only')) continue;
+    words.selectNodeContents(texts.currentNode);
+    const box = words.getBoundingClientRect();
+    if (box.width) [left, right] = [Math.min(left, box.left), Math.max(right, box.right)];
+  }
+  return Math.max(0, right - left);
+}
+
+/** What a crowded row does to its names, one step more each time they still do not fit: smaller, then a long word hyphenated where a book would, then broken anywhere as a last resort. */
+const SQUEEZE = [
+  ' [&_[data-part]]:text-xs',
+  ' [&_[data-part]]:hyphens-auto [&_[data-part]]:[hyphenate-limit-chars:8_3_3]',
+  ' [&_[data-part]]:[overflow-wrap:anywhere]',
+];
+
+/** Two long names either side of a slash may part at it: "Chemoreceptors/mechanoreceptors". */
+const breakable = (label: string) => label.replace(/(\p{L}{6,})\/(?=\p{L}{6,})/gu, '$1/\u200b');
+
 function PartButton({ part, state, still, onTap }: { part: DiagramPart; state: PartState; still: boolean; onTap: () => void }) {
   const cls =
     // A label on a plate: the words, ruled once underneath, as a herbarium
     // sheet names its parts (the owner's pick, 2026-11-29; outlined boxes
     // read as a stock flowchart).
-    'min-w-0 max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug hyphens-auto ' +
+    'max-w-[11rem] border-b-2 px-1 pb-1 pt-0.5 text-center font-display text-small leading-snug ' +
     'transition-[color,border-color,opacity,box-shadow] duration-150 motion-reduce:transition-none ' +
     // Still, nothing can be tapped, so nothing is blue.
     (still && state === 'rest' ? 'border-border-strong text-text' : PART_CLASS[state]);
   if (still) {
     return (
       <span data-part={part.id} className={cls}>
-        <RichText text={bareLabel(part)} />
+        <RichText text={breakable(bareLabel(part))} />
       </span>
     );
   }
   return (
     <button type="button" data-part={part.id} aria-pressed={state === 'current'} onClick={onTap} className={cls + ' tap-safe'}>
-      <RichText text={bareLabel(part)} />
+      <RichText text={breakable(bareLabel(part))} />
     </button>
   );
 }
@@ -375,8 +400,8 @@ export function Measured({
 
   // A row whose words are too long for the screen ("Procarboxypeptidase"
   // three across, 12-20) sets them smaller, and only if that is not enough
-  // breaks the longest word: never off the edge.
-  const [tight, setTight] = useState<Record<number, 1 | 2>>({});
+  // breaks the longest word (SQUEEZE): never off the edge or into a neighbour.
+  const [tight, setTight] = useState<Record<number, number>>({});
   // The window width the smaller rows were found at: a wider window (a phone
   // turned, a window grown) or the book face arriving lets them try full size again.
   const tightFor = useRef(0);
@@ -389,19 +414,23 @@ export function Measured({
       tightFor.current = window.innerWidth;
       if (wider) setTight((t) => (Object.keys(t).length ? {} : t));
     }
-    const over: number[] = [];
+    // Each row that does not fit, with the step past the one it was seen at: several measures can land before one redraw, and must not each add a step.
+    const over: [row: number, step: number][] = [];
     el.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
-      if (row.scrollWidth > row.clientWidth + 1) over.push(Number(row.dataset.row));
+      // A name is squeezed before its row spills over, so each name is asked too:
+      // "Chymotrypsinogen" ran into the name beside it in a row that just fitted (2026-12-21).
+      const squeezed = [...row.querySelectorAll<HTMLElement>('[data-part]')].some((n) => wordsWidth(n) > n.clientWidth + 1);
+      if (squeezed || row.scrollWidth > row.clientWidth + 1) over.push([Number(row.dataset.row), Math.min(SQUEEZE.length, Number(row.dataset.squeeze) + 1)]);
     });
     // Next frame, so a row set smaller is measured again once it has redrawn.
     if (over.length) {
       requestAnimationFrame(() =>
         setTight((t) => {
-          const grow = over.filter((r) => (t[r] ?? 0) < 2);
+          const grow = over.filter(([r, step]) => (t[r] ?? 0) < step);
           // Already as small as it goes: the same state, so nothing redraws in a loop.
           if (!grow.length) return t;
           const next = { ...t };
-          for (const r of grow) next[r] = ((next[r] ?? 0) + 1) as 1 | 2;
+          for (const [r, step] of grow) next[r] = step;
           return next;
         }),
       );
@@ -546,7 +575,7 @@ export function Measured({
         parts.map((p, i) => (
           <div
             key={p.id}
-            className="absolute flex -translate-x-1/2 -translate-y-1/2 justify-center"
+            className="absolute flex -translate-x-1/2 -translate-y-1/2 justify-center [&_[data-part]]:hyphens-auto [&_[data-part]]:[hyphenate-limit-chars:12_4_4]"
             style={{ left: ringLayout.points[i].x, top: ringLayout.points[i].y, width: ringLayout.slot }}
           >
             {renderPart(p)}
@@ -567,11 +596,11 @@ export function Measured({
             <div
               key={r}
               data-row={r}
+              data-squeeze={tight[r] ?? 0}
               className={
                 'flex flex-nowrap items-center justify-center ' +
                 (sided ? 'gap-x-8' : tight[r] ? 'gap-x-1.5' : 'gap-x-3') +
-                (tight[r] ? ' [&_[data-part]]:text-xs' : '') +
-                (tight[r] === 2 ? ' [&_[data-part]]:[overflow-wrap:anywhere]' : '')
+                SQUEEZE.slice(0, tight[r] ?? 0).join('')
               }
             >
               {row.map((id) =>
