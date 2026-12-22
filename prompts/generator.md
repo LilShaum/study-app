@@ -1299,10 +1299,14 @@ student who knows nothing learns to pick the longest (55% of the time on one
 real course, against 25% by chance; the app checks this and sends it back).
 So, as you write each question:
 
-- Write the right option first, then at least one wrong option as long as it
-  or longer, in characters; never one option past twice the length of the
-  others. Where the right one needs a qualifier, the wrong ones get one too.
-  A check of the finished draft misses this, so it is done per question.
+- Write the right option first, then the wrong ones around its length, in
+  characters, so its place among them varies as it would by chance: the
+  longest in about one question in four, the shortest in about one in four,
+  in between the rest. A wrong option written just one notch longer every
+  time is its own tell (second longest is then the answer). Never one option
+  past twice the length of the others. Where the right one needs a
+  qualifier, the wrong ones get one too. A check of the finished draft
+  misses this, so it is done per question.
 - No option carries a gloss in brackets the others lack ("Guard cells (the
   paired cells around each pore)" hands over the answer).
 - **Nothing outside the material eliminates an option.** All are the same
@@ -1312,8 +1316,8 @@ So, as you write each question:
   "can") is not only on the right one.
 - **Nor the wording.** When the right option is the slide's sentence and the
   wrong ones are yours, remembering the sentence picks it without
-  understanding. The right option says the answer in your own words around
-  the course's terms, or
+  understanding. The right option rewords the slide's sentence, keeping its
+  terms, or
   every option is built from the slides' language (a neighbouring line, the
   step before or after).
 - **Where the options explain why** ("It stops, because …"), every option

@@ -70,4 +70,17 @@ describe('telling linked terms apart', () => {
     const later = { ...seen('d1', 'd2', 'd3'), [id]: answered(undefined, true, NOW - 60 * day) };
     expect(apart('review', later, Infinity).map((i) => i.id)).toContain(id);
   });
+
+  it('takes only the time left in a Today sitting, never due cards\' time', () => {
+    const all = seen('d1', 'd2', 'd3', 'd4', 'd5', 'd6');
+    const today = (minutes: number) => buildSessionItems(lecture, 'today', { progress: all, now: NOW, minutes }).map((i) => i.id);
+    // Two minutes hold only some of the six due cards: none to tell apart.
+    const short = today(2);
+    expect(short.length).toBeGreaterThan(0);
+    expect(short.some((id) => id.endsWith('~apart'))).toBe(false);
+    // Five hold all six, then the tell-apart cards after them.
+    const long = today(5);
+    const firstApart = long.findIndex((id) => id.endsWith('~apart'));
+    expect(firstApart).toBeGreaterThanOrEqual(6);
+  });
 });

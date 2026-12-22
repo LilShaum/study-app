@@ -58,7 +58,14 @@ owner's words), and **what it replaced**.
   graphic shape lists `idea` and its quote first like every other card.
   Rerun (Respiration G): 236 items, 108 multiple-choice, 24 hard (22%),
   "one way" 0, echoes 19/108; right answer the longest 33% (14% and 18% in
-  the two runs before: watch it).
+  the two runs before). Two length tells came from one line, "at least one
+  wrong option as long as it or longer": run F met it with exactly one
+  longer option in 58 of 96 questions (so second longest was the answer),
+  run G with ties. The line now asks for the right answer's place among
+  the lengths to vary as by chance (longest about one in four, shortest
+  about one in four). The even-out repair keeps "at least one longer":
+  it rewrites only questions already flagged. "Nor the wording" no longer
+  says "your own words" either.
 - What it replaced: the 12-17 to 12-20 layout, where quality rules sat in
   three places; "about 60 KB" in the plan was wrong, since the main prompt
   keeps drawing figures (the figures pick of 12-20).
