@@ -286,11 +286,19 @@ const PART_CLASS: Record<PartState, string> = {
   affected: 'border-warning text-warning',
 };
 
-/** How wide a name's words are drawn. Not scrollWidth: a small name's wider tap area counts in that, and "Magnetic field" was broken in half for it. */
+/** How wide a name's words are drawn. Not scrollWidth: a small name's wider tap area counts in that, and "Magnetic field" was broken in half for it. Words only a screen reader gets (", rises" on a pushed part) are clipped, but would still count. */
 function wordsWidth(node: HTMLElement): number {
+  let [left, right] = [Infinity, -Infinity];
   const words = document.createRange();
-  words.selectNodeContents(node);
-  return words.getBoundingClientRect?.().width ?? 0; // jsdom has no layout
+  if (!words.getBoundingClientRect) return 0; // jsdom has no layout
+  const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    if (texts.currentNode.parentElement?.closest('.sr-only')) continue;
+    words.selectNodeContents(texts.currentNode);
+    const box = words.getBoundingClientRect();
+    if (box.width) [left, right] = [Math.min(left, box.left), Math.max(right, box.right)];
+  }
+  return Math.max(0, right - left);
 }
 
 /** What a crowded row does to its names, one step more each time they still do not fit: smaller, then a long word hyphenated where a book would, then broken anywhere as a last resort. */

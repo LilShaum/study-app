@@ -203,10 +203,17 @@ function figureFaults(plate) {
   });
   // A part's name wider than its own rule runs into the name beside it ("Chymotrypsinogen" over "Procarboxypeptidase", 12-21).
   plate.querySelectorAll('[data-diagram] [data-part]').forEach((n) => {
-    // The words themselves: scrollWidth would count a small name's wider tap area too.
+    // The words that show: scrollWidth would count a small name's wider tap area, and a screen reader's words are clipped.
+    let [left, right] = [Infinity, -Infinity];
     const words = document.createRange();
-    words.selectNodeContents(n);
-    if (words.getBoundingClientRect().width > n.clientWidth + 1) found.push(`a name wider than its place, so it runs into its neighbour: "${n.textContent.trim().slice(0, 40)}"`);
+    const texts = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      if (texts.currentNode.parentElement.closest('.sr-only')) continue;
+      words.selectNodeContents(texts.currentNode);
+      const r = words.getBoundingClientRect();
+      if (r.width) [left, right] = [Math.min(left, r.left), Math.max(right, r.right)];
+    }
+    if (right - left > n.clientWidth + 1) found.push(`a name wider than its place, so it runs into its neighbour: "${n.textContent.trim().slice(0, 40)}"`);
   });
   return [...new Set(found)];
 }
