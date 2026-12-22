@@ -16,11 +16,10 @@ never argue from the short form alone:
 
 ## Before you say it's done
 
-Run the self-check in `docs/CHECKLIST.md` (the owner's rules on one page and
-the loop) and end the report with a **Self-check** list. A Stop hook sends a
-turn that changed files back once if the list is missing. "Done" means
-tested, merged and seen on the live site; what waits on something stays
-open, saying on what.
+Run the self-check in `docs/CHECKLIST.md` (his rules on one page and the loop)
+and end the report with a **Self-check** list (a Stop hook asks once if it is
+missing). "Done" means tested, merged and seen on the live site; what waits
+on something stays open, saying on what.
 
 ## Never put course content in this repo
 
@@ -121,8 +120,7 @@ changing it, and treat a gap as work worth proposing.
 - **Plans** for reimagining, auditing or improving something (2026-11-03):
   plan how to decide, argue real options for and against, pick one with its
   reason, then write the build plan in `docs/proposals/`.
-- **Working with the owner:** usage is limited, so ask before expensive work.
-  "What's next?" means work you can do without him.
+- **Usage is limited:** ask before expensive work. "What's next?": without him.
 - **Use agents** (2026-10-18) for work that splits, well scoped and on a
   cheaper model where enough; say before a large fan-out, read each diff and
   run the checks. **Anything a student sees or feels in the app is built by
@@ -156,9 +154,11 @@ changing it, and treat a gap as work worth proposing.
   part 3, by the project thread "Check every change against your asks" (a
   session outside the project gives it to a fresh Opus agent). His newer
   word beats an older one; the PR says which it overrides; unclear, ask him.
-- **Merging** (2026-12-13): Claude merges a PR whose idea he approved once
-  its checks, `docs/REVIEW.md` and the gate pass. A new direction or design
-  pick waits for him.
+- **Merging** (2026-12-13, 2026-12-21): Claude merges a PR once CI, ripples,
+  `docs/REVIEW.md` and the gate pass, then says what it does. Never ask him to
+  review or merge one. A change he would notice comes as short results and
+  pictures to react to; a new direction or a look you are unsure of is his
+  call. Something obviously wrong that reaches him means: fix the process.
 
 ### Telling him
 

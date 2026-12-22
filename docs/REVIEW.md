@@ -63,8 +63,8 @@ It answers, each with file:line:
 
 A finding is fixed, or answered in the PR with the reason it stands. At
 most three rounds of fixes; after that, say in the PR what still fails
-rather than loop. Then the gate (part 3), then merge (CLAUDE.md,
-"Merging").
+rather than loop. Then the gate (part 3), then Claude merges (CLAUDE.md,
+"Merging"); the owner is never the reviewer or the one who presses merge.
 
 ## Bugs that shipped twice
 

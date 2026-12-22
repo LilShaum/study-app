@@ -14,7 +14,7 @@ Here the roles are played by the owner, the session and its agents:
 
 | Role | Who | Does | Never |
 |---|---|---|---|
-| **Product owner** | you | Says what and why. Tries the preview on your phone. Says yes to a new direction or design. | Has to say how, or check the code. |
+| **Product owner** | you | Says what and why. Reacts to results and pictures as a user. Says yes to a new direction or design. | Has to say how, check the code, or review or merge a pull request. |
 | **Lead designer-engineer** | the session (Opus 5.5) | Sizes the ask, plans, designs and builds everything a student sees or feels. | Grades its own work as the only check. |
 | **Builders** | agents on Sonnet 5.5 | Scripts, tests, data, searches, mechanical edits to an exact spec. | Touch a screen, a word or a motion in the app. |
 | **Design critic** | a fresh Opus agent (`taste-review`) | Reviews the screenshots as a student, never having seen the code or the plan. | Edits anything. |
@@ -47,13 +47,15 @@ Here the roles are played by the owner, the session and its agents:
    code review (`/code-review`, which follows the root `REVIEW.md`); the before-merge list in `docs/REVIEW.md` (decisions made
    alone listed, a fresh reviewer's pass); then the owner's own test
    (phone, zoomed, both themes, scrolled to the bottom, several taps).
-6. **Show you**: a preview you can try on your phone
-   (`scripts/preview.mjs`, published as one private link that each round
-   replaces) and the review page with before/after pictures, each item
-   standing alone, questions at the bottom.
-7. **Merge**: Claude merges once the gate passes, if you already approved
-   the idea (your word, 2026-12-13); a new direction or design pick waits
-   for your yes. The site deploys from `main` by itself.
+6. **Show you**, only for a change you would notice or a look Claude is
+   unsure of: a few results and before/after pictures you can react to as a
+   user, or a preview to try on your phone (`scripts/preview.mjs`, published
+   as one private link that each round replaces), each item standing alone,
+   questions at the bottom. Never a pull request to read.
+7. **Merge**: Claude merges once every check and the gate pass, and tells
+   you what the change does ("Merging" below). A new direction or design
+   pick is put to you before it is built, as a choice, not as a pull request.
+   The site deploys from `main` by itself.
 8. **Confirm it is live** (the live site serves the change), add a line to
    What's new if a student would notice, and close the ask in ASKS.
 
@@ -347,9 +349,19 @@ when every session needs it. How the app itself should be is in
   pass); a session outside the project runs part 3 with a fresh Opus 5.5
   agent. His newer word beats an older one, and the PR says which it
   overrides; where it is unclear which he holds now, he is asked.
-- **Merging** (2026-12-13): a PR whose idea the owner approved is merged by
-  Claude once its checks pass and the diff is checked ("dont wait for me
-  to merge shit"); a new direction or design pick still waits for them.
+- **Merging** (2026-12-13: "dont wait for me to merge shit"; 2026-12-21, on
+  a call: "if everything is good to go, then fire it"). A PR that has passed
+  every check is merged by Claude, who then says in a line what it does. He
+  is never asked to review or merge one: he is "not a programmer", can only
+  catch what is obviously wrong, and being told to look at PRs "is not
+  helpful. I do not have that skill set." His part is a user's opinion. So a
+  big, visual or noticeable change comes to him as short test results and
+  examples he can react to, "that doesn't give me a bunch of paperwork", and
+  he is asked only where a person's input helps: a new direction or design
+  pick, a look Claude is unsure of, a step that cannot be undone. If
+  something obviously wrong ever reaches him, "there's something deeply wrong
+  with the process": find which check let it through and fix that, not only
+  the item (an entry in `docs/LESSONS.md`).
   "Checked" means `docs/REVIEW.md` (2026-12-20): every decision made
   without him listed in the PR and the reply, a fresh reviewer that
   never saw the plan reads the diff, and the gate passes it ("Everything
