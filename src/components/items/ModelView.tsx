@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from 'react';
 import type { ModelDiagram, ModelInput, ModelPlot } from '@/schema/diagram';
 import { evaluate, fillText, formatNumber, type Env } from '@/lib/figures/expr';
 import { FigureAsk } from './FigureAsk';
+import { RichText, SvgSymbols } from './RichText';
 
 /**
  * A relationship between quantities, written by the generator in the safe
@@ -62,12 +63,18 @@ export function ModelView({
   title,
   still,
   keepFrom,
+  hideNotes = false,
+  onAsked,
 }: {
   diagram: ModelDiagram;
   title: string;
   still: boolean;
   /** Keep the curve at these inputs, dashed, beside the live one: a question's case set against where it started. */
   keepFrom?: Record<string, number>;
+  /** The lines under the plot hidden: a question is being asked, and they can state its answer. */
+  hideNotes?: boolean;
+  /** Its own question has been answered, so what the page says about the figure can show. */
+  onAsked?: () => void;
 }) {
   const start = useMemo(() => Object.fromEntries(diagram.inputs.map((i) => [i.id, i.value])), [diagram.inputs]);
   const [values, setValues] = useState<Record<string, number>>(start);
@@ -78,7 +85,12 @@ export function ModelView({
   // A predict question comes first: the inputs wait until it is answered.
   const waiting = !!diagram.predict && !asked && !still;
 
-  const readouts = diagram.readouts.filter((r) => !r.when || evaluate(r.when, env));
+  // The lines under the plot say what follows ("multiplies the rate per unit
+  // weight by 0.56"), which is what the question asks, so they wait for the
+  // answer; faded, they could still be read (2026-12-21). The one large value
+  // is where the figure stands now, which the prediction starts from.
+  const quiet = waiting || hideNotes;
+  const readouts = diagram.readouts.filter((r) => (r.big || !quiet) && (!r.when || evaluate(r.when, env)));
   const outcome = diagram.outcomes.find((o) => evaluate(o.when, env));
 
   return (
@@ -89,8 +101,10 @@ export function ModelView({
           options={diagram.predict.options}
           answer={diagram.predict.answer}
           why={diagram.predict.why}
+          moves={Object.entries(diagram.predict.set).some(([id, v]) => start[id] !== v)}
           onAnswer={() => {
             setAsked(true);
+            onAsked?.();
             setValues((cur) => ({ ...cur, ...diagram.predict!.set }));
           }}
         />
@@ -104,16 +118,20 @@ export function ModelView({
           {readouts.map((r, i) =>
             r.big ? (
               <p key={i} className="font-display text-title font-semibold tabular-nums text-text">
-                {fillText(r.text, env)}
+                <RichText text={fillText(r.text, env)} />
               </p>
             ) : (
               <p key={i} className="text-small tabular-nums text-text-2">
-                {fillText(r.text, env)}
+                <RichText text={fillText(r.text, env)} />
               </p>
             ),
           )}
           {/* What follows at these settings is about one case; a still figure under a question is not asking about it. */}
-          {outcome && !still && <p className="mt-2 border-l-2 border-border-strong pl-3 text-small text-text">{fillText(outcome.text, env)}</p>}
+          {outcome && !still && !quiet && (
+            <p className="mt-2 border-l-2 border-border-strong pl-3 text-small text-text">
+              <RichText text={fillText(outcome.text, env)} />
+            </p>
+          )}
         </div>
       </div>
 
@@ -147,12 +165,15 @@ export function ModelView({
   );
 }
 
+/** An input's name keeps its own case: set in capitals, b read as B and r_m as R_M, which are other quantities. */
 function InputControl({ input, value, onChange }: { input: ModelInput; value: number; onChange: (v: number) => void }) {
   const id = useId();
   if ('options' in input) {
     return (
       <div role="radiogroup" aria-label={input.label}>
-        <span className="mark text-text-3">{input.label}</span>
+        <span className="font-display text-small text-text-2">
+          <RichText text={input.label} />
+        </span>
         <div className="mt-0.5 flex flex-wrap gap-x-4 gap-y-1">
           {input.options.map((o) => (
             <button
@@ -163,7 +184,7 @@ function InputControl({ input, value, onChange }: { input: ModelInput; value: nu
               onClick={() => onChange(o.value)}
               className={'tap-safe py-1 font-display text-small text-accent hover:text-accent-hover ' + (value === o.value ? 'underline decoration-accent decoration-2 underline-offset-4' : '')}
             >
-              {o.label}
+              <RichText text={o.label} />
             </button>
           ))}
         </div>
@@ -173,7 +194,9 @@ function InputControl({ input, value, onChange }: { input: ModelInput; value: nu
   return (
     <label htmlFor={id} className="block">
       <span className="flex items-baseline justify-between gap-3">
-        <span className="mark text-text-3">{input.label}</span>
+        <span className="font-display text-small text-text-2">
+          <RichText text={input.label} />
+        </span>
         <output htmlFor={id} className="font-display text-small tabular-nums text-text">
           {formatNumber(value, input.digits)}
           {input.unit ? ` ${input.unit}` : ''}
@@ -272,11 +295,11 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
           </g>
         ))}
         <text x={W - R} y={H - 2} textAnchor="end" className="fill-text-2 font-display text-[12px] italic">
-          {plot.x.label}
+          <SvgSymbols text={plot.x.label} />
         </text>
         {plot.y.label && (
           <text x={L + 4} y={T - 4} className="fill-text-2 font-display text-[12px] italic">
-            {plot.y.label}
+            <SvgSymbols text={plot.y.label} />
           </text>
         )}
 
@@ -334,14 +357,14 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
         {/* Labels outside the clip, so one near an edge is not cut. */}
         {seriesLabels(series, plot.series.length, (p) => [X(p[0]), yc(p[1])], [yFrom, yTo], plot.y.label ? textWidth(plot.y.label, 12) : 0).map((l) => (
           <text key={`l${l.i}`} x={l.x} y={l.y} textAnchor="middle" className="fill-text-2 font-display text-[11px]" paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
-            {l.text}
+            <SvgSymbols text={l.text} />
           </text>
         ))}
         {plot.lines.map((h, i) => {
           const y = evaluate(h.y, env);
           return h.label && Number.isFinite(y) ? (
             <text key={`hl${i}`} x={W - R} y={Y(y) - 4} textAnchor="end" className="fill-text-2 font-display text-[11px] tabular-nums" paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
-              {fillText(h.label, env)}
+              <SvgSymbols text={fillText(h.label, env)} />
             </text>
           ) : null;
         })}
@@ -352,7 +375,7 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
           const right = X(x) > W - 90;
           return (
             <text key={`ml${i}`} x={X(x) + (right ? -5 : 5)} y={y !== undefined && Number.isFinite(y) ? yc(y) - 7 : T + 9} textAnchor={right ? 'end' : 'start'} className="fill-text-2 font-display text-[11px] tabular-nums" paintOrder="stroke" stroke="var(--color-bg)" strokeWidth={3}>
-              {fillText(m.label, env)}
+              <SvgSymbols text={fillText(m.label, env)} />
             </text>
           );
         })}
@@ -363,7 +386,7 @@ function Plot({ plot, env, kept, title }: { plot: ModelPlot; env: Env; kept: Sam
             s.label ? (
               <span key={i}>
                 <span className={'mr-1.5 inline-block w-5 border-t align-middle ' + (s.dash ? 'border-dashed border-text-2' : 'border-text')} />
-                {s.label}
+                <span><RichText text={s.label} /></span>
               </span>
             ) : null,
           )}
@@ -399,7 +422,11 @@ function Scale({ scale, env }: { scale: NonNullable<ModelDiagram['scale']>; env:
   const on = at === -1 ? n - 1 : at;
   return (
     <div className="mt-3">
-      {scale.label && <p className="mark text-text-3">{scale.label}</p>}
+      {scale.label && (
+        <p className="font-display text-small text-text-2">
+          <RichText text={scale.label} />
+        </p>
+      )}
       <svg viewBox="0 0 340 62" className="w-full text-text" role="img" aria-label={`${scale.label ?? 'Scale'}: ${scale.bands[on].label}`}>
         {scale.bands.map((b, i) => {
           const x0 = toX(i ? scale.bands[i - 1].up_to : scale.min);
@@ -408,7 +435,7 @@ function Scale({ scale, env }: { scale: NonNullable<ModelDiagram['scale']>; env:
             <g key={i}>
               <line x1={x0} x2={x1} y1={32} y2={32} stroke="currentColor" strokeWidth={i === on ? 3 : 1} className={i === on ? 'text-text' : 'text-text-3'} />
               <text x={(x0 + x1) / 2} y={22} textAnchor="middle" className={'font-display text-[11px] ' + (i === on ? 'fill-text font-semibold' : 'fill-text-3')}>
-                {b.label}
+                <SvgSymbols text={b.label} />
               </text>
               {i < n - 1 && (
                 <>

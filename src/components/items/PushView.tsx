@@ -1,3 +1,4 @@
+import { RichText } from './RichText';
 import { useEffect, useMemo, useState } from 'react';
 import type { DiagramLink, DiagramPart, FlowDiagram } from '@/schema/diagram';
 import { drawsAsRing } from '@/lib/lecture/diagram';
@@ -148,7 +149,7 @@ export function PushView({
     if (asking || !pushes.has(p.id)) {
       return (
         <span key={p.id} data-part={p.id} className={cls}>
-          {p.label}
+          <RichText text={p.label} />
           {mark}
           {sr}
         </span>
@@ -167,7 +168,7 @@ export function PushView({
         }}
         className={cls + ' tap-safe'}
       >
-        {p.label}
+        <RichText text={p.label} />
         {mark}
         {sr}
       </button>

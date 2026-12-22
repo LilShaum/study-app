@@ -19,16 +19,18 @@ enforced.
 
 ---
 
-### 2026-12-21 · Rule: a new rule goes where the work is, not into CLAUDE.md
-- **What happened:** CLAUDE.md grew from 344 to 497 lines in five days, and
-  its own parts came to disagree: "Merging" said Claude merges an approved
-  idea while "Plan first" still said the owner does. Anthropic's guide asks
-  for under 200 lines, because a longer file is followed less well.
-- **Why:** `owner-feedback`, WORKFLOW and CLAUDE.md itself all said to put
-  every correction in CLAUDE.md, so nothing ever went anywhere else.
-- **Enforced by:** `src/lib/checks/rulesFile.test.ts` (CI fails past 230
-  lines). The full entry goes in `docs/WORKFLOW.md`,
-  `.claude/rules/app-vision.md` or a skill; CLAUDE.md gets a line or two.
+### 2026-12-21 · Rule: judge a figure after tapping it, against its own words
+- **What happened:** going through every kind of figure at phone width found
+  a graph that showed the opposite of the sentence under it (tapping
+  Concurrent flow redrew the axis as % of the start, so blood shot up to 325%
+  while the words said the two level off), and figures asking a question
+  with the answer printed under it, only faded. `app-check` had passed them
+  all: nothing overlapped.
+- **Why:** the check looks for touching labels and small words, and figures
+  were looked at as they open, not in the state a tap leaves them in.
+- **Enforced by:** tests for both (`processLayout.test.ts`,
+  `GraphicCard.test.tsx`); for the rest, tap every control of a figure and
+  read its caption against what is drawn.
 
 ### 2026-12-21 · Rule: a check that always fails checks nothing
 - **What happened:** he worried the hard-question rules were in the prompt
@@ -56,6 +58,17 @@ enforced.
   `local/disable-needs-reason` lint rule and unused skips as errors
   (`eslint.config.js`); tests in `src/lib/checks/prRules.test.ts` and
   `lintRules.test.ts` show each one fails on the change it is for.
+
+### 2026-12-21 · Rule: a new rule goes where the work is, not into CLAUDE.md
+- **What happened:** CLAUDE.md grew from 344 to 497 lines in five days, and
+  its own parts came to disagree: "Merging" said Claude merges an approved
+  idea while "Plan first" still said the owner does. Anthropic's guide asks
+  for under 200 lines, because a longer file is followed less well.
+- **Why:** `owner-feedback`, WORKFLOW and CLAUDE.md itself all said to put
+  every correction in CLAUDE.md, so nothing ever went anywhere else.
+- **Enforced by:** `src/lib/checks/rulesFile.test.ts` (CI fails past 230
+  lines). The full entry goes in `docs/WORKFLOW.md`,
+  `.claude/rules/app-vision.md` or a skill; CLAUDE.md gets a line or two.
 
 ### 2026-12-20 · Rule: a check opens a screen the way a student does, by tapping
 - **What happened:** the Flashcards deck he approved on Dec 6 could only be

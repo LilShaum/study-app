@@ -1,3 +1,4 @@
+import { RichText } from './RichText';
 import { useMemo, useState } from 'react';
 import type { DiagramPart, FlowDiagram } from '@/schema/diagram';
 import type { DecisionTree } from '@/lib/lecture/diagram';
@@ -44,7 +45,7 @@ function Walk({ tree, byId }: Props) {
           {path.map((s, i) => (
             <li key={i}>
               <button type="button" className="tap-safe py-1 text-accent hover:text-accent-hover" onClick={() => setPath(path.slice(0, i))}>
-                {byId.get(s.at)!.label} <span className="text-text-2">{s.answer}</span>
+                <RichText text={byId.get(s.at)!.label} /> <span className="text-text-2">{s.answer}</span>
               </button>
             </li>
           ))}
@@ -54,16 +55,16 @@ function Walk({ tree, byId }: Props) {
         {end ? (
           <>
             <p className="mark text-text-3">So it is</p>
-            <p className="mt-1 font-display text-title font-semibold text-text">{part.label}</p>
-            {part.note && <p className="mt-2 text-small text-text-2">{part.note}</p>}
+            <p className="mt-1 font-display text-title font-semibold text-text"><RichText text={part.label} /></p>
+            {part.note && <p className="mt-2 text-small text-text-2"><RichText text={part.note} /></p>}
             <button type="button" className="press mt-5" onClick={() => setPath([])}>
               Start again
             </button>
           </>
         ) : (
           <>
-            <p className="font-display text-title font-semibold text-text">{part.label}</p>
-            {part.note && <p className="mt-1 text-small text-text-2">{part.note}</p>}
+            <p className="font-display text-title font-semibold text-text"><RichText text={part.label} /></p>
+            {part.note && <p className="mt-1 text-small text-text-2"><RichText text={part.note} /></p>}
             <div className="mt-4 flex flex-wrap gap-3">
               {tree.branches.get(at)!.map((b) => (
                 <button key={b.to} type="button" className="press min-w-[6rem]" onClick={() => setPath([...path, { at, answer: b.answer }])}>
@@ -89,14 +90,14 @@ function Branches({ tree, byId, still }: Props & { still: boolean }) {
     const end = isEnd(tree, id);
     const label = end ? (
       still ? (
-        <span className="font-display text-text">{part.label}</span>
+        <span className="font-display text-text"><RichText text={part.label} /></span>
       ) : (
         <button type="button" onClick={() => setOpen((o) => (o === id ? null : id))} className={'tap-safe py-0.5 text-left font-display text-accent hover:text-accent-hover ' + (open === id ? 'underline decoration-accent decoration-2 underline-offset-4' : '')}>
-          {part.label}
+          <RichText text={part.label} />
         </button>
       )
     ) : (
-      <span className="font-display font-semibold text-text">{part.label}</span>
+      <span className="font-display font-semibold text-text"><RichText text={part.label} /></span>
     );
     return (
       <li key={id} className={depth ? "relative pl-4 before:absolute before:left-0 before:top-[0.8em] before:w-3 before:border-t before:border-border-strong" : ''}>
@@ -104,7 +105,7 @@ function Branches({ tree, byId, still }: Props & { still: boolean }) {
           {answer && tree.decision && <span className="mr-1.5 text-text-3">{answer}</span>}
           {label}
         </p>
-        {open === id && part.note && <p className="mb-1 border-l-2 border-border-strong pl-3 text-small text-text-2">{part.note}</p>}
+        {open === id && part.note && <p className="mb-1 border-l-2 border-border-strong pl-3 text-small text-text-2"><RichText text={part.note} /></p>}
         {!end && (
           <ul className="ml-1 border-l border-border-strong">
             {tree.branches.get(id)!.map((b) => node(b.to, b.answer, depth + 1))}

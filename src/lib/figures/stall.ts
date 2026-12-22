@@ -110,8 +110,12 @@ export function stallLink(d: FlowDiagram): DiagramLink | null {
   return [...candidates].sort((a, b) => Math.abs(order.indexOf(a.from) - mid) - Math.abs(order.indexOf(b.from) - mid))[0];
 }
 
-/** The question, in the lecture's own words for the step. */
+/**
+ * The question, in the lecture's own words for the step. The words may name a
+ * thing ("bicuspid valve"), an event ("valve closes") or an action
+ * ("activates"), so the sentence round them has to fit all three.
+ */
 export function stallQuestion(d: FlowDiagram, link: DiagramLink): string {
   const ring = isRing(d);
-  return `Suppose “${link.label!.trim()}” never happens. Where does ${ring ? 'the cycle' : 'it'} get stuck?`;
+  return `Suppose the step “${link.label!.trim()}” is blocked. Where does ${ring ? 'the cycle' : 'it'} get stuck?`;
 }

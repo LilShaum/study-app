@@ -107,6 +107,8 @@ export function flowRows(diagram: FlowDiagram): {
     if (!changed) break;
   }
 
+  settleInputs(ids, forward, rank);
+
   const rowCount = Math.max(...rank.values()) + 1;
   const rows: string[][] = Array.from({ length: rowCount }, () => []);
   for (const id of ids) rows[rank.get(id)!].push(id);
@@ -145,12 +147,52 @@ export function flowRows(diagram: FlowDiagram): {
       return at.length ? at.reduce((a, b) => a + b, 0) / at.length : Number.POSITIVE_INFINITY;
     };
     const order = (id: string) => index.get(id) ?? ids.length;
+    // One part with inputs to two different parts below goes between them, not
+    // to the left of both: trypsin stands between the two enzymes it cuts.
+    const fresh = slots[r].filter((id) => !feeds.has(id));
+    const actsOn = (id: string) => forward.find((l) => l.from === id)?.to;
+    const left = slots[r].length - fresh.length === 1 && fresh.length >= 2 && actsOn(fresh[0]) !== actsOn(fresh[1]) ? fresh[0] : null;
     // A pathway drawn on both sides keeps each side in its own half, however its lines cross.
-    slots[r] = [...slots[r]].sort((a, b) => sideRank(a) - sideRank(b) || key(a) - key(b) || order(a) - order(b));
+    slots[r] = [...slots[r]].sort((a, b) => sideRank(a) - sideRank(b) || Number(b === left) - Number(a === left) || key(a) - key(b) || order(a) - order(b));
     rows[r] = slots[r].filter((id) => !isWaypoint(id));
   }
   return { rows, slots, waypoints, backLinks };
 }
+
+/**
+ * Brings each part nothing feeds down to the row just above the first part it
+ * acts on. Counted from the top alone, every pump, hormone or outside input
+ * lands in the first row, and its line runs down through the whole figure:
+ * three pumps' lines knotted together beside the steps of calcium leaving a
+ * muscle cell (Midterm 2 review, seen 2026-12-21). Beside what it acts on, a
+ * student reads what it does in one glance.
+ *
+ * The figure's own start, the first of them written, stays on top. A row takes
+ * no more than it can hold on a phone, so an input that does not fit stops a
+ * row higher.
+ */
+function settleInputs(ids: string[], forward: DiagramLink[], rank: Map<string, number>) {
+  const fed = new Set(forward.map((l) => l.to));
+  const width = new Map<number, number>();
+  for (const r of rank.values()) width.set(r, (width.get(r) ?? 0) + 1);
+  const sources = ids.filter((id) => !fed.has(id));
+  // The first one written is where the figure starts.
+  for (const id of sources.slice(1)) {
+    const to = forward.filter((l) => l.from === id).map((l) => rank.get(l.to)!);
+    if (!to.length) continue;
+    const want = Math.min(...to) - 1;
+    for (let r = want; r > 0; r--) {
+      if ((width.get(r) ?? 0) >= ROW_HOLDS) continue;
+      width.set(r, (width.get(r) ?? 0) + 1);
+      width.set(0, width.get(0)! - 1);
+      rank.set(id, r);
+      break;
+    }
+  }
+}
+
+/** Parts side by side that still read on a phone. */
+const ROW_HOLDS = 3;
 
 /** The point where the line from a box's centre toward (tx, ty) leaves the box. */
 export function boxEdgePoint(
@@ -525,6 +567,47 @@ const LABEL_PAD = 3;
  * other line's. Where even that is not clear (a drawing too small for its
  * words), the least bad place is kept: off the lines and parts first.
  */
+/** How far a label may sit from its own line before setting it on the line reads better. */
+const ADRIFT = 14;
+
+/**
+ * A label clear of everything but far from its line reads as another line's
+ * ("low flow" in the corner, away from the arrow it names, 2026-12-21). Once
+ * every label has its place, one adrift moves onto its own line where that is
+ * clear of the parts, the other lines and the other labels.
+ */
+/** Whether a line with this label on it still reads as an arrow: its head clear, and enough of the rest to follow. */
+function showsLine(r: Rect, line: Pt[]): boolean {
+  const end = line[line.length - 1];
+  let seen = 0;
+  for (let i = 1; i < line.length; i++) {
+    const step = Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y);
+    if (!covers(r, line[i])) seen += step;
+    else if (Math.hypot(end.x - line[i].x, end.y - line[i].y) < 9) return false;
+  }
+  return seen >= 12;
+}
+
+function bringHome(
+  placed: Map<string, { rect: Rect; pick: number; onLine?: boolean }>,
+  labels: { id: string; shape: LinkShape; sizes: { w: number; h: number }[] }[],
+  parts: Rect[],
+  bounds: { w: number; h: number },
+  allLines: Pt[][],
+) {
+  for (const { id, shape, sizes } of labels) {
+    const was = placed.get(id)!;
+    if (was.onLine || lineGap(was.rect, shape.line) <= ADRIFT) continue;
+    const { w, h } = { w: sizes[was.pick].w + LABEL_PAD * 2, h: sizes[was.pick].h + LABEL_PAD * 2 };
+    for (const f of [0.5, 0.4, 0.6, 0.3, 0.7]) {
+      const at = shape.line[Math.round(f * (shape.line.length - 1))];
+      placed.set(id, { rect: { x: at.x - w / 2, y: at.y - h / 2, w, h }, pick: was.pick, onLine: true });
+      if (showsLine(placed.get(id)!.rect, shape.line) && clearOf(id, placed, labels, parts, bounds, allLines)) break;
+      placed.set(id, was);
+    }
+  }
+}
+
 function placeInOrder(
   labels: { id: string; shape: LinkShape; sizes: { w: number; h: number }[] }[],
   parts: Rect[],
@@ -606,6 +689,7 @@ export function placeLabels(
     if (!stuck.length) break;
     order = [...stuck, ...order.filter((l) => !stuck.includes(l))];
   }
+  bringHome(best.placed, labels, parts, bounds, allLines);
   // Handed back in the order the labels came in.
   return new Map(labels.map((l) => [l.id, best.placed.get(l.id)!]));
 }

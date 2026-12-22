@@ -44,8 +44,8 @@ describe('saying where a blocked sequence gets stuck', () => {
     expect(onDone).not.toHaveBeenCalled();
     play();
     expect(onDone).toHaveBeenCalledWith(true);
-    expect(container.textContent).toContain('Right: it gets stuck at washing.');
-    expect(container.textContent).toContain('“timer runs out” is what moves it on, so it never reaches draining.');
+    expect(container.textContent).toContain('Right: it gets stuck at “Washing”.');
+    expect(container.textContent).toContain('“timer runs out” is what moves it on, so it never reaches “Draining”.');
     expect(container.textContent).toContain('The drum turns both ways with the door locked.');
   });
 
@@ -57,6 +57,6 @@ describe('saying where a blocked sequence gets stuck', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Run the cycle' }));
     play();
     expect(onDone).toHaveBeenCalledWith(false);
-    expect(container.textContent).toContain('It gets stuck at washing, not draining.');
+    expect(container.textContent).toContain('It gets stuck at “Washing”, not “Draining”.');
   });
 });
