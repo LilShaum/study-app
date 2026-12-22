@@ -263,7 +263,7 @@ the lecture builds on, what a figure or study shows. It is not a slide, and
 not every term: a term explained once and used once belongs to the idea it
 serves (and still gets its definition). Give each idea:
 
-- `id`: a short name, unique in the file (`"tidal-ventilation"`);
+- `id`: a short name, unique in the file, such as `"enzyme-saturation"`;
 - `title`: one line in the slides' own terms saying what is understood, not
   only the topic;
 - `weight`: `key`, `supporting`, `background` or `scene` (Quality bar,
@@ -275,8 +275,7 @@ serves (and still gets its definition). Give each idea:
   earlier one, that it cannot be understood without. Never a later one: an
   idea that needs a later one is in the wrong place, or the link is wrong;
 - `recap`, key ideas only: the card the app's Key ideas deck shows for it,
-  made whatever kinds the student ticked. `name` is what the course calls it
-  ("Unidirectional ventilation"); `points` are 2 to 4 short lines in the
+  made whatever kinds the student ticked. `name` is the course's own term for it; `points` are 2 to 4 short lines in the
   slides' own terms, each a trait, step or reason the exam could ask, that
   together are the whole idea. The student recalls them from the name, so
   the name never states them.
@@ -1013,7 +1012,7 @@ colour is the information, a `viewBox` and no `width` or `height`. No
 `<script>`, `on*` attributes or external images: they are stripped. It is
 shown at most 320 points high and 360 wide on a phone, so draw one picture,
 about as wide as tall, in a `viewBox` about 360 wide with text at 14 or
-more: three graphs stacked in one shrank their words to 5 points.
+more: several graphs stacked in one shrink their words past reading.
 
 <!-- end kind -->
 ## Quality bar
@@ -1195,14 +1194,19 @@ or a stem hard to read add difficulty and teach nothing.
    calculation is its own entry in `steps`. Code is the exception: a name
    from code in backticks (`len(xs)`), and lines of code between a line of
    three backticks and another, exactly as printed.
-7. **The course's own term, every time.** The exam asks in the slides'
-   words, so wherever you write (idea titles, stems, options, reasons, notes,
-   figure labels, narration), use each term as the source writes it; a plain
-   gloss may go beside it once, never in its place ("unidirectional
-   (one-way) flow", not "one-way flow"; "sigmoid", not "S curve"). This is
-   the slip that survives most: a term written out once tempts its everyday
-   short form on every later card. Where the slide itself says the plain
-   word, so do you.
+7. **The course's own terms, all of them, every time.** Every term the
+   source defines, bolds, puts in a title or a list, or keeps coming back to
+   is a word the student has to come to own: learning the idea means tying
+   it to that word, and the exam asks in it. A card that says the idea in
+   everyday words instead lets the student practise the idea without its
+   name, and they meet the name cold in the exam. So wherever you write
+   (idea titles, stems, options, reasons, explanations, recaps, notes,
+   figure labels, narration), name the idea with the source's term. A plain
+   explanation may sit beside the term, never in its place, and never as a
+   shorter handle that stands in for the term on the cards after it. This
+   is the slip that survives most: once a term is explained in plain words,
+   the plain words creep onto every later card. Where the source itself
+   uses the plain word, so do you.
 8. **Ask about the subject, never about the document.** No stem that cites
    the source ("according to the notes", "on the Water Transport slide",
    "shown", "listed for", "what does the lecture predict"): the cue will not
@@ -1295,8 +1299,8 @@ For every MCQ:
 
 **Do not let the shape of an option give the answer away.** A right answer
 wants the qualifying clause a wrong one can do without, so it grows, and a
-student who knows nothing learns to pick the longest (55% of the time on one
-real course, against 25% by chance; the app checks this and sends it back).
+student who knows nothing learns to pick the longest (on real lectures it
+has scored twice chance; the app checks this and sends it back).
 So, as you write each question:
 
 - Write the right option first, then the wrong ones around its length, in
@@ -1323,8 +1327,7 @@ So, as you write each question:
 - **Where the options explain why** ("It stops, because …"), every option
   carries a reason of the same weight, each wrong one a reason a student
   could believe, not a stub. This is where the length rule slips most: the
-  right answer gets the extra clause of reasoning (a real statistics
-  lecture, 2026-11-29).
+  right answer gets the extra clause of reasoning.
 
 **Test understanding, not just recall.** Recall is the floor: **every section needs at least one gradable item that asks the student to
 apply, predict or discriminate**. A section whose questions are all "which class does X belong
@@ -1359,10 +1362,10 @@ these:
 4. **Read every question cold**, as a student who studied but never saw your
    plan: does it ask one thing, answerable from the stem alone (the figure
    named, no "it" pointing nowhere)? Could they tell what is asked on a first
-   read? Then search your draft for each everyday phrase you used for a term
-   (a short form, a description, "one way" for "unidirectional"): wherever
-   the slides have the term, the card says the term. The app checks this one
-   and sends it back.
+   read? Then take your `terms` list one term at a time and search your
+   draft for every other way you referred to that idea (a shortened form, a
+   description, an everyday word): wherever a card means the term, it says
+   the term (Quality bar, part 4, point 7).
 5. **Valid JSON**: no trailing commas, no comments, matching quotes, each
    item on one line and no indentation.
 

@@ -66,6 +66,28 @@ owner's words), and **what it replaced**.
   about one in four). The even-out repair keeps "at least one longer":
   it rewrites only questions already flagged. "Nor the wording" no longer
   says "your own words" either.
+- The course's own terms (the owner, 2026-12-21, by voice through Duet:
+  "unidirectional" was only his example; rewording an important term
+  "removes the user from making that connection of those new concepts to
+  that term", and fixing only the example he named "shitified it").
+  Measured across every term three lectures define or mention, by a reader
+  who checked each card field: 26 swaps in 498 cards (12-20 live
+  Respiration 9, Respiration on this rebuild 13, Digestion 4), 15
+  different terms. Kinds: a technical adjective made plain (unidirectional,
+  sigmoidal), a Latin anatomical noun made everyday (tracheae, nares,
+  operculum), a two-word term losing its technical half (cutaneous
+  respiration), a class name made generic (chemoreceptors), a procedure
+  made a description (parabiosis). Nearly always on the second mention, in
+  the freely written fields (explanations, reasons, wrong options, titles,
+  recaps), and nearly always the plain words of the term's own definition.
+  So the rule (Quality bar, part 4, point 7) now says why, covers every
+  term the source defines, bolds, titles, lists or keeps returning to, and
+  forbids a plain handle standing in on later cards; Before you output
+  walks the `terms` list one term at a time. His two examples are no
+  longer in the prompt, and neither are three past cases cited as reasons.
+  A no-AI check was tried (a gloss from the term's own definition on a card
+  whose slide names the term): it found 0 to 4 a file, mostly not swaps,
+  and missed the real ones, so it was not shipped.
 - What it replaced: the 12-17 to 12-20 layout, where quality rules sat in
   three places; "about 60 KB" in the plan was wrong, since the main prompt
   keeps drawing figures (the figures pick of 12-20).
