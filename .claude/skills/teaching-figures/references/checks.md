@@ -23,7 +23,7 @@ Run every check on the built app, on the lecture the figure belongs to. Say in t
 ## Teaching
 
 10. The hard sentence from step 1 is answered by watching the figure.
-11. Every question needs the figure to answer it, asks about something already shown, and gives nothing away in its stem, caption, labels or arrows. Try to answer it with the picture covered: if you can, it tests memory, not the figure.
+11. Every question needs the figure to answer it, asks about something already shown or that follows from it, and gives nothing away in its stem, caption, labels or arrows. Try to answer it with the picture covered: if you can, it tests memory, not the figure.
 12. The figure is at least as clear and as rich as the owner's proof-of-concept figure for its kind. List every quantity the slide and the current figure show, and find each one, on its scale, in the new figure. If you are not sure, put the two side by side and say which is better and why.
 13. A fresh reviewer who has not seen the code (the taste-review skill) can say what the figure is about and what to do with it, from the picture alone.
 

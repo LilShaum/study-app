@@ -7,8 +7,8 @@ Arborous is set like a printed book or a herbarium sheet (see arborous-design). 
 - **Paper is the fill.** Every solid part is filled with the page colour, so a part in front hides what is behind it. No see-through outlines and no dashed hidden edges: they make the student guess what is in front.
 - **Ink in three weights**, from `currentColor` and theme tokens only, never colour literals: a fine line for texture and background parts, a normal line for structure, a firm line for the part to watch. Both themes must pass `node scripts/contrast-report.mjs`.
 - **Tone by depth.** Grounds and bases lightest, structure in the middle, the subject strongest. Tone is flat, one per part. Several tones inside one part are only for an amount that changes along it (a fluid getting saltier), with the value written on them; they are never shading.
-- **One accent.** Exactly one part carries the accent at any moment: the thing the student should watch. Remember that blue also means "you can tap this" in Arborous, so a lit part that cannot be tapped uses a heavier line or the ochre tone (`--color-warning`), never blue. Use real colour only where colour is the content (oxygenated and deoxygenated blood, a stain, a colour channel), and then keep it muted.
-- **No web furniture.** No gradients, glass, glows, drop shadows or emoji. A soft shadow under a raised part is fine where it shows height.
+- **One accent.** Exactly one part carries the accent at any moment: the thing the student should watch. Remember that blue also means "you can tap this" in Arborous, so a lit part that cannot be tapped uses a heavier line, or ochre (`--color-warning`) only where that figure does not already use it for something else, never blue. Use real colour only where colour is the content (oxygenated and deoxygenated blood, a stain, a colour channel), and then keep it muted.
+- **No web furniture.** No gradients, glass, glows, drop shadows or emoji.
 
 ## Depth and overlap
 
