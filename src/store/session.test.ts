@@ -840,17 +840,39 @@ describe('the adaptive quiz (the owner, 2026-12-14)', () => {
     // Nothing planned ahead to re-order: the miss is not queued...
     expect(s().items).toHaveLength(1);
     const seen: string[] = [missedId];
-    for (let n = 0; n < 6; n++) {
+    while (seen.indexOf(missedId, 1) < 0 && seen.length < 24) {
       expect(s().next()).toBe(true);
       seen.push(s().current()!.id);
       s().record(true);
     }
-    // ...and comes back after four others, counted as asked again.
+    // ...and comes back once a few others are between (when is the engine's: adaptivePick.test.ts), counted as asked again.
     const back = seen.indexOf(missedId, 1);
-    expect(back).toBe(5);
+    expect(back).toBeGreaterThan(3);
     expect(s().items[back]._again).toBe(1);
-    // The tally counts first attempts: one miss, five right.
-    expect(s().score).toEqual({ got: 5, missed: 1 });
+    // The tally counts first attempts: one miss, the rest right.
+    expect(s().score).toEqual({ got: back - 1, missed: 1 });
+  });
+});
+
+describe('the adaptive quiz steers by how each part stands', () => {
+  it('names the parts of the scope, and the one going badly stands lowest', async () => {
+    const { useCoursesStore } = await import('./courses');
+    const { adaptiveParts } = await import('./session');
+    const part = (id: string, title: string) => ({ id, title, items: Array.from({ length: 12 }, (_, i) => mcq(`${id}${i}`, `${id}${i}?`)) });
+    const c = { schema_version: '1.0', metadata: { title: 'P' }, sections: [part('good', 'Good'), part('bad', 'Bad')] } as Course;
+    useCoursesStore.setState({ courses: { parts: c } });
+    useProgressStore.setState({ byCourse: {} });
+    const s = () => useSessionStore.getState();
+    s().init('parts', c, 'adaptive');
+    for (let n = 0; n < 16; n++) {
+      s().record(s().current()!._sectionId === 'good');
+      s().next();
+    }
+    const parts = adaptiveParts();
+    expect(parts.map((p) => p.title)).toEqual(['Good', 'Bad']);
+    expect(parts[1].known).toBeLessThan(parts[0].known);
+    expect(parts.reduce((n, p) => n + p.new + p.shaky + p.solid, 0)).toBe(24);
+    expect(s().items.filter((i) => i._sectionId === 'bad').length).toBeGreaterThan(s().items.filter((i) => i._sectionId === 'good').length);
   });
 });
 
@@ -886,14 +908,19 @@ describe('the adaptive quiz carries on after a reload (the owner, 2026-12-15)', 
     expect(s().score).toEqual({ got: 2, missed: 1 });
     expect(s().index).toBe(3);
     expect(s().answeredIndices.has(3)).toBe(false);
-    // The miss still comes back four questions after it, not as new.
+    // How each answer was given comes back too: the engine reads it.
+    expect(s().given.size).toBe(3);
+    // Its own answers are the sitting's, not an earlier day's as well.
+    for (const id of asked) expect(s().startByCourse.reload?.[id]).toBeUndefined();
+    // The miss still comes back as a miss, not as new.
     const seen = s().items.map((i) => i.id);
-    while (seen.length < 6) {
+    while (seen.indexOf(missed, 1) < 0 && seen.length < 24) {
       s().record(true);
       s().next();
       seen.push(s().current()!.id);
     }
-    expect(seen.indexOf(missed, 1)).toBe(5);
+    expect(seen.indexOf(missed, 1)).toBeGreaterThan(3);
+    expect(s().items[seen.indexOf(missed, 1)]._again).toBe(1);
   });
 
   it('starts afresh once it was stopped, or with other ticks', async () => {
@@ -908,6 +935,33 @@ describe('the adaptive quiz carries on after a reload (the owner, 2026-12-15)', 
     await start();
     expect(s().items).toHaveLength(1);
     s().setPendingPractice(null);
+  });
+
+  it('follows a part turned down or up in the middle of it, over a reload, and the next quiz starts even', async () => {
+    const { useCoursesStore } = await import('./courses');
+    const { useQuizTune } = await import('./quizTune');
+    const two = { ...quiz, sections: ['s1', 's2'].map((id) => ({ id, title: id, items: Array.from({ length: 20 }, (_, i) => mcq(`${id}q${i}`, `${id} ${i}?`)) })) } as Course;
+    useCoursesStore.setState({ courses: { reload: two } });
+    s().init('reload', two, 'adaptive');
+    s().record(true);
+    useQuizTune.getState().turn('reload', 's1', 'off');
+    const askSix = () => {
+      const from: string[] = [];
+      for (let n = 0; n < 6; n++) {
+        s().next();
+        from.push(s().current()!._sectionId);
+        s().record(true);
+      }
+      return new Set(from);
+    };
+    expect(askSix()).toEqual(new Set(['s2']));
+    s().init('reload', two, 'adaptive');
+    expect(askSix()).toEqual(new Set(['s2']));
+    s().finish();
+    s().init('reload', two, 'adaptive');
+    expect(useQuizTune.getState().byPart).toEqual({});
+    s().record(true);
+    expect(askSix().size).toBe(2);
   });
 
   it('asks a term two chosen lectures share once (lib/progress/linkedTerms)', async () => {

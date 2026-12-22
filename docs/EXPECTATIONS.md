@@ -824,7 +824,7 @@ bookmark (`learnAt`).
 
 ### Adaptive quiz
 
-> **Map.** Also called: the adaptive quiz, the continuous quiz, zen (its plan). Code: `src/lib/sessions/adaptivePick.ts`, `src/components/session/AdaptiveBar.tsx`, `src/store/adaptiveSitting.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/lib/sessions/adaptiveCoverage.test.ts`, `src/lib/sessions/adaptivePick.test.ts`, `scripts/app-check.mjs` (walk: adaptive).
+> **Map.** Also called: the adaptive quiz, the continuous quiz, zen (its plan). Code: `src/lib/sessions/adaptivePick.ts`, `src/components/session/AdaptiveBar.tsx`, `src/components/session/AdaptiveParts.tsx`, `src/components/TuneStepper.tsx`, `src/store/adaptiveSitting.ts`, `src/store/quizTune.ts`, `src/store/session.ts`, `src/lib/sessions/buildSessionItems.ts`, `src/routes/SessionRoute.tsx`. Guarded by: `src/lib/sessions/adaptiveCoverage.test.ts`, `src/lib/sessions/adaptivePick.test.ts`, `src/components/session/AdaptiveParts.test.tsx`, `scripts/app-check.mjs` (walk: adaptive).
 
 **Goal.** A quiz, never a lesson (the owner, 2026-12-14: "the whole point is
 that based on how well u do, it adapts to what u need to focus on more either
@@ -839,45 +839,42 @@ lectures and sections, remembered per lecture and class
 (`arborous:practice-built:adaptive:…`), then Start. The session holds every
 card in scope (`buildSessionItems` 'adaptive', the whole pool) and the engine
 (`lib/sessions/adaptivePick` `pickNext`) picks one question after every
-answer: a miss back after 4 others, then about 10 later, put right only when
-right twice (`MISS_GAP`, `SECOND_GAP`); right but unsure back once (8 on);
-a check one question in four (one in six while the last 12 answers are 85%+
-right, one in three under 60%, one fewer within a week of an exam), only
-where one is worth it: a standing mistake from before, a card put right this sitting
-(after a miss or unsure) once, at least 25 questions on (never sooner than
-the gap before it; the owner, 2026-12-15: a card missed once then right every
-time came back "too soon"), what the memory model
-says is fading by the exam, a card right first time once, 25 or more on (a card unsure then right not again; one recheck a sitting since 2026-12-15, the owner: repeats of what he got right were "slowing me down"), every
-gap stretched or shrunk by how that section is going this sitting (x0.5 at
-none right, about x1.2 at 70%, x2 at all right); at most one recheck a
-sitting; new cards drawn more from the sections going worst, and never a card held well and not due (the
-owner, 2026-12-15: rechecks "too linear … should probably scale", and no
-feeling "stuck in mud"); the rest new cards from anywhere
-in scope in the order Learn teaches (`withTeachingOrder`), an idea's
-apply-it questions held until something on that idea was asked, and a card
-held until the ideas it builds on were met where the lecture has a plan
-(and after a miss on such an idea, one question on each of up to two ideas
-it builds on comes in the gap before the miss is re-asked, unless that idea
-was got right, sure, in the 10 answers before; 2026-12-20); an
-idea got right every time (twice or more) draws new cards less (x0.4), one
-with a miss more (x1.5) (the owner, 2026-12-14: strong on a topic, its
-unseen cards need not rush in); an idea is the lecture's own, or Learn's
-step for a lecture without a plan (2026-12-17, docs/proposals/item-order.md); with 6 misses open (4 held back over half the new cards in a cram, 2026-12-15), checks instead of new cards when there are any;
-a card missed 3 times in a sitting, or a problem or several-point written
-answer, waits for a later day. Never the last two cards again. The bar above
-the card: known / to revisit / new over the chosen cards (`coverage`; a
-fresh-eyes student found "solid / shaky" unclear, 2026-12-14); Stop here
-ends it on "Stopped here" with those numbers and what changed. Marked as
-you go, progress shared with Learn and Today. A new card is not drawn from a slide
-(`source_page`) asked about in the last 6 questions while another is left:
-a dense slide's cards are versions of one another, and back to back they
-were the answer just seen (the owner, 2026-12-17; this replaced 12-15's
-"a miss brings in one more card from its slide", which did exactly that).
-The same question in two chosen lectures (a lecture and its exam-review
-file) is one card, and an answer counts for both
-(`lib/progress/linkedTerms`, as a term in two lectures already did). A skipped card is not
-asked again straight away; an unsure card comes back once, not each time it
-is answered unsure; a parked card is not drawn again when new cards run out.
+answer by one score, not a list of rules with fixed counts
+(docs/proposals/adaptive-score.md): how much more the student is likely to
+know for being asked this card now, times what its idea is worth, times how
+it fits here, over the time it takes. So:
+
+- **Weak parts lead.** Every answer moves an estimate of the card's idea, the
+  ideas linked to it, its section and the whole; cards not asked yet are
+  judged from those. A weak section leads and does not take over (`MIX`),
+  one whose first answers went well is not forgotten (`LEFT_BEHIND`), and
+  kinds of card are mixed the same way.
+- **A miss comes back when its answer has faded**, sooner for a student who
+  loses them and later for one who holds them, never within three questions,
+  each gap longer than the last, and put right only when right twice. Before
+  it does, one question on each of up to two ideas it builds on. Missed three
+  times, a card waits for a later day.
+- **What is known is left alone** (the owner, 2026-12-15: repeats of what he
+  got right were "slowing me down"), unless the right answer looks like luck:
+  marked unsure, slow, or right on a topic going badly.
+- **Key ideas come first**, by way of what they build on. An idea's apply-it
+  questions wait until something on it was asked.
+- Cards from one slide are 6 questions apart while others are left (the
+  owner, 2026-12-17), and one idea is not asked over and over.
+- **Turned up or down by hand** (the owner, 2026-12-22): under the bar,
+  "Lectures" or "Sections" lists them weakest first, each with − and +. Less
+  is about a third of its usual share, more about double, off is none. It
+  acts from the next question, lasts for the sitting, and a new quiz starts
+  even.
+
+The bar above the card is cut into one segment a lecture or section: known /
+to revisit / new over the chosen cards (`coverage`). A part says weak,
+getting there or strong only once it has five answers. Stop here ends it on
+what changed and the parts weakest first, each weak one with "Learn it".
+Marked as you go, progress shared with Learn and Today. The same question in
+two chosen lectures (a lecture and its exam-review file) is one card, and an
+answer counts for both (`lib/progress/linkedTerms`). A skipped card is not
+asked again straight away.
 No "Try the missed again" at the end (the quiz brings misses back itself),
 and the quiz never saves a bookmark over the lecture's Learn one. A term
 defined the same way in two chosen lectures is one card too. A reload, or
@@ -886,6 +883,10 @@ sitting on: what was asked, the tally, the misses still to come back and
 the start the end compares with (`store/adaptiveSitting`; the owner's
 leftover of 2026-12-15). On the setup, and on Practice's, each kind has an
 "only" beside it that ticks it alone in one tap.
+On both, a class's lectures are one line each and open to their sections one
+at a time (the owner, 2026-12-22: "they are all forced open and u have to
+scroll past all"; `src/components/WhereTicks.tsx`), and "Only <exam>" ticks
+what the next exam covers.
 
 ### Practice
 

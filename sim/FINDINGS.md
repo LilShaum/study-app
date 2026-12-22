@@ -10,6 +10,59 @@ it holds under both memory models (`fsrs` and `harsh`).
 
 ---
 
+## 2026-12-22 · The adaptive quiz scores every card instead of counting: far ahead of the old one
+
+**Why.** The owner asked how adaptive the quiz is. Hardly
+(docs/proposals/adaptive-score.md). It had also been weak here since the day
+it was built (2026-11-24, below: 19% where Today scored 47%), with most of
+the gap "not found in this pass".
+
+**This suite**, exam score, 3 seeds, the old engine run from the same commit:
+
+| Scenario | Old | New |
+|---|---|---|
+| steady-30-adaptive (the quiz alone) | 16% | 45% |
+| steady-30-learn-adaptive | 16% | 37% |
+| steady-45-today-adaptive | 51% | 60% |
+| steady-45-learn-adaptive | 22% | 56% |
+| crammer-learn-adaptive | 24% | 52% |
+| steady-30-adaptive, `harsh` memory | 11% | 15% |
+| steady-45-learn-adaptive, `harsh` memory | 12% | 18% |
+
+What was found: **the old quiz met every card once or twice and nothing
+held** (1% of cards at 0.8 or better on exam morning, now 34%). The price is
+breadth: alone, at 30 minutes a day, the new quiz never reaches half of a
+12-section course (52% never studied; the old one 0%). There is time for
+about two tries a card there, and half known well beats all of it forgotten.
+With Learn in the day nothing is left unmet. The quiz alone is now about
+level with Today at 30 minutes; it is still behind it at 45.
+
+**One sitting on a real lecture file** (the owner's nutrition final, eight
+lectures, 60 simulated students the settings were not chosen on, two
+lectures weak, exam four hours later), for 60 and 120 minutes:
+
+| Student's memory | Exam, 60 min | Exam, 120 min | Weak lectures, 120 min |
+|---|---|---|---|
+| two traces (nearest the engine's own view) | 66.6 to 71.3 | 76.8 to 83.5 | 66.0 to 81.7 |
+| power-law forgetting | 60.3 to 61.9 | 63.5 to 65.9 | 37.9 to 43.1 |
+| exponential forgetting | 56.5 to 56.4 | 56.4 to 56.1 | 22.6 to 22.3 |
+
+**No gain under exponential forgetting**, where four hours wipe out most of
+what one sitting can do. Under all three: key ideas reached in an hour 12 to
+20, a miss followed by a different question on its idea about 40% to 85% of
+the time, repeats of cards never missed 7 or 8 to under 1.
+
+**Turning a lecture up or down** (`TUNE`), same file: less gives about a
+third of its usual share, more about double, off none. At 0.3 and 2.5 less
+was the same as off and more was four times.
+
+**Tried and not kept.** Mixing kinds of card harder (squared) reached more
+multiple choice and lost 3 to 4 points here. Judging old cards by tomorrow
+instead of by the exam moved nothing.
+
+**Not known.** Every student here is simulated. The first check on a real one
+is the owner's own answer log: how often a card judged known is answered right.
+
 ## 2026-12-20 · Re-baselined after four weeks without one; the suite does not see the idea plan
 
 **Why now.** The keeper's freshness check (`scripts/freshness.mjs`) found

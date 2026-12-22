@@ -11,9 +11,10 @@ import type { CourseToday } from '@/lib/scheduling/libraryToday';
 import { lectureName } from '@/lib/progress/classExams';
 import { CourseTree } from '@/components/CourseTree';
 import { RichText } from '@/components/items/RichText';
+import { PartList } from './AdaptiveParts';
 import { MixedLectures } from './MixedLectures';
 import { MODE_LABELS, type CardMode } from './cardModes';
-import type { Standing } from '@/lib/sessions/adaptivePick';
+import type { PartStanding, Standing } from '@/lib/sessions/adaptivePick';
 
 interface SessionEndProps {
   mode: CardMode;
@@ -30,7 +31,7 @@ interface SessionEndProps {
   appointment: string | null;
   moreDue: number;
   /** The adaptive quiz: how the chosen cards stood when it began, and now. */
-  adaptiveChange?: { before: Record<Standing, number>; after: Record<Standing, number> } | null;
+  adaptiveChange?: { before: Record<Standing, number>; after: Record<Standing, number>; parts: PartStanding[] } | null;
   nextPractice: { title: string; to: string; count: number } | null;
   nextSection: { id: string; title: string } | null;
   nextCourse: CourseToday | null;
@@ -142,6 +143,13 @@ export function SessionEnd({
           })}
         </p>
       )}
+      {/* Where the quiz found the gaps, and the way to each: what to do next, before the trees. */}
+      {adaptiveChange && adaptiveChange.parts.length > 1 && (
+        <section aria-label="Weakest first" className="mt-6 w-full">
+          <h2 className="mark mb-1 text-left text-text-3">Weakest first</h2>
+          <PartList parts={adaptiveChange.parts} learnFrom />
+        </section>
+      )}
       {mixedClass && <MixedLectures classCode={mixedClass} />}
       {appointment && <p className="mt-3 max-w-prose text-small text-text-2">{appointment}</p>}
       {moreDue > 0 && (
@@ -154,8 +162,11 @@ export function SessionEnd({
           <h2 className="mark mb-1 text-text-3">Still to get right</h2>
           <ol className="divide-y divide-border border-y border-border text-small text-text-2">
             {missedItems.slice(0, 8).map((text, i) => (
-              <li key={i} className="line-clamp-2 py-2">
-                <RichText text={text} />
+              <li key={i} className="py-2">
+                {/* Clamped inside the padding: on the padded row itself a third line showed through it. */}
+                <div className="line-clamp-2">
+                  <RichText text={text} />
+                </div>
               </li>
             ))}
           </ol>

@@ -265,6 +265,9 @@ three misses in a sitting, and with the brake on the checks include what was
 got right earlier in the sitting; with nothing to check, a new card comes in
 rather than a miss asked early.
 
+**The engine was replaced on 2026-12-22** (adaptive-score.md): the rules and
+counts below and in the next section are history.
+
 Built: `lib/sessions/adaptivePick.ts`, the setup on the Practice page
 (`?for=adaptive`), the bar, Stop here. See EXPECTATIONS "Adaptive quiz".
 
