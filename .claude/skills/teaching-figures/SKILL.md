@@ -5,7 +5,7 @@ description: How to design, draw and check a figure in Arborous that teaches a h
 
 # Teaching figures
 
-A figure in Arborous earns its place when a student understands something from it that a sentence could not give them, and can then prove it in a question. Everything here serves those two jobs. The best figures already in the app, in any subject, are the floor, never the goal: a new figure must teach at least as well as they do. (One illustration: the hand-built blood pressure loop in the owner's BIOL 365 files.)
+A figure in Arborous earns its place when a student understands something from it that a sentence could not give them, and can then prove it in a question. Everything here serves those two jobs. The best figures already in the app, in any subject, are the floor, never the goal: a new figure must teach at least as well as they do, and be clear, labelled, with every value on its scale and true to the slide. (One illustration: the hand-built blood pressure loop in the owner's BIOL 365 files.)
 
 ## The one idea
 
