@@ -21,7 +21,7 @@ Arborous is set like a printed book or a herbarium sheet (see arborous-design). 
 - **Every line ends on something:** a part's edge, another line or a small dot. A line that stops in the middle of nowhere reads as a mistake.
 - **Patterns stop at an edge or fade away.** Ribs, rings, rows of dots and ruled lines never stop dead in the middle of a surface.
 - **Labels never overlap** each other, a line or a moving part, at any step and at 390 px. Prefer a label set beside its part over a leader line; use a short leader only when there is no room, and end it on the part.
-- **The course's own terms**, in the course's order. A label never gives away what a question is about to ask.
+- **The course's own terms**, each in the slide's own word, in the course's order: a reworded term breaks the student's link between the idea and the word the exam will use. A label never gives away what a question is about to ask.
 
 ## Motion
 

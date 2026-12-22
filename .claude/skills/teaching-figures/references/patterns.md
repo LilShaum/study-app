@@ -1,19 +1,19 @@
 # Show-then-ask patterns
 
-Each pattern is a way for a figure to behave. Pick by the hard part you named in step 1, not by what looks impressive. Most figures use one or two.
+Each pattern is a way for a figure to behave. Pick by the hard part you named in step 1, not by what looks impressive. Most figures use one or two. Each cell gives the general kind of idea first; what is in brackets only illustrates it.
 
 | Pattern | What it shows | Hard ideas it fits | The question it pairs with |
 |---|---|---|---|
-| **Step through** | The process one stage at a time, with the student moving it on | Anything with an order: a pathway, a breath, a reflex arc | "What happens next?" before the next step is shown |
-| **Two at once** | Two moves in one step, side by side | Things students wrongly put in sequence: breath 2 entering as breath 1 moves on; chloride in as bicarbonate out | "Where is X while Y moves?" |
-| **Block a part** | A helper or structure switched off, and what stalls downstream | Necessity and dependence: an enzyme, a transporter, a lesion | "Which steps still go when X is blocked?" |
-| **Signal along a path** | A pulse travelling piece by piece along a nerve, duct or wire | Direction and timing: conduction, one-way flow, delays | "Which way does it travel, and what does it reach first?" |
-| **Live readout** | A true number that changes as the parts move (a potential, a pressure, a count) | Thresholds and amounts: firing threshold, partial pressure, a rate | "At what value does X happen?" with the readout hidden |
-| **Cutaway** | The outer wall removed so the working parts show, the rest left in place for context | Inside structures: a nephron in the kidney, a synapse at a junction | "Point to where X happens" |
-| **Take apart** | The assembly separating into its pieces and coming back together | Which part belongs to which whole; layers; complexes | "Put the pieces back" or "which piece does X?" |
-| **Slow motion** | A fast event slowed down, with the real speed stated | Events too fast to see: an action potential, a muscle twitch | "Order these events" |
-| **Focus and dim** | One part lit, everything else greyed but kept | Picking one structure out of a busy region | "Name the lit part" (with no name on it) |
-| **Step strip** | The same picture repeated in small frames, the working part lit in each | Summary and review of a whole process | "Which frame is wrong?" or "fill the missing frame" |
+| **Step through** | The process one stage at a time, with the student moving it on | Anything with a fixed order (a metabolic pathway, a proof, a bill becoming law) | "What happens next?" before the next step is shown |
+| **Two at once** | Two moves in one step, side by side | Things that happen together but get remembered in sequence (two ions exchanged across a membrane, both sides of a ledger entry) | "Where is X while Y moves?" |
+| **Block a part** | A helper or structure switched off, and what stalls downstream | What depends on what (an enzyme in a pathway, a switch in a circuit, a supplier in a chain) | "Which steps still go when X is blocked?" |
+| **Signal along a path** | A pulse travelling piece by piece along a nerve, duct or wire | Direction, timing and delay (a nerve impulse, a wave along a rope, a packet through a network) | "Which way does it travel, and what does it reach first?" |
+| **Live readout** | A true number that changes as the parts move (a potential, a pressure, a count) | Thresholds and amounts (a firing threshold, a buckling load, a break-even point) | "At what value does X happen?" with the readout hidden |
+| **Cutaway** | The outer wall removed so the working parts show, the rest left in place for context | Where a part sits inside a whole (a nephron in the kidney, a magma chamber under a volcano, a piston in an engine) | "Point to where X happens" |
+| **Take apart** | The assembly separating into its pieces and coming back together | Which part belongs to which whole (a protein complex, the layers of the Earth, the clauses of a sentence) | "Put the pieces back" or "which piece does X?" |
+| **Slow motion** | A fast event slowed down, with the real speed stated | Events too fast to see (an action potential, a collision, a spark) | "Order these events" |
+| **Focus and dim** | One part lit, everything else greyed but kept | Picking one part out of a busy whole (a brain region, a term in an equation, a district on a map) | "Name the lit part" (with no name on it) |
+| **Step strip** | The same picture repeated in small frames, the working part lit in each | Summary and review of a whole process, in any subject | "Which frame is wrong?" or "fill the missing frame" |
 
 ## How each one teaches
 
