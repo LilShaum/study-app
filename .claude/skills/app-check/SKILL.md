@@ -51,7 +51,8 @@ button from the page a student is on (never by its address: on 2026-12-20
 both Flashcards buttons opened the wrong sitting and an address-only check
 passed), then tapped through (an answer picked, some wrong so the feedback
 and explanation show, then Next). What it flags on every screen: errors, a
-page wider than the phone, figure labels that touch or overlap, a figure's
+page wider than the phone, figure labels that touch or overlap, a part's
+name wider than its place, a figure's
 words cut off at its edge or drawn under 10px, a button that opens the wrong
 way to study, a mode with no way forward or that does not move when tapped.
 A way the lecture offers no button for (no flashcards, no flashcards row)

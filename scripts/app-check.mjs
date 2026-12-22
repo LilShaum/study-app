@@ -202,8 +202,11 @@ function figureFaults(plate) {
     else if (n.tagName.toLowerCase() === 'text' && r.height < 10) found.push(`figure words too small to read (${r.height.toFixed(0)}px high): "${t.slice(0, 40)}"`);
   });
   // A part's name wider than its own rule runs into the name beside it ("Chymotrypsinogen" over "Procarboxypeptidase", 12-21).
-  plate.querySelectorAll('[data-row] [data-part]').forEach((n) => {
-    if (n.scrollWidth > n.clientWidth + 1) found.push(`a name wider than its place, so it runs into its neighbour: "${n.textContent.trim().slice(0, 40)}"`);
+  plate.querySelectorAll('[data-diagram] [data-part]').forEach((n) => {
+    // The words themselves: scrollWidth would count a small name's wider tap area too.
+    const words = document.createRange();
+    words.selectNodeContents(n);
+    if (words.getBoundingClientRect().width > n.clientWidth + 1) found.push(`a name wider than its place, so it runs into its neighbour: "${n.textContent.trim().slice(0, 40)}"`);
   });
   return [...new Set(found)];
 }
