@@ -1622,6 +1622,9 @@ phone column across it.
   the student is told; it is never deleted outright.
 - **Sync** is optional (email and password). Per lecture the latest edit
   wins, a deletion counts as an edit; per card the latest answer wins.
+  It runs when the app opens, when it is put away, and when a sitting is
+  left by Back or ends (`syncAfterStudy`; the owner, 2026-12-22); an answer
+  given while one runs is kept and goes out next.
 - **Share links** hand a lecture to someone else; anything from someone
   else is untrusted (diagrams are cleaned, files are checked on the way in).
 

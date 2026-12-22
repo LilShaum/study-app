@@ -259,7 +259,13 @@ export function syncNow(): Promise<void> {
       merged = mergeSnapshots(merged, joinRows(remote));
       fetched = true;
     }
-    if (fetched) applySnapshot(merged);
+    if (fetched) {
+      // With this device as it is now, not as it was when the sync began: an
+      // answer given while the rows came down was put back to before it
+      // (2026-12-22). Nothing waits between this read and the write.
+      merged = { ...mergeSnapshots(localSnapshot(), merged), answers: merged.answers };
+      applySnapshot(merged);
+    }
     // Answers from elsewhere, into this device's log before anything is sent.
     if (log && merged.answers) {
       const theirs = Object.entries(merged.answers).flatMap(([id, list]) => (list.length !== log[id]?.length ? list : []));

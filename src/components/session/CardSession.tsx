@@ -13,6 +13,7 @@ import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
 import { resumesOnOpen, takeReload, useResumeStore } from '@/store/resume';
 import { dropSitting } from '@/store/adaptiveSitting';
+import { syncAfterStudy } from '@/lib/data/autoSync';
 import { CourseTree } from '@/components/CourseTree';
 import { EMPTY_PROGRESS, useProgressStore } from '@/store/progress';
 import { ItemRenderer } from '@/components/items/ItemRenderer';
@@ -274,6 +275,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Why this card was asked does not change while it is up.
     [index, current, mode],
   );
+  // Left by Back, or finished: the sitting's answers go to the student's other devices now.
+  useEffect(() => {
+    if (finished) syncAfterStudy();
+  }, [finished]);
+  useEffect(() => syncAfterStudy, []);
   // Subscribed, so the step line's switch follows the section's choice.
   const sectionQuestionsFirst = useLearnStore((s) => (current ? s.startedQuestionsFirst(lectureOf(current, courseId), current._sectionId) : false));
   const questionUp = !pause && !!current && QUESTION_TYPES.has(current.type) && !answeredIndices.has(index);
