@@ -55,7 +55,8 @@ describe('the sections the prompts quote from prompts/generator.md', () => {
     expect(QUALITY_BAR_SPEC).toMatch(/Parts of one system are taught together/);
     expect(QUALITY_BAR_SPEC).toMatch(/\| \*\*Background\*\* \(`background`\) \|/);
     expect(QUALITY_BAR_SPEC).toMatch(/At most three cards on one term at its first meeting/);
-    expect(QUALITY_BAR_SPEC).toMatch(/At least one MCQ in\s+four is hard/);
+    expect(QUALITY_BAR_SPEC).toMatch(/usually at least one MCQ in four is hard\*\*, never by labelling/);
+    expect(QUALITY_BAR_SPEC).toMatch(/cover each quote in turn/);
     // A question that asked two things read as an unrelated answer (the owner, 2026-10-26).
     expect(QUALITY_BAR_SPEC).toMatch(/One question per stem/);
     expect(QUALITY_BAR_SPEC).toMatch(/never only that the source does not say/);

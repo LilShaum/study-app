@@ -23,9 +23,9 @@ export const WHATS_NEW: Change[] = [
     items: [
       'Home opens on one Start, each exam says what your daily time reaches, and your page shows each class held, all your trees and milestones.',
       'Figures: switching cases keeps the graph\'s scale, inputs sit beside what they act on, and a figure that asks you something holds its answer.',
-      'Lectures made from now on are planned first: hard questions join two slides, and a Key ideas deck in Practice recalls each big idea.',
+      'New lectures are planned first: hard questions truly join two slides, the passage after an answer proves the card, and Practice has a Key ideas deck.',
       'The lecture check finds a key idea asked too little, a card on something taught later, everyday words for your slides\' terms, and skipped slides.',
-      'Review asks you to tell two look-alike terms apart once you have met both, before you mix them up.',
+      'Once you have met every card of a lecture, Today and Review ask you to tell two look-alike terms apart, before you mix them up.',
     ],
   },
   {
