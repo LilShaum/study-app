@@ -8,7 +8,7 @@ import { sessionHome, type SessionFrom } from '@/lib/sessions/sessionHome';
 import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Course } from '@/schema/course';
 import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
-import { useSessionStore, restartCardTimer, fileItemOf, isFigureMade, isSetAside, lectureOf, cardKey, adaptiveCoverage, adaptiveParts } from '@/store/session';
+import { useSessionStore, restartCardTimer, fileItemOf, isFigureMade, isSetAside, lectureOf, cardKey, adaptiveCoverage, adaptiveParts, adaptiveReason } from '@/store/session';
 import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
 import { resumesOnOpen, takeReload, useResumeStore } from '@/store/resume';
@@ -27,6 +27,7 @@ import { useSwipe } from '@/lib/ui/useSwipe';
 import { ThumbBar } from '@/components/ThumbBar';
 import { Sheet } from '@/components/Sheet';
 import { SessionEnd } from './SessionEnd';
+import type { Reason } from '@/lib/sessions/adaptivePick';
 import { CATCH_UP_HOURS, missedThisSitting, nextDueAt, whenLabel } from '@/lib/scheduling/memory';
 import { examRule } from '@/lib/scheduling/exam';
 import { useCoursesStore } from '@/store/courses';
@@ -45,6 +46,16 @@ import { termPicked } from '@/lib/sessions/mixUps';
 import { type CardMode, MODE_LABELS, NAV_HINTS, MULTI_HINTS, KEY_HINTS, WRITTEN_HINTS, STEPS_HINTS, ONE_POINT_HINTS, keyText, keysFor, EMPTY_COPY } from './cardModes';
 import { comesBackFor, ideaFor, Pause, shortName } from './cardHelpers';
 import { StepLine } from './StepLine';
+
+/** Why the adaptive quiz asks a card, above it. */
+const REASON_WORDS: Record<Reason, string> = {
+  new: 'New',
+  missed: 'Back because you missed it',
+  'put right': 'Back because you missed it before getting it right',
+  unsure: 'Back because you weren’t sure',
+  fading: 'Back because it has been a while',
+  checking: 'You got this right: a quick check',
+};
 
 /** The cards that ask: while one is unanswered the glossary stays shut. */
 /** How soon after a check a second Enter may move on: a double tap is not a decision. */
@@ -257,6 +268,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     () => (mode === 'adaptive' ? adaptiveParts() : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- As `cover`, above.
     [sessionResults, sessionUnsure, adaptivePool, mode],
+  );
+  const reason = useMemo(
+    () => (mode === 'adaptive' ? adaptiveReason(index) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Why this card was asked does not change while it is up.
+    [index, current, mode],
   );
   // Subscribed, so the step line's switch follows the section's choice.
   const sectionQuestionsFirst = useLearnStore((s) => (current ? s.startedQuestionsFirst(lectureOf(current, courseId), current._sectionId) : false));
@@ -805,7 +821,10 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
       )}
 
       {mode === 'adaptive' && current && !pause && (
-        <AdaptiveBar cover={cover} parts={parts} onStop={() => useSessionStore.getState().finish()} />
+        <>
+          <AdaptiveBar cover={cover} parts={parts} onStop={() => useSessionStore.getState().finish()} />
+          {reason && <p className="mb-3 text-xs text-text-3">{REASON_WORDS[reason]}</p>}
+        </>
       )}
       {(mode === 'learn' || mode === 'today') && current && !pause && (
         <StepLine

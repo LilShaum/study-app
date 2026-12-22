@@ -23,6 +23,7 @@ export const WHATS_NEW: Change[] = [
     items: [
       'The adaptive quiz now adapts: each question is the one likely to teach you the most, so weak lectures and big ideas come up more.',
       'In the adaptive quiz, open Lectures or Sections to see your weakest first, and press − or + to have one come up less or more.',
+      'Adaptive quiz: each card says why it is there, and what you missed at first in Learn no longer hides that topic\'s unseen cards.',
       'Practice and quiz setup: lectures fold to one line each, open one to pick its sections, and tick just what the next exam covers.',
     ],
   },

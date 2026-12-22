@@ -143,7 +143,6 @@ function PracticePage() {
   const [now] = useState(Date.now);
   const wide = useMediaQuery(WIDE);
   const [fromOpen, setFromOpen] = useState(false);
-  const [whereFolded, setWhereFolded] = useState(false);
 
   const course = id ? courses[id] : undefined;
   const lectures = useMemo<[string, Course][]>(
@@ -467,10 +466,8 @@ function PracticePage() {
       <span className={`mark shrink-0 text-text-3 ${wide ? '' : 'sm:w-20'}`}>From</span>
       {wide ? (
         <div className="min-w-0 flex-1">
-          <button type="button" aria-expanded={!whereFolded} onClick={() => setWhereFolded((f) => !f)} className="tap-safe text-left text-small text-text-2 hover:text-text">
-            {whereLine} {whereFolded ? '▸' : '▾'}
-          </button>
-          {!whereFolded && <div className="mt-2">{fromBody}</div>}
+          <p className="text-small text-text-2">{whereLine}</p>
+          <div className="mt-2">{fromBody}</div>
         </div>
       ) : rowsOpen > LONG ? (
         // A long list of sections folds behind one line that opens as a sheet.

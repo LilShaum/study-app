@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemResult } from '@/store/progress';
 import type { SessionItem } from './buildSessionItems';
-import { coverage, pickNext, SLIDE_SPACING, standingByPart, type Asked, type Candidate, type Tune } from './adaptivePick';
+import { coverage, pickNext, reasonFor, SLIDE_SPACING, standingByPart, type Asked, type Candidate, type Tune } from './adaptivePick';
 
 const NOW = new Date('2026-12-14T10:00:00').getTime();
 const DAY = 86_400_000;
@@ -437,4 +437,43 @@ it('mixes kinds of card: flashcards, which cannot be guessed, do not crowd out m
   });
   expect(share).toBeGreaterThan(0.1);
   expect(share).toBeLessThan(0.6);
+});
+
+describe('what Learn left behind (the owner, 2026-12-22)', () => {
+  const HOUR = 3_600_000;
+  /** Right first time in Learn, or missed there and put right a few minutes later. */
+  const right = (c: Candidate, hoursAgo = 2): Candidate => ({ ...c, record: { got: 1, missed: 0, lastSeen: NOW - hoursAgo * HOUR, lastGot: true, stability: 2 } as ItemResult });
+  const putRight = (c: Candidate, hoursAgo = 2): Candidate => ({ ...c, record: { got: 1, missed: 1, lastSeen: NOW - hoursAgo * HOUR, missedAt: NOW - hoursAgo * HOUR - 300_000, lastGot: true, stability: 1 } as ItemResult });
+
+  it('counts one missed then put right as to revisit from the start, not once hours have passed; one right first time as known', () => {
+    const [a, b] = fresh(2);
+    for (const hours of [0.2, 2, 5]) expect(coverage([right(a, hours), putRight(b, hours)], [], NOW)).toEqual({ new: 0, shaky: 1, solid: 1 });
+    // Right once more is enough.
+    expect(coverage([putRight(b)], [ans(b.key)], NOW).solid).toBe(1);
+  });
+
+  it('asks what was missed before what was right first time', () => {
+    const cards = fresh(40);
+    const asked = run([...cards.slice(0, 20).map((c) => right(c)), ...cards.slice(20).map((c) => putRight(c))], 15, () => true);
+    const first = new Set(cards.slice(0, 20).map((c) => c.key));
+    expect(asked.filter((a) => first.has(a.key)).length).toBeLessThanOrEqual(1);
+  });
+
+  it('does not take a topic as known because its misses were put right: its unseen cards still come up', () => {
+    const cards = fresh(40);
+    const scope = [...cards.slice(0, 20).map((c) => putRight(c)), ...cards.slice(20)];
+    const unseen = new Set(cards.slice(20).map((c) => c.key));
+    expect(mean((seed) => run(scope, 20, () => true, { seed }).filter((a) => unseen.has(a.key)).length / 20)).toBeGreaterThan(0.4);
+  });
+
+  it('says why each card is there', () => {
+    const [c] = fresh(1);
+    expect(reasonFor(c, [], NOW)).toBe('new');
+    expect(reasonFor(right(c), [], NOW)).toBe('checking');
+    expect(reasonFor(putRight(c), [], NOW)).toBe('put right');
+    expect(reasonFor(right(c, 40), [], NOW)).toBe('fading');
+    expect(reasonFor(c, [ans(c.key, false)], NOW)).toBe('missed');
+    expect(reasonFor(c, [ans(c.key, true, true)], NOW)).toBe('unsure');
+    expect(reasonFor(c, [ans(c.key, false), ans(c.key)], NOW)).toBe('put right');
+  });
 });
