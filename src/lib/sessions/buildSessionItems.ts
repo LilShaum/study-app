@@ -188,6 +188,8 @@ export type SessionItem = AnyItem & {
   _rank?: number;
   _idea?: string;
   _needs?: readonly string[];
+  /** What the lecture's plan says that idea is worth (schema/course Idea `weight`), for the adaptive quiz. */
+  _weight?: 'key' | 'supporting' | 'background' | 'scene';
 };
 
 function toRecall(item: SessionItem & DefinitionItem, pool: readonly DefinitionItem[], original: DefinitionItem): SessionItem {
@@ -359,6 +361,13 @@ function needsOf(course: Course): Map<string, string[]> {
   return out;
 }
 
+/** What each idea of a lecture is worth, by its plan (empty for a lecture without one). */
+function weightsOf(course: Course): Map<string, SessionItem['_weight']> {
+  const out = new Map<string, SessionItem['_weight']>();
+  for (const section of course.sections) for (const idea of section.ideas ?? []) out.set(idea.id.trim(), idea.weight);
+  return out;
+}
+
 /**
  * One teaching order for every mode (docs/proposals/item-order.md): each
  * card's place in Learn's walk of the whole lecture, the idea it serves and
@@ -367,7 +376,7 @@ function needsOf(course: Course): Map<string, string[]> {
  * a plan of ideas names them; one without gets Learn's steps as its ideas,
  * so every lecture has one order, the same in every mode.
  */
-function withTeachingOrder(cards: SessionItem[], taught: readonly SessionItem[], needs: ReadonlyMap<string, string[]>): SessionItem[] {
+function withTeachingOrder(cards: SessionItem[], taught: readonly SessionItem[], needs: ReadonlyMap<string, string[]>, weights: ReadonlyMap<string, SessionItem['_weight']>): SessionItem[] {
   const place = new Map<string, { rank: number; idea: string }>();
   taught.forEach((item, rank) => {
     if (place.has(item.id)) return;
@@ -378,7 +387,8 @@ function withTeachingOrder(cards: SessionItem[], taught: readonly SessionItem[],
     const p = place.get(card.id);
     if (!p) return card;
     const n = needs.get(p.idea);
-    return { ...card, _rank: p.rank, _idea: p.idea, ...(n?.length ? { _needs: n } : {}) };
+    const w = weights.get(p.idea);
+    return { ...card, _rank: p.rank, _idea: p.idea, ...(n?.length ? { _needs: n } : {}), ...(w ? { _weight: w } : {}) };
   });
 }
 
@@ -556,7 +566,7 @@ export function buildSessionItems(
   const ideas = ideasOf(course);
   /** The lecture's teaching order on a list of cards (withTeachingOrder), for the modes that pick across it. */
   const inTeachingOrder = (cards: SessionItem[]) =>
-    withTeachingOrder(cards, learnOrder(withRecall(items), {}, openings, false, ideas), needsOf(course));
+    withTeachingOrder(cards, learnOrder(withRecall(items), {}, openings, false, ideas), needsOf(course), weightsOf(course));
 
   const pool: DefinitionItem[] = course.sections.flatMap((s) =>
     s.items.filter((i): i is DefinitionItem => i.type === 'definition'),

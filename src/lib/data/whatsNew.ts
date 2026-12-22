@@ -19,6 +19,14 @@ export interface Change {
 
 export const WHATS_NEW: Change[] = [
   {
+    date: '2026-12-22',
+    items: [
+      'The adaptive quiz now adapts: each question is the one likely to teach you the most, so weak lectures and big ideas come up more.',
+      'In the adaptive quiz, open Lectures or Sections to see your weakest first, and press − or + to have one come up less or more.',
+      'Practice and quiz setup: lectures fold to one line each, open one to pick its sections, and tick just what the next exam covers.',
+    ],
+  },
+  {
     date: '2026-12-21',
     items: [
       'Home opens on one Start, each exam says what your daily time reaches, and your page shows each class held, all your trees and milestones.',

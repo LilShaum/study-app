@@ -2,9 +2,8 @@
  * An adaptive quiz's sitting, kept so a reload carries it on (the owner's
  * leftover from 2026-12-15: "a reload loses the sitting's plan").
  *
- * The quiz plans from the sitting's own answers: a miss comes back four
- * questions on and again about ten later, a card got right is not checked
- * again for 25. Every answer was already saved to progress, but the list of
+ * The quiz scores every card from the sitting's own answers: how each went,
+ * how sure and how quick (lib/sessions/adaptivePick). Every answer was already saved to progress, but the list of
  * what was asked in this sitting lived only in memory, so a phone dropping
  * the app, a pull to refresh, or a look at the glossary started a new
  * sitting: open misses never came back and the "what changed" at the end
@@ -25,6 +24,11 @@ interface KeptAnswer {
   id: string;
   got: boolean;
   unsure?: boolean;
+  /** Seconds it took, and whether it was given as sure: a sitting kept before 2026-12-22 has neither. */
+  secs?: number;
+  sure?: boolean;
+  /** Never answered before this sitting: its record now is only this sitting's, already in `asked`. */
+  first?: boolean;
 }
 
 interface KeptSitting {

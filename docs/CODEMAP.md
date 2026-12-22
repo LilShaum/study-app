@@ -83,7 +83,9 @@ Dialogs, panels and pieces shared by several screens.
 - `ThemeEffect.tsx`: Applies the persisted light/dark choice to <html> as `data-theme`, which theme.css keys off.
 - `ThumbBar.tsx`: The main thing to do on a screen, held at the bottom of a phone where the thumb is, however far the page has scrolled (docs/proposals/design-update.md, "The thumb bar").
 - `Toaster.tsx`: A slip laid on the page, so the left edge carries the verdict as a printed rule rather than the whole box being tinted.
+- `TuneStepper.tsx`: Turn one lecture or section of the adaptive quiz down or up: − normal +.
 - `WhatsNew.tsx`: How many of the latest days show before the rest fold under "Earlier".
+- `WhereTicks.tsx`: Which lectures and sections a sitting takes, as ticks.
 
 ## src/components/items/
 
@@ -140,7 +142,8 @@ One card per item type (multiple choice, flashcard, definition, problem...), plu
 
 The study screen: the card session, browsing, the rail and glossary.
 
-- `AdaptiveBar.tsx`: The adaptive quiz's line above the card (docs/proposals/zen.md, the rebuild of 2026-12-14): how the cards the student chose stand, after every answer.
+- `AdaptiveBar.tsx`: More parts than this and a phone's segments are too thin to read: one rule for all of them.
+- `AdaptiveParts.tsx`: How each part of an adaptive quiz stands: one segment a part in the bar above the card, and the same parts by name, weakest first, when the bar is tapped and at the end of the sitting.
 - `BrowseItem.tsx`: The form without its own box: inside a sheet the sheet is the page.
 - `BrowseSession.tsx`: Browse mode: every item of a lecture in order, with section navigation, editable in place.
 - `cardHelpers.ts`: What the card session works out about a card: when it comes back, its explanation, a short name for it.
@@ -167,6 +170,7 @@ Zustand stores: lectures, progress, the study log, settings. Everything saved on
 - `plan.ts`: How long the student means to study each course a day.
 - `profile.ts`: The store for the name a student gives themself, kept on this device.
 - `progress.ts`: Records, per item, how often the student got it right or wrong and the memory state behind it.
+- `quizTune.ts`: The adaptive quiz's own controls: which lectures and sections the student turned up or down in the middle of one (the owner, 2026-12-22: "if ur done with a certain lecture u can tune it down and tune up lectures u want to cover more").
 - `reminders.ts`: What the student wants to be reminded of (docs/proposals/notifications.md).
 - `resume.ts`: Stores a bookmark per course so Continue returns to where each study mode left off.
 - `session.ts`: When the current card was put in front of the student.
@@ -209,7 +213,7 @@ When things come back: the memory model, Today and its minutes, exams, reminders
 
 What a sitting asks and in what order: Learn steps, Practice, the practice test, mixed lectures.
 
-- `adaptivePick.ts`: The adaptive quiz's engine (docs/proposals/zen.md, "2026-12-14: the rebuild").
+- `adaptivePick.ts`: The adaptive quiz's engine (docs/proposals/adaptive-score.md).
 - `buildSessionItems.ts`: Builds the list of cards for a sitting in each study mode: Learn, Practice, Review, Today and the rest.
 - `learnSteps.ts`: Learn, in steps.
 - `mixLectures.ts`: One lecture's practice list, as its own session would ask it.
@@ -418,6 +422,7 @@ Server code for push reminders (Deno, deployed to Supabase).
 Plans, each with the options weighed and why one won (CLAUDE.md, "Plans").
 
 - `account.md`: A page of your own ("My account")
+- `adaptive-score.md`: The adaptive quiz: one score instead of a ladder of rules
 - `chunks.md`: What the AI writes, and what the app makes from it
 - `classes.md`: Classes: a sketch
 - `cleanup.md`: Organising the code and removing leftovers

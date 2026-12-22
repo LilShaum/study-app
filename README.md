@@ -133,8 +133,7 @@ detail, is in `docs/EXPECTATIONS.md`. On a lecture's page:
   Recall (easy multiple choice, flashcards, name the term), then Apply
   (conceptual multiple choice, written answers). `src/lib/sessions/learnSteps.ts`.
 - **Adaptive quiz**: questions one at a time on any lecture, studied or not,
-  re-planned after every answer from what was missed, what is shaky and what
-  is new. `src/lib/sessions/adaptivePick.ts`.
+  each the one likely to teach the most given every answer so far. `src/lib/sessions/adaptivePick.ts`.
 - **Practice** and the **practice test**: ticks for kinds, cards and sections;
   Practice marks as you go, the test marks at the end. A lecture made with
   the planning prompt also has a Key ideas deck.

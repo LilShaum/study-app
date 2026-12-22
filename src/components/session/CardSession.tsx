@@ -8,7 +8,7 @@ import { sessionHome, type SessionFrom } from '@/lib/sessions/sessionHome';
 import { useKeyboardShortcuts } from '@/lib/ui/useKeyboardShortcuts';
 import type { Course } from '@/schema/course';
 import { buildSessionItems, type SessionItem, type StudyMode } from '@/lib/sessions/buildSessionItems';
-import { useSessionStore, restartCardTimer, fileItemOf, isFigureMade, isSetAside, lectureOf, cardKey, adaptiveCoverage } from '@/store/session';
+import { useSessionStore, restartCardTimer, fileItemOf, isFigureMade, isSetAside, lectureOf, cardKey, adaptiveCoverage, adaptiveParts } from '@/store/session';
 import { onlyStudies } from '@/lib/lecture/studies';
 import { toast } from '@/store/toast';
 import { resumesOnOpen, takeReload, useResumeStore } from '@/store/resume';
@@ -251,6 +251,11 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   const cover = useMemo(
     () => (mode === 'adaptive' ? adaptiveCoverage() : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Recomputed after every answer (and Not sure, and a card set aside).
+    [sessionResults, sessionUnsure, adaptivePool, mode],
+  );
+  const parts = useMemo(
+    () => (mode === 'adaptive' ? adaptiveParts() : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- As `cover`, above.
     [sessionResults, sessionUnsure, adaptivePool, mode],
   );
   // Subscribed, so the step line's switch follows the section's choice.
@@ -705,7 +710,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
         mixedClass={mixedClass}
         appointment={appointment}
         moreDue={moreDue}
-        adaptiveChange={mode === 'adaptive' && useSessionStore.getState().adaptiveStart ? { before: useSessionStore.getState().adaptiveStart!, after: adaptiveCoverage() } : null}
+        adaptiveChange={mode === 'adaptive' && useSessionStore.getState().adaptiveStart ? { before: useSessionStore.getState().adaptiveStart!, after: adaptiveCoverage(), parts } : null}
         nextPractice={nextPractice}
         nextSection={nextSection}
         nextCourse={nextCourse}
@@ -800,7 +805,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
       )}
 
       {mode === 'adaptive' && current && !pause && (
-        <AdaptiveBar cover={cover} onStop={() => useSessionStore.getState().finish()} />
+        <AdaptiveBar cover={cover} parts={parts} onStop={() => useSessionStore.getState().finish()} />
       )}
       {(mode === 'learn' || mode === 'today') && current && !pause && (
         <StepLine

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemResult } from '@/store/progress';
 import type { SessionItem } from './buildSessionItems';
-import { coverage, MISS_GAP, OPEN_MISS_BRAKE, pickNext, SECOND_GAP, SLIDE_SPACING, type Asked, type Candidate } from './adaptivePick';
+import { coverage, pickNext, SLIDE_SPACING, standingByPart, type Asked, type Candidate, type Tune } from './adaptivePick';
 
 const NOW = new Date('2026-12-14T10:00:00').getTime();
 const DAY = 86_400_000;
@@ -13,9 +13,9 @@ const known = (id: string, daysAgo: number, stability = 3): Candidate =>
   cand(mcq(id, 'old'), { got: 2, missed: 0, lastSeen: NOW - daysAgo * DAY, stability, lastGot: true } as ItemResult);
 
 /** Run the quiz for `turns` answers, answering by `answer`. */
-function run(cands: Candidate[], turns: number, answer: (c: Candidate, turn: number) => boolean | 'unsure', opts: { examSoon?: boolean } = {}) {
+function run(cands: Candidate[], turns: number, answer: (c: Candidate, turn: number) => boolean | 'unsure', opts: { tune?: (courseId: string | undefined, sectionId: string | null) => Tune; seed?: number } = {}) {
   const asked: Asked[] = [];
-  let seed = 1;
+  let seed = opts.seed ?? 1;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let t = 0; t < turns; t++) {
     const next = pickNext(cands, asked, { now: NOW, rand, ...opts });
@@ -26,6 +26,11 @@ function run(cands: Candidate[], turns: number, answer: (c: Candidate, turn: num
   return asked;
 }
 
+/** A figure over a few sittings that differ only in what chance drew. */
+const mean = (of: (seed: number) => number) => [1, 77, 1234, 99_991, 5_000_011, 31_337].reduce((sum, seed) => sum + of(seed), 0) / 6;
+
+const ans = (key: string, got = true, unsure = false): Asked => ({ key, got, unsure });
+
 describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
   it('quizzes a lecture never studied, straight away', () => {
     const asked = run(fresh(20), 5, () => true);
@@ -34,9 +39,8 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
   });
 
   it('brings a miss back after a few others, and again later, until right twice', () => {
-    const cands = fresh(40);
     let target = '';
-    const asked = run(cands, 30, (c, t) => {
+    const asked = run(fresh(40), 60, (c, t) => {
       if (t === 0) {
         target = c.key;
         return false;
@@ -45,9 +49,12 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     });
     const at = asked.map((a, i) => (a.key === target ? i : -1)).filter((i) => i >= 0);
     expect(at[0]).toBe(0);
-    expect(at[1] - at[0] - 1).toBe(MISS_GAP);
-    expect(at[2] - at[1] - 1).toBeGreaterThanOrEqual(SECOND_GAP - 1);
-    expect(at).toHaveLength(3);
+    // Not straight back, and not forgotten about either.
+    expect(at[1] - at[0]).toBeGreaterThan(3);
+    expect(at[1] - at[0]).toBeLessThan(20);
+    // Each gap longer than the last.
+    expect(at.length).toBeGreaterThanOrEqual(3);
+    for (let i = 2; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThan(at[i - 1] - at[i - 2]);
   });
 
   it("spreads a slide's cards apart rather than asking them back to back (the owner, 2026-12-17)", () => {
@@ -85,7 +92,7 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
 
   it('asks again a right answer marked unsure, once', () => {
     let target = '';
-    const asked = run(fresh(40), 20, (c, t) => {
+    const asked = run(fresh(40), 32, (c, t) => {
       if (t === 0) {
         target = c.key;
         return 'unsure';
@@ -95,26 +102,26 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     expect(asked.filter((a) => a.key === target)).toHaveLength(2);
   });
 
-  it('checks what was known before, most faded first (one in six while every answer is right)', () => {
-    const cands = [...fresh(30), known('k-faded', 30), known('k-recent', 1)];
-    const asked = run(cands, 12, () => true);
-    const checks = asked.filter((a) => a.key.startsWith('k-'));
-    expect(checks.map((c) => c.key)).toEqual(['k-faded', 'k-recent']);
+  it('checks what was known before, most faded first', () => {
+    const cands = [...fresh(30), known('k-faded', 30), known('k-recent', 2)];
+    const asked = run(cands, 32, () => true).map((a) => a.key);
+    expect(asked).toContain('k-faded');
+    const recent = asked.indexOf('k-recent');
+    expect(recent === -1 || asked.indexOf('k-faded') < recent).toBe(true);
   });
 
-  it('brakes new cards while several misses are open', () => {
-    const cands = [...fresh(40), ...Array.from({ length: 10 }, (_, i) => known(`k${i}`, 20))];
-    // Miss the first OPEN_MISS_BRAKE new cards; then every new pick must wait.
+  it('comes back to open misses instead of piling new cards on top of them', () => {
+    // Six misses, then everything right: most of them are settled before many new cards more.
     const missed = new Set<string>();
-    const asked = run(cands, OPEN_MISS_BRAKE + 2, (c) => {
-      if (!c.key.startsWith('k') && missed.size < OPEN_MISS_BRAKE) {
+    const asked = run(fresh(80), 45, (c) => {
+      if (missed.size < 6 && !missed.has(c.key)) {
         missed.add(c.key);
         return false;
       }
       return true;
     });
-    const afterBrake = asked.slice(asked.findIndex((a) => missed.has(a.key) && [...missed].pop() === a.key) + 1);
-    expect(afterBrake.every((a) => a.key.startsWith('k') || missed.has(a.key))).toBe(true);
+    const back = [...missed].filter((k) => asked.filter((a) => a.key === k).length > 1);
+    expect(back.length).toBeGreaterThanOrEqual(5);
   });
 
   it('holds a section’s apply-it questions until something easier on it was asked', () => {
@@ -124,35 +131,34 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
     expect(first?.key).toBe('easy');
   });
 
-  it('on a lecture never studied, a student missing everything still meets new cards, each miss back on time and parked after three', () => {
+  it('on a lecture never studied, a student missing everything still meets new cards, and no card is hammered', () => {
     const asked = run(fresh(60), 40, () => false);
     const keys = new Set(asked.map((a) => a.key));
     expect(keys.size).toBeGreaterThan(10);
-    for (const k of keys) expect(asked.filter((a) => a.key === k).length).toBeLessThanOrEqual(5);
-    // Never back with fewer than MISS_GAP others between.
     for (const k of keys) {
       const at = asked.map((a, i) => (a.key === k ? i : -1)).filter((i) => i >= 0);
-      for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1] - 1).toBeGreaterThanOrEqual(MISS_GAP);
+      // Left for a later day after three misses, and never back with fewer than three others between.
+      expect(at.length).toBeLessThanOrEqual(3);
+      for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThan(3);
     }
   });
 
-  it('with misses piling up on a cold lecture, re-checks what was got right earlier rather than adding new', () => {
-    // Right on the first 15, then wrong on everything: the brake has earlier rights to fall back on.
-    const asked = run(fresh(80), 40, (_c, t) => t < 15);
-    const firstRight = new Set(asked.slice(0, 15).map((a) => a.key));
-    expect(asked.slice(15).some((a) => firstRight.has(a.key))).toBe(true);
+  it('doubts a right answer on a topic going badly sooner than one on a topic going well', () => {
+    // One right on each, then the first section goes well and every other card of the second is missed until it is left for a later day.
+    const asked: Asked[] = [ans('goodq0'), ans('badq0')];
+    for (let n = 0; n < 3; n++) for (let i = 1; i < 12; i++) asked.push(ans(`badq${i}`, false));
+    for (let i = 1; i < 12; i++) asked.push(ans(`goodq${i}`));
+    asked.push(...Array.from({ length: 20 }, () => ans('elsewhere')));
+    const scope = [...fresh(12, 'good'), ...fresh(12, 'bad')];
+    expect(pickNext(scope, asked, { now: NOW, rand: () => 0 })?.key).toBe('badq0');
+    const parts = standingByPart(scope, asked, NOW);
+    expect(parts.find((p) => p.sectionId === 'bad')!.known).toBeLessThan(parts.find((p) => p.sectionId === 'good')!.known - 0.2);
   });
 
-  it('rechecks a card got right at gaps that grow (the owner, 2026-12-15)', () => {
-    const cands = fresh(200);
-    const right = (key: string): Asked => ({ key, got: true, unsure: false });
-    // All right, so on fire: the first recheck of a card right first time is about 50 on.
-    const asked: Asked[] = [right('s1q0'), ...cands.slice(1, 53).map((c) => right(c.key))];
-    expect(pickNext(cands.slice(0, 53), asked.slice(0, 40), { now: NOW, rand: () => 0 })?.key).not.toBe('s1q0');
-    expect(pickNext(cands.slice(0, 53), asked, { now: NOW, rand: () => 0 })?.key).toBe('s1q0');
-    // Got right again: the next waits 2.5 times as long, so not 40 later.
-    asked.push(right('s1q0'), ...cands.slice(53, 93).map((c) => right(c.key)));
-    expect(pickNext(cands.slice(0, 93), asked, { now: NOW, rand: () => 0 })?.key).not.toBe('s1q0');
+  it('does not come back to a card got right while there is more to gain elsewhere (the owner, 2026-12-15: repeats were "slowing me down")', () => {
+    // Now and then one is still checked: right once is not known for good.
+    const asked = run(fresh(200), 100, () => true);
+    expect(new Set(asked.map((a) => a.key)).size).toBeGreaterThanOrEqual(95);
   });
 
   it('adapts to the student: on fire moves through more new cards, struggling gets more re-asks and checks', () => {
@@ -174,7 +180,6 @@ describe('the adaptive quiz engine (the owner, 2026-12-14)', () => {
           return false;
         }
         if (c.key === missed) return true;
-        // The rest of the section going badly shrinks the pace; it must not shrink these gaps.
         return (t * 7919) % 100 < acc * 100;
       });
       const at = asked.map((a, j) => (a.key === missed ? j : -1)).filter((j) => j >= 0);
@@ -244,22 +249,17 @@ describe('the adaptive quiz by the lecture’s ideas (docs/proposals/item-order.
       ...Array.from({ length: 20 }, (_, i) => onIdea(`s${i}`, 'strong')),
       ...Array.from({ length: 20 }, (_, i) => onIdea(`w${i}`, 'weak')),
     ];
-    // Two right on one idea, one missed on the other, then the next new card.
+    // Two right on one idea, one missed on the other: the next new cards are the weak one's.
     const asked: Asked[] = [
       { key: 's0', got: true, unsure: false },
       { key: 's1', got: true, unsure: false },
       { key: 'w0', got: false, unsure: false },
+      ...Array.from({ length: 6 }, () => ({ key: 'gone', got: true, unsure: false })),
     ];
-    let strong = 0;
-    let weak = 0;
-    for (let k = 0; k < 200; k++) {
-      const x = (k + 0.5) / 200;
-      const next = pickNext(cands, asked, { now: NOW, rand: () => x });
-      if (next?.key.startsWith('s')) strong++;
-      else if (next?.key.startsWith('w') && next.key !== 'w0') weak++;
-    }
-    expect(weak).toBeGreaterThan(strong * 2);
-    expect(strong).toBeGreaterThan(0);
+    for (let k = 0; k < 20; k++) expect(pickNext(cands, asked, { now: NOW, rand: () => k / 20 })?.key.startsWith('w')).toBe(true);
+    // Not for ever: once the weak idea is put right, the other's come too.
+    const all = run(cands, 40, () => true);
+    expect(all.some((a) => a.key.startsWith('s'))).toBe(true);
   });
 
   describe('a miss brings back the ideas it builds on (2026-12-20)', () => {
@@ -271,24 +271,16 @@ describe('the adaptive quiz by the lecture’s ideas (docs/proposals/item-order.
       ...Array.from({ length: 30 }, (_, i) => onIdea(`z${i}`, 'z')),
     ];
     const pick = (asked: Asked[]) => pickNext(cands(), asked, { now: NOW, rand: () => 0.99 });
-    const ans = (key: string, got = true, unsure = false): Asked => ({ key, got, unsure });
-
     it('asks one question on each foundation before the miss comes back, then moves on', () => {
       const asked: Asked[] = [ans('a0'), ...['z0', 'z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'z7', 'z8', 'z9', 'z10'].map((k) => ans(k)), ans('c0', false)];
-      const first = pick(asked)!;
-      expect(first.key.startsWith('a')).toBe(true);
-      // Another card on it, not the one just got right.
-      expect(first.key).not.toBe('a0');
-      asked.push(ans(first.key));
-      const second = pick(asked)!;
-      expect(second.key.startsWith('b')).toBe(true);
-      asked.push(ans(second.key));
-      // Both brought back: nothing more on them for this miss.
-      const third = pick(asked)!;
-      expect(third.key.startsWith('a') || third.key.startsWith('b')).toBe(false);
-      // And the miss still comes back on time.
-      for (let i = 0; i < MISS_GAP; i++) asked.push(ans(pick(asked)!.key));
-      expect(asked.slice(-MISS_GAP - 1).some((a) => a.key === 'c0')).toBe(true);
+      for (let i = 0; i < 16; i++) asked.push(ans(pick(asked)!.key));
+      const after = asked.slice(-16).map((a) => a.key);
+      const back = after.indexOf('c0');
+      // One on each idea underneath, in either order, then the miss; and another question on the missed idea too.
+      expect(after.slice(0, 2).map((k) => k[0]).sort()).toEqual(['a', 'b']);
+      expect(after.slice(0, 2)).not.toContain('a0');
+      expect(back).toBeGreaterThan(1);
+      expect(after.some((k) => k[0] === 'c' && k !== 'c0')).toBe(true);
     });
 
     it('leaves a foundation got right, sure, just before the miss', () => {
@@ -303,11 +295,146 @@ describe('the adaptive quiz by the lecture’s ideas (docs/proposals/item-order.
       const asked: Asked[] = [ans('z0'), ans('a1', true, true), ans('b1', true, true), ans('z1'), ans('c0', false)];
       expect(['a', 'b']).toContain(pick(asked)!.key[0]);
     });
-
-    it('brings nothing back after a right answer, or for an idea that builds on nothing', () => {
-      expect(pick([ans('z0'), ans('c0')])!.key[0]).not.toMatch(/[ab]/);
-      const missedFoundation = pickNext(cands(), [ans('z0'), ans('a1', false)], { now: NOW, rand: () => 0.99 })!;
-      expect(missedFoundation.key[0]).not.toMatch(/[ab]/);
-    });
   });
+});
+
+/** What makes it adaptive: two students on the same cards get different quizzes (the owner, 2026-12-22: "how adaptive is the engine?"). */
+describe('the adaptive quiz adapts', () => {
+  const PARTS = ['p1', 'p2', 'p3', 'p4'];
+  // Each part 30 cards on 15 ideas, so there is always another side of an idea to ask.
+  const scope = PARTS.flatMap((p) => Array.from({ length: 30 }, (_, i) => cand({ ...mcq(`${p}-${i}`, p), _idea: `${p}-i${Math.floor(i / 2)}` } as unknown as SessionItem)));
+  const partOf = (key: string) => key.split('-')[0];
+  const weakIn = (part: string) => (c: Candidate) => partOf(c.key) !== part;
+  const share = (asked: Asked[], part: string) => {
+    const seen = [...new Set(asked.map((a) => a.key))];
+    return seen.filter((k) => partOf(k) === part).length / seen.length;
+  };
+
+  it('spends more new questions where the student is weak, wherever that is', () => {
+    // Over a few sittings: one sitting's draw is luck.
+    for (const part of PARTS) expect(mean((seed) => share(run(scope, 60, weakIn(part), { seed }), part))).toBeGreaterThan(0.36);
+  });
+
+  it('meets every part early, so it can find the weak one', () => {
+    expect(new Set(run(scope, 10, () => true).map((a) => partOf(a.key))).size).toBe(4);
+  });
+
+  it('leads with a weak part without letting it take over: a student who never learns it still gets the rest', () => {
+    const asked = run(scope, 80, weakIn('p2'));
+    const count = (part: string) => asked.filter((a) => partOf(a.key) === part).length;
+    expect(count('p2')).toBeGreaterThan(80 * 0.3);
+    expect(count('p2')).toBeLessThan(80 * 0.6);
+    for (const part of ['p1', 'p3', 'p4']) expect(count(part)).toBeGreaterThan(80 * 0.09);
+  });
+
+  it("follows the student's own pace: returns that hold are spaced out, returns that slip come sooner", () => {
+    const firstReturn = (holds: boolean) => {
+      const tries = new Map<string, number>();
+      // Every other new card is missed; what differs is whether a card holds when it comes back.
+      const asked = run(scope, 110, (c, t) => {
+        const n = tries.get(c.key) ?? 0;
+        tries.set(c.key, n + 1);
+        return n === 0 ? t % 2 === 0 : holds;
+      });
+      const gaps: number[] = [];
+      asked.forEach((a, i) => {
+        if (a.got || i < 50 || asked.slice(0, i).some((b) => b.key === a.key)) return;
+        const back = asked.findIndex((b, j) => j > i && b.key === a.key);
+        if (back > 0) gaps.push(back - i);
+      });
+      return gaps.reduce((x, y) => x + y, 0) / gaps.length;
+    };
+    expect(firstReturn(true)).toBeGreaterThan(firstReturn(false) + 1);
+  });
+
+  it('heads for the key ideas, through what they build on', () => {
+    // Twelve asides, and a key idea two steps up.
+    const on = (id: string, idea: string, weight: string, needs?: string[]) =>
+      cand({ ...mcq(id), _idea: idea, _weight: weight, ...(needs ? { _needs: needs } : {}) } as unknown as SessionItem);
+    const cands = [
+      ...Array.from({ length: 12 }, (_, i) => on(`aside${i}`, `aside${i}`, 'background')),
+      on('base', 'base', 'background'),
+      on('middle', 'middle', 'supporting', ['base']),
+      on('key', 'key', 'key', ['middle']),
+    ];
+    const asked = run(cands, 6, () => true).map((a) => a.key);
+    expect(asked).toContain('key');
+    expect(asked.indexOf('base')).toBeLessThan(asked.indexOf('middle'));
+    expect(asked.indexOf('middle')).toBeLessThan(asked.indexOf('key'));
+  });
+
+  it('takes a slow right answer as a shakier one than a quick one', () => {
+    const timed = (key: string, secs: number, got = true): Asked => ({ key, got, unsure: false, secs });
+    // A topic going middling: every other card missed, then two right, one of them slowly.
+    const asked = [...Array.from({ length: 8 }, (_, i) => timed(`s1q${i}`, 10, i % 2 === 0)), timed('quick', 10), timed('slow', 40), ...[8, 9, 10, 11].map((i) => timed(`s1q${i}`, 10, i % 2 === 0))];
+    // Long enough on other cards for both to have faded.
+    asked.push(...Array.from({ length: 15 }, () => timed('elsewhere', 60)));
+    const cands = [...fresh(12), cand(mcq('quick', 's1')), cand(mcq('slow', 's1'))];
+    const order: string[] = [];
+    for (let i = 0; i < 25; i++) {
+      const next = pickNext(cands, asked, { now: NOW, rand: () => 0 })!.key;
+      order.push(next);
+      asked.push(timed(next, 10));
+    }
+    expect(order).toContain('slow');
+    expect(order.indexOf('quick') === -1 || order.indexOf('slow') < order.indexOf('quick')).toBe(true);
+  });
+
+  it('starts from what Learn already found: a section missed there is asked about first', () => {
+    const record = (got: boolean) => ({ got: got ? 1 : 0, missed: got ? 0 : 1, lastSeen: NOW - 2 * 3_600_000, stability: got ? 2 : 1, lastGot: got }) as ItemResult;
+    const cands = scope.map((c, i) => (i % 30 < 8 ? { ...c, record: record(partOf(c.key) !== 'p3') } : c));
+    expect(share(run(cands, 24, () => true), 'p3')).toBeGreaterThan(0.4);
+  });
+
+  it('reads the slides a card is from as numbers: 11 and "11, 13" share one', () => {
+    const on = (id: string, page: string) => cand({ ...mcq(id), source_page: page } as unknown as SessionItem);
+    const cands = [on('a', 'Lecture 16, slide 11'), on('b', 'Lecture 16, slides 11, 13'), on('c', 'Lecture 16, slides 10–12'), ...Array.from({ length: 8 }, (_, i) => on(`o${i}`, `Lecture 16, slide ${20 + i}`))];
+    const asked: Asked[] = [ans('a')];
+    for (let i = 0; i < 5; i++) asked.push(ans(pickNext(cands, asked, { now: NOW, rand: () => 0 })!.key));
+    expect(asked.slice(1).some((a) => a.key === 'b' || a.key === 'c')).toBe(false);
+  });
+});
+
+describe('turning a part up or down (the owner, 2026-12-22)', () => {
+  const four = () => ['a', 'b', 'c', 'd'].flatMap((s) => fresh(40, s));
+  const shareOfB = (tune: Tune) =>
+    mean((seed) => {
+      const asked = run(four(), 80, (_c, t) => t % 3 !== 0, { seed, tune: (_l, s) => (s === 'b' ? tune : 'normal') });
+      return asked.filter((a) => a.key.startsWith('b')).length / asked.length;
+    });
+
+  it('asks a part turned up more, one turned down less but still some, and one that is off never', () => {
+    const [off, less, normal, more] = (['off', 'less', 'normal', 'more'] as const).map((t) => shareOfB(t));
+    expect(off).toBe(0);
+    expect(less).toBeGreaterThan(0);
+    // Its open misses still come back, so in this small scope it falls by a quarter; on a real lecture by two thirds (sim/FINDINGS.md).
+    expect(less).toBeLessThan(normal * 0.8);
+    expect(more).toBeGreaterThan(normal * 1.4);
+    // Turned up, it leads; it does not become the whole quiz.
+    expect(more).toBeLessThan(0.7);
+  });
+
+  it('changes nothing when every part is turned the same way, and keeps asking when all are off', () => {
+    const keys = (t: Tune) => run(four(), 40, (_c, n) => n % 3 !== 0, { tune: () => t }).map((a) => a.key);
+    expect(keys('more')).toEqual(keys('normal'));
+    expect(keys('off')).toHaveLength(40);
+  });
+
+  it('turns whole lectures when the quiz is on several', () => {
+    const of = (l: string) => fresh(30, 's1').map((c) => ({ ...c, key: `${l}${c.key}`, item: { ...c.item, id: `${l}${c.key}`, _courseId: l } as unknown as SessionItem }));
+    const seen: (string | null)[] = [];
+    const asked = run([...of('x'), ...of('y')], 20, () => true, { tune: (l, s) => (seen.push(s), l === 'x' ? 'off' : 'normal') });
+    expect(asked.every((a) => a.key.startsWith('y'))).toBe(true);
+    expect(seen.every((s) => s === null)).toBe(true);
+  });
+});
+
+it('mixes kinds of card: flashcards, which cannot be guessed, do not crowd out multiple choice', () => {
+  const cards = Array.from({ length: 40 }, (_, i) => cand({ id: `f${i}`, type: 'flashcard', front: `${i}?`, back: 'b', difficulty: 'medium', _sectionId: 's1' } as unknown as SessionItem));
+  const share = mean((seed) => {
+    const asked = run([...fresh(80), ...cards], 60, (_c, t) => t % 3 !== 0, { seed });
+    return asked.filter((a) => a.key.startsWith('f')).length / asked.length;
+  });
+  expect(share).toBeGreaterThan(0.1);
+  expect(share).toBeLessThan(0.6);
 });

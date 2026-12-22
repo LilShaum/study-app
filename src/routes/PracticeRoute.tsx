@@ -8,7 +8,7 @@ import { EMPTY_PROGRESS, useProgressStore, type ItemResult } from '@/store/progr
 import { sortedSections } from '@/lib/lecture/sortedSections';
 import { testPool } from '@/lib/sessions/practiceTest';
 import { kindOfQuestion } from './test/kinds';
-import { classOf, lectureName, lecturesOf } from '@/lib/progress/classExams';
+import { classExams, classOf, lectureName, lecturesOf } from '@/lib/progress/classExams';
 import { onlyStudies, studiesIn } from '@/lib/lecture/studies';
 import { choiceLink, examSoon } from '@/lib/sessions/practice';
 import {
@@ -26,8 +26,10 @@ import {
 } from '@/lib/sessions/practiceChoice';
 import { buildSessionItems, type SessionItem } from '@/lib/sessions/buildSessionItems';
 import { examRule } from '@/lib/scheduling/exam';
+import { daysToExam } from '@/lib/scheduling/libraryToday';
 import { isDueFor } from '@/lib/scheduling/memory';
 import { roman } from '@/lib/lecture/roman';
+import { WhereTicks } from '@/components/WhereTicks';
 import type { Course } from '@/schema/course';
 import { Sheet } from '@/components/Sheet';
 import { plural } from '@/lib/ui/plural';
@@ -141,6 +143,7 @@ function PracticePage() {
   const [now] = useState(Date.now);
   const wide = useMediaQuery(WIDE);
   const [fromOpen, setFromOpen] = useState(false);
+  const [whereFolded, setWhereFolded] = useState(false);
 
   const course = id ? courses[id] : undefined;
   const lectures = useMemo<[string, Course][]>(
@@ -295,22 +298,13 @@ function PracticePage() {
     return !where ? true : w === 'all' ? true : !!w?.includes(sid);
   };
   const lectureOn = (lid: string) => !where || where[lid] === 'all' || (Array.isArray(where[lid]) && where[lid].length > 0);
-  const setSection = (lid: string, sid: string) => {
-    const base: Record<string, string[] | 'all'> = where ?? Object.fromEntries(lectures.map(([l]) => [l, 'all' as const]));
-    const all = sectionsOf(lid).map((s) => s.id);
-    const now = base[lid] === 'all' ? all : (base[lid] ?? []);
-    const next = now.includes(sid) ? now.filter((x) => x !== sid) : [...now, sid];
-    const out = { ...base, [lid]: next.length === all.length ? ('all' as const) : next };
-    setWhere(Object.values(out).every((v) => v === 'all') && Object.keys(out).length === lectures.length ? undefined : out);
-  };
-  const setLecture = (lid: string) => {
-    const base: Record<string, string[] | 'all'> = where ?? Object.fromEntries(lectures.map(([l]) => [l, 'all' as const]));
-    const out = { ...base, [lid]: lectureOn(lid) ? [] : ('all' as const) };
-    setWhere(Object.values(out).every((v) => v === 'all') ? undefined : out);
-  };
   const sectionsChosen = lectures.reduce((a, [lid]) => a + sectionsOf(lid).filter((s) => isOn(lid, s.id)).length, 0);
   const sectionsTotal = lectures.reduce((a, [lid]) => a + sectionsOf(lid).length, 0);
   const lecturesChosen = lectures.filter(([lid]) => lectureOn(lid)).length;
+  // Lines the ticks take before any lecture is opened.
+  const rowsOpen = id ? sectionsTotal : lectures.length;
+  // What an exam still to come covers, in one tap.
+  const exams = id ? [] : classExams(lectures, now).filter((e) => (daysToExam(e.date, now) ?? -1) >= 0).slice(0, 2);
   const whereLine = id
     ? sectionsChosen === sectionsTotal
       ? `All ${sectionsTotal} sections`
@@ -367,7 +361,7 @@ function PracticePage() {
       )}
       <p className="mt-2 max-w-prose text-small text-text-2">
         {adaptive
-          ? 'Questions keep coming, picked from how you answer. Misses and unsure answers come back, new ones come in, and what you know is checked now and then. Studied or not.'
+          ? 'Questions keep coming, picked from how you answer: more where you are weak, less on what you know. Turn a lecture up or down as you go. Studied or not.'
           : 'Each answer is marked as you give it.'}
       </p>
       {nothingStudied && !adaptive && (
@@ -457,63 +451,28 @@ function PracticePage() {
     </div>
   );
 
-  // The sections as ticks. Where there is room they lie open in columns.
   const fromBody = (
-    <div className="space-y-3">
-      <div className="flex gap-4 text-small">
-        <button type="button" onClick={() => setWhere(undefined)} className="press tap-safe text-text-2">
-          Tick all
-        </button>
-        <button
-          type="button"
-          onClick={() => setWhere(Object.fromEntries(lectures.map(([l]) => [l, [] as string[]])))}
-          className="press tap-safe text-text-2"
-        >
-          Untick all
-        </button>
-      </div>
-      {/* One column: in the wide layout this sits in a side column, and two
-          columns of section names there broke words mid-way ("Psycholinguisti
-          c"), 2026-12-06. */}
-      <div className="space-y-3">
-        {lectures.map(([lid, c], li) => (
-          <fieldset key={lid}>
-            {!id && (
-              <legend className="w-full">
-                <label className="tap-safe flex cursor-pointer items-center gap-2 py-1 text-small font-semibold text-text">
-                  <input type="checkbox" checked={lectureOn(lid)} onChange={() => setLecture(lid)} className="accent-accent" />
-                  {roman(li + 1)}. {lectureName(c.metadata.title, code)}
-                </label>
-              </legend>
-            )}
-            <div className={id ? '' : 'pl-5'}>
-              {sectionsOf(lid).map((s, si) => {
-                const k = counts.find((x) => x.lid === lid)?.bySection.get(s.id) ?? 0;
-                return (
-                  <label key={s.id} className="tap-safe flex cursor-pointer items-baseline gap-2 break-inside-avoid py-1 text-small text-text">
-                    <input type="checkbox" checked={isOn(lid, s.id)} onChange={() => setSection(lid, s.id)} className="accent-accent" />
-                    <span className="min-w-0 flex-1">
-                      {si + 1}. {s.title}
-                    </span>
-                    <span className="shrink-0 text-xs tabular-nums text-text-3">{k}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))}
-      </div>
-    </div>
+    <WhereTicks
+      lectures={lectures}
+      code={id ? undefined : code}
+      sectionsOf={sectionsOf}
+      countOf={(lid, sid) => counts.find((x) => x.lid === lid)?.bySection.get(sid) ?? 0}
+      where={where}
+      onWhere={setWhere}
+      exams={exams}
+    />
   );
   const fromRow = (
     <div className={`flex flex-col gap-y-1 ${wide ? '' : 'sm:flex-row sm:items-baseline sm:gap-x-3'}`}>
       <span className={`mark shrink-0 text-text-3 ${wide ? '' : 'sm:w-20'}`}>From</span>
       {wide ? (
         <div className="min-w-0 flex-1">
-          <p className="text-small text-text-2">{whereLine}</p>
-          <div className="mt-2">{fromBody}</div>
+          <button type="button" aria-expanded={!whereFolded} onClick={() => setWhereFolded((f) => !f)} className="tap-safe text-left text-small text-text-2 hover:text-text">
+            {whereLine} {whereFolded ? '▸' : '▾'}
+          </button>
+          {!whereFolded && <div className="mt-2">{fromBody}</div>}
         </div>
-      ) : sectionsTotal > LONG ? (
+      ) : rowsOpen > LONG ? (
         // A long list of sections folds behind one line that opens as a sheet.
         <button type="button" onClick={() => setFromOpen(true)} className="tap-safe min-w-0 flex-1 text-left text-small text-text-2 hover:text-text">
           <span className="underline decoration-border-strong underline-offset-4">{whereLine}</span> ▸
@@ -565,11 +524,14 @@ function PracticePage() {
 
   if (wide) {
     // What is picked, summed on the left page with Start under it.
-    const picked = lectures.flatMap(([lid, c], li) =>
-      sectionsOf(lid)
-        .filter((s) => isOn(lid, s.id))
-        .map((s, si) => ({ key: `${lid}/${s.id}`, label: `${si + 1}. ${s.title}`, lecture: id ? '' : `${roman(li + 1)}. ${lectureName(c.metadata.title, code)}` })),
-    );
+    const picked = lectures.flatMap(([lid, c], li) => {
+      const all = sectionsOf(lid);
+      const on = all.filter((s) => isOn(lid, s.id));
+      const name = id ? '' : `${roman(li + 1)}. ${lectureName(c.metadata.title, code)}`;
+      // A whole lecture is one line: its sections by name only when some are left out.
+      if (!id && on.length === all.length) return [{ key: lid, label: name, lecture: '' }];
+      return all.flatMap((s, si) => (isOn(lid, s.id) ? [{ key: `${lid}/${s.id}`, label: `${si + 1}. ${s.title}`, lecture: s === on[0] ? name : '' }] : []));
+    });
     const line = (k: string, v: ReactNode) => (
       <li className="flex items-baseline gap-4 border-b border-border py-2 text-small">
         <span className="mark w-16 shrink-0 text-text-3">{k}</span>

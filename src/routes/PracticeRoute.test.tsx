@@ -100,6 +100,44 @@ describe("a class's Practice: built by ticks", () => {
   });
 });
 
+describe('choosing lectures and sections', () => {
+  const big = (title: string, n: number, exams?: unknown): Course =>
+    ({
+      schema_version: '1.0',
+      metadata: { title, course_code: 'MIX 1', ...(exams ? { exams } : {}) },
+      sections: Array.from({ length: n }, (_, k) => ({
+        id: `s${k + 1}`,
+        title: `${title.slice(-5)} part ${k + 1}`,
+        items: [{ id: `${title}-${k}`, type: 'mcq', question: `Q${k}?`, options: ['a', 'b'], correct_index: 0 }],
+      })),
+    }) as unknown as Course;
+  const tomorrow = () => {
+    const d = new Date(Date.now() + 86_400_000);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  it('keeps every lecture folded to one line, and opens and closes its sections', () => {
+    useCoursesStore.setState({ courses: { a: big('MIX 1: Alpha', 3), b: big('MIX 1: Bravo', 4) } });
+    renderAt('/class/MIX%201/practice');
+    expect(screen.queryByRole('checkbox', { name: /Alpha part 1/ })).toBeNull();
+    const fold = screen.getByRole('button', { name: /Sections of .*Alpha: 3 of 3/ });
+    fireEvent.click(fold);
+    fireEvent.click(screen.getByRole('checkbox', { name: /Alpha part 1/ }));
+    expect(choiceIn(start()).where).toEqual({ a: ['s2', 's3'], b: 'all' });
+    expect((screen.getByRole('checkbox', { name: /I\. .*Alpha$/ }) as HTMLInputElement).indeterminate).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /Sections of .*Alpha: 2 of 3/ }));
+    expect(screen.queryByRole('checkbox', { name: /Alpha part 2/ })).toBeNull();
+  });
+
+  it('ticks what the next exam covers in one tap', () => {
+    const exam = (sections?: string[]) => [{ id: 'f', name: 'Final', date: tomorrow(), ...(sections ? { sections } : {}) }];
+    useCoursesStore.setState({ courses: { a: big('MIX 1: Alpha', 3), b: big('MIX 1: Bravo', 4, exam(['s2'])), c: big('MIX 1: Carol', 2, exam()) } });
+    renderAt('/class/MIX%201/practice');
+    fireEvent.click(screen.getByRole('button', { name: 'Only Final' }));
+    expect(choiceIn(start()).where).toEqual({ a: [], b: ['s2'], c: 'all' });
+  });
+});
+
 describe("a lecture's Practice", () => {
   const mixed = {
     schema_version: '1.0',
