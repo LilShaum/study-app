@@ -97,7 +97,7 @@ interface SessionState {
   unsure: Set<number>;
   /** By position, how the answer was given: the seconds it took, and whether it was given as sure. The adaptive quiz reads both. */
   given: Map<number, { secs: number; sure?: boolean }>;
-  /** True when this session started from a saved bookmark rather than item 1. */
+  /** True when this session started from a saved bookmark rather than item 1, until the student moves on or closes the note that says so. */
   resumed: boolean;
 
   /**
@@ -538,7 +538,8 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     logCurrentCard(get());
     set((state) => {
       const index = state.index + 1;
-      return { index, activeSectionId: state.items[index]?._sectionId ?? null };
+      // Moved on: the note that it was picked up has been read.
+      return { index, resumed: false, activeSectionId: state.items[index]?._sectionId ?? null };
     });
     return true;
   },

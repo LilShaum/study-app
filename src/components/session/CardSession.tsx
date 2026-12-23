@@ -27,6 +27,7 @@ import { useMediaQuery, WIDE } from '@/lib/ui/useMediaQuery';
 import { useSwipe } from '@/lib/ui/useSwipe';
 import { ThumbBar } from '@/components/ThumbBar';
 import { Sheet } from '@/components/Sheet';
+import { Icon } from '@/components/Icon';
 import { SessionEnd } from './SessionEnd';
 import type { Reason } from '@/lib/sessions/adaptivePick';
 import { CATCH_UP_HOURS, missedThisSitting, nextDueAt, whenLabel } from '@/lib/scheduling/memory';
@@ -395,6 +396,43 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
   };
 
   /**
+   * The note about your place: shown when a sitting is picked up, closed or
+   * passed with the next card, and opened again from the count in the header.
+   * Not on the adaptive quiz, which has no beginning to go back to.
+   */
+  const [noteAt, setNoteAt] = useState<number | null>(null);
+  const [justFolded, setJustFolded] = useState(false);
+  const placeButton = useRef<HTMLButtonElement>(null);
+  const placeOpens = mode !== 'adaptive' && !pause && (resumed || index > 0);
+  const noteShown = placeOpens && (resumed || noteAt === index);
+  const foldNote = () => {
+    useSessionStore.setState({ resumed: false });
+    setNoteAt(null);
+    // The count lights for a moment, so it is seen where the note went.
+    setJustFolded(true);
+    setTimeout(() => setJustFolded(false), 1200);
+    placeButton.current?.focus({ preventScroll: true });
+  };
+  /** From the beginning, with a way back: one tap used to give up the place for good. */
+  const startOver = () => {
+    const before = useSessionStore.getState();
+    const bookmark = useResumeStore.getState().getBookmark(courseId);
+    setNoteAt(null);
+    restart();
+    toast('Started from the beginning.', {
+      duration: 10_000,
+      actionLabel: 'Undo',
+      onAction: () => {
+        const now = useSessionStore.getState();
+        // Moved on to another sitting since: leave that one alone.
+        if (now.courseId !== before.courseId || now.mode !== before.mode) return;
+        useSessionStore.setState({ ...before, resumed: false });
+        useResumeStore.getState().restore(courseId, bookmark);
+      },
+    });
+  };
+
+  /**
    * When what was just studied comes back, said as a plan: "12 of these come
    * back tomorrow". Worked out once, at the moment the session ends — from
    * the answers it just recorded — rather than while rendering, which must
@@ -746,26 +784,7 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
     );
   }
 
-  return (
-    // Phone: the card alone. 1024px: card and a left margin. 1280px: a margin
-    // each side, the card centred even when there is no glossary to fill one.
-    <div className="mx-auto max-w-2xl pb-28 pt-6 short:pt-2 wide:pb-6 sm:px-6 wide:grid wide:max-w-none wide:grid-cols-[13rem_minmax(0,44rem)] wide:justify-center wide:gap-10 xl:grid-cols-[15rem_minmax(0,42rem)_17rem] xl:gap-8">
-      <div className="min-w-0 wide:col-start-2 wide:row-start-1">
-      <div className="mb-4 flex items-center justify-between">
-        <Link to={home} className="tap-safe inline-flex items-center text-sm text-text-2 hover:text-text">
-          ← Back
-        </Link>
-        <span className="flex items-baseline gap-2">
-          <span className="mark text-text-2">
-            {MODE_LABELS[mode]}
-          </span>
-          <span className="whitespace-nowrap text-xs tabular-nums text-text-3">
-            {/* The adaptive quiz has no end, so no total. Learn and Today
-                count within the part you are in ("Review 2 of 5", "Section
-                1 · 3 of 9"), which is what the lecture page promised; the
-                bar under it keeps the whole sitting. 1 of 57 across it read
-                as a broken promise (the fresh-eyes review, 2026-11-27). */}
-            {mode === 'flashcards' ? (
+  const place = mode === 'flashcards' ? (
               // A deck: how many are done and how many still to go, the
               // card that is got flying into the first (the owner, 2026-12-06).
               <>
@@ -782,8 +801,41 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
               partCount(items, index, course)
             ) : (
               `${index + 1} / ${items.length}`
-            )}
+            );
+
+  return (
+    // Phone: the card alone. 1024px: card and a left margin. 1280px: a margin
+    // each side, the card centred even when there is no glossary to fill one.
+    <div className="mx-auto max-w-2xl pb-28 pt-6 short:pt-2 wide:pb-6 sm:px-6 wide:grid wide:max-w-none wide:grid-cols-[13rem_minmax(0,44rem)] wide:justify-center wide:gap-10 xl:grid-cols-[15rem_minmax(0,42rem)_17rem] xl:gap-8">
+      <div className="min-w-0 wide:col-start-2 wide:row-start-1">
+      <div className="mb-4 flex items-center justify-between">
+        <Link to={home} className="tap-safe inline-flex items-center text-sm text-text-2 hover:text-text">
+          ← Back
+        </Link>
+        <span className="flex items-baseline gap-2">
+          <span className="mark text-text-2">
+            {MODE_LABELS[mode]}
           </span>
+          {/* The adaptive quiz has no end, so no total. Learn and Today
+                count within the part you are in ("Review 2 of 5", "Section
+                1 · 3 of 9"), which is what the lecture page promised; the
+                bar under it keeps the whole sitting. 1 of 57 across it read
+                as a broken promise (the fresh-eyes review, 2026-11-27). */}
+          {placeOpens ? (
+            // Where the note about your place folds to, and where it comes back from.
+            <button
+              ref={placeButton}
+              type="button"
+              aria-expanded={noteShown}
+              aria-label={`Your place in this sitting: ${mode === 'flashcards' ? `${deck.done} done, ${deck.toGo} to go` : typeof place === 'string' ? place : index + 1}`}
+              onClick={() => (noteShown ? foldNote() : setNoteAt(index))}
+              className={`tap-safe whitespace-nowrap text-xs tabular-nums transition-colors duration-700 hover:text-text ${justFolded ? 'text-accent' : 'text-text-3'}`}
+            >
+              {place} {noteShown ? '▾' : '▸'}
+            </button>
+          ) : (
+            <span className="whitespace-nowrap text-xs tabular-nums text-text-3">{place}</span>
+          )}
         </span>
         {/* No running score: a tally of ticks and crosses read as a game's
             scoreboard (the fresh-eyes review, 2026-12-06). The end of the
@@ -817,11 +869,16 @@ export function CardSession({ courseId, course, mode, sectionId, resume = false,
         </div>
       )}
 
-      {resumed && (
+      {/* It closes, goes by itself with the next card, and comes back from the
+          count above, where it folds to (the owner, 2026-12-22). */}
+      {noteShown && (
         <div className="paper-grain mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-surface px-4 py-2 text-sm">
-          <span className="text-text-2">Picked up where you left off.</span>
-          <button type="button" onClick={() => restart()} className="text-accent hover:underline">
+          <span className="text-text-2">{resumed ? 'Picked up where you left off.' : 'You’re partway through.'}</span>
+          <button type="button" onClick={startOver} className="text-accent hover:underline">
             Start from the beginning
+          </button>
+          <button type="button" onClick={foldNote} aria-label="Close" className="tap-safe -my-1 -mr-2 ml-auto flex items-center justify-center p-1 text-text-3 hover:text-text">
+            <Icon name="x" size={16} />
           </button>
         </div>
       )}
