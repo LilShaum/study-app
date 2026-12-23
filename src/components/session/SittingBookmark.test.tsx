@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { act } from 'react';
 import type { Course } from '@/schema/course';
@@ -7,6 +7,7 @@ import { useCoursesStore } from '@/store/courses';
 import { useProgressStore } from '@/store/progress';
 import { useResumeStore } from '@/store/resume';
 import { useSessionStore } from '@/store/session';
+import { useToastStore } from '@/store/toast';
 import { SessionRoute } from '@/routes/SessionRoute';
 
 // Made up: two lectures of five questions each.
@@ -64,5 +65,25 @@ describe('a sitting picked up again keeps its count (shakedown, 2026-11-29)', ()
     render(<RouterProvider router={again} />);
     expect(useSessionStore.getState().resumed).toBe(true);
     expect(useSessionStore.getState().score).toEqual({ got: 1, missed: 1 });
+    // The note that it was picked up closes, and the sitting carries on as it was.
+    const note = () => screen.queryByText('Picked up where you left off.') ?? screen.queryByText('You’re partway through.');
+    const { items, index } = useSessionStore.getState();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(note()).toBeNull();
+    expect(useSessionStore.getState()).toMatchObject({ items, index, score: { got: 1, missed: 1 } });
+    // Changed their mind: the count brings it back.
+    fireEvent.click(screen.getByRole('button', { name: /^Your place/ }));
+    expect(note()).toBeTruthy();
+    // From the beginning, and back again.
+    fireEvent.click(screen.getByRole('button', { name: 'Start from the beginning' }));
+    expect(useSessionStore.getState().index).toBe(0);
+    expect(screen.queryByRole('button', { name: /^Your place/ })).toBeNull();
+    act(() => useToastStore.getState().toasts.at(-1)!.onAction!());
+    expect(useSessionStore.getState()).toMatchObject({ index, score: { got: 1, missed: 1 } });
+    // Left open, it goes with the next card.
+    act(() => useSessionStore.setState({ resumed: true }));
+    expect(note()).toBeTruthy();
+    act(() => void useSessionStore.getState().next());
+    expect(note()).toBeNull();
   });
 });

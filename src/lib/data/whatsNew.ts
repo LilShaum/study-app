@@ -25,7 +25,7 @@ export const WHATS_NEW: Change[] = [
       'In the adaptive quiz, open Lectures or Sections to see your weakest first, and press − or + to have one come up less or more.',
       'Adaptive quiz: each card says why it is there, and what you missed at first in Learn no longer hides that topic\'s unseen cards.',
       'Leaving a sitting syncs it to your other devices right away, and an answer given while a sync runs is kept.',
-      'Practice and quiz setup: lectures fold to one line each, open one to pick its sections, and tick just what the next exam covers.',
+      'Practice and quiz setup: lectures fold to one line each and open to pick sections. "Picked up where you left off" closes; the count brings it back.',
     ],
   },
   {

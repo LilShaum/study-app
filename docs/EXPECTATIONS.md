@@ -820,7 +820,11 @@ Learn carries on from the next card after it in the lecture's order, never
 the earliest step with a card left (the owner, 2026-12-17: Learn "jumps back
 to the earliest section that still has an unstudied item"); and another way
 of studying the lecture in between keeps Learn's place under its own
-bookmark (`learnAt`).
+bookmark (`learnAt`). The note
+"Picked up where you left off" closes, goes with the next card, and comes
+back from the count in the header, where it folds to; Start from the
+beginning has an Undo. The adaptive quiz shows none: it has no beginning
+(the owner, 2026-12-22).
 
 ### Adaptive quiz
 
